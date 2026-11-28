@@ -356,12 +356,12 @@ exec-%: check-% FORCE
 
 assets:
 	@echo "$(CYAN)Syncing sprites to public/game...$(RESET)"
-	docker compose exec -T frontend pnpm assets:sync
+	docker compose -f docker-compose.yml -f docker-compose.dev.yml run --build --rm --no-deps frontend pnpm assets:sync
 	@echo ""
 
 atlas:
 	@echo "$(CYAN)Generating sprite atlas...$(RESET)"
-	docker compose exec -T frontend pnpm atlas:build
+	docker compose -f docker-compose.yml -f docker-compose.dev.yml run --build --rm --no-deps frontend pnpm atlas:build
 	@echo ""
 
 game-assets: assets atlas
