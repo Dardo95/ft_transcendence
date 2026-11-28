@@ -21,7 +21,7 @@ import {
   type EndScreenState,
 } from '../endScreen';
 import {
-  hasStatIncrease,
+  increasedHudStats,
   nextHudGate,
   type HudGateState,
 } from '../hud/hudGate';
@@ -294,7 +294,7 @@ export class GameEngine {
 
         // Solo interesa la bomba para el aviso del HUD.
         if (rejected.action === 'place-bomb') {
-          this.callbacks.onHudFlash?.('bombRejected');
+          this.callbacks.onHudFlash?.({ kind: 'bombRejected' });
         }
       },
     });
@@ -820,15 +820,15 @@ export class GameEngine {
     });
 
     if (nextHud) {
-      // Aviso de power-up
+      // Aviso de power-up: solo el stat que subió.
       const prevHud = this.lastHudGate;
       const isFirstGate = prevHud.second === -1;
-      const statUp = !isFirstGate && hasStatIncrease(prevHud, nextHud);
+      const increased = isFirstGate ? [] : increasedHudStats(prevHud, nextHud);
 
       this.lastHudGate = nextHud;
 
-      if (statUp) {
-        this.callbacks.onHudFlash?.('statUp');
+      if (increased.length > 0) {
+        this.callbacks.onHudFlash?.({ kind: 'statUp', stats: increased });
       }
 
       this.callbacks.onHud(

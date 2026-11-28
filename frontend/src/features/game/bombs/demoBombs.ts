@@ -6,7 +6,9 @@ import type {
 import { GAME_DEFAULTS } from '@transcendence/shared';
 
 export const FUSE_MS = GAME_DEFAULTS.defaultFuseTime * 1000;
-export const EXPLOSION_MS = 500;
+export const EXPLOSION_MS = GAME_DEFAULTS.explosionDurationMs;
+// Solo de la demo: el backend no expone esta pausa del bucle
+// ambiental del fixture.
 const PAUSE_MS = 500;
 const CYCLE_MS = FUSE_MS + EXPLOSION_MS + PAUSE_MS;
 

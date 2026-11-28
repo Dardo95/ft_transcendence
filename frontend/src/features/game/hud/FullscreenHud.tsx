@@ -4,8 +4,10 @@ import defaultAvatar from '../../../assets/default.jpg';
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
 import type { PlayerColor } from '../players/types';
+import type { HudStatKey } from './hudGate';
 import {
   formatMatchClock,
+  isStatHighlighted,
   type HudFlash,
   type HudModel,
   type LocalHud,
@@ -44,11 +46,23 @@ function PlayerPanel({
 }: PlayerPanelProps) {
   const { t } = useLanguage();
 
-  const stats = local
+  const stats: { key: HudStatKey; label: string; value: string }[] = local
     ? [
-        { label: t('app.sidebar.bombs'), value: String(local.availableBombs) },
-        { label: t('app.sidebar.blast'), value: String(local.blastRadius) },
-        { label: t('app.sidebar.speed'), value: local.speed.toFixed(1) },
+        {
+          key: 'capacity',
+          label: t('app.sidebar.bombs'),
+          value: String(local.availableBombs),
+        },
+        {
+          key: 'blast',
+          label: t('app.sidebar.blast'),
+          value: String(local.blastRadius),
+        },
+        {
+          key: 'speed',
+          label: t('app.sidebar.speed'),
+          value: local.speed.toFixed(1),
+        },
       ]
     : [];
 
@@ -94,13 +108,11 @@ function PlayerPanel({
 
       {local && (
         <div className={HUD.surface.statGridTight}>
-          {stats.map(({ label, value }, index) => (
+          {stats.map(({ key, label, value }) => (
             <div
               key={label}
               className={`${HUD.surface.statBoxTight}${
-                flash !== null && (flash === 'statUp' || index === 0)
-                  ? ` ${UI.game.statFlash}`
-                  : ''
+                isStatHighlighted(flash, key) ? ` ${UI.game.statFlash}` : ''
               }`}
             >
               <p className={HUD.text.valueSmall}>{value}</p>

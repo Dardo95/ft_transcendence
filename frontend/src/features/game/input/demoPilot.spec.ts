@@ -102,8 +102,9 @@ describe('DemoPilot', () => {
       pilot.update(frame * 16, 16);
     }
 
-    expect(players[0].position.x).toBeGreaterThanOrEqual(1.4);
-    expect(players[0].position.x).toBeLessThanOrEqual(1.5);
+    // Hitbox 0.3 (shared): el jugador se queda a 0.3 del muro.
+    expect(players[0].position.x).toBeGreaterThanOrEqual(1.3);
+    expect(players[0].position.x).toBeLessThanOrEqual(1.4);
   });
 
   it('places one bomb at the player tile and respects capacity', () => {
@@ -187,11 +188,17 @@ describe('DemoPilot', () => {
     expect(players[0].position.x).toBeCloseTo(2.5, 5);
     expect(pilot.consumeMoved()).toBe(true);
 
-    // Al volver, la bomba ya no deja pasar.
+    // Al volver, la bomba deja estar en la casilla contigua
+    // (hitbox 0.3, la de `shared`) pero no entrar en la suya.
     pilot.setMovement({ up: false, down: false, left: true, right: false });
     pilot.update(300, 50);
 
-    expect(players[0].position.x).toBeCloseTo(2.5, 5);
+    expect(players[0].position.x).toBeCloseTo(2.3, 5);
+    expect(pilot.consumeMoved()).toBe(true);
+
+    pilot.update(350, 50);
+
+    expect(players[0].position.x).toBeCloseTo(2.3, 5);
     expect(pilot.consumeMoved()).toBe(false);
   });
 

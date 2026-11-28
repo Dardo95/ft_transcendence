@@ -4,16 +4,18 @@ import type {
   GamePlayerSnapshot,
   MovementInput,
 } from '@transcendence/shared';
+import { GAME_DEFAULTS, PLAYER_HALF_SIZE } from '@transcendence/shared';
 
 import { EXPLOSION_MS, FUSE_MS } from '../bombs/demoBombs';
 import { DemoWorld } from '../demo/demoWorld';
 import { TileType } from '../map/types';
 
-// El piloto lee `player.speed` en cada paso
-// los power-ups SPEED lo incrementan en el mundo de la demo.
-const PLAYER_HALF_SIZE = 0.4;
-// Tope de delta para que una pestaña suspendida no atraviese muros.
-const MAX_STEP_MS = 50;
+// El piloto lee `player.speed` en cada paso: los power-ups SPEED
+// lo incrementan en el mundo de la demo. La hitbox es la de
+// `shared` (PLAYER_HALF_SIZE), la misma que usa el backend.
+// Tope de delta para que una pestaña suspendida no atraviese
+// muros: un tick de `tickRateHz` (50 ms a 20 Hz).
+const MAX_STEP_MS = 1000 / GAME_DEFAULTS.tickRateHz;
 
 const STOPPED: MovementInput = {
   up: false,
