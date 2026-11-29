@@ -41,19 +41,6 @@ describe('useMatchGuardStore', () => {
     expect(useMatchGuardStore.getState().pending).toBeNull();
   });
 
-  it('background action skips abandon and still proceeds', () => {
-    const abandon = vi.fn();
-    const proceed = vi.fn();
-    useMatchGuardStore.getState().arm(abandon);
-    useMatchGuardStore.getState().request({ proceed });
-
-    useMatchGuardStore.getState().confirmBackground();
-
-    expect(abandon).not.toHaveBeenCalled();
-    expect(proceed).toHaveBeenCalledTimes(1);
-    expect(useMatchGuardStore.getState().open).toBe(false);
-  });
-
   it('cancel runs neither abandon nor proceed', () => {
     const abandon = vi.fn();
     const proceed = vi.fn();
@@ -68,16 +55,18 @@ describe('useMatchGuardStore', () => {
   });
 
   it('disarming closes the modal and drops the pending action', () => {
+    const abandon = vi.fn();
     const proceed = vi.fn();
-    useMatchGuardStore.getState().arm(() => undefined);
+    useMatchGuardStore.getState().arm(abandon);
     useMatchGuardStore.getState().request({ proceed });
 
     useMatchGuardStore.getState().disarm();
-    useMatchGuardStore.getState().confirmBackground();
+    useMatchGuardStore.getState().confirmAbandon();
 
+    expect(abandon).not.toHaveBeenCalled();
+    expect(proceed).not.toHaveBeenCalled();
     expect(useMatchGuardStore.getState().armed).toBe(false);
     expect(useMatchGuardStore.getState().open).toBe(false);
-    expect(proceed).not.toHaveBeenCalled();
   });
 
   it('re-arming replaces the abandon callback', () => {

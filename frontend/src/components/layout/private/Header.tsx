@@ -62,8 +62,8 @@ export function Header({ onOpenDrawer }: HeaderProps) {
 
   function handleLogout() {
     setIsDropdownOpen(false);
-    // el modal elige entre abandonar
-    // (derrota), cancelar o continuar (GAME-F-17)
+    // el modal elige entre abandonar (derrota)
+    // o cancelar y seguir jugando (GAME-F-17)
     requestGuard({
       abandon,
       proceed: () => {

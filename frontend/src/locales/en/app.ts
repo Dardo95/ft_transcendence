@@ -352,10 +352,9 @@ export const appEn = {
     viewportLabel: 'Game viewport',
     sidebarLabel: 'Game sidebar',
     leaveConfirm: {
-      title: 'Leave the match?',
-      abandon: 'Abandon',
-      background: 'Leave in background',
-      cancel: 'Cancel',
+      title: 'Abandon the match?',
+      yes: 'Yes',
+      no: 'No',
     },
   },
 

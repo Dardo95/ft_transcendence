@@ -5,7 +5,6 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
@@ -16,9 +15,9 @@ import { useMatchGuardStore } from '../store/useMatchGuardStore';
 /**
  * Confirmación de salida (GAME-F-17): montado en
  * `AppLayout` para cubrir todas las salidas (topbar, logout,
- * navegación interna). Con la partida en accion ofrece abandonar
- * (derrota), dejarla en segundo plano (el jugador queda en pie
- * y se puede volver desde el lobby) o cancelar.
+ * navegación interna). Con la partida en accion ofrece
+ * abandonarla (derrota) o cancelar y seguir jugando, con el
+ * mismo estilo de modal que el resto de la app.
  *
  * Mientras está también añade el aviso nativo de
  * `beforeunload` al refrescar o cerrar la pestaña.
@@ -28,9 +27,6 @@ export function LeaveMatchDialog() {
   const armed = useMatchGuardStore((state) => state.armed);
   const open = useMatchGuardStore((state) => state.open);
   const confirmAbandon = useMatchGuardStore((state) => state.confirmAbandon);
-  const confirmBackground = useMatchGuardStore(
-    (state) => state.confirmBackground
-  );
   const cancel = useMatchGuardStore((state) => state.cancel);
 
   useEffect(() => {
@@ -61,23 +57,20 @@ export function LeaveMatchDialog() {
         }
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent aria-describedby={undefined}>
         <AlertDialogHeader>
-          <AlertDialogTitle className={`${UI.text.pageTitle} text-center`}>
-            {t('app.game.leaveConfirm.title') || 'Leave the match?'}
+          <AlertDialogTitle className={UI.text.sectionTitle + ' text-center'}>
+            {t('app.game.leaveConfirm.title') || 'Abandon the match?'}
           </AlertDialogTitle>
         </AlertDialogHeader>
-        <AlertDialogFooter className="flex items-center justify-center gap-2 border-0 bg-transparent sm:justify-center">
-          <AlertDialogCancel variant="default" onClick={cancel}>
-            {t('app.game.leaveConfirm.cancel') || 'Cancel'}
+        <div className="flex flex-col gap-2">
+          <AlertDialogAction className="w-full" onClick={confirmAbandon}>
+            {t('app.game.leaveConfirm.yes') || 'Yes'}
+          </AlertDialogAction>
+          <AlertDialogCancel className="w-full" onClick={cancel}>
+            {t('app.game.leaveConfirm.no') || 'No'}
           </AlertDialogCancel>
-          <AlertDialogAction onClick={confirmBackground}>
-            {t('app.game.leaveConfirm.background') || 'Leave in background'}
-          </AlertDialogAction>
-          <AlertDialogAction onClick={confirmAbandon}>
-            {t('app.game.leaveConfirm.abandon') || 'Abandon'}
-          </AlertDialogAction>
-        </AlertDialogFooter>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   );

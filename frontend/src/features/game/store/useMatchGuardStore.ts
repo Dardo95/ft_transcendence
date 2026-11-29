@@ -33,8 +33,6 @@ export interface MatchGuardState {
   }) => void;
   /** Abandonar (derrota) y continuar. */
   confirmAbandon: () => void;
-  /** Dejar en segundo plano: solo continuar, sin abandono. */
-  confirmBackground: () => void;
   /** Cerrar el modal sin actuar. */
   cancel: () => void;
 }
@@ -71,12 +69,6 @@ export const useMatchGuardStore = create<MatchGuardState>((set, get) => ({
     const { pending } = get();
     set({ open: false, pending: null });
     pending?.abandon?.();
-    pending?.proceed();
-  },
-
-  confirmBackground: () => {
-    const { pending } = get();
-    set({ open: false, pending: null });
     pending?.proceed();
   },
 

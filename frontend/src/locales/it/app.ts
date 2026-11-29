@@ -356,10 +356,9 @@ export const appIt = {
     viewportLabel: 'Area di gioco',
     sidebarLabel: 'Pannello laterale della partita',
     leaveConfirm: {
-      title: 'Uscire dalla partita?',
-      abandon: 'Abbandona',
-      background: 'Lascia in background',
-      cancel: 'Annulla',
+      title: 'Abbandonare la partita?',
+      yes: 'Sì',
+      no: 'No',
     },
   },
   hud: {

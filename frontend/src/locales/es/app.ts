@@ -358,10 +358,9 @@ export const appEs = {
     viewportLabel: 'Área de juego',
     sidebarLabel: 'Panel lateral de la partida',
     leaveConfirm: {
-      title: '¿Salir de la partida?',
-      abandon: 'Abandonar',
-      background: 'Ya vuelvo',
-      cancel: 'Cancelar',
+      title: '¿Abandonar partida?',
+      yes: 'Sí',
+      no: 'No',
     },
   },
 
