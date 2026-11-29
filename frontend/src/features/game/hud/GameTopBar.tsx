@@ -6,6 +6,8 @@ import {
   Maximize2Icon,
   Minimize2Icon,
   UsersIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
 } from 'lucide-react';
 
 import { Button } from '../../../components/ui/button';
@@ -23,6 +25,9 @@ interface GameTopBarProps {
   model: HudModel;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  onToggleZoom?: () => void;
+  zoomMode?: 'game' | 'spectator';
+  isZoomedIn?: boolean;
   /** Ausente en la demo (Rules): no hay sala de la que salir. */
   onLeave?: () => void;
 }
@@ -37,10 +42,21 @@ export function GameTopBar({
   model,
   isFullscreen,
   onToggleFullscreen,
+  onToggleZoom,
+  zoomMode = 'game',
+  isZoomedIn = false,
   onLeave,
 }: GameTopBarProps) {
   const { t } = useLanguage();
   const totalPlayers = (model.local ? 1 : 0) + model.rivals.length;
+  const spectatorZoom = zoomMode === 'spectator';
+  // Espectadores hacen zoom al seleccionar una tarjeta de jugador, así que
+  // su botón es siempre "Zoom out" y deshabilitado hasta que se siga a alguien.
+  const zoomLabel =
+    spectatorZoom || isZoomedIn
+      ? t('app.topbar.zoomOut') || 'Zoom out'
+      : t('app.topbar.zoomIn') || 'Zoom in';
+  const ZoomIcon = spectatorZoom || isZoomedIn ? ZoomOutIcon : ZoomInIcon;
 
   const stats: TopBarStat[] = [
     {
@@ -76,6 +92,28 @@ export function GameTopBar({
         </div>
 
         <div className="flex items-center gap-2">
+          {onToggleZoom && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onToggleZoom}
+              aria-pressed={isZoomedIn}
+              disabled={spectatorZoom && !isZoomedIn}
+              aria-label={zoomLabel}
+              title={zoomLabel}
+              className={isZoomedIn ? HUD.button.zoomActive : HUD.button.base}
+            >
+              <ZoomIcon
+                className={
+                  isZoomedIn ? HUD.icon.topbarActive : HUD.icon.topbarAccent
+                }
+                aria-hidden="true"
+              />
+              <span>{zoomLabel}</span>
+            </Button>
+          )}
+
           {onLeave && (
             <Button
               type="button"

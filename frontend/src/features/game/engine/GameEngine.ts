@@ -825,6 +825,11 @@ export class GameEngine {
       nextEndScreen = deriveDemoEndScreen(this.players, LOCAL_PLAYER_ID);
     }
 
+    // Destaca el sprite del jugador seguido por la cámara (local
+    // cuando se hace zoom, o el jugador elegido por el espectador)
+    // con su color de roster.
+    scene.setHighlightedPlayer(this.focusedPlayerId);
+
     // Cámara siguiendo al jugador local con suavizado.
     if (this.viewport.width > 0 && this.viewport.height > 0) {
       const target = this.cameraTarget();

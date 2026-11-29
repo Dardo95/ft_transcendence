@@ -124,6 +124,11 @@ export class GameScene extends Container {
     this.playerLayer.setLabelsVisible(visible);
   }
 
+  /** Highlights the focused player's sprite on the board. */
+  setHighlightedPlayer(playerId: string | null): void {
+    this.playerLayer.setHighlightedPlayer(playerId);
+  }
+
   update(deltaMs: number): void {
     this.nowMs += deltaMs;
 

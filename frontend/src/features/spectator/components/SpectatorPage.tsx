@@ -79,6 +79,9 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
               model={hudModel}
               isFullscreen={isFullscreen}
               onToggleFullscreen={toggleFullscreen}
+              onToggleZoom={() => setFocusedPlayerId(null)}
+              zoomMode="spectator"
+              isZoomedIn={focusedPlayerId !== null}
               onLeave={goToLobby}
             />
           )}

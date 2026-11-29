@@ -72,9 +72,9 @@ export function GameViewport({
   const [viewMode, setViewMode] = useState<ViewMode>(
     demo ? 'demo' : 'connecting'
   );
-  const [isWideGameLayout, setIsWideGameLayout] = useState(
-    () => window.matchMedia('(min-width: 1024px)').matches
-  );
+  // Modo jugador: la cámara encuadra toda la arena por defecto y puede
+  // hacer zoom sobre el jugador local con el toggle "Zoom in".
+  const [fullArena, setFullArena] = useState(true);
   // Pantalla de fin (muerte/victoria/derrota) y su descarte
   // manual ("seguir viendo") hasta que cambie el resultado.
   const [endScreenState, setEndScreenState] =
@@ -108,16 +108,6 @@ export function GameViewport({
   useEffect(() => {
     onJoinFailureRef.current = onJoinFailure;
   }, [onJoinFailure]);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(min-width: 1024px)');
-    const updateLayout = () => setIsWideGameLayout(mediaQuery.matches);
-    mediaQuery.addEventListener('change', updateLayout);
-
-    return () => {
-      mediaQuery.removeEventListener('change', updateLayout);
-    };
-  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -160,18 +150,45 @@ export function GameViewport({
     // Las refs del hook son estables (useRef): listarlas calma
     // a exhaustive-deps sin recrear el motor. `demo` cambia el
     // modo, `spectator` el rol y `runId` lo recrea entero.
-  }, [gameIdRef, mapIdRef, demo, runId, spectator]);
+  }, [containerRef, gameIdRef, mapIdRef, demo, runId, spectator]);
 
+  // Encuadre de la cámara: los espectadores encuadran al jugador
+  // seguido o toda la arena; los jugadores empiezan con toda la
+  // arena y pueden hacer zoom sobre sí mismos; la demo mantiene
+  // el clásico encuadre sobre el jugador.
   useEffect(() => {
-    engineRef.current?.setFitWholeMap(
-      spectator ? !focusedPlayerId : isFullscreen || (!demo && isWideGameLayout)
-    );
-  }, [demo, focusedPlayerId, isFullscreen, isWideGameLayout, runId, spectator]);
+    const engine = engineRef.current;
+    if (!engine) {
+      return;
+    }
 
-  // The spectator focus is also applied when the engine is recreated.
+    if (spectator) {
+      engine.setFitWholeMap(!focusedPlayerId);
+    } else if (demo) {
+      engine.setFitWholeMap(isFullscreen);
+    } else {
+      engine.setFitWholeMap(fullArena);
+    }
+  }, [demo, focusedPlayerId, fullArena, isFullscreen, runId, spectator]);
+
+  const localPlayerId = hudModel?.local?.id ?? null;
+
+  // Espectadores siguen un id explícito; jugadores siguen su id solo mientras
+  // el encuadre completo está desactivado.
   useEffect(() => {
-    engineRef.current?.setFocusedPlayerId(focusedPlayerId);
-  }, [focusedPlayerId, runId]);
+    const engine = engineRef.current;
+    if (!engine) {
+      return;
+    }
+
+    if (spectator) {
+      engine.setFocusedPlayerId(focusedPlayerId);
+    } else if (!demo && !fullArena) {
+      engine.setFocusedPlayerId(localPlayerId);
+    } else {
+      engine.setFocusedPlayerId(null);
+    }
+  }, [demo, focusedPlayerId, fullArena, localPlayerId, runId, spectator]);
 
   // Reinicio de la demo: limpia los avisos y recrea el motor
   // (el nuevo empieza con todos los jugadores en pie).
@@ -257,6 +274,11 @@ export function GameViewport({
             model={hudModel}
             isFullscreen={isFullscreen}
             onToggleFullscreen={toggleFullscreen}
+            onToggleZoom={
+              demo ? undefined : () => setFullArena((value) => !value)
+            }
+            zoomMode="game"
+            isZoomedIn={!fullArena}
             onLeave={
               demo
                 ? undefined

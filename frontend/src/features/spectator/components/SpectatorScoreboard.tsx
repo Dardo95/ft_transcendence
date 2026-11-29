@@ -1,7 +1,6 @@
-import { TargetIcon, UsersIcon } from 'lucide-react';
+import { UsersIcon } from 'lucide-react';
 import type { GamePlayerSnapshot } from '@transcendence/shared';
 
-import { Button } from '../../../components/ui/button';
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
 import { PlayerPanel } from '../../game/hud/FullscreenHud';
@@ -89,16 +88,6 @@ export function SpectatorScoreboard({
               {t('app.spectator.focusHint') ||
                 'Select a player to follow their view.'}
             </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onFocusPlayer(null)}
-              disabled={!focusedPlayerId}
-            >
-              <TargetIcon className={UI.icon.sm} aria-hidden="true" />
-              {t('app.spectator.fullArena') || 'Full arena'}
-            </Button>
           </div>
         </>
       )}
