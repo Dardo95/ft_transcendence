@@ -47,7 +47,7 @@ interface GameViewportProps {
   onSnapshotUpdate?: (snapshot: GameSnapshot) => void;
   /** The join failed; the outer view decides how to recover. */
   onJoinFailure?: (reason: GameJoinFailure) => void;
-  /** Spectator: player followed by the camera (`null` = full arena). */
+  /** Spectator: player followed by the camera (`null` = zoomed out to whole map). */
   focusedPlayerId?: string | null;
   /** Spectator: ref attached to the canvas container so external topbar controls can toggle viewport fullscreen. */
   viewportRef?: RefObject<HTMLDivElement | null>;
@@ -72,9 +72,10 @@ export function GameViewport({
   const [viewMode, setViewMode] = useState<ViewMode>(
     demo ? 'demo' : 'connecting'
   );
-  // Modo jugador: la cámara encuadra toda la arena por defecto y puede
+
+  // Jugador y demo enmarcan el mapa completo por defecto y pueden
   // hacer zoom sobre el jugador local con el toggle "Zoom in".
-  const [fullArena, setFullArena] = useState(true);
+  const [isZoomedIn, setIsZoomedIn] = useState(false);
   // Pantalla de fin (muerte/victoria/derrota) y su descarte
   // manual ("seguir viendo") hasta que cambie el resultado.
   const [endScreenState, setEndScreenState] =
@@ -152,43 +153,25 @@ export function GameViewport({
     // modo, `spectator` el rol y `runId` lo recrea entero.
   }, [containerRef, gameIdRef, mapIdRef, demo, runId, spectator]);
 
-  // Encuadre de la cámara: los espectadores encuadran al jugador
-  // seguido o toda la arena; los jugadores empiezan con toda la
-  // arena y pueden hacer zoom sobre sí mismos; la demo mantiene
-  // el clásico encuadre sobre el jugador.
-  useEffect(() => {
-    const engine = engineRef.current;
-    if (!engine) {
-      return;
-    }
-
-    if (spectator) {
-      engine.setFitWholeMap(!focusedPlayerId);
-    } else if (demo) {
-      engine.setFitWholeMap(isFullscreen);
-    } else {
-      engine.setFitWholeMap(fullArena);
-    }
-  }, [demo, focusedPlayerId, fullArena, isFullscreen, runId, spectator]);
-
   const localPlayerId = hudModel?.local?.id ?? null;
 
-  // Espectadores siguen un id explícito; jugadores siguen su id solo mientras
-  // el encuadre completo está desactivado.
+  // Enmarcado y foco de cámara: los espectadores siguen al jugador seleccionado o enmarcan el mapa completo
+  // los jugadores y la demo empiezan con zoom out y hacen zoom sobre el jugador local.
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) {
       return;
     }
 
-    if (spectator) {
-      engine.setFocusedPlayerId(focusedPlayerId);
-    } else if (!demo && !fullArena) {
-      engine.setFocusedPlayerId(localPlayerId);
-    } else {
-      engine.setFocusedPlayerId(null);
-    }
-  }, [demo, focusedPlayerId, fullArena, localPlayerId, runId, spectator]);
+    const activeFocusedPlayerId = spectator
+      ? focusedPlayerId
+      : isZoomedIn
+        ? localPlayerId
+        : null;
+
+    engine.setFocusedPlayerId(activeFocusedPlayerId);
+    engine.setFitWholeMap(spectator ? !focusedPlayerId : !isZoomedIn);
+  }, [focusedPlayerId, isZoomedIn, localPlayerId, runId, spectator]);
 
   // Reinicio de la demo: limpia los avisos y recrea el motor
   // (el nuevo empieza con todos los jugadores en pie).
@@ -258,8 +241,8 @@ export function GameViewport({
         isFullscreen
           ? UI.game.viewportFullscreenLayout
           : demo
-            ? UI.game.viewportDemoLayout
-            : `${UI.game.viewportLayout} ${UI.game.viewportMatchLayout}`
+            ? UI.game.viewportCompactLayout
+            : UI.game.viewportLayout
       }
     >
       <div
@@ -274,11 +257,9 @@ export function GameViewport({
             model={hudModel}
             isFullscreen={isFullscreen}
             onToggleFullscreen={toggleFullscreen}
-            onToggleZoom={
-              demo ? undefined : () => setFullArena((value) => !value)
-            }
+            onToggleZoom={() => setIsZoomedIn((value) => !value)}
             zoomMode="game"
-            isZoomedIn={!fullArena}
+            isZoomedIn={isZoomedIn}
             onLeave={
               demo
                 ? undefined
@@ -296,7 +277,7 @@ export function GameViewport({
             isFullscreen
               ? UI.game.viewportFullscreen
               : demo
-                ? UI.game.viewportDemo
+                ? UI.game.viewportCompact
                 : UI.game.viewportMatch
           }`}
           style={{ imageRendering: 'pixelated' }}
@@ -342,7 +323,7 @@ export function GameViewport({
               </div>
             </div>
           )}
-          {!spectator && endScreenState !== 'playing' && !endDismissed && (
+          {endScreenState !== 'playing' && !endDismissed && (
             <EndScreenOverlay
               state={endScreenState}
               onReturnToLobby={() => navigate('/lobby')}
@@ -377,7 +358,7 @@ export function GameViewport({
           isFullscreen
             ? UI.game.viewportFullscreenSidebar
             : demo
-              ? UI.game.viewportDemoSidebar
+              ? UI.game.viewportCompactSidebar
               : UI.game.viewportSidebar
         }
         aria-label={t('app.game.sidebarLabel') || 'Game sidebar'}
