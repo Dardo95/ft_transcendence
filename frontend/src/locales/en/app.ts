@@ -379,7 +379,6 @@ export const appEn = {
     loading: 'Connecting to match...',
     resultTitle: 'Match result',
     focusPlayer: 'Focus player',
-    fullArena: 'Full arena',
     focusHint: 'Select a player to follow their view.',
   },
 
@@ -407,6 +406,8 @@ export const appEn = {
     exitFullscreen: 'Exit fullscreen',
     enterFullscreen: 'Enter fullscreen',
     leave: 'Leave',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
   },
   endScreen: {
     deadTitle: 'You are dead',

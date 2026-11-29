@@ -1,7 +1,6 @@
 import { CrownIcon, ScaleIcon, SkullIcon, type LucideIcon } from 'lucide-react';
 
 import { Button } from '../../../components/ui/button';
-import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
 import type { EndScreenState } from '../endScreen';
 import { HUD } from '../hud/hudStyles';
@@ -56,9 +55,9 @@ export function EndScreenOverlay({
     <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 bg-zinc-950/85">
       <div className={HUD.surface.alert} role="status">
         {subtitle && <p className={HUD.text.eyebrow}>{subtitle}</p>}
-        <div className="flex items-center gap-3">
+        <div className={HUD.text.alertTitleRow}>
           <Icon className={HUD.icon.alert} aria-hidden="true" />
-          <p className={UI.text.pageTitle}>{title}</p>
+          <p className={HUD.text.alertTitle}>{title}</p>
         </div>
       </div>
 

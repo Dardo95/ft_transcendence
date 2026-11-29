@@ -383,7 +383,6 @@ export const appIt = {
     loading: 'Connessione alla partita...',
     resultTitle: 'Risultato della partita',
     focusPlayer: 'Metti a fuoco il giocatore',
-    fullArena: 'Arena completa',
     focusHint: 'Seleziona un giocatore per seguirne la visuale.',
   },
 
@@ -411,6 +410,8 @@ export const appIt = {
     exitFullscreen: 'Esci da schermo intero',
     enterFullscreen: 'Entra in schermo intero',
     leave: 'Esci',
+    zoomIn: 'Avvicina',
+    zoomOut: 'Allontana',
   },
   endScreen: {
     deadTitle: 'Sei morto',

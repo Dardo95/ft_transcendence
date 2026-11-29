@@ -16,6 +16,8 @@ const ROW = 'rounded-md border border-zinc-800 bg-zinc-950/70';
 /* Controles del topbar */
 const BUTTON =
   'h-9 gap-2 rounded-md border-1 border-zinc-800 bg-zinc-900 px-4 font-black text-zinc-400 transition-none hover:border-zinc-800 hover:bg-zinc-800 hover:text-white focus:ring-0 focus-visible:ring-0';
+const BUTTON_ZOOM_ACTIVE =
+  'h-9 gap-2 rounded-md border-1 border-orange-500 bg-orange-500/10 px-4 font-black text-white ring-2 ring-orange-500/30 transition-none hover:border-orange-400 hover:bg-orange-500/15 hover:text-white focus:ring-0 focus-visible:ring-0';
 
 /* Tipografía */
 const STAT_LABEL =
@@ -39,10 +41,16 @@ export const HUD = {
   button: {
     base: BUTTON,
     active: `${BUTTON} aria-pressed:border-orange-500 aria-pressed:bg-orange-500 aria-pressed:text-white`,
+    zoomActive: BUTTON_ZOOM_ACTIVE,
   },
   text: {
     eyebrow:
       'text-[11px] font-semibold tracking-normal text-zinc-400 uppercase',
+    /* End-screen heading: same scale as page titles without the
+       bottom margin that broke icon/text vertical alignment. */
+    alertTitleRow: 'inline-flex items-center justify-center gap-2 leading-none',
+    alertTitle:
+      'font-heading text-3xl font-extrabold leading-none text-foreground md:text-4xl',
     statLabelIcon: `flex items-center gap-1.5 ${STAT_LABEL}`,
     // Etiqueta compacta de la tarjeta fullscreen: sin tracking
     // extra para que "VELOCIDAD" quepa en su columna.

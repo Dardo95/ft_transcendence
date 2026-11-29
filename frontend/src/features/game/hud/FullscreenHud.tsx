@@ -8,6 +8,7 @@ import { formatMatchClock, type HudModel, type LocalHud } from './hudModel';
 import {
   assignRosterColors,
   PLAYER_COLOR_CLASSES,
+  PLAYER_COLOR_RING_CLASSES,
   PLAYER_COLOR_UNDERLINE_CLASSES,
 } from './rosterColors';
 import { HUD } from './hudStyles';
@@ -134,7 +135,7 @@ export function PlayerPanel({
     : HUD.surface.playerCard;
   const className = `${cardSurface} ${
     alive ? '' : 'opacity-60'
-  } ${focused ? 'ring-primary ring-2' : ''}`;
+  } ${focused ? `ring-2 ${PLAYER_COLOR_RING_CLASSES[color]}` : ''}`;
 
   if (onClick) {
     return (
@@ -156,11 +157,10 @@ export function PlayerPanel({
 /**
  * HUD superpuesto al canvas solo en pantalla completa (el
  * topbar y el sidebar quedan fuera del elemento a pantalla
- * completa). Reproduce la referencia clásica: caja de tiempo
- * centrada arriba con la tipografía del HUD y tarjetas de
- * jugador en los laterales, centradas en vertical (1P/3P a
- * la izquierda, 2P/4P a la derecha). Capa sin eventos: no
- * interfiere con el juego y la salida es con Escape.
+ * completa). Caja de tiempo centrada arriba con la tipografía
+ * del HUD y tarjetas de jugador apiladas en una sola columna
+ * a la derecha. Capa sin eventos: no interfiere con el juego
+ * y la salida es con Escape.
  */
 export function FullscreenHud({
   model,
@@ -199,11 +199,6 @@ export function FullscreenHud({
         ]
   );
 
-  // Como la referencia: 1P y 3P en el lateral izquierdo,
-  // 2P y 4P en el derecho, ambos centrados en vertical.
-  const leftColumn = roster.filter((_, index) => index % 2 === 0);
-  const rightColumn = roster.filter((_, index) => index % 2 === 1);
-
   const renderPanel = (entry: (typeof roster)[number]) => (
     <PlayerPanel
       key={entry.id}
@@ -229,12 +224,9 @@ export function FullscreenHud({
         <p className={HUD.text.valueTimer}>{formatMatchClock(model)}</p>
       </div>
 
-      {/* Tarjetas laterales centradas en vertical. */}
-      <div className="absolute top-1/2 left-3 flex -translate-y-1/2 flex-col gap-3">
-        {leftColumn.map(renderPanel)}
-      </div>
-      <div className="absolute top-1/2 right-3 flex -translate-y-1/2 flex-col gap-3">
-        {rightColumn.map(renderPanel)}
+      {/* Single column on the right: up to four compact player cards. */}
+      <div className="absolute top-1/2 right-3 flex -translate-y-1/2 flex-col gap-2">
+        {roster.map(renderPanel)}
       </div>
     </div>
   );

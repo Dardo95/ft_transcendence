@@ -202,6 +202,7 @@ describe('SpectatorPage', () => {
 
     const list = container.querySelector('aside ul');
     expect(list?.className).toContain('sm:grid-cols-2');
+    expect(list?.className).toContain('lg:grid-cols-1');
 
     expect(container.textContent).toContain('Live players scoreboard');
     expect(container.textContent).toContain('1/2');
@@ -301,30 +302,32 @@ describe('SpectatorPage', () => {
     ).toBe(true);
   });
 
-  it('focuses a player panel and can return to the full arena', () => {
+  it('focuses a player panel and returns to the full arena with the topbar zoom out', () => {
     const container = renderSpectator();
     emitSnapshot(container);
 
     const arena = container.querySelector('[data-testid="arena"]');
+    const topBar = container.querySelector('header');
+    const zoomOut = Array.from(topBar?.querySelectorAll('button') ?? []).find(
+      (button) => button.textContent?.includes('Zoom out')
+    );
     const alicePanel = Array.from(container.querySelectorAll('button')).find(
       (button) => button.textContent?.includes('Alice')
     );
 
+    expect(zoomOut).toBeTruthy();
+    expect(zoomOut?.hasAttribute('disabled')).toBe(true);
     expect(alicePanel).toBeTruthy();
     expect(arena?.getAttribute('data-focused-player')).toBe('');
 
     act(() => alicePanel?.click());
     expect(alicePanel?.getAttribute('aria-pressed')).toBe('true');
     expect(arena?.getAttribute('data-focused-player')).toBe('p1');
+    expect(zoomOut?.hasAttribute('disabled')).toBe(false);
 
-    const fullArena = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.textContent?.includes('Full arena')
-    );
-
-    expect(fullArena).toBeTruthy();
-
-    act(() => fullArena?.click());
+    act(() => zoomOut?.click());
     expect(alicePanel?.getAttribute('aria-pressed')).toBe('false');
     expect(arena?.getAttribute('data-focused-player')).toBe('');
+    expect(zoomOut?.hasAttribute('disabled')).toBe(true);
   });
 });

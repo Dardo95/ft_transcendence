@@ -385,7 +385,6 @@ export const appEs = {
     loading: 'Conectando a la partida...',
     resultTitle: 'Resultado de la partida',
     focusPlayer: 'Enfocar jugador',
-    fullArena: 'Arena completa',
     focusHint: 'Selecciona un jugador para seguir su vista.',
   },
 
@@ -413,6 +412,8 @@ export const appEs = {
     exitFullscreen: 'Salir de pantalla completa',
     enterFullscreen: 'Entrar en pantalla completa',
     leave: 'Salir',
+    zoomIn: 'Acercar',
+    zoomOut: 'Alejar',
   },
   endScreen: {
     deadTitle: 'Has muerto',

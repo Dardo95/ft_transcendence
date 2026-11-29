@@ -326,7 +326,8 @@ const SPECTATOR_HEADER_TITLE =
 const SPECTATOR_BODY_LAYOUT = 'flex min-h-0 flex-1 flex-col gap-3 lg:flex-row';
 const SPECTATOR_ARENA_COLUMN = 'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0';
 const SPECTATOR_SCOREBOARD_PANEL = `${CARD_BASE} w-full shrink-0 p-3 lg:w-[28rem] lg:overflow-y-auto`;
-const SPECTATOR_SCOREBOARD_GRID = 'mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2';
+const SPECTATOR_SCOREBOARD_GRID =
+  'mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1';
 const SPECTATOR_SCOREBOARD_FOOTER =
   'mt-3 flex items-center justify-between gap-2';
 const SPECTATOR_LIVE_BADGE =

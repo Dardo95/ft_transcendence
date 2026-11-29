@@ -7,7 +7,7 @@ import {
   segmentDuration,
   segmentPosition,
 } from './interpolation';
-import { getPlayerLabel } from './types';
+import { getPlayerLabel, PLAYER_COLOR_HEX, type PlayerColor } from './types';
 
 const LABEL_GAP = 4;
 const PLATE_PADDING_X = 6;
@@ -19,6 +19,7 @@ export class PlayerSprite extends Container {
   readonly playerId: string;
 
   private readonly body: Sprite;
+  private readonly highlightRing = new Graphics();
   private readonly nameGroup = new Container();
   private readonly namePlate = new Graphics();
   private readonly nameTag: Text;
@@ -44,7 +45,11 @@ export class PlayerSprite extends Container {
   // redibuja el Graphics (se haría en cada snapshot, 20 Hz).
   private lastLabel = '';
 
-  constructor(player: GamePlayerSnapshot, texture: Texture) {
+  constructor(
+    player: GamePlayerSnapshot,
+    texture: Texture,
+    color: PlayerColor
+  ) {
     super();
 
     this.playerId = player.id;
@@ -67,7 +72,15 @@ export class PlayerSprite extends Container {
     this.nameTag.anchor.set(0.5, 1);
 
     this.nameGroup.addChild(this.namePlate, this.nameTag);
-    this.addChild(this.body, this.nameGroup);
+
+    // Focus highlight: a soft ring in the player's assigned color so
+    // they can spot themselves when the camera is zoomed in.
+    this.highlightRing
+      .circle(0, 0, TILE_SIZE * 0.58)
+      .stroke({ color: PLAYER_COLOR_HEX[color], width: 3, alpha: 0.95 });
+    this.highlightRing.visible = false;
+
+    this.addChild(this.highlightRing, this.body, this.nameGroup);
 
     this.layoutNameTag();
     this.setPlayer(player);
@@ -111,6 +124,11 @@ export class PlayerSprite extends Container {
 
   setLabelsVisible(visible: boolean): void {
     this.nameGroup.visible = visible;
+  }
+
+  /** Toggles the ring that marks the local player on the board. */
+  setHighlighted(highlighted: boolean): void {
+    this.highlightRing.visible = highlighted;
   }
 
   update(deltaMs: number): void {
