@@ -250,13 +250,11 @@ const KEYCAP_WIDE = 'h-10 min-w-36 px-5';
 const KEYCAP_ACCENT = 'border-primary/50 bg-primary/15 text-primary';
 
 /* Game viewport & sidebar */
-const GAME_VIEWPORT_DEMO_LAYOUT = 'flex w-full flex-col gap-3 p-3';
-const GAME_VIEWPORT_LAYOUT = `${GAME_VIEWPORT_DEMO_LAYOUT} lg:flex-row`;
-const GAME_VIEWPORT_MATCH_LAYOUT = 'lg:flex-1 lg:min-h-0 lg:overflow-hidden';
+const GAME_VIEWPORT_COMPACT_LAYOUT = 'flex w-full flex-col gap-3';
+const GAME_VIEWPORT_LAYOUT = `${GAME_VIEWPORT_COMPACT_LAYOUT} p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:overflow-hidden`;
 const GAME_VIEWPORT_COLUMN = 'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0';
-const GAME_VIEWPORT_SIDEBAR =
-  'w-full shrink-0 lg:h-full lg:w-72 lg:overflow-y-auto';
-const GAME_VIEWPORT_DEMO_SIDEBAR = 'w-full shrink-0';
+const GAME_VIEWPORT_COMPACT_SIDEBAR = 'w-full shrink-0';
+const GAME_VIEWPORT_SIDEBAR = `${GAME_VIEWPORT_COMPACT_SIDEBAR} lg:h-full lg:w-72 lg:overflow-y-auto`;
 const GAME_VIEWPORT_FULLSCREEN_LAYOUT =
   'fixed inset-0 z-50 flex h-dvh w-screen flex-col gap-3 overflow-auto bg-background p-3 lg:flex-row lg:overflow-hidden';
 const GAME_VIEWPORT_FULLSCREEN_COLUMN =
@@ -265,9 +263,8 @@ const GAME_VIEWPORT_FULLSCREEN_SIDEBAR =
   'w-full shrink-0 lg:w-72 lg:overflow-y-auto';
 const GAME_VIEWPORT_FRAME =
   'relative overflow-hidden rounded-lg border border-border bg-background';
-const GAME_VIEWPORT_DEMO = 'h-[70vh] min-h-[420px]';
-const GAME_VIEWPORT_MATCH =
-  'h-[70vh] min-h-[320px] lg:h-auto lg:min-h-0 lg:flex-1';
+const GAME_VIEWPORT_COMPACT = 'h-[70vh] min-h-[320px]';
+const GAME_VIEWPORT_MATCH = `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-0 lg:flex-1`;
 const GAME_VIEWPORT_FULLSCREEN = 'min-h-0 min-w-0 flex-1 rounded-none border-0';
 const GAME_LOADING_OVERLAY =
   'absolute inset-0 z-10 flex items-center justify-center bg-background/70';
@@ -280,7 +277,8 @@ const GAME_DEBUG_BADGE =
   'absolute right-2 bottom-2 z-10 rounded border border-border bg-background/80 px-2 py-1 font-mono text-xs text-primary';
 const GAME_SIDEBAR_STACK = 'flex min-w-0 flex-col gap-3';
 const GAME_SIDEBAR_PANEL = `${CARD_BASE} p-3`;
-const GAME_SIDEBAR_GRID = 'grid min-w-0 grid-cols-3 gap-3 sm:gap-4';
+const GAME_SIDEBAR_GRID =
+  'grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4';
 const GAME_SIDEBAR_RESPONSIVE_GRID = `${GAME_SIDEBAR_GRID} lg:flex lg:flex-col lg:gap-3`;
 const GAME_SIDEBAR_GRID_PANEL = `${CARD_BASE} min-w-0 overflow-hidden p-3 sm:p-4`;
 const GAME_SIDEBAR_HEADER = 'flex items-center justify-between';
@@ -535,17 +533,16 @@ export const UI = {
     accent: KEYCAP_ACCENT,
   },
   game: {
-    viewportDemoLayout: GAME_VIEWPORT_DEMO_LAYOUT,
+    viewportCompactLayout: GAME_VIEWPORT_COMPACT_LAYOUT,
     viewportLayout: GAME_VIEWPORT_LAYOUT,
-    viewportMatchLayout: GAME_VIEWPORT_MATCH_LAYOUT,
     viewportColumn: GAME_VIEWPORT_COLUMN,
     viewportSidebar: GAME_VIEWPORT_SIDEBAR,
-    viewportDemoSidebar: GAME_VIEWPORT_DEMO_SIDEBAR,
+    viewportCompactSidebar: GAME_VIEWPORT_COMPACT_SIDEBAR,
     viewportFullscreenLayout: GAME_VIEWPORT_FULLSCREEN_LAYOUT,
     viewportFullscreenColumn: GAME_VIEWPORT_FULLSCREEN_COLUMN,
     viewportFullscreenSidebar: GAME_VIEWPORT_FULLSCREEN_SIDEBAR,
     viewportFrame: GAME_VIEWPORT_FRAME,
-    viewportDemo: GAME_VIEWPORT_DEMO,
+    viewportCompact: GAME_VIEWPORT_COMPACT,
     viewportMatch: GAME_VIEWPORT_MATCH,
     viewportFullscreen: GAME_VIEWPORT_FULLSCREEN,
     loadingOverlay: GAME_LOADING_OVERLAY,

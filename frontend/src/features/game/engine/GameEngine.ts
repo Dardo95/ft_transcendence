@@ -210,7 +210,8 @@ export class GameEngine {
   private readonly viewport: CameraViewport = { width: 0, height: 0 };
   private readonly camera = { x: 0, y: 0 };
   private fitWholeMap = false;
-  // Spectator: player followed by the camera (null = full arena).
+
+  // Jugador seguido por la cámara (null = zoom out al mapa completo).
   private focusedPlayerId: string | null = null;
 
   constructor(options: GameEngineOptions) {
@@ -378,10 +379,6 @@ export class GameEngine {
     this.fitMap();
   }
 
-  /**
-   * Spectator: follows a specific player with the camera.
-   * `null` returns to the full arena view.
-   */
   setFocusedPlayerId(playerId: string | null): void {
     if (this.focusedPlayerId === playerId) {
       return;
@@ -473,7 +470,7 @@ export class GameEngine {
   private cameraTarget(): { x: number; y: number } | null {
     const focused = this.focusedPlayer();
 
-    // The spectator focus overrides the full-map framing.
+    // A focused player overrides the whole-map framing.
     if (focused) {
       return computeSceneOffset(
         this.mapSize.width,
@@ -511,16 +508,19 @@ export class GameEngine {
     );
   }
 
-  /** Player followed by the spectator camera, if still in the match. */
+  /** Player followed by the camera, if still in the match. */
   private focusedPlayer(): GamePlayerSnapshot | null {
     if (!this.focusedPlayerId) {
       return null;
     }
 
+    const players =
+      this.currentMode === 'server'
+        ? this.latestSnapshot?.players
+        : this.players;
+
     return (
-      this.latestSnapshot?.players.find(
-        (player) => player.id === this.focusedPlayerId
-      ) ?? null
+      players?.find((player) => player.id === this.focusedPlayerId) ?? null
     );
   }
 

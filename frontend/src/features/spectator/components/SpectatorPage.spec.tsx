@@ -302,7 +302,7 @@ describe('SpectatorPage', () => {
     ).toBe(true);
   });
 
-  it('focuses a player panel and returns to the full arena with the topbar zoom out', () => {
+  it('zooms in on a player panel and zooms out to the whole map with the topbar button', () => {
     const container = renderSpectator();
     emitSnapshot(container);
 
@@ -317,6 +317,7 @@ describe('SpectatorPage', () => {
 
     expect(zoomOut).toBeTruthy();
     expect(zoomOut?.hasAttribute('disabled')).toBe(true);
+    expect(zoomOut?.getAttribute('aria-pressed')).toBe('false');
     expect(alicePanel).toBeTruthy();
     expect(arena?.getAttribute('data-focused-player')).toBe('');
 
@@ -324,10 +325,12 @@ describe('SpectatorPage', () => {
     expect(alicePanel?.getAttribute('aria-pressed')).toBe('true');
     expect(arena?.getAttribute('data-focused-player')).toBe('p1');
     expect(zoomOut?.hasAttribute('disabled')).toBe(false);
+    expect(zoomOut?.getAttribute('aria-pressed')).toBe('true');
 
     act(() => zoomOut?.click());
     expect(alicePanel?.getAttribute('aria-pressed')).toBe('false');
     expect(arena?.getAttribute('data-focused-player')).toBe('');
     expect(zoomOut?.hasAttribute('disabled')).toBe(true);
+    expect(zoomOut?.getAttribute('aria-pressed')).toBe('false');
   });
 });
