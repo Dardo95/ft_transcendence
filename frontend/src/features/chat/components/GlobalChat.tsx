@@ -28,12 +28,25 @@ import { useLanguage } from '@/locales/useLanguage';
 
 import { cn } from '@/lib/utils';
 
+const ERROR_AUTO_DISMISS_MS = 5_000;
+
 export function GlobalChat() {
   const { user } = useAuthStore();
   const { isConnected } = useSocketStore();
-  const { messages, sendMessage } = useChatStore();
+  const { messages, errorKey, errorId, sendMessage, clearError } =
+    useChatStore();
   const [inputValue, setInputValue] = React.useState('');
   const { t } = useLanguage();
+
+  React.useEffect(() => {
+    if (!errorKey) return;
+
+    const timer = window.setTimeout(clearError, ERROR_AUTO_DISMISS_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [errorKey, errorId, clearError]);
+
+  React.useEffect(() => clearError, [clearError]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -210,6 +223,29 @@ export function GlobalChat() {
           </MessageScroller>
         </MessageScrollerProvider>
       </div>
+
+      {/* Chat error notice */}
+      {errorKey && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className={`${UI.feedback.error} mt-2 flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs`}
+        >
+          <span className="min-w-0 flex-1 break-words">
+            {t(errorKey) || errorKey}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className={UI.btn.iconDanger}
+            aria-label={t('app.lobby.dismissNotification') || 'Dismiss'}
+            onClick={clearError}
+          >
+            ×
+          </Button>
+        </div>
+      )}
 
       {/* Message input */}
       <form onSubmit={handleSubmit} className={`mt-3 ${UI.row.actions}`}>

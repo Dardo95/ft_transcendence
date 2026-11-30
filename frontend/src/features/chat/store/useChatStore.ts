@@ -1,5 +1,10 @@
 import { create } from 'zustand';
 import { chatSocket } from '@/lib/socket';
+import type { TranslationKey } from '@/locales/translations';
+import {
+  readChatSendExceptionMessage,
+  resolveChatErrorKey,
+} from '../utils/chatErrorMessage';
 
 export type ChatSystemEvent = 'user_joined' | 'user_left';
 
@@ -23,15 +28,22 @@ interface ChatSystemNotice {
 
 interface ChatState {
   messages: ChatMessage[];
+  errorKey: TranslationKey | null;
+  errorId: number;
   sendMessage: (text: string) => void;
   initChatListeners: () => () => void;
   clearMessages: () => void;
+  clearError: () => void;
 }
 
 export const useChatStore = create<ChatState>((set) => ({
   messages: [],
+  errorKey: null,
+  errorId: 0,
 
-  clearMessages: () => set({ messages: [] }),
+  clearMessages: () => set({ messages: [], errorKey: null }),
+
+  clearError: () => set({ errorKey: null }),
 
   sendMessage: (text) => {
     const cleanText = text.trim();
@@ -68,12 +80,26 @@ export const useChatStore = create<ChatState>((set) => ({
       }));
     };
 
+    const handleException = (payload: unknown) => {
+      const message = readChatSendExceptionMessage(payload);
+      if (message === null) {
+        return;
+      }
+
+      set((state) => ({
+        errorKey: resolveChatErrorKey(message),
+        errorId: state.errorId + 1,
+      }));
+    };
+
     chatSocket.on('chat:message', handleIncoming);
     chatSocket.on('chat:system', handleSystemNotice);
+    chatSocket.on('exception', handleException);
 
     return () => {
       chatSocket.off('chat:message', handleIncoming);
       chatSocket.off('chat:system', handleSystemNotice);
+      chatSocket.off('exception', handleException);
     };
   },
 }));
