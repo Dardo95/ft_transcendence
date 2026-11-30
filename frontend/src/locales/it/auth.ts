@@ -42,7 +42,7 @@ export const authIt = {
     passwordPlaceholder: '********',
     confirmPassword: 'Conferma password',
     confirmPasswordPlaceholder: 'Ripeti la password',
-    passwordHint: 'Almeno 8 caratteri.',
+    passwordHint: 'Tra 8 e 128 caratteri, con almeno una lettera e un numero.',
     alreadyHaveAccount: 'Hai già un account? ',
     loginInstead: ' Accedi invece',
   },
@@ -56,7 +56,8 @@ export const authIt = {
     passwordRequired: 'La password è obbligatoria.',
     passwordTooShort: 'La password deve contenere almeno 8 caratteri.',
     passwordTooLong: 'La password non può superare i 128 caratteri.',
-    passwordInvalid: 'La password deve avere tra 8 e 128 caratteri.',
+    passwordInvalid:
+      'La password deve avere tra 8 e 128 caratteri e includere almeno una lettera e un numero.',
     passwordConfirmationRequired: 'Conferma la nuova password.',
     passwordMismatch: 'Le password non coincidono.',
     currentPasswordRequired: 'Inserisci la password attuale.',
