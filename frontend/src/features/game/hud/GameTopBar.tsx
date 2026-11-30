@@ -28,6 +28,7 @@ interface GameTopBarProps {
   onToggleZoom?: () => void;
   zoomMode?: 'game' | 'spectator';
   isZoomedIn?: boolean;
+  showMap?: boolean;
   /** Ausente en la demo (Rules): no hay sala de la que salir. */
   onLeave?: () => void;
 }
@@ -45,6 +46,7 @@ export function GameTopBar({
   onToggleZoom,
   zoomMode = 'game',
   isZoomedIn = false,
+  showMap = true,
   onLeave,
 }: GameTopBarProps) {
   const { t } = useLanguage();
@@ -71,11 +73,15 @@ export function GameTopBar({
       label: t('app.topbar.survivors') || 'Survivors',
       value: `${model.playersRemaining}/${totalPlayers}`,
     },
-    {
-      icon: MapIcon,
-      label: t('app.topbar.map') || 'Map',
-      value: model.mapId,
-    },
+    ...(showMap && model.mapId
+      ? [
+          {
+            icon: MapIcon,
+            label: t('app.topbar.map') || 'Map',
+            value: model.mapId,
+          },
+        ]
+      : []),
   ];
 
   return (

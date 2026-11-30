@@ -167,9 +167,11 @@ describe('SpectatorPage', () => {
     expect(card?.querySelector('h1')?.textContent).toContain('Spectator mode');
     expect(liveBadge?.textContent).toContain('Live');
     expect(topBar?.textContent).not.toContain('Spectator mode');
+    expect(topBar?.textContent).not.toContain('MAP1');
+    expect(topBar?.textContent).not.toContain('Map');
   });
 
-  it('reuses GameTopBar and leaves directly to lobby without calling abandon', () => {
+  it('reuses GameTopBar without the map pill and leaves directly to lobby without calling abandon', () => {
     const container = renderSpectator(
       '/game/game-1?mode=spectator&map=kitchen'
     );
@@ -180,7 +182,9 @@ describe('SpectatorPage', () => {
     expect(topBar?.textContent).toContain('13 × 11');
     expect(topBar?.textContent).toContain('game-1');
     expect(topBar?.textContent).toContain('1/2');
-    expect(topBar?.textContent).toContain('KITCHEN');
+    expect(topBar?.textContent).not.toContain('KITCHEN');
+    expect(topBar?.textContent).not.toContain('MAP1');
+    expect(topBar?.textContent).not.toContain('Map');
 
     const leaveButton = Array.from(
       topBar?.querySelectorAll('button') ?? []
@@ -215,6 +219,80 @@ describe('SpectatorPage', () => {
     expect(container.textContent).toContain('Speed');
     expect(container.textContent).toContain('1.2');
     expect(container.textContent).toContain('1.0');
+  });
+
+  it('displays availableBombs (bombCapacity minus active bombs) per player in the scoreboard', () => {
+    harness.snapshot = makeSnapshot({
+      players: [
+        {
+          id: 'p1',
+          displayName: 'Alice',
+          isBot: false,
+          position: { x: 1, y: 1 },
+          alive: true,
+          bombCapacity: 3,
+          blastRadius: 4,
+          speed: 1.2,
+        },
+        {
+          id: 'p2',
+          displayName: 'Botty',
+          isBot: true,
+          position: { x: 2, y: 2 },
+          alive: true,
+          bombCapacity: 1,
+          blastRadius: 2,
+          speed: 1,
+        },
+      ],
+      bombs: [
+        {
+          id: 'b1',
+          ownerId: 'p1',
+          position: { x: 1, y: 1 },
+          detonateAt: 32_500,
+          blastRadius: 4,
+        },
+        {
+          id: 'b2',
+          ownerId: 'p1',
+          position: { x: 2, y: 1 },
+          detonateAt: 32_800,
+          blastRadius: 4,
+        },
+        {
+          id: 'b3',
+          ownerId: 'p2',
+          position: { x: 2, y: 2 },
+          detonateAt: 32_900,
+          blastRadius: 2,
+        },
+        {
+          id: 'b4',
+          ownerId: 'p2',
+          position: { x: 3, y: 2 },
+          detonateAt: 33_000,
+          blastRadius: 2,
+        },
+      ],
+    });
+
+    const container = renderSpectator();
+    emitSnapshot(container);
+
+    const getPlayerBombsValue = (playerName: string) => {
+      const panel = Array.from(container.querySelectorAll('aside button')).find(
+        (button) => button.textContent?.includes(playerName)
+      );
+      const bombsLabel = Array.from(panel?.querySelectorAll('p') ?? []).find(
+        (paragraph) => paragraph.textContent === 'Bombs'
+      );
+
+      return bombsLabel?.previousElementSibling?.textContent;
+    };
+
+    expect(getPlayerBombsValue('Alice')).toBe('1');
+    expect(getPlayerBombsValue('Botty')).toBe('0');
   });
 
   it('renders EndScreenOverlay over the arena when the match finishes with a winner', () => {

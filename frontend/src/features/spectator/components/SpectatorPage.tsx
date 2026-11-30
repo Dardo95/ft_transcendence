@@ -82,6 +82,7 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
               onToggleZoom={() => setFocusedPlayerId(null)}
               zoomMode="spectator"
               isZoomedIn={focusedPlayerId !== null}
+              showMap={false}
               onLeave={goToLobby}
             />
           )}
@@ -118,6 +119,7 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
 
         <SpectatorScoreboard
           players={players}
+          bombs={snapshot?.bombs ?? []}
           hasSnapshot={snapshot !== null}
           focusedPlayerId={focusedPlayerId}
           onFocusPlayer={setFocusedPlayerId}

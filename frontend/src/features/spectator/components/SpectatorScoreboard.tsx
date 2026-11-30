@@ -1,5 +1,5 @@
 import { UsersIcon } from 'lucide-react';
-import type { GamePlayerSnapshot } from '@transcendence/shared';
+import type { BombSnapshot, GamePlayerSnapshot } from '@transcendence/shared';
 
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
@@ -8,6 +8,7 @@ import { assignRosterColors } from '../../game/hud/rosterColors';
 
 interface SpectatorScoreboardProps {
   players: readonly GamePlayerSnapshot[];
+  bombs: readonly BombSnapshot[];
   hasSnapshot: boolean;
   focusedPlayerId: string | null;
   onFocusPlayer: (playerId: string | null) => void;
@@ -19,6 +20,7 @@ interface SpectatorScoreboardProps {
  */
 export function SpectatorScoreboard({
   players,
+  bombs,
   hasSnapshot,
   focusedPlayerId,
   onFocusPlayer,
@@ -26,6 +28,14 @@ export function SpectatorScoreboard({
   const { t } = useLanguage();
   const aliveCount = players.filter((player) => player.alive).length;
   const rosterWithColor = assignRosterColors(players);
+  const activeBombsByOwner = new Map<string, number>();
+
+  for (const bomb of bombs) {
+    activeBombsByOwner.set(
+      bomb.ownerId,
+      (activeBombsByOwner.get(bomb.ownerId) ?? 0) + 1
+    );
+  }
 
   return (
     <aside
@@ -53,34 +63,42 @@ export function SpectatorScoreboard({
       ) : (
         <>
           <ul className={UI.spectator.scoreboardGrid}>
-            {rosterWithColor.map((player) => (
-              <li key={player.id} className="min-w-0">
-                <PlayerPanel
-                  name={player.displayName ?? player.id}
-                  alive={player.alive}
-                  color={player.color}
-                  isLocal={false}
-                  fullWidth
-                  stats={[
-                    {
-                      label: t('app.spectator.bombs') || 'Bombs',
-                      value: String(player.bombCapacity),
-                    },
-                    {
-                      label: t('app.spectator.blast') || 'Blast',
-                      value: String(player.blastRadius),
-                    },
-                    {
-                      label: t('app.spectator.speed') || 'Speed',
-                      value: player.speed.toFixed(1),
-                    },
-                  ]}
-                  onClick={() => onFocusPlayer(player.id)}
-                  focused={focusedPlayerId === player.id}
-                  ariaLabel={`${t('app.spectator.focusPlayer') || 'Focus player'}: ${player.displayName ?? player.id}`}
-                />
-              </li>
-            ))}
+            {rosterWithColor.map((player) => {
+              const activeBombs = activeBombsByOwner.get(player.id) ?? 0;
+              const availableBombs = Math.max(
+                0,
+                player.bombCapacity - activeBombs
+              );
+
+              return (
+                <li key={player.id} className="min-w-0">
+                  <PlayerPanel
+                    name={player.displayName ?? player.id}
+                    alive={player.alive}
+                    color={player.color}
+                    isLocal={false}
+                    fullWidth
+                    stats={[
+                      {
+                        label: t('app.spectator.bombs') || 'Bombs',
+                        value: String(availableBombs),
+                      },
+                      {
+                        label: t('app.spectator.blast') || 'Blast',
+                        value: String(player.blastRadius),
+                      },
+                      {
+                        label: t('app.spectator.speed') || 'Speed',
+                        value: player.speed.toFixed(1),
+                      },
+                    ]}
+                    onClick={() => onFocusPlayer(player.id)}
+                    focused={focusedPlayerId === player.id}
+                    ariaLabel={`${t('app.spectator.focusPlayer') || 'Focus player'}: ${player.displayName ?? player.id}`}
+                  />
+                </li>
+              );
+            })}
           </ul>
 
           <div className={UI.spectator.scoreboardFooter}>
