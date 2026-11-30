@@ -9,6 +9,7 @@ import {
   formatClock,
   formatMatchClock,
   isStatHighlighted,
+  MATCH_DURATION_MS,
   remainingMatchMs,
   showFinalSecondsAlert,
   showSuddenDeathAlert,
@@ -141,7 +142,7 @@ describe('countAlivePlayers', () => {
 
 describe('remainingMatchMs', () => {
   it('counts down from the match duration', () => {
-    expect(remainingMatchMs(15_000)).toBe(165_000);
+    expect(remainingMatchMs(15_000)).toBe(MATCH_DURATION_MS - 15_000);
   });
 
   it('clamps at zero', () => {
@@ -185,8 +186,8 @@ describe('buildHudModel', () => {
     });
     expect(model.rivals).toHaveLength(3);
     expect(model.playersRemaining).toBe(3);
-    expect(model.clockMs).toBe(165_000);
-    expect(formatClock(model.clockMs)).toBe('02:45');
+    expect(model.clockMs).toBe(MATCH_DURATION_MS - 15_000);
+    expect(formatClock(model.clockMs)).toBe('02:15');
   });
 
   it('exposes map metadata from the options', () => {
@@ -220,7 +221,7 @@ describe('buildHudModel', () => {
 
 describe('overtime clock', () => {
   it('counts elapsed overtime from the regular match duration', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 185_000, {
+    const model = buildHudModel(PLAYERS, [], 'bren', 155_000, {
       isOvertime: true,
     });
 
@@ -242,11 +243,11 @@ describe('formatMatchClock', () => {
   it('shows the regular clock before overtime', () => {
     const model = buildHudModel(PLAYERS, [], 'bren', 65_000);
 
-    expect(formatMatchClock(model)).toBe('01:55');
+    expect(formatMatchClock(model)).toBe('01:25');
   });
 
   it('prefixes the overtime clock with a plus sign', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 185_000, {
+    const model = buildHudModel(PLAYERS, [], 'bren', 155_000, {
       isOvertime: true,
     });
 
@@ -256,16 +257,16 @@ describe('formatMatchClock', () => {
 
 describe('showSuddenDeathAlert', () => {
   it('stays hidden while the regular clock runs', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 170_000);
+    const model = buildHudModel(PLAYERS, [], 'bren', 140_000);
 
     expect(showSuddenDeathAlert(model)).toBe(false);
   });
 
   it('is visible from zero until the five second window elapses', () => {
-    const atZero = buildHudModel(PLAYERS, [], 'bren', 180_000, {
+    const atZero = buildHudModel(PLAYERS, [], 'bren', 150_000, {
       isOvertime: true,
     });
-    const almostOver = buildHudModel(PLAYERS, [], 'bren', 184_999, {
+    const almostOver = buildHudModel(PLAYERS, [], 'bren', 154_999, {
       isOvertime: true,
     });
 
@@ -274,7 +275,7 @@ describe('showSuddenDeathAlert', () => {
   });
 
   it('hides once the alert window elapses', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 185_000, {
+    const model = buildHudModel(PLAYERS, [], 'bren', 155_000, {
       isOvertime: true,
     });
 
@@ -284,30 +285,30 @@ describe('showSuddenDeathAlert', () => {
 
 describe('showFinalSecondsAlert', () => {
   it('stays hidden with more than twenty seconds left', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 159_000);
+    const model = buildHudModel(PLAYERS, [], 'bren', 129_000);
 
     expect(showFinalSecondsAlert(model)).toBe(false);
   });
 
   it('is visible from the twenty second mark for five seconds', () => {
-    const opening = buildHudModel(PLAYERS, [], 'bren', 160_000);
-    const nearClose = buildHudModel(PLAYERS, [], 'bren', 164_000);
+    const opening = buildHudModel(PLAYERS, [], 'bren', 130_000);
+    const nearClose = buildHudModel(PLAYERS, [], 'bren', 134_000);
 
     expect(showFinalSecondsAlert(opening)).toBe(true);
     expect(showFinalSecondsAlert(nearClose)).toBe(true);
   });
 
   it('hides after its five second window', () => {
-    const windowClosed = buildHudModel(PLAYERS, [], 'bren', 165_000);
-    const oneLeft = buildHudModel(PLAYERS, [], 'bren', 179_000);
+    const windowClosed = buildHudModel(PLAYERS, [], 'bren', 135_000);
+    const oneLeft = buildHudModel(PLAYERS, [], 'bren', 149_000);
 
     expect(showFinalSecondsAlert(windowClosed)).toBe(false);
     expect(showFinalSecondsAlert(oneLeft)).toBe(false);
   });
 
   it('hides at zero and during overtime', () => {
-    const atZero = buildHudModel(PLAYERS, [], 'bren', 180_000);
-    const overtime = buildHudModel(PLAYERS, [], 'bren', 180_000, {
+    const atZero = buildHudModel(PLAYERS, [], 'bren', 150_000);
+    const overtime = buildHudModel(PLAYERS, [], 'bren', 150_000, {
       isOvertime: true,
     });
 

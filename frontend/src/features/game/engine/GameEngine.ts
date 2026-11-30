@@ -737,9 +737,9 @@ export class GameEngine {
         ]);
       }
 
-      // Muerte súbita: a los 180 s cierra muros en espiral
-      // igual que `overtime-system` del backend; mata a quien
-      // pise una casilla recién cerrada.
+      // Muerte súbita: al superar la duración de la partida
+      // cierra muros en espiral igual que `overtime-system` del
+      // backend; mata a quien pise una casilla recién cerrada.
       const wallKills = this.demoOvertime.update(scene.timeMs, this.players);
 
       if (wallKills.length > 0) {

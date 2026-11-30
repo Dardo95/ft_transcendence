@@ -162,8 +162,7 @@ function movePlayerStep(
   );
 
   for (let step = 1; step <= correctionSteps; step++) {
-    const correction =
-      correctionDirection * step * CORNER_CORRECTION_STEP;
+    const correction = correctionDirection * step * CORNER_CORRECTION_STEP;
     const correctedX =
       directionX !== 0 ? player.position.x : player.position.x + correction;
     const correctedY =
@@ -175,12 +174,7 @@ function movePlayerStep(
     // atravesarlo al avanzar después de la corrección.
     if (
       collidesWithObstacle(session, player.id, correctedX, correctedY) ||
-      collidesWithObstacle(
-        session,
-        player.id,
-        correctedNextX,
-        correctedNextY
-      )
+      collidesWithObstacle(session, player.id, correctedNextX, correctedNextY)
     ) {
       continue;
     }
@@ -222,13 +216,7 @@ function movePlayerByDelta(
     // Si ni el avance directo ni la pequeña corrección de esquina
     // son posibles, los subpasos restantes tampoco lo serán.
     if (
-      !movePlayerStep(
-        session,
-        player,
-        directionX,
-        directionY,
-        stepDistance
-      )
+      !movePlayerStep(session, player, directionX, directionY, stepDistance)
     ) {
       break;
     }

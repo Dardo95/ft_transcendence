@@ -53,6 +53,10 @@ describe('updateBombsAndExplosions', () => {
   it('detonates the bomb and destroys a destructible wall', () => {
     const session = createRunningSession();
 
+    // Alcance 2: con el alcance por defecto (1) el fuego no
+    // llega al muro de la casilla (3, 1).
+    session.players.get('alice')!.blastRadius = 2;
+
     placeBomb(session, 'alice', 'bomb-1', 1000);
 
     const result = updateBombsAndExplosions(

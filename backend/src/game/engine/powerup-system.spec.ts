@@ -73,7 +73,7 @@ describe('power-up generation', () => {
 describe('power-up collection', () => {
   it.each([
     ['EXTRA_BOMB', 'bombCapacity', 2],
-    ['BLAST_RADIUS', 'blastRadius', 3],
+    ['BLAST_RADIUS', 'blastRadius', 2],
     ['SPEED', 'speedTilesPerSecond', 4.5],
   ] as const)('applies %s to the player', (type, stat, expected) => {
     const session = createRunningSession();
