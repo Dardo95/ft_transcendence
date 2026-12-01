@@ -132,7 +132,6 @@ const PRIVATE_ROW = {
   avatarUrl: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   email: 'new@example.com',
-  twoFaEnabled: false,
   oauthProvider: null,
   password: 'stored-hash',
 };

@@ -11,7 +11,6 @@ export interface UserPublic {
 // Represents the private information of a user, including sensitive data.
 export interface UserPrivate extends UserPublic {
   email: string;
-  twoFaEnabled: boolean;
   oauthProvider: string | null;
   hasPassword: boolean; // false for Google-only accounts
 }

@@ -15,7 +15,6 @@ export const userPublicSelect = {
 export const userPrivateSelect = {
   ...userPublicSelect,
   email: true,
-  twoFaEnabled: true,
   oauthProvider: true,
   // Only read to compute hasPassword. The hash is never returned.
   password: true,
@@ -34,7 +33,6 @@ type UserPublicRow = {
 
 type UserPrivateRow = UserPublicRow & {
   email: string;
-  twoFaEnabled: boolean;
   oauthProvider: string | null;
   password: string | null;
 };
@@ -56,7 +54,6 @@ export function toUserPrivate(row: UserPrivateRow): UserPrivate {
   return {
     ...toUserPublic(row),
     email: row.email,
-    twoFaEnabled: row.twoFaEnabled,
     oauthProvider: row.oauthProvider,
     hasPassword: row.password !== null,
   };
