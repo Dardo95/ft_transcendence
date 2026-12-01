@@ -53,6 +53,11 @@ describe('updateBombsAndExplosions', () => {
   it('detonates the bomb and destroys a destructible wall', () => {
     const session = createRunningSession();
 
+    // Ensure the blast reaches the destructible wall at (3, 1) and would pass
+    // through to (4, 1) if the wall did not stop the flame.
+    session.players.get('alice')!.blastRadius =
+      GAME_DEFAULTS.defaultBlastRadius + 2;
+
     placeBomb(session, 'alice', 'bomb-1', 1000);
 
     const result = updateBombsAndExplosions(

@@ -1,4 +1,4 @@
-import type { GamePlayerSnapshot } from '@transcendence/shared';
+import { GAME_DEFAULTS, type GamePlayerSnapshot } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import { TileType } from '../map/types';
@@ -37,7 +37,7 @@ function playerAt(
 // `map1` tiene esquina top-left (FNV-1a): el primer anillo de
 // la espiral empieza en (1,1) y sigue por (2,1), (3,1)…
 const MAP_ID = 'map1';
-const DURATION_AT_MS = 180_000;
+const DURATION_AT_MS = GAME_DEFAULTS.matchDurationMs;
 const FIRST_WALL_AT_MS = DURATION_AT_MS + 1_000;
 const WALL_INTERVAL_MS = 250;
 

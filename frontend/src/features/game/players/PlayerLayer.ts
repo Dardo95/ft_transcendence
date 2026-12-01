@@ -11,6 +11,7 @@ export class PlayerLayer extends Container {
 
   private textures: PlayerTextureMap = {};
   private labelsVisible = true;
+  private highlightedPlayerId: string | null = null;
 
   constructor() {
     super();
@@ -50,8 +51,9 @@ export class PlayerLayer extends Container {
         continue;
       }
 
-      const sprite = new PlayerSprite(player, texture);
+      const sprite = new PlayerSprite(player, texture, color);
       sprite.setLabelsVisible(this.labelsVisible);
+      sprite.setHighlighted(player.id === this.highlightedPlayerId);
 
       this.sprites.set(player.id, sprite);
       this.addChild(sprite);
@@ -63,6 +65,19 @@ export class PlayerLayer extends Container {
 
     for (const sprite of this.sprites.values()) {
       sprite.setLabelsVisible(visible);
+    }
+  }
+
+  /** Marks the focused player so its sprite shows the color ring. */
+  setHighlightedPlayer(playerId: string | null): void {
+    if (this.highlightedPlayerId === playerId) {
+      return;
+    }
+
+    this.highlightedPlayerId = playerId;
+
+    for (const [id, sprite] of this.sprites) {
+      sprite.setHighlighted(id === playerId);
     }
   }
 
