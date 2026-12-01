@@ -311,7 +311,13 @@ export class GameEngine {
         if (this.currentMode === 'server') {
           this.connection.sendBomb();
         } else if (this.currentMode === 'demo') {
-          this.pilot.placeBomb();
+          // Misma regla que el servidor: si la demo rechaza la
+          // colocación, el HUD resalta la caja de bombas.
+          const placed = this.pilot.placeBomb();
+
+          if (!placed) {
+            this.callbacks.onHudFlash?.({ kind: 'bombRejected' });
+          }
         }
       },
     });

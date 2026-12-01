@@ -81,9 +81,14 @@ export class DemoPilot {
           };
   }
 
-  placeBomb(): void {
+  /**
+   * Coloca una bomba en la casilla actual. Devuelve false si la
+   * rechaza (muerte, casilla ocupada o capacidad agotada), las
+   * mismas reglas que el servidor, para que el HUD pueda avisar.
+   */
+  placeBomb(): boolean {
     if (!this.localPlayer.alive) {
-      return;
+      return false;
     }
 
     const tile = {
@@ -96,7 +101,7 @@ export class DemoPilot {
     );
 
     if (occupied) {
-      return;
+      return false;
     }
 
     const active = this.bombs.filter(
@@ -104,7 +109,7 @@ export class DemoPilot {
     ).length;
 
     if (active >= this.localPlayer.bombCapacity) {
-      return;
+      return false;
     }
 
     const bomb: BombSnapshot = {
@@ -120,6 +125,8 @@ export class DemoPilot {
     // salir, pero nadie más puede cruzarla (backend).
     this.world.registerBomb(bomb, this.players);
     this.changed = true;
+
+    return true;
   }
 
   getBombs(): readonly BombSnapshot[] {

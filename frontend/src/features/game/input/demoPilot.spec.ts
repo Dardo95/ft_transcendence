@@ -110,8 +110,9 @@ describe('DemoPilot', () => {
   it('places one bomb at the player tile and respects capacity', () => {
     const { pilot } = createPilot(1.5, 1.5);
 
-    pilot.placeBomb();
-    pilot.placeBomb();
+    expect(pilot.placeBomb()).toBe(true);
+    // La casilla sigue ocupada por la bomba recién colocada.
+    expect(pilot.placeBomb()).toBe(false);
 
     expect(pilot.getBombs()).toHaveLength(1);
     expect(pilot.getBombs()[0]).toMatchObject({
@@ -120,6 +121,23 @@ describe('DemoPilot', () => {
       blastRadius: 2,
       detonateAt: FUSE_MS,
     });
+  });
+
+  it('reports a rejected placement when no bomb is available', () => {
+    const { pilot } = createPilot(1.5, 1.5);
+
+    expect(pilot.placeBomb()).toBe(true);
+
+    // Sale de la casilla (5 pasos de 0.2 tiles → x = 2.5): la
+    // segunda bomba la rechaza la capacidad, no la casilla.
+    pilot.setMovement({ up: false, down: false, left: false, right: true });
+
+    for (let frame = 1; frame <= 5; frame++) {
+      pilot.update(frame * 50, 50);
+    }
+
+    expect(pilot.placeBomb()).toBe(false);
+    expect(pilot.getBombs()).toHaveLength(1);
   });
 
   it('detonates into a cross explosion and clears it after expiry', () => {
@@ -221,7 +239,7 @@ describe('DemoPilot', () => {
     const deadX = players[0].position.x;
     pilot.setMovement({ up: false, down: false, left: false, right: true });
     pilot.update(FUSE_MS + 100, 16);
-    pilot.placeBomb();
+    expect(pilot.placeBomb()).toBe(false);
 
     expect(players[0].position.x).toBe(deadX);
     expect(pilot.getBombs()).toHaveLength(0);
