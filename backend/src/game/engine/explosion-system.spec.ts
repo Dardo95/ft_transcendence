@@ -42,10 +42,7 @@ describe('updateBombsAndExplosions', () => {
 
     placeBomb(session, 'alice', 'bomb-1', 1000);
 
-    const result = updateBombsAndExplosions(
-      session,
-      1000 + FUSE_MS - 1
-    );
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS - 1);
 
     expect(result.detonatedBombIds).toEqual([]);
     expect(session.bombs.has('bomb-1')).toBe(true);
@@ -61,10 +58,7 @@ describe('updateBombsAndExplosions', () => {
 
     placeBomb(session, 'alice', 'bomb-1', 1000);
 
-    const result = updateBombsAndExplosions(
-      session,
-      1000 + FUSE_MS
-    );
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS);
 
     expect(result.detonatedBombIds).toEqual(['bomb-1']);
 
@@ -103,10 +97,7 @@ describe('updateBombsAndExplosions', () => {
 
     // La bomba de Bob aún no habría agotado su tiempo,
     // pero la explosión de Alice la alcanza.
-    const result = updateBombsAndExplosions(
-      session,
-      1000 + FUSE_MS
-    );
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS);
 
     expect(result.detonatedBombIds).toContain('bomb-alice');
     expect(result.detonatedBombIds).toContain('bomb-bob');
@@ -133,10 +124,7 @@ describe('updateBombsAndExplosions', () => {
       y: 1.5,
     };
 
-    const result = updateBombsAndExplosions(
-      session,
-      1000 + FUSE_MS + 100
-    );
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS + 100);
 
     expect(result.killedPlayerIds).toContain('bob');
     expect(session.players.get('bob')!.alive).toBe(false);
