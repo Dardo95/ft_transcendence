@@ -102,7 +102,7 @@ export function resolveGameSettings(
     return {
       bombCapacity: GAME_DEFAULTS.defaultBombCapacity,
       speedTilesPerSecond: GAME_DEFAULTS.defaultSpeedTilesPerSecond,
-      bombFuseMs: GAME_DEFAULTS.bombFuseMs,
+      bombFuseMs: GAME_DEFAULTS.defaultFuseTime * 1000,
     };
   }
 

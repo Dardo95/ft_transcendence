@@ -17,8 +17,7 @@ export const GAME_DEFAULTS = {
   overtimeWallIntervalMs: 250,
 
   // Bombas y explosiones
-  bombFuseMs: 2_500,
-  // Default del ajuste del lobby, expresado en segundos.
+  // Mecha por defecto (ajuste del lobby), expresada en segundos.
   defaultFuseTime: 3,
   explosionDurationMs: 500,
 

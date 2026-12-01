@@ -7,6 +7,8 @@ import { createGameSession } from './game-session.factory.js';
 import { setPlayerMovementInput } from './movement-system.js';
 import { GameEngine } from './game-engine.js';
 
+const FUSE_MS = GAME_DEFAULTS.defaultFuseTime * 1000;
+
 const MAP_TEXT = [
   '#######',
   '#1.+.2#',
@@ -79,7 +81,7 @@ describe('GameEngine', () => {
 
     expect(placement.success).toBe(true);
 
-    const result = engine.tick(session, 4000 + GAME_DEFAULTS.bombFuseMs, 0.05);
+    const result = engine.tick(session, 4000 + FUSE_MS, 0.05);
 
     expect(result.explosions?.detonatedBombIds).toContain('bomb-alice');
 
