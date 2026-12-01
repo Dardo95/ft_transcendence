@@ -140,6 +140,32 @@ describe('DemoPilot', () => {
     expect(pilot.getBombs()).toHaveLength(1);
   });
 
+  it('keeps bomb ids unique across pilots sharing a world', () => {
+    const { pilot, players, world } = createPilot(1.5, 1.5);
+
+    // Segundo piloto (como un bot) en el mismo mundo.
+    players.push({
+      id: 'rival',
+      displayName: 'Rival',
+      isBot: true,
+      position: { x: 5.5, y: 1.5 },
+      alive: true,
+      bombCapacity: 1,
+      blastRadius: 1,
+      speed: 4,
+    });
+    const rival = new DemoPilot(world, players, 'rival');
+
+    expect(pilot.placeBomb()).toBe(true);
+    expect(rival.placeBomb()).toBe(true);
+
+    // Sin id compartido: cada bomba conserva su propio
+    // registro en el mundo y su propio sprite en la escena.
+    expect(pilot.getBombs()[0].id).not.toBe(rival.getBombs()[0].id);
+    expect(world.blocksPlayer('rival', 1.5, 1.5)).toBe(true);
+    expect(world.blocksPlayer('bren', 5.5, 1.5)).toBe(true);
+  });
+
   it('detonates into a cross explosion and clears it after expiry', () => {
     const { pilot } = createPilot(1.5, 1.5);
 

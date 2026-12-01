@@ -113,7 +113,10 @@ export class DemoPilot {
     }
 
     const bomb: BombSnapshot = {
-      id: `pilot-bomb-${this.nextBombIndex++}`,
+      // Id acotado al dueño: los pilotos de la demo (Bren y
+      // cada bot) comparten mundo y las capas de pixi keyean
+      // por id, así que no pueden pisarse entre sí.
+      id: `${this.localPlayer.id}-bomb-${this.nextBombIndex++}`,
       ownerId: this.localPlayer.id,
       position: tile,
       detonateAt: this.lastNowMs + FUSE_MS,
