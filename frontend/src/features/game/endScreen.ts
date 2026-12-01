@@ -47,27 +47,62 @@ export function deriveEndScreen(
   return 'playing';
 }
 
+/** Resultado de la demo: estado actual + quién quedó en pie. */
+export interface DemoEndScreen {
+  /** `playing` mientras queden dos o más jugadores en pie. */
+  state: EndScreenState;
+  /**
+   * Nombre del bot que ganó (último en pie). null cuando gana
+   * el local, hay empate o la partida sigue.
+   */
+  winnerName: string | null;
+}
+
 /**
- * Resultado de la demo local (GAME-F-13): la demo termina
- * cuando caen todos los bots (victoria) o muere el local
- * (muerte). La prioridad replica la del servidor: el resultado
- * manda sobre la muerte — si cayeron todos los bots, el local
- * gana aunque esté muerto.
+ * Resultado de la demo local (GAME-F-13): último en pie.
+ * La demo termina cuando queda un solo jugador vivo (o ninguno):
+ * el local → victoria; un bot → derrota con su nombre, para que
+ * la pantalla diga "Ganó <nombre>" en vez de reclamar la
+ * victoria de un jugador que ya murió; nadie → empate.
+ * Mientras queden dos o más en pie, la muerte local muestra la
+ * pantalla de "seguir viendo".
  */
 export function deriveDemoEndScreen(
   players: readonly GamePlayerSnapshot[],
   localId: string
-): EndScreenState {
+): DemoEndScreen {
   const opponents = players.filter((player) => player.id !== localId);
   const local = players.find((player) => player.id === localId);
 
-  if (opponents.length > 0 && opponents.every((player) => !player.alive)) {
-    return 'victory';
+  // Sin rivales no hay fin de demo (fixture defensivo).
+  if (opponents.length === 0) {
+    return { state: 'playing', winnerName: null };
+  }
+
+  const alive = players.filter((player) => player.alive);
+
+  // Último en pie: con uno vivo la demo termina; con ninguno
+  // (los últimos cayeron juntos) no hay ganador.
+  if (alive.length <= 1) {
+    const survivor = alive[0];
+
+    if (!survivor) {
+      return { state: 'draw', winnerName: null };
+    }
+
+    if (survivor.id === localId) {
+      return { state: 'victory', winnerName: null };
+    }
+
+    return {
+      state: 'defeat',
+      winnerName: survivor.displayName ?? survivor.id,
+    };
   }
 
   if (local && !local.alive) {
-    return 'dead';
+    return { state: 'dead', winnerName: null };
   }
 
-  return 'playing';
+  return { state: 'playing', winnerName: null };
 }

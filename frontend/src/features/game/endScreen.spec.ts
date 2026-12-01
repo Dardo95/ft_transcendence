@@ -38,9 +38,10 @@ function snapshot(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
   };
 }
 
-function playerAlive(id: string, alive: boolean) {
+function playerAlive(id: string, alive: boolean, displayName = id) {
   return {
     id,
+    displayName,
     isBot: false,
     position: { x: 0, y: 0 },
     alive,
@@ -138,35 +139,80 @@ describe('deriveDemoEndScreen', () => {
   it('keeps playing while everyone is alive', () => {
     const players = [playerAlive('bren', true), playerAlive('bot', true)];
 
-    expect(deriveDemoEndScreen(players, 'bren')).toBe('playing');
+    expect(deriveDemoEndScreen(players, 'bren')).toEqual({
+      state: 'playing',
+      winnerName: null,
+    });
   });
 
-  it('shows the dead screen when the local player dies', () => {
-    const players = [playerAlive('bren', false), playerAlive('bot', true)];
+  it('shows the dead screen while several rivals are still alive', () => {
+    const players = [
+      playerAlive('bren', false),
+      playerAlive('bot1', true),
+      playerAlive('bot2', true),
+    ];
 
-    expect(deriveDemoEndScreen(players, 'bren')).toBe('dead');
+    expect(deriveDemoEndScreen(players, 'bren')).toEqual({
+      state: 'dead',
+      winnerName: null,
+    });
   });
 
-  it('shows victory when every bot is dead', () => {
+  it('ends in victory when the local player is the last one standing', () => {
     const players = [
       playerAlive('bren', true),
       playerAlive('bot1', false),
       playerAlive('bot2', false),
     ];
 
-    expect(deriveDemoEndScreen(players, 'bren')).toBe('victory');
+    expect(deriveDemoEndScreen(players, 'bren')).toEqual({
+      state: 'victory',
+      winnerName: null,
+    });
   });
 
-  it('victory wins over death when the local also died', () => {
-    // Replica la prioridad del servidor: el resultado manda.
+  it('names the last rival standing when the local already died', () => {
+    // El local no puede reclamar la victoria: gana el bot en pie
+    // y la pantalla lo nombra.
+    const players = [
+      playerAlive('bren', false),
+      playerAlive('eduardo', true, 'Eduardo'),
+      playerAlive('oliver', false),
+    ];
+
+    expect(deriveDemoEndScreen(players, 'bren')).toEqual({
+      state: 'defeat',
+      winnerName: 'Eduardo',
+    });
+  });
+
+  it('falls back to the id when the winner has no display name', () => {
+    const players = [
+      playerAlive('bren', false),
+      { ...playerAlive('bot', true), displayName: undefined },
+    ];
+
+    expect(deriveDemoEndScreen(players, 'bren')).toEqual({
+      state: 'defeat',
+      winnerName: 'bot',
+    });
+  });
+
+  it('shows a draw when nobody survives', () => {
+    // Los últimos dos cayeron juntos: sin sobreviviente no hay
+    // ganador que nombrar.
     const players = [playerAlive('bren', false), playerAlive('bot1', false)];
 
-    expect(deriveDemoEndScreen(players, 'bren')).toBe('victory');
+    expect(deriveDemoEndScreen(players, 'bren')).toEqual({
+      state: 'draw',
+      winnerName: null,
+    });
   });
 
   it('keeps playing when there are no opponents', () => {
-    expect(deriveDemoEndScreen([playerAlive('bren', true)], 'bren')).toBe(
-      'playing'
-    );
+    expect(deriveDemoEndScreen([playerAlive('bren', true)], 'bren')).toEqual({
+      state: 'playing',
+      winnerName: null,
+    });
   });
 });

@@ -8,6 +8,8 @@ import { HUD } from '../hud/hudStyles';
 
 interface EndScreenOverlayProps {
   state: Exclude<EndScreenState, 'playing'>;
+  /** Bot que ganó la demo (último en pie): título "Ganó <nombre>". */
+  winnerName?: string | null;
   onReturnToLobby: () => void;
   onKeepWatching: () => void;
   /** En la demo (Rules), reinicia la partida en vez de volver. */
@@ -17,19 +19,22 @@ interface EndScreenOverlayProps {
 /**
  * Pantalla de fin de partida sobre el canvas:
  * - Muerte: "chau chao adios" con seguir viendo o volver.
- * - Victoria/derrota: resultado y vuelta al lobby.
+ * - Victoria/derrota: resultado y vuelta al lobby; si la demo
+ *   la ganó un bot, el título lo nombra ("Ganó <nombre>").
  * - Con `onRestart` (demo): el botón principal reinicia.
  */
 export function EndScreenOverlay({
   state,
+  winnerName,
   onReturnToLobby,
   onKeepWatching,
   onRestart,
 }: EndScreenOverlayProps) {
   const { t } = useLanguage();
 
-  const title =
-    state === 'dead'
+  const title = winnerName
+    ? t('app.endScreen.winnerTitle').replace('{name}', winnerName)
+    : state === 'dead'
       ? t('app.endScreen.deadTitle')
       : state === 'victory'
         ? t('app.endScreen.victoryTitle')
@@ -43,7 +48,8 @@ export function EndScreenOverlay({
     defeat: SkullIcon,
     draw: ScaleIcon,
   };
-  const Icon = ICONS[state];
+  // Un bot ganando la demo no es "tu derrota": va con corona.
+  const Icon = winnerName ? CrownIcon : ICONS[state];
 
   return (
     <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 bg-zinc-950/85">

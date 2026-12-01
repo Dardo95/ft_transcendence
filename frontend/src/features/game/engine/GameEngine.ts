@@ -79,7 +79,7 @@ export interface GameEngineCallbacks {
   /** Modelo de HUD reconstruido (solo cuando cambia algo visible). */
   onHud: (model: HudModel) => void;
   /** Resultado nuevo de la partida (muerte/victoria/derrota). */
-  onEndScreen: (state: EndScreenState) => void;
+  onEndScreen: (state: EndScreenState, winnerName: string | null) => void;
   /** Cambio de fase (solo cuando cambia de verdad). */
   onMode: (mode: ViewMode) => void;
   /** Muestreo de FPS del overlay (?debug=1). */
@@ -197,6 +197,9 @@ export class GameEngine {
   // Último estado de fin de partida aplicado: solo avisamos a
   // React cuando cambia el resultado.
   private lastEndScreen: EndScreenState = 'playing';
+
+  /** Nombre del bot que ganó la demo (último en pie), si lo hay. */
+  private lastWinnerName: string | null = null;
   // Fases del fixture de demo ya aplicadas a la escena.
   private lastDemoGate: DemoGateState = { bombs: -1, explosions: -1 };
 
@@ -610,9 +613,11 @@ export class GameEngine {
     let isOvertime: boolean;
     let hudLocalId: string | null;
     // Fin de partida: la rama servidor lo deriva del snapshot;
-    // la demo, de sus jugadores (muerte local o bots caídos).
-    // Ambas ramas lo asignan antes de usarlo.
+    // la demo, de sus jugadores (último en pie). Ambas ramas lo
+    // asignan antes de usarlo. `nextWinnerName` nombra al bot
+    // que ganó la demo (null en el servidor y en los demás fin).
     let nextEndScreen: EndScreenState;
+    let nextWinnerName: string | null = null;
 
     if (this.currentMode === 'server') {
       const snapshot = this.latestSnapshot;
@@ -782,7 +787,9 @@ export class GameEngine {
       elapsedMs = scene.timeMs;
       isOvertime = this.demoOvertime.isOvertime;
       hudLocalId = LOCAL_PLAYER_ID;
-      nextEndScreen = deriveDemoEndScreen(this.players, LOCAL_PLAYER_ID);
+      const demoEnd = deriveDemoEndScreen(this.players, LOCAL_PLAYER_ID);
+      nextEndScreen = demoEnd.state;
+      nextWinnerName = demoEnd.winnerName;
     }
 
     // Cámara siguiendo al jugador local con suavizado.
@@ -847,9 +854,13 @@ export class GameEngine {
       );
     }
 
-    if (nextEndScreen !== this.lastEndScreen) {
+    if (
+      nextEndScreen !== this.lastEndScreen ||
+      nextWinnerName !== this.lastWinnerName
+    ) {
       this.lastEndScreen = nextEndScreen;
-      this.callbacks.onEndScreen(nextEndScreen);
+      this.lastWinnerName = nextWinnerName;
+      this.callbacks.onEndScreen(nextEndScreen, nextWinnerName);
     }
   };
 }

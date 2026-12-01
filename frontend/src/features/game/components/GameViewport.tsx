@@ -51,8 +51,10 @@ export function GameViewport({ demo = false }: GameViewportProps) {
   );
   // Pantalla de fin (muerte/victoria/derrota) y su descarte
   // manual ("seguir viendo") hasta que cambie el resultado.
+  // `endWinnerName` nombra al bot que ganó la demo (último en pie).
   const [endScreenState, setEndScreenState] =
     useState<EndScreenState>('playing');
+  const [endWinnerName, setEndWinnerName] = useState<string | null>(null);
   const [endDismissed, setEndDismissed] = useState(false);
   // Overlay de rendimiento: solo con ?debug=1 en la URL.
   const [debugFps, setDebugFps] = useState<number | null>(null);
@@ -145,8 +147,9 @@ export function GameViewport({ demo = false }: GameViewportProps) {
       callbacks: {
         onHud: setHudModel,
         onMode: setViewMode,
-        onEndScreen: (state) => {
+        onEndScreen: (state, winnerName) => {
           setEndScreenState(state);
+          setEndWinnerName(winnerName);
           // Un resultado nuevo vuelve a mostrar la pantalla (si
           // el jugador había descartado la de muerte).
           setEndDismissed(false);
@@ -178,6 +181,7 @@ export function GameViewport({ demo = false }: GameViewportProps) {
   // (el nuevo empieza con todos los jugadores en pie).
   const restartDemo = (): void => {
     setEndScreenState('playing');
+    setEndWinnerName(null);
     setEndDismissed(false);
     setJoinFailure(null);
     setRunId((id) => id + 1);
@@ -276,6 +280,7 @@ export function GameViewport({ demo = false }: GameViewportProps) {
           {!isSpectator && endScreenState !== 'playing' && !endDismissed && (
             <EndScreenOverlay
               state={endScreenState}
+              winnerName={endWinnerName}
               onReturnToLobby={() => navigate('/lobby')}
               onKeepWatching={() => setEndDismissed(true)}
               onRestart={demo ? restartDemo : undefined}

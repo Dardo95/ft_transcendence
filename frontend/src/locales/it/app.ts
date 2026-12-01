@@ -389,6 +389,7 @@ export const appIt = {
   endScreen: {
     deadTitle: 'Sei morto',
     victoryTitle: 'Hai vinto',
+    winnerTitle: 'Ha vinto {name}',
     defeatTitle: 'Hai perso',
     drawTitle: 'Pareggio',
     returnLobby: 'Torna alla lobby',
