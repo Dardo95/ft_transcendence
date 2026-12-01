@@ -13,11 +13,11 @@
  */
 
 import { useState, useRef, useEffect } from 'react';
-import type { MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogOutIcon, MenuIcon, UserIcon } from 'lucide-react';
 import { useAuthStore } from '../../../features/auth/store/useAuthStore';
 import { useMatchGuardStore } from '../../../features/game/store/useMatchGuardStore';
+import { useGuardedLink } from '../../../features/game/store/useGuardedLink';
 import { useLanguage } from '../../../locales/useLanguage';
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
@@ -39,6 +39,7 @@ export function Header({ onOpenDrawer }: HeaderProps) {
   const logout = useAuthStore((state) => state.logout);
   const requestGuard = useMatchGuardStore((state) => state.request);
   const abandon = useMatchGuardStore((state) => state.abandon);
+  const guardLink = useGuardedLink();
   const navigate = useNavigate();
 
   // Close dropdown when clicking outside
@@ -70,24 +71,6 @@ export function Header({ onOpenDrawer }: HeaderProps) {
         void doLogout();
       },
     });
-  }
-
-  function guardLink(to: string) {
-    return (event: ReactMouseEvent<HTMLAnchorElement>): void => {
-      if (
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-
-      event.preventDefault();
-      setIsDropdownOpen(false);
-      requestGuard({ abandon, proceed: () => navigate(to) });
-    };
   }
 
   return (
@@ -157,7 +140,7 @@ export function Header({ onOpenDrawer }: HeaderProps) {
               {/* Profile navigation link */}
               <Link
                 to="/profile"
-                onClick={guardLink('/profile')}
+                onClick={guardLink('/profile', () => setIsDropdownOpen(false))}
                 className={UI.chrome.dropdownItem}
               >
                 <UserIcon className={UI.icon.sm} aria-hidden="true" />

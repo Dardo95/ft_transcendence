@@ -1,5 +1,4 @@
-import type { MouseEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   BookOpenIcon,
   ChefHatIcon,
@@ -9,7 +8,7 @@ import {
   XIcon,
 } from 'lucide-react';
 import { useLanguage } from '../../../locales/useLanguage';
-import { useMatchGuardStore } from '../../../features/game/store/useMatchGuardStore';
+import { useGuardedLink } from '../../../features/game/store/useGuardedLink';
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
 
@@ -20,30 +19,9 @@ interface SideDrawerProps {
 
 export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
   const { t } = useLanguage();
-  const navigate = useNavigate();
-  const requestGuard = useMatchGuardStore((state) => state.request);
-  const abandon = useMatchGuardStore((state) => state.abandon);
+  const guardLink = useGuardedLink();
 
   if (!isOpen) return null;
-
-  // Salir de una partida pide confirmación (GAME-F-17);
-  const guardLink =
-    (to: string) =>
-    (event: MouseEvent<HTMLAnchorElement>): void => {
-      if (
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-
-      event.preventDefault();
-      onClose();
-      requestGuard({ abandon, proceed: () => navigate(to) });
-    };
 
   return (
     <div className="fixed inset-0 z-50 flex">
@@ -77,7 +55,7 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
           <nav className="flex flex-col gap-2">
             <Link
               to="/lobby"
-              onClick={guardLink('/lobby')}
+              onClick={guardLink('/lobby', onClose)}
               className={UI.nav.drawerLink}
             >
               <GamepadIcon className={UI.icon.sm} aria-hidden="true" />
@@ -90,7 +68,7 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
             </Link> */}
             <Link
               to="/rules"
-              onClick={guardLink('/rules')}
+              onClick={guardLink('/rules', onClose)}
               className={UI.nav.drawerLink}
             >
               <BookOpenIcon className={UI.icon.sm} aria-hidden="true" />
@@ -99,7 +77,7 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
 
             <Link
               to="/project"
-              onClick={guardLink('/project')}
+              onClick={guardLink('/project', onClose)}
               className={UI.nav.drawerLink}
             >
               <PackageIcon className={UI.icon.sm} aria-hidden="true" />
@@ -108,7 +86,7 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
 
             <Link
               to="/about-us"
-              onClick={guardLink('/about-us')}
+              onClick={guardLink('/about-us', onClose)}
               className={UI.nav.drawerLink}
             >
               <ChefHatIcon className={UI.icon.sm} aria-hidden="true" />

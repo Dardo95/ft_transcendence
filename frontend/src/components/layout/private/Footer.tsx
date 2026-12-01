@@ -12,10 +12,12 @@
 
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../../locales/useLanguage';
+import { useGuardedLink } from '../../../features/game/store/useGuardedLink';
 import { UI } from '@/components/layout/layoutStyles';
 
 export function Footer() {
   const { t } = useLanguage();
+  const guardLink = useGuardedLink();
 
   return (
     <footer className={UI.chrome.footer}>
@@ -26,13 +28,21 @@ export function Footer() {
         <span aria-hidden="true">✦</span>
 
         {/* Links to legal pages */}
-        <Link to="/terms" className={UI.nav.footerLink}>
+        <Link
+          to="/terms"
+          onClick={guardLink('/terms')}
+          className={UI.nav.footerLink}
+        >
           {t('app.general.termsOfService') || 'Terms of Service'}
         </Link>
 
         <span aria-hidden="true">✦</span>
 
-        <Link to="/privacy" className={UI.nav.footerLink}>
+        <Link
+          to="/privacy"
+          onClick={guardLink('/privacy')}
+          className={UI.nav.footerLink}
+        >
           {t('app.general.privacyPolicy') || 'Privacy Policy'}
         </Link>
       </nav>
