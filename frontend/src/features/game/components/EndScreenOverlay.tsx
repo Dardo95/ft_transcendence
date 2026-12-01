@@ -37,16 +37,15 @@ export function EndScreenOverlay({
 }: EndScreenOverlayProps) {
   const { t } = useLanguage();
 
-  const defaultTitle =
-    winnerName
-      ? t('app.endScreen.winnerTitle').replace('{name}', winnerName)
-      : state === 'dead'
-        ? t('app.endScreen.deadTitle') || 'You are dead'
-        : state === 'victory'
-          ? t('app.endScreen.victoryTitle') || 'You win'
-          : state === 'draw'
-            ? t('app.endScreen.drawTitle') || 'Draw'
-            : t('app.endScreen.defeatTitle') || 'You lose';
+  const defaultTitle = winnerName
+    ? t('app.endScreen.winnerTitle').replace('{name}', winnerName)
+    : state === 'dead'
+      ? t('app.endScreen.deadTitle') || 'You are dead'
+      : state === 'victory'
+        ? t('app.endScreen.victoryTitle') || 'You win'
+        : state === 'draw'
+          ? t('app.endScreen.drawTitle') || 'Draw'
+          : t('app.endScreen.defeatTitle') || 'You lose';
   const title = customTitle ?? defaultTitle;
 
   const ICONS: Record<Exclude<EndScreenState, 'playing'>, LucideIcon> = {
