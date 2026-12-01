@@ -187,7 +187,9 @@ describe('buildHudModel', () => {
     expect(model.rivals).toHaveLength(3);
     expect(model.playersRemaining).toBe(3);
     expect(model.clockMs).toBe(MATCH_DURATION_MS - 15_000);
-    expect(formatClock(model.clockMs)).toBe('02:15');
+    expect(formatClock(model.clockMs)).toBe(
+      formatClock(MATCH_DURATION_MS - 15_000)
+    );
   });
 
   it('exposes map metadata from the options', () => {
@@ -217,13 +219,42 @@ describe('buildHudModel', () => {
     expect(model.mapId).toBe('MAP1');
     expect(model.gameId).toBe('demo');
   });
+
+  it('builds a neutral spectator model with null local and full player stats', () => {
+    const model = buildHudModel(PLAYERS, [bomb('bren')], null, 15_000, {
+      mapWidth: 13,
+      mapHeight: 11,
+      mapId: 'KITCHEN',
+      gameId: 'match-7',
+    });
+
+    expect(model.local).toBeNull();
+    expect(model.rivals).toHaveLength(4);
+    expect(model.players).toHaveLength(4);
+    expect(model.players[0]).toMatchObject({
+      id: 'bren',
+      availableBombs: 0,
+      blastRadius: 2,
+      speed: 4,
+    });
+    expect(model.mapWidth).toBe(13);
+    expect(model.mapHeight).toBe(11);
+    expect(model.mapId).toBe('KITCHEN');
+    expect(model.gameId).toBe('match-7');
+  });
 });
 
 describe('overtime clock', () => {
   it('counts elapsed overtime from the regular match duration', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 155_000, {
-      isOvertime: true,
-    });
+    const model = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS + 5_000,
+      {
+        isOvertime: true,
+      }
+    );
 
     expect(model.isOvertime).toBe(true);
     expect(model.clockMs).toBe(0);
@@ -243,13 +274,21 @@ describe('formatMatchClock', () => {
   it('shows the regular clock before overtime', () => {
     const model = buildHudModel(PLAYERS, [], 'bren', 65_000);
 
-    expect(formatMatchClock(model)).toBe('01:25');
+    expect(formatMatchClock(model)).toBe(
+      formatClock(MATCH_DURATION_MS - 65_000)
+    );
   });
 
   it('prefixes the overtime clock with a plus sign', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 155_000, {
-      isOvertime: true,
-    });
+    const model = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS + 5_000,
+      {
+        isOvertime: true,
+      }
+    );
 
     expect(formatMatchClock(model)).toBe('+00:05');
   });
@@ -257,27 +296,44 @@ describe('formatMatchClock', () => {
 
 describe('showSuddenDeathAlert', () => {
   it('stays hidden while the regular clock runs', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 140_000);
+    const model = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS - 10_000
+    );
 
     expect(showSuddenDeathAlert(model)).toBe(false);
   });
 
   it('is visible from zero until the five second window elapses', () => {
-    const atZero = buildHudModel(PLAYERS, [], 'bren', 150_000, {
+    const atZero = buildHudModel(PLAYERS, [], 'bren', MATCH_DURATION_MS, {
       isOvertime: true,
     });
-    const almostOver = buildHudModel(PLAYERS, [], 'bren', 154_999, {
-      isOvertime: true,
-    });
+    const almostOver = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS + 4_999,
+      {
+        isOvertime: true,
+      }
+    );
 
     expect(showSuddenDeathAlert(atZero)).toBe(true);
     expect(showSuddenDeathAlert(almostOver)).toBe(true);
   });
 
   it('hides once the alert window elapses', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 155_000, {
-      isOvertime: true,
-    });
+    const model = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS + 5_000,
+      {
+        isOvertime: true,
+      }
+    );
 
     expect(showSuddenDeathAlert(model)).toBe(false);
   });
@@ -285,30 +341,55 @@ describe('showSuddenDeathAlert', () => {
 
 describe('showFinalSecondsAlert', () => {
   it('stays hidden with more than twenty seconds left', () => {
-    const model = buildHudModel(PLAYERS, [], 'bren', 129_000);
+    const model = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS - 21_000
+    );
 
     expect(showFinalSecondsAlert(model)).toBe(false);
   });
 
   it('is visible from the twenty second mark for five seconds', () => {
-    const opening = buildHudModel(PLAYERS, [], 'bren', 130_000);
-    const nearClose = buildHudModel(PLAYERS, [], 'bren', 134_000);
+    const opening = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS - 20_000
+    );
+    const nearClose = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS - 16_000
+    );
 
     expect(showFinalSecondsAlert(opening)).toBe(true);
     expect(showFinalSecondsAlert(nearClose)).toBe(true);
   });
 
   it('hides after its five second window', () => {
-    const windowClosed = buildHudModel(PLAYERS, [], 'bren', 135_000);
-    const oneLeft = buildHudModel(PLAYERS, [], 'bren', 149_000);
+    const windowClosed = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS - 15_000
+    );
+    const oneLeft = buildHudModel(
+      PLAYERS,
+      [],
+      'bren',
+      MATCH_DURATION_MS - 1_000
+    );
 
     expect(showFinalSecondsAlert(windowClosed)).toBe(false);
     expect(showFinalSecondsAlert(oneLeft)).toBe(false);
   });
 
   it('hides at zero and during overtime', () => {
-    const atZero = buildHudModel(PLAYERS, [], 'bren', 150_000);
-    const overtime = buildHudModel(PLAYERS, [], 'bren', 150_000, {
+    const atZero = buildHudModel(PLAYERS, [], 'bren', MATCH_DURATION_MS);
+    const overtime = buildHudModel(PLAYERS, [], 'bren', MATCH_DURATION_MS, {
       isOvertime: true,
     });
 

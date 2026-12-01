@@ -18,6 +18,14 @@ export const PLAYER_COLOR_UNDERLINE_CLASSES: Record<PlayerColor, string> = {
   yellow: 'border-b-yellow-700',
 };
 
+/** Resaltado de foco con el color de roster asignado a cada jugador.*/
+export const PLAYER_COLOR_RING_CLASSES: Record<PlayerColor, string> = {
+  blue: 'ring-blue-500',
+  green: 'ring-emerald-500',
+  red: 'ring-red-500',
+  yellow: 'ring-yellow-500',
+};
+
 /**
  * Replica PlayerLayer.assignColor: primer color libre en orden
  * de aparición. El roster va en el mismo orden que el array de

@@ -6,6 +6,8 @@ import {
   Maximize2Icon,
   Minimize2Icon,
   UsersIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
 } from 'lucide-react';
 
 import { Button } from '../../../components/ui/button';
@@ -23,6 +25,10 @@ interface GameTopBarProps {
   model: HudModel;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  onToggleZoom?: () => void;
+  zoomMode?: 'game' | 'spectator';
+  isZoomedIn?: boolean;
+  showMap?: boolean;
   /** Ausente en la demo (Rules): no hay sala de la que salir. */
   onLeave?: () => void;
 }
@@ -37,56 +43,98 @@ export function GameTopBar({
   model,
   isFullscreen,
   onToggleFullscreen,
+  onToggleZoom,
+  zoomMode = 'game',
+  isZoomedIn = false,
+  showMap = true,
   onLeave,
 }: GameTopBarProps) {
   const { t } = useLanguage();
-  const totalPlayers = 1 + model.rivals.length;
+  const totalPlayers = (model.local ? 1 : 0) + model.rivals.length;
+  const spectatorZoom = zoomMode === 'spectator';
+  // Espectadores hacen zoom al seleccionar una tarjeta de jugador, así que
+  // su botón es siempre "Zoom out" y deshabilitado hasta que se siga a alguien.
+  const zoomLabel =
+    spectatorZoom || isZoomedIn
+      ? t('app.topbar.zoomOut') || 'Zoom out'
+      : t('app.topbar.zoomIn') || 'Zoom in';
+  const ZoomIcon = spectatorZoom || isZoomedIn ? ZoomOutIcon : ZoomInIcon;
 
   const stats: TopBarStat[] = [
     {
       icon: ClockIcon,
-      label: model.isOvertime ? t('app.topbar.overtime') : t('app.topbar.time'),
+      label: model.isOvertime
+        ? t('app.topbar.overtime') || 'Overtime'
+        : t('app.topbar.time') || 'Time',
       value: formatMatchClock(model),
     },
     {
       icon: UsersIcon,
-      label: t('app.topbar.survivors'),
+      label: t('app.topbar.survivors') || 'Survivors',
       value: `${model.playersRemaining}/${totalPlayers}`,
     },
-    {
-      icon: MapIcon,
-      label: t('app.topbar.map'),
-      value: model.mapId,
-    },
+    ...(showMap && model.mapId
+      ? [
+          {
+            icon: MapIcon,
+            label: t('app.topbar.map') || 'Map',
+            value: model.mapId,
+          },
+        ]
+      : []),
   ];
 
   return (
     <header className={HUD.surface.topbar}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className={HUD.text.eyebrow}>{t('app.topbar.practiceMatch')}</p>
+          <p className={HUD.text.eyebrow}>
+            {t('app.topbar.practiceMatch') || 'Practice match'}
+          </p>
           <p className={HUD.text.meta}>
             {model.mapWidth} × {model.mapHeight} ·{' '}
             <span className={HUD.text.metaAccent}>{model.gameId}</span>
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {onToggleZoom && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onToggleZoom}
+              aria-pressed={isZoomedIn}
+              disabled={spectatorZoom && !isZoomedIn}
+              aria-label={zoomLabel}
+              title={zoomLabel}
+              className={isZoomedIn ? HUD.button.zoomActive : HUD.button.base}
+            >
+              <ZoomIcon
+                className={
+                  isZoomedIn ? HUD.icon.topbarActive : HUD.icon.topbarAccent
+                }
+                aria-hidden="true"
+              />
+              <span>{zoomLabel}</span>
+            </Button>
+          )}
+
           {onLeave && (
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={onLeave}
-              aria-label={t('app.topbar.leave')}
-              title={t('app.topbar.leave')}
+              aria-label={t('app.topbar.leave') || 'Leave'}
+              title={t('app.topbar.leave') || 'Leave'}
               className={HUD.button.base}
             >
               <LogOutIcon
                 className={HUD.icon.topbarAccent}
                 aria-hidden="true"
               />
-              <span>{t('app.topbar.leave')}</span>
+              <span>{t('app.topbar.leave') || 'Leave'}</span>
             </Button>
           )}
 

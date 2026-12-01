@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { GAME_DEFAULTS } from '../config/game-defaults.js';
 import { parseMapText } from '../maps/map-loader.js';
 import { createGameSession } from './game-session.factory.js';
 import {
@@ -72,9 +73,14 @@ describe('power-up generation', () => {
 
 describe('power-up collection', () => {
   it.each([
-    ['EXTRA_BOMB', 'bombCapacity', 2],
-    ['BLAST_RADIUS', 'blastRadius', 2],
-    ['SPEED', 'speedTilesPerSecond', 4.5],
+    ['EXTRA_BOMB', 'bombCapacity', GAME_DEFAULTS.defaultBombCapacity + 1],
+    ['BLAST_RADIUS', 'blastRadius', GAME_DEFAULTS.defaultBlastRadius + 1],
+    [
+      'SPEED',
+      'speedTilesPerSecond',
+      GAME_DEFAULTS.defaultSpeedTilesPerSecond +
+        GAME_DEFAULTS.speedPowerUpIncrement,
+    ],
   ] as const)('applies %s to the player', (type, stat, expected) => {
     const session = createRunningSession();
 

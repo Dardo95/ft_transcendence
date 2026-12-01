@@ -242,7 +242,7 @@ export function RulesPage() {
             {t('app.aboutGame.demoDescription') ||
               'Use the interactive preview to try moving, placing bombs, and escaping explosions.'}
           </p>
-          <div className="mt-5">
+          <div className="mt-5 min-w-0">
             <GameViewport demo />
           </div>
         </Card>

@@ -250,13 +250,11 @@ const KEYCAP_WIDE = 'h-10 min-w-36 px-5';
 const KEYCAP_ACCENT = 'border-primary/50 bg-primary/15 text-primary';
 
 /* Game viewport & sidebar */
-const GAME_VIEWPORT_DEMO_LAYOUT = 'flex w-full flex-col gap-3 p-3';
-const GAME_VIEWPORT_LAYOUT = `${GAME_VIEWPORT_DEMO_LAYOUT} lg:flex-row`;
-const GAME_VIEWPORT_MATCH_LAYOUT = 'lg:flex-1 lg:min-h-0 lg:overflow-hidden';
+const GAME_VIEWPORT_COMPACT_LAYOUT = 'flex w-full flex-col gap-3';
+const GAME_VIEWPORT_LAYOUT = `${GAME_VIEWPORT_COMPACT_LAYOUT} p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:overflow-hidden`;
 const GAME_VIEWPORT_COLUMN = 'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0';
-const GAME_VIEWPORT_SIDEBAR =
-  'w-full shrink-0 lg:h-full lg:w-72 lg:overflow-y-auto';
-const GAME_VIEWPORT_DEMO_SIDEBAR = 'w-full shrink-0';
+const GAME_VIEWPORT_COMPACT_SIDEBAR = 'w-full shrink-0';
+const GAME_VIEWPORT_SIDEBAR = `${GAME_VIEWPORT_COMPACT_SIDEBAR} lg:h-full lg:w-72 lg:overflow-y-auto`;
 const GAME_VIEWPORT_FULLSCREEN_LAYOUT =
   'fixed inset-0 z-50 flex h-dvh w-screen flex-col gap-3 overflow-auto bg-background p-3 lg:flex-row lg:overflow-hidden';
 const GAME_VIEWPORT_FULLSCREEN_COLUMN =
@@ -265,9 +263,8 @@ const GAME_VIEWPORT_FULLSCREEN_SIDEBAR =
   'w-full shrink-0 lg:w-72 lg:overflow-y-auto';
 const GAME_VIEWPORT_FRAME =
   'relative overflow-hidden rounded-lg border border-border bg-background';
-const GAME_VIEWPORT_DEMO = 'h-[70vh] min-h-[420px]';
-const GAME_VIEWPORT_MATCH =
-  'h-[70vh] min-h-[320px] lg:h-auto lg:min-h-0 lg:flex-1';
+const GAME_VIEWPORT_COMPACT = 'h-[70vh] min-h-[320px]';
+const GAME_VIEWPORT_MATCH = `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-0 lg:flex-1`;
 const GAME_VIEWPORT_FULLSCREEN = 'min-h-0 min-w-0 flex-1 rounded-none border-0';
 const GAME_LOADING_OVERLAY =
   'absolute inset-0 z-10 flex items-center justify-center bg-background/70';
@@ -280,7 +277,8 @@ const GAME_DEBUG_BADGE =
   'absolute right-2 bottom-2 z-10 rounded border border-border bg-background/80 px-2 py-1 font-mono text-xs text-primary';
 const GAME_SIDEBAR_STACK = 'flex min-w-0 flex-col gap-3';
 const GAME_SIDEBAR_PANEL = `${CARD_BASE} p-3`;
-const GAME_SIDEBAR_GRID = 'grid min-w-0 grid-cols-3 gap-3 sm:gap-4';
+const GAME_SIDEBAR_GRID =
+  'grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4';
 const GAME_SIDEBAR_RESPONSIVE_GRID = `${GAME_SIDEBAR_GRID} lg:flex lg:flex-col lg:gap-3`;
 const GAME_SIDEBAR_GRID_PANEL = `${CARD_BASE} min-w-0 overflow-hidden p-3 sm:p-4`;
 const GAME_SIDEBAR_HEADER = 'flex items-center justify-between';
@@ -316,6 +314,26 @@ const GAME_LEGEND_ICON =
   'h-5 w-5 shrink-0 rounded-sm border border-input object-cover';
 const GAME_SIDEBAR_GRID_LEGEND_ICON =
   'h-4 w-4 shrink-0 rounded-sm border border-input object-cover';
+
+/* Spectator mode */
+const SPECTATOR_PAGE_LAYOUT =
+  'flex w-full flex-col gap-3 p-3 lg:min-h-0 lg:flex-1';
+const SPECTATOR_HEADER_CARD =
+  'flex-row flex-wrap items-center justify-between gap-3 px-4 py-3';
+const SPECTATOR_HEADER_TITLE =
+  'flex items-center gap-2 font-heading text-base font-bold text-foreground sm:text-lg';
+const SPECTATOR_BODY_LAYOUT = 'flex min-h-0 flex-1 flex-col gap-3 lg:flex-row';
+const SPECTATOR_ARENA_COLUMN = 'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0';
+const SPECTATOR_SCOREBOARD_PANEL = `${CARD_BASE} w-full shrink-0 p-3 lg:w-[28rem] lg:overflow-y-auto`;
+const SPECTATOR_SCOREBOARD_GRID =
+  'mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1';
+const SPECTATOR_SCOREBOARD_FOOTER =
+  'mt-3 flex items-center justify-between gap-2';
+const SPECTATOR_LIVE_BADGE =
+  'border-destructive/40 bg-destructive/15 text-destructive-foreground';
+const SPECTATOR_LIVE_TEXT = 'font-mono text-[10px] font-bold tracking-wider';
+const SPECTATOR_ERROR_CARD = `${CARD_BASE} flex flex-col items-center gap-4 p-6 text-center`;
+const SPECTATOR_ERROR_ACTIONS = 'flex flex-wrap justify-center gap-3';
 
 /**
  * Single grouped token object. Import once per file: `import { UI } from ...`.
@@ -516,17 +534,16 @@ export const UI = {
     accent: KEYCAP_ACCENT,
   },
   game: {
-    viewportDemoLayout: GAME_VIEWPORT_DEMO_LAYOUT,
+    viewportCompactLayout: GAME_VIEWPORT_COMPACT_LAYOUT,
     viewportLayout: GAME_VIEWPORT_LAYOUT,
-    viewportMatchLayout: GAME_VIEWPORT_MATCH_LAYOUT,
     viewportColumn: GAME_VIEWPORT_COLUMN,
     viewportSidebar: GAME_VIEWPORT_SIDEBAR,
-    viewportDemoSidebar: GAME_VIEWPORT_DEMO_SIDEBAR,
+    viewportCompactSidebar: GAME_VIEWPORT_COMPACT_SIDEBAR,
     viewportFullscreenLayout: GAME_VIEWPORT_FULLSCREEN_LAYOUT,
     viewportFullscreenColumn: GAME_VIEWPORT_FULLSCREEN_COLUMN,
     viewportFullscreenSidebar: GAME_VIEWPORT_FULLSCREEN_SIDEBAR,
     viewportFrame: GAME_VIEWPORT_FRAME,
-    viewportDemo: GAME_VIEWPORT_DEMO,
+    viewportCompact: GAME_VIEWPORT_COMPACT,
     viewportMatch: GAME_VIEWPORT_MATCH,
     viewportFullscreen: GAME_VIEWPORT_FULLSCREEN,
     loadingOverlay: GAME_LOADING_OVERLAY,
@@ -563,6 +580,20 @@ export const UI = {
     sidebarGridLegendItem: GAME_SIDEBAR_GRID_LEGEND_ITEM,
     legendIcon: GAME_LEGEND_ICON,
     sidebarGridLegendIcon: GAME_SIDEBAR_GRID_LEGEND_ICON,
+  },
+  spectator: {
+    pageLayout: SPECTATOR_PAGE_LAYOUT,
+    headerCard: SPECTATOR_HEADER_CARD,
+    headerTitle: SPECTATOR_HEADER_TITLE,
+    bodyLayout: SPECTATOR_BODY_LAYOUT,
+    arenaColumn: SPECTATOR_ARENA_COLUMN,
+    scoreboardPanel: SPECTATOR_SCOREBOARD_PANEL,
+    scoreboardGrid: SPECTATOR_SCOREBOARD_GRID,
+    scoreboardFooter: SPECTATOR_SCOREBOARD_FOOTER,
+    liveBadge: SPECTATOR_LIVE_BADGE,
+    liveText: SPECTATOR_LIVE_TEXT,
+    errorCard: SPECTATOR_ERROR_CARD,
+    errorActions: SPECTATOR_ERROR_ACTIONS,
   },
   link: {
     profileRow: LINK_PROFILE_ROW,
