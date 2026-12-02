@@ -16,8 +16,6 @@ model User {
   avatarUrl      String?  // null = default avatar
   xp             Int      @default(0)
   isOnline       Boolean  @default(false)
-  twoFaSecret    String?
-  twoFaEnabled   Boolean  @default(false)
   oauthProvider  String?  // "google", "42", etc.
   oauthId        String?
   createdAt      DateTime @default(now())

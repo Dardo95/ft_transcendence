@@ -12,8 +12,6 @@ const demoUsers = [
     legacyEmail: 'demo2@example.com',
     xp: 720,
     avatarUrl: '/api/uploads/avatars/member1.jpg',
-    twoFaEnabled: false,
-    twoFaSecret: null,
     oauthProvider: null,
     oauthId: null,
     createdAt: new Date('2026-10-20T18:00:00.000Z'),
@@ -24,8 +22,6 @@ const demoUsers = [
     legacyEmail: 'demo1@example.com',
     xp: 0,
     avatarUrl: '/api/uploads/avatars/member2.png',
-    twoFaEnabled: false,
-    twoFaSecret: null,
     oauthProvider: null,
     oauthId: null,
     createdAt: new Date('2026-10-20T18:00:00.000Z'),
@@ -36,8 +32,6 @@ const demoUsers = [
     legacyEmail: 'demo3@example.com',
     xp: 340,
     avatarUrl: '/api/uploads/avatars/member3.jpg',
-    twoFaEnabled: false,
-    twoFaSecret: null,
     oauthProvider: null,
     oauthId: null,
     createdAt: new Date('2026-10-20T18:00:00.000Z'),
@@ -48,8 +42,6 @@ const demoUsers = [
     legacyEmail: 'demo4@example.com',
     xp: 75,
     avatarUrl: '/api/uploads/avatars/member4.jpg',
-    twoFaEnabled: false,
-    twoFaSecret: null,
     oauthProvider: null,
     oauthId: null,
     createdAt: new Date('2026-10-20T18:00:00.000Z'),
@@ -60,8 +52,6 @@ const demoUsers = [
     legacyEmail: 'demo5@example.com',
     xp: 0,
     avatarUrl: '/api/uploads/avatars/default.jpg',
-    twoFaEnabled: false,
-    twoFaSecret: null,
     oauthProvider: null,
     oauthId: null,
     createdAt: new Date('2026-11-01T18:00:00.000Z'),
@@ -72,8 +62,6 @@ const demoUsers = [
     legacyEmail: 'demo6@example.com',
     xp: 0,
     avatarUrl: '/api/uploads/avatars/default.jpg',
-    twoFaEnabled: false,
-    twoFaSecret: null,
     oauthProvider: null,
     oauthId: null,
     createdAt: new Date('2026-11-01T18:00:00.000Z'),
@@ -84,8 +72,6 @@ const demoUsers = [
     legacyEmail: 'demo6@example.com',
     xp: 0,
     avatarUrl: '/api/uploads/avatars/default.jpg',
-    twoFaEnabled: false,
-    twoFaSecret: null,
     oauthProvider: null,
     oauthId: null,
     createdAt: new Date('2026-11-02T18:00:00.000Z'),
@@ -184,8 +170,6 @@ async function upsertUser({
   legacyEmail,
   xp,
   avatarUrl,
-  twoFaEnabled,
-  twoFaSecret,
   oauthProvider,
   oauthId,
   createdAt
@@ -205,13 +189,13 @@ async function upsertUser({
   if (existing) {
     return prisma.user.update({
       where: { id: existing.id },
-      data: { username, email, password, avatarUrl, xp, twoFaEnabled, twoFaSecret, oauthProvider, oauthId, createdAt },
+      data: { username, email, password, avatarUrl, xp, oauthProvider, oauthId, createdAt },
       select: { id: true, username: true },
     });
   }
 
   return prisma.user.create({
-    data: { username, email, password, xp, avatarUrl, twoFaEnabled, twoFaSecret, oauthProvider, oauthId, createdAt },
+    data: { username, email, password, xp, avatarUrl, oauthProvider, oauthId, createdAt },
     select: { id: true, username: true },
   });
 }
