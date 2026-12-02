@@ -8,7 +8,6 @@ const row = {
   avatarUrl: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   email: 'brivera@example.com',
-  twoFaEnabled: false,
   oauthProvider: 'google',
   password: 'argon2-hash',
 };
@@ -28,13 +27,7 @@ describe('user mapper', () => {
   it('toUserPublic never exposes private fields', () => {
     const user = toUserPublic(row);
 
-    for (const key of [
-      'password',
-      'hasPassword',
-      'oauthProvider',
-      'email',
-      'twoFaEnabled',
-    ]) {
+    for (const key of ['password', 'hasPassword', 'oauthProvider', 'email']) {
       expect(user).not.toHaveProperty(key);
     }
   });

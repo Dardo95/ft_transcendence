@@ -1,16 +1,25 @@
 import type { TranslationKey } from '@/locales/translations';
 import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_REGEX,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
   USERNAME_REGEX,
+  isValidPasswordFormat,
   isValidUsernameFormat,
 } from '@transcendence/shared';
 
-export { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, USERNAME_REGEX };
+export {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_REGEX,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+  USERNAME_REGEX,
+};
 
 export const EMAIL_MAX_LENGTH = 254;
-export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 128;
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -96,6 +105,9 @@ export function validateNewPassword(value: string): ValidationErrorKey | null {
   }
   if (value.length > PASSWORD_MAX_LENGTH) {
     return 'auth.validation.passwordTooLong';
+  }
+  if (!isValidPasswordFormat(value)) {
+    return 'auth.validation.passwordInvalid';
   }
 
   return null;
