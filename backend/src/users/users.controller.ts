@@ -70,6 +70,7 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   async updateMe(
     @CurrentUser('sub') userId: number,
+    @CurrentUser('sid') sessionId: string | undefined,
     @Body() dto: UpdateProfileDto,
     @Res({ passthrough: true }) res: Response
   ) {
@@ -84,7 +85,7 @@ export class UsersController {
       const { id, username } = result.user;
       res.cookie(
         ACCESS_TOKEN_COOKIE,
-        this.authService.issueAccessToken({ id, username }),
+        this.authService.issueAccessToken({ id, username }, sessionId),
         accessTokenCookieOptions()
       );
       this.chatGateway?.refreshUserIdentity(id, username);

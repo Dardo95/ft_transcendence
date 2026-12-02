@@ -74,10 +74,11 @@ export class ChatGateway
     const wasPendingDisconnect = this.cancelPendingDisconnect(user.id);
     const wasOnline = this.registry.isOnline('chat', user.id);
 
-    // Register the socket and replace another socket for the same namespace.
+    // Register the socket: tabs of the same browser live together, another
+    // browser's session is replaced.
     this.registry.register('chat', user.id, client);
 
-    //  Sala personal: invitaciones y avisos llegan a la pestaña activa.
+    //  Sala personal: invitaciones y avisos llegan a todas sus pestañas.
     await client.join(`user:${user.id}`);
 
     //  Marca online solo si este socket sigue siendo el activo.
@@ -285,6 +286,25 @@ export class ChatGateway
     }
   }
 
+  /**
+   * Lobby rooms follow the user, not the socket: every tab of the active
+   * browser session is in `user:<id>`, so all of them join or leave together.
+   * The calling socket joins directly too, in case it is not in that room yet.
+   */
+  private joinLobbyRoom(client: Socket, userId: number, lobbyId: string): void {
+    void client.join(`lobby:${lobbyId}`);
+    this.server.in(`user:${userId}`).socketsJoin(`lobby:${lobbyId}`);
+  }
+
+  private leaveLobbyRoom(
+    client: Socket,
+    userId: number,
+    lobbyId: string
+  ): void {
+    void client.leave(`lobby:${lobbyId}`);
+    this.server.in(`user:${userId}`).socketsLeave(`lobby:${lobbyId}`);
+  }
+
   private readString(body: unknown, key: string): string {
     if (typeof body !== 'object' || body === null) {
       return '';
@@ -337,14 +357,14 @@ export class ChatGateway
 
       // 3. Abandonar la sala anterior si hemos cambiado de lobby.
       if (previousLobby && previousLobby.id !== lobby.id) {
-        await client.leave(`lobby:${previousLobby.id}`);
+        this.leaveLobbyRoom(client, user.id, previousLobby.id);
       }
 
       // 4. Entrar en la sala del lobby de destino.
-      await client.join(`lobby:${lobby.id}`);
+      this.joinLobbyRoom(client, user.id, lobby.id);
 
-      // 5. Actualizar el estado del usuario que acepta.
-      client.emit('lobby:joined', lobby);
+      // 5. Actualizar el estado del usuario que acepta, en todas sus pestañas.
+      this.server.to(`user:${user.id}`).emit('lobby:joined', lobby);
 
       // 6. Notificar a los miembros del lobby de destino.
       this.server.to(`lobby:${lobby.id}`).emit('lobby:updated', lobby);
@@ -383,14 +403,14 @@ export class ChatGateway
   }
 
   @SubscribeMessage('lobby:sync')
-  async handleLobbySync(@ConnectedSocket() client: Socket): Promise<void> {
+  handleLobbySync(@ConnectedSocket() client: Socket): void {
     const user = client.data.user as WsUser;
 
     // Obtener el lobby actual o crear uno individual.
     const lobby = this.lobbyService.getOrCreateLobby(user);
 
-    // Asegurar que el socket pertenece a su sala.
-    await client.join(`lobby:${lobby.id}`);
+    // Asegurar que las pestañas del usuario pertenecen a su sala.
+    this.joinLobbyRoom(client, user.id, lobby.id);
 
     // Recuperar las invitaciones pendientes.
     const invitations = this.lobbyService.getPendingInvitations(user.id);
@@ -403,21 +423,21 @@ export class ChatGateway
   }
 
   @SubscribeMessage('lobby:create')
-  async handleCreateLobby(@ConnectedSocket() client: Socket): Promise<void> {
+  handleCreateLobby(@ConnectedSocket() client: Socket): void {
     const user = client.data.user as WsUser;
 
     // 1. Crear el lobby en memoria.
     const lobby = this.lobbyService.getOrCreateLobby(user);
 
-    // 2. Unir el socket a la sala de Socket.IO.
-    await client.join(`lobby:${lobby.id}`);
+    // 2. Unir las pestañas del usuario a la sala de Socket.IO.
+    this.joinLobbyRoom(client, user.id, lobby.id);
 
     // 3. Enviar el estado inicial al creador.
     client.emit('lobby:created', lobby);
   }
 
   @SubscribeMessage('lobby:leave')
-  async handleLeaveLobby(@ConnectedSocket() client: Socket): Promise<void> {
+  handleLeaveLobby(@ConnectedSocket() client: Socket): void {
     const user = client.data.user as WsUser;
 
     // Recordamos el lobby anterior.
@@ -428,14 +448,16 @@ export class ChatGateway
 
     // Abandonamos la sala anterior de Socket.IO.
     if (previousLobby) {
-      await client.leave(`lobby:${previousLobby.id}`);
+      this.leaveLobbyRoom(client, user.id, previousLobby.id);
     }
 
     // Notificar salida del lobby
     if (result?.lobby) {
       // Tell the leaving client first, so its store shows the notice
       // before lobby:state hands it its new solo lobby.
-      client.emit('lobby:left', { lobbyId: result.lobbyId });
+      this.server
+        .to(`user:${user.id}`)
+        .emit('lobby:left', { lobbyId: result.lobbyId });
 
       // Actualizamos a los antiguos compañeros.
       this.server
@@ -447,10 +469,10 @@ export class ChatGateway
     const soloLobby = this.lobbyService.getOrCreateLobby(user);
 
     // Entramos en la nueva sala.
-    await client.join(`lobby:${soloLobby.id}`);
+    this.joinLobbyRoom(client, user.id, soloLobby.id);
 
-    // Actualizamos la interfaz con el estado definitivo.
-    client.emit('lobby:state', {
+    // Actualizamos la interfaz de todas sus pestañas con el estado definitivo.
+    this.server.to(`user:${user.id}`).emit('lobby:state', {
       lobby: soloLobby,
       invitations: this.lobbyService.getPendingInvitations(user.id),
     });
