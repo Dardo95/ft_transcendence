@@ -42,7 +42,8 @@ export const authEs = {
     passwordPlaceholder: '********',
     confirmPassword: 'Confirmar contraseña',
     confirmPasswordPlaceholder: 'Repite tu contraseña',
-    passwordHint: 'Al menos 8 caracteres.',
+    passwordHint:
+      'Entre 8 y 128 caracteres, con al menos una letra y un número.',
     alreadyHaveAccount: '¿Ya tienes cuenta? ',
     loginInstead: ' Inicia sesión',
   },
@@ -56,7 +57,8 @@ export const authEs = {
     passwordRequired: 'La contraseña es obligatoria.',
     passwordTooShort: 'La contraseña debe tener al menos 8 caracteres.',
     passwordTooLong: 'La contraseña no puede superar los 128 caracteres.',
-    passwordInvalid: 'La contraseña debe tener entre 8 y 128 caracteres.',
+    passwordInvalid:
+      'La contraseña debe tener entre 8 y 128 caracteres e incluir al menos una letra y un número.',
     passwordConfirmationRequired: 'Confirma la nueva contraseña.',
     passwordMismatch: 'Las contraseñas no coinciden.',
     currentPasswordRequired: 'Introduce tu contraseña actual.',

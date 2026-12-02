@@ -131,6 +131,11 @@ export const appIt = {
     lobbyErrorMessageLength:
       'I messaggi devono contenere tra 1 e 500 caratteri.',
     lobbyErrorGeneric: "Impossibile completare l'azione del lobby. Riprova.",
+    chatErrorInvalidMessage:
+      'I messaggi devono contenere tra 1 e 500 caratteri.',
+    chatErrorRateLimit:
+      'Stai inviando messaggi troppo velocemente. Attendi un momento.',
+    chatErrorGeneric: 'Impossibile inviare il messaggio. Riprova.',
 
     // Info texts
     searchInfoText:

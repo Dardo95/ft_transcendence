@@ -238,7 +238,7 @@ export function ChangePasswordForm({
 
       <p className={UI.text.microLabel}>
         {t('profile.passwordChangeHint') ||
-          'The new password must be 8-128 characters, differ from the current one, and match the confirmation.'}
+          'The new password must be 8-128 characters with at least one letter and one number, differ from the current one, and match the confirmation.'}
       </p>
 
       {submitError && (

@@ -133,6 +133,11 @@ export const appEs = {
       'Los mensajes deben tener entre 1 y 500 caracteres.',
     lobbyErrorGeneric:
       'No se pudo completar la acción del lobby. Inténtalo de nuevo.',
+    chatErrorInvalidMessage:
+      'Los mensajes deben tener entre 1 y 500 caracteres.',
+    chatErrorRateLimit:
+      'Estás enviando mensajes demasiado rápido. Espera un momento.',
+    chatErrorGeneric: 'No se pudo enviar el mensaje. Inténtalo de nuevo.',
 
     // Info texts
     searchInfoText:

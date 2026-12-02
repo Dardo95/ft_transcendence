@@ -42,7 +42,7 @@ export const authEn = {
     passwordPlaceholder: '********',
     confirmPassword: 'Confirm password',
     confirmPasswordPlaceholder: 'Repeat your password',
-    passwordHint: 'At least 8 characters.',
+    passwordHint: '8-128 characters with at least one letter and one number.',
     alreadyHaveAccount: 'Already have an account? ',
     loginInstead: ' Log in',
   },
@@ -55,7 +55,8 @@ export const authEn = {
     passwordRequired: 'Password is required.',
     passwordTooShort: 'Password must be at least 8 characters.',
     passwordTooLong: 'Password must be 128 characters or fewer.',
-    passwordInvalid: 'Password must be 8-128 characters.',
+    passwordInvalid:
+      'Password must be 8-128 characters with at least one letter and one number.',
     passwordConfirmationRequired: 'Confirm your new password.',
     passwordMismatch: 'Passwords do not match.',
     currentPasswordRequired: 'Enter your current password.',

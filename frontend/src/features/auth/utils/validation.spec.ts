@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
 } from '@transcendence/shared';
@@ -9,6 +11,7 @@ import {
   validateAvatarFile,
   validateEmail,
   validateLogin,
+  validateNewPassword,
   validatePasswordChange,
   validateRegistration,
   validateUsername,
@@ -67,12 +70,44 @@ describe('validateLogin', () => {
   });
 });
 
+describe('validateNewPassword', () => {
+  it('uses the shared password length bounds and letter+digit rule', () => {
+    expect(PASSWORD_MIN_LENGTH).toBe(8);
+    expect(PASSWORD_MAX_LENGTH).toBe(128);
+    expect(validateNewPassword('')).toBe('auth.validation.passwordRequired');
+    expect(
+      validateNewPassword(`a1${'x'.repeat(PASSWORD_MIN_LENGTH - 3)}`)
+    ).toBe('auth.validation.passwordTooShort');
+    expect(
+      validateNewPassword(`a1${'x'.repeat(PASSWORD_MIN_LENGTH - 2)}`)
+    ).toBeNull();
+    expect(
+      validateNewPassword(`a1${'x'.repeat(PASSWORD_MAX_LENGTH - 2)}`)
+    ).toBeNull();
+    expect(
+      validateNewPassword(`a1${'x'.repeat(PASSWORD_MAX_LENGTH - 1)}`)
+    ).toBe('auth.validation.passwordTooLong');
+  });
+
+  it('rejects passwords without both a letter and a number', () => {
+    expect(validateNewPassword('abcdefgh')).toBe(
+      'auth.validation.passwordInvalid'
+    );
+    expect(validateNewPassword('12345678')).toBe(
+      'auth.validation.passwordInvalid'
+    );
+    expect(validateNewPassword('abc1\ndefg')).toBe(
+      'auth.validation.passwordInvalid'
+    );
+  });
+});
+
 describe('validateRegistration', () => {
   const validValues = {
     username: 'player-one',
     email: 'player@example.com',
-    password: 'a-long-password',
-    confirmPassword: 'a-long-password',
+    password: 'a-long-password1',
+    confirmPassword: 'a-long-password1',
   };
 
   it('accepts valid registration data', () => {
@@ -88,7 +123,7 @@ describe('validateRegistration', () => {
     ).toBe('auth.validation.usernameInvalid');
   });
 
-  it('rejects short passwords and mismatched confirmation', () => {
+  it('rejects short, weak, and mismatched passwords', () => {
     expect(
       validateRegistration({
         ...validValues,
@@ -100,7 +135,15 @@ describe('validateRegistration', () => {
     expect(
       validateRegistration({
         ...validValues,
-        confirmPassword: 'different-password',
+        password: 'only-letters',
+        confirmPassword: 'only-letters',
+      }).password
+    ).toBe('auth.validation.passwordInvalid');
+
+    expect(
+      validateRegistration({
+        ...validValues,
+        confirmPassword: 'different-password1',
       }).confirmPassword
     ).toBe('auth.validation.passwordMismatch');
   });
@@ -108,9 +151,9 @@ describe('validateRegistration', () => {
 
 describe('validatePasswordChange', () => {
   const values = {
-    currentPassword: 'old-password',
-    newPassword: 'new-password',
-    confirmPassword: 'new-password',
+    currentPassword: 'old-password1',
+    newPassword: 'new-password1',
+    confirmPassword: 'new-password1',
   };
 
   it('accepts a valid password change', () => {
@@ -127,11 +170,21 @@ describe('validatePasswordChange', () => {
     ).toBe('auth.validation.samePassword');
   });
 
+  it('rejects a new password without both a letter and a number', () => {
+    expect(
+      validatePasswordChange({
+        ...values,
+        newPassword: 'letters-only',
+        confirmPassword: 'letters-only',
+      }).newPassword
+    ).toBe('auth.validation.passwordInvalid');
+  });
+
   it('requires the confirmation to match', () => {
     expect(
       validatePasswordChange({
         ...values,
-        confirmPassword: 'different-password',
+        confirmPassword: 'different-password1',
       }).confirmPassword
     ).toBe('auth.validation.passwordMismatch');
   });

@@ -9,6 +9,7 @@ import { GlobalChat } from './GlobalChat';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useChatStore, type ChatMessage } from '../store/useChatStore';
 import { useSocketStore } from '@/stores/useSocketStore';
+import type { TranslationKey } from '@/locales/translations';
 
 vi.mock('@/locales/useLanguage', () => ({
   useLanguage: () => ({ t: (key: string) => key }),
@@ -36,10 +37,13 @@ const mountedRoots: Array<{
   container: HTMLDivElement;
 }> = [];
 
-function renderChat(messages: ChatMessage[]) {
+function renderChat(
+  messages: ChatMessage[],
+  errorKey: TranslationKey | null = null
+) {
   useAuthStore.setState({ user: null });
   useSocketStore.setState({ isConnected: true });
-  useChatStore.setState({ messages });
+  useChatStore.setState({ messages, errorKey, errorId: errorKey ? 1 : 0 });
 
   const container = document.createElement('div');
   document.body.append(container);
@@ -63,6 +67,7 @@ afterEach(() => {
     container.remove();
   }
 
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -110,5 +115,40 @@ describe('GlobalChat safe rendering', () => {
     expect(screen.getByText(linkPayload).textContent).toBe(linkPayload);
     expect(container.querySelector('img[src="x"]')).toBeNull();
     expect(container.querySelector('a[href^="javascript:"]')).toBeNull();
+  });
+});
+
+describe('GlobalChat error notices', () => {
+  it('renders a translated alert and clears it when dismissed', () => {
+    const container = renderChat([], 'app.lobby.chatErrorRateLimit');
+
+    const alert = container.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain('app.lobby.chatErrorRateLimit');
+
+    const dismissButton = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="app.lobby.dismissNotification"]'
+    );
+    expect(dismissButton).not.toBeNull();
+
+    act(() => {
+      dismissButton?.click();
+    });
+
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('auto-dismisses the chat error alert after the timeout', () => {
+    vi.useFakeTimers();
+    const container = renderChat([], 'app.lobby.chatErrorInvalidMessage');
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+      'app.lobby.chatErrorInvalidMessage'
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(5_000);
+    });
+
+    expect(container.querySelector('[role="alert"]')).toBeNull();
   });
 });
