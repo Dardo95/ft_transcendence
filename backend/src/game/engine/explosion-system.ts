@@ -65,9 +65,13 @@ function calculateExplosionCells(
 
       const terrain = getTerrainAt(session.board, x, y);
 
-      // Los límites del tablero y los muros
+      // Los límites del tablero, el borde exterior y los muros
       // indestructibles detienen el rayo.
-      if (terrain === null || terrain === 'INDESTRUCTIBLE') {
+      if (
+        terrain === null ||
+        terrain === 'INDESTRUCTIBLE' ||
+        terrain === 'BORDER'
+      ) {
         break;
       }
 

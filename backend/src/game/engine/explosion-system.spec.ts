@@ -155,4 +155,35 @@ describe('updateBombsAndExplosions', () => {
     expect(result.killedPlayerIds).not.toContain('bob');
     expect(session.players.get('bob')!.alive).toBe(true);
   });
+
+  it('stops explosion rays on BORDER tiles without destroying them', () => {
+    const borderMap = parseMapText(
+      'border-test',
+      ['BBBBBBB', 'B1...2B', 'B.#.#.B', 'B3...4B', 'BBBBBBB'].join('\n')
+    );
+    const session = createGameSession({
+      id: 'game-border-explosion',
+      mode: 'PRIVATE',
+      map: borderMap,
+      players: [
+        { id: 'alice', displayName: 'Alice' },
+        { id: 'bob', displayName: 'Bob' },
+      ],
+      nowMs: 1000,
+    });
+    session.status = 'RUNNING';
+    session.players.get('alice')!.blastRadius = 3;
+
+    placeBomb(session, 'alice', 'bomb-border', 1000);
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS);
+
+    expect(result.detonatedBombIds).toEqual(['bomb-border']);
+    expect(result.destroyedWalls).toEqual([]);
+    expect(session.board.tiles[0][1]).toBe('BORDER');
+    expect(session.board.tiles[1][0]).toBe('BORDER');
+
+    const explosion = [...session.explosions.values()][0];
+    expect(explosion.cells).not.toContainEqual({ x: 0, y: 1 });
+    expect(explosion.cells).not.toContainEqual({ x: 1, y: 0 });
+  });
 });

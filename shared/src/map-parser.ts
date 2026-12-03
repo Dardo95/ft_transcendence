@@ -12,11 +12,12 @@ export interface LoadedMap {
 const MAP_SYMBOLS: Record<string, TerrainType> = {
   ".": "FLOOR",
   "#": "INDESTRUCTIBLE",
+  B: "BORDER",
   "+": "DESTRUCTIBLE",
 };
 
 /**
- * Parsea y valida un mapa en texto plano (`.`, `#`, `+`, spawns `1..4`).
+ * Parsea y valida un mapa en texto plano (`.`, `#`, `B`, `+`, spawns `1..4`).
  * Fuente única para el backend (`MapRegistryService`) y el frontend (demo).
  */
 export function parseMapText(mapId: string, rawText: string): LoadedMap {

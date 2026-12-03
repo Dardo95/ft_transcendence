@@ -10,6 +10,7 @@ const TERRAIN_TO_TILE: Record<TerrainType, TileType> = {
   FLOOR: TileType.FLOOR,
   DESTRUCTIBLE: TileType.BLOCK,
   INDESTRUCTIBLE: TileType.WALL,
+  BORDER: TileType.WALL,
 };
 
 export function boardToTileMap(

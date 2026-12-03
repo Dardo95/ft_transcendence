@@ -188,4 +188,25 @@ describe('MapRegistryService', () => {
       /exceeds maximum/
     );
   });
+
+  it('distinguishes outer BORDER (B) tiles from inner INDESTRUCTIBLE (#) walls', async () => {
+    const borderMap = [
+      'BBBBBBB',
+      'B1.+.2B',
+      'B.#.#.B',
+      'B3...4B',
+      'BBBBBBB',
+    ].join('\n');
+
+    await writeFile(join(directory, 'bordered.txt'), borderMap);
+
+    const registry = new MapRegistryService();
+    await registry.loadFromDirectory(directory);
+
+    const loaded = registry.getMap('bordered');
+    expect(loaded.tiles[0][0]).toBe('BORDER');
+    expect(loaded.tiles[2][2]).toBe('INDESTRUCTIBLE');
+    expect(loaded.tiles[1][3]).toBe('DESTRUCTIBLE');
+    expect(loaded.tiles[1][1]).toBe('FLOOR');
+  });
 });

@@ -2,7 +2,7 @@ export type GameMode = "PUBLIC" | "PRIVATE" | "PRACTICE";
 
 export type GameStatus = "COUNTDOWN" | "RUNNING" | "OVERTIME" | "FINISHED";
 
-export type TerrainType = "FLOOR" | "DESTRUCTIBLE" | "INDESTRUCTIBLE";
+export type TerrainType = "FLOOR" | "DESTRUCTIBLE" | "INDESTRUCTIBLE" | "BORDER";
 
 export type PowerUpType = "EXTRA_BOMB" | "BLAST_RADIUS" | "SPEED";
 
