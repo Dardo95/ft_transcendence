@@ -23,9 +23,9 @@ export function getTileTexture(tile: number): string | null {
       return 'tile_floor.png';
     case TileType.WALL:
       return 'tile_wall.png';
-    case TileType.BLOCK:
+    case TileType.DESTRUCTIBLE:
       return 'crate_wood.png';
-    case TileType.TABLE:
+    case TileType.INDESTRUCTIBLE:
       return 'tile_table.png';
     case TileType.EMPTY:
     default:

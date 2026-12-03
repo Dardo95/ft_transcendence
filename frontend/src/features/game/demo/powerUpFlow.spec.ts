@@ -28,7 +28,7 @@ function corridorMap(width: number, crateAt?: number): number[][] {
       return TileType.WALL;
     }
 
-    return x === crateAt ? TileType.BLOCK : TileType.FLOOR;
+    return x === crateAt ? TileType.DESTRUCTIBLE : TileType.FLOOR;
   });
 
   return [

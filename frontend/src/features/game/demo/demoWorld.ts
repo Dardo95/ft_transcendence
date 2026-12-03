@@ -202,7 +202,7 @@ export class DemoWorld {
     const destroyed: Position[] = [];
 
     for (const cell of cells) {
-      if (this.map[cell.y]?.[cell.x] === TileType.BLOCK) {
+      if (this.map[cell.y]?.[cell.x] === TileType.DESTRUCTIBLE) {
         this.map[cell.y][cell.x] = TileType.FLOOR;
         destroyed.push(cell);
       }
@@ -270,7 +270,7 @@ export class DemoWorld {
   ): string[] {
     const tile = this.map[y]?.[x];
 
-    if (tile !== TileType.FLOOR && tile !== TileType.BLOCK) {
+    if (tile !== TileType.FLOOR && tile !== TileType.DESTRUCTIBLE) {
       return [];
     }
 

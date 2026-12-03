@@ -192,7 +192,7 @@ describe('DemoPilot', () => {
     const { pilot, world } = createPilot(5.5, 1.5);
 
     pilot.placeBomb();
-    expect(world.map[2][5]).toBe(TileType.BLOCK);
+    expect(world.map[2][5]).toBe(TileType.DESTRUCTIBLE);
 
     pilot.update(FUSE_MS + 1, 16);
 

@@ -11,11 +11,11 @@ import { DemoWorld } from './demoWorld';
 function roomMap(): number[][] {
   const wall = TileType.WALL;
   const floor = TileType.FLOOR;
-  const block = TileType.BLOCK;
+  const destructible = TileType.DESTRUCTIBLE;
   return [
     [wall, wall, wall, wall, wall],
     [wall, floor, floor, floor, wall],
-    [wall, floor, block, floor, wall],
+    [wall, floor, destructible, floor, wall],
     [wall, floor, floor, floor, wall],
     [wall, wall, wall, wall, wall],
   ];
@@ -53,7 +53,7 @@ describe('DemoWorld', () => {
     world.map[2][2] = TileType.FLOOR;
 
     expect(world.map).not.toBe(source);
-    expect(source[2][2]).toBe(TileType.BLOCK);
+    expect(source[2][2]).toBe(TileType.DESTRUCTIBLE);
   });
 
   it('burns a crate reached by the blast', () => {
