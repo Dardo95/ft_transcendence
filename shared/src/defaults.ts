@@ -24,6 +24,7 @@ export const GAME_DEFAULTS = {
   // Estadísticas iniciales del jugador
   defaultBombCapacity: 1,
   defaultBlastRadius: 1,
+  defaultSpeedLevel: 1,
   defaultSpeedTilesPerSecond: 4,
 
   // Límites de las mejoras
@@ -36,3 +37,38 @@ export const GAME_DEFAULTS = {
   // un power-up
   powerUpDropChance: 0.3,
 } as const;
+
+/**
+ * Nivel máximo de velocidad (entero desde `defaultSpeedLevel` = 1,
+ * +1 por cada paso de `speedPowerUpIncrement` hasta `maxSpeedTilesPerSecond`):
+ *   1 → 4.0 · 2 → 4.5 · 3 → 5.0 · 4 → 5.5 · 5 → 6.0 · 6 → 6.5 · 7 → 7.0 tiles/s
+ */
+export const MAX_SPEED_LEVEL =
+  Math.round(
+    (GAME_DEFAULTS.maxSpeedTilesPerSecond - GAME_DEFAULTS.defaultSpeedTilesPerSecond) /
+      GAME_DEFAULTS.speedPowerUpIncrement,
+  ) + GAME_DEFAULTS.defaultSpeedLevel;
+
+/** Convierte un nivel entero de velocidad (1..MAX_SPEED_LEVEL) a tiles/s. */
+export function speedLevelToTilesPerSecond(level: number): number {
+  const clamped = Math.max(
+    GAME_DEFAULTS.defaultSpeedLevel,
+    Math.min(MAX_SPEED_LEVEL, Math.round(level)),
+  );
+
+  return (
+    GAME_DEFAULTS.defaultSpeedTilesPerSecond +
+    (clamped - GAME_DEFAULTS.defaultSpeedLevel) * GAME_DEFAULTS.speedPowerUpIncrement
+  );
+}
+
+/** Convierte velocidad interna en tiles/s al nivel entero mostrado en el HUD. */
+export function tilesPerSecondToSpeedLevel(speedTilesPerSecond: number): number {
+  const raw =
+    Math.round(
+      (speedTilesPerSecond - GAME_DEFAULTS.defaultSpeedTilesPerSecond) /
+        GAME_DEFAULTS.speedPowerUpIncrement,
+    ) + GAME_DEFAULTS.defaultSpeedLevel;
+
+  return Math.max(GAME_DEFAULTS.defaultSpeedLevel, Math.min(MAX_SPEED_LEVEL, raw));
+}

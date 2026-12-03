@@ -67,7 +67,10 @@ describe('GameEngine', () => {
 
     const position = session.players.get('alice')!.position;
 
-    expect(position.x).toBeCloseTo(1.7, 10);
+    expect(position.x).toBeCloseTo(
+      1.5 + GAME_DEFAULTS.defaultSpeedTilesPerSecond * 0.05,
+      10
+    );
     expect(position.y).toBeCloseTo(1.5, 10);
   });
 

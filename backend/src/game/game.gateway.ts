@@ -14,10 +14,11 @@ import {
   WebSocketServer,
   WsException,
 } from '@nestjs/websockets';
-import type {
-  GameSnapshot,
-  MatchmakingRequest,
-  MovementInput,
+import {
+  tilesPerSecondToSpeedLevel,
+  type GameSnapshot,
+  type MatchmakingRequest,
+  type MovementInput,
 } from '@transcendence/shared';
 import { randomUUID } from 'node:crypto';
 import type { Namespace, Socket } from 'socket.io';
@@ -567,7 +568,7 @@ export class GameGateway
         alive: player.alive,
         bombCapacity: player.bombCapacity,
         blastRadius: player.blastRadius,
-        speed: player.speedTilesPerSecond,
+        speed: tilesPerSecondToSpeedLevel(player.speedTilesPerSecond),
       })),
 
       bombs: [...session.bombs.values()].map((bomb) => ({
