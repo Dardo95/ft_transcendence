@@ -1,3 +1,4 @@
+import { MAP_LIMITS } from '@transcendence/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
@@ -123,6 +124,68 @@ describe('MapRegistryService', () => {
 
     await expect(registry.loadFromDirectory(directory)).rejects.toThrow(
       /Duplicate map ID/
+    );
+  });
+
+  it('loads larger maps within MAP_LIMITS', async () => {
+    const buildMap = (width: number, height: number): string => {
+      const border = '#'.repeat(width);
+      const top = `#1${'.'.repeat(width - 4)}2#`;
+      const middle = `#${'.'.repeat(width - 2)}#`;
+      const bottom = `#3${'.'.repeat(width - 4)}4#`;
+      return [
+        border,
+        top,
+        ...Array.from({ length: height - 4 }, () => middle),
+        bottom,
+        border,
+      ].join('\n');
+    };
+
+    await writeFile(join(directory, 'large.txt'), buildMap(27, 17));
+
+    const registry = new MapRegistryService();
+    await registry.loadFromDirectory(directory);
+
+    expect(registry.getAvailableMaps()).toEqual([
+      { id: 'large', width: 27, height: 17, spawnPointCount: 4 },
+    ]);
+  });
+
+  it('rejects maps exceeding MAP_LIMITS.maxWidth or MAP_LIMITS.maxHeight', async () => {
+    const buildMap = (width: number, height: number): string => {
+      const border = '#'.repeat(width);
+      const top = `#1${'.'.repeat(width - 4)}2#`;
+      const middle = `#${'.'.repeat(width - 2)}#`;
+      const bottom = `#3${'.'.repeat(width - 4)}4#`;
+      return [
+        border,
+        top,
+        ...Array.from({ length: height - 4 }, () => middle),
+        bottom,
+        border,
+      ].join('\n');
+    };
+
+    await writeFile(
+      join(directory, 'too-wide.txt'),
+      buildMap(MAP_LIMITS.maxWidth + 1, 5)
+    );
+
+    const registryWide = new MapRegistryService();
+    await expect(registryWide.loadFromDirectory(directory)).rejects.toThrow(
+      /exceeds maximum/
+    );
+
+    await rm(join(directory, 'too-wide.txt'));
+    await writeFile(
+      join(directory, 'too-tall.txt'),
+      buildMap(7, MAP_LIMITS.maxHeight + 1)
+    );
+
+    const registryTall = new MapRegistryService();
+    await expect(registryTall.loadFromDirectory(directory)).rejects.toThrow(
+      /exceeds maximum/
     );
   });
 });

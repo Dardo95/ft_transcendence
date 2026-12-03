@@ -25,7 +25,7 @@ export const GAME_DEFAULTS = {
   defaultBombCapacity: 1,
   defaultBlastRadius: 1,
   defaultSpeedLevel: 1,
-  defaultSpeedTilesPerSecond: 4,
+  defaultSpeedTilesPerSecond: 3,
 
   // Límites de las mejoras
   maxBombCapacity: 5,
@@ -36,6 +36,17 @@ export const GAME_DEFAULTS = {
   // Probabilidad de que un muro destruido revele
   // un power-up
   powerUpDropChance: 0.3,
+} as const;
+
+/**
+ * Límites de tamaño de mapa en casillas (ratio ~1.55:1 pensado para
+ * pantallas 16:9 con la columna lateral de jugadores en fullscreen).
+ */
+export const MAP_LIMITS = {
+  minWidth: 3,
+  minHeight: 3,
+  maxWidth: 45,
+  maxHeight: 29,
 } as const;
 
 /**
