@@ -36,7 +36,7 @@ function emptyResult(started = false): OvertimeUpdateResult {
 }
 
 function isSolidWall(terrain: TerrainType | null): boolean {
-  return terrain === 'INDESTRUCTIBLE' || terrain === 'BORDER';
+  return terrain === 'WALL' || terrain === 'INDESTRUCTIBLE';
 }
 
 function createOvertimeState(
@@ -69,8 +69,8 @@ function closeTile(session: GameSession, position: Position): string[] {
     return [];
   }
 
-  // Closing walls are authoritative terrain, not destructible blocks.
-  session.board.tiles[y][x] = 'INDESTRUCTIBLE';
+  // Closing tiles become solid outer walls (`WALL` → `tile_wall.png`).
+  session.board.tiles[y][x] = 'WALL';
 
   // A wall consumes bombs and power-ups on its tile.
   for (const [bombId, bomb] of session.bombs) {

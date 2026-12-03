@@ -11,13 +11,15 @@ export interface LoadedMap {
 
 const MAP_SYMBOLS: Record<string, TerrainType> = {
   ".": "FLOOR",
-  "#": "INDESTRUCTIBLE",
-  B: "BORDER",
+  "#": "WALL",
+  O: "DESTRUCTIBLE",
+  X: "INDESTRUCTIBLE",
+  // Alias retrocompatible para fixtures antiguos de tests.
   "+": "DESTRUCTIBLE",
 };
 
 /**
- * Parsea y valida un mapa en texto plano (`.`, `#`, `B`, `+`, spawns `1..4`).
+ * Parsea y valida un mapa en texto plano (`.`, `#`, `O`, `X`, spawns `1..4`).
  * Fuente única para el backend (`MapRegistryService`) y el frontend (demo).
  */
 export function parseMapText(mapId: string, rawText: string): LoadedMap {
