@@ -88,5 +88,6 @@ export const authEs = {
     invalidCredentials: 'Correo o contraseña incorrectos.',
     validation: 'Revisa los datos del formulario.',
     network: 'No se pudo conectar con el servidor.',
+    sessionExpired: 'Tu sesión ha expirado. Inicia sesión de nuevo.',
   },
 } as const;

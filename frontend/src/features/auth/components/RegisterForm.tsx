@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { MailIcon, UserIcon } from 'lucide-react';
 import { useLanguage } from '../../../locales/useLanguage';
 import { useAuthStore } from '../store/useAuthStore';
@@ -15,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Icons } from '@/components/ui/icons';
 import { UI } from '@/components/layout/layoutStyles';
 import { PasswordInput } from './PasswordInput';
+import { useAuthRedirect } from '../hooks/useAuthRedirect';
 import {
   validateRegistration,
   type RegisterFormErrors,
@@ -32,9 +32,9 @@ export function RegisterForm() {
 
   const { t } = useLanguage();
   const register = useAuthStore((state) => state.register);
-  const navigate = useNavigate();
+  const redirectAfterAuth = useAuthRedirect();
 
-  // Handle form submission for user registration: validate inputs, call register, and navigate on success.
+  // Handle form submission for user registration: validate inputs, call register, and redirect on success.
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clearError();
@@ -72,7 +72,7 @@ export function RegisterForm() {
       });
       const state = useAuthStore.getState();
       if (!state.authErrorKey && state.isAuthenticated) {
-        navigate('/lobby', { replace: true });
+        redirectAfterAuth();
       }
     } finally {
       setIsSubmitting(false);

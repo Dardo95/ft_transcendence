@@ -14,6 +14,9 @@
  */
 
 import { create } from 'zustand';
+import { toast } from 'sonner';
+import { setUnauthorizedHandler } from '@/api/api';
+import { setSocketUnauthorizedHandler } from '@/stores/useSocketStore';
 import {
   loginUser,
   logoutUser,
@@ -22,7 +25,9 @@ import {
 } from '../service/authService';
 import type { AuthCredentials, UserPrivate } from '@transcendence/shared';
 import { resolveAuthErrorKey } from '../utils/authErrorMessage';
-import type { TranslationKey } from '@/locales/translations';
+import { resetUserStores } from '../utils/sessionCleanup';
+import { translations, type TranslationKey } from '@/locales/translations';
+import { useLanguageStore } from '@/locales/useLanguageStore';
 import { notifySessionChannel, onSessionChannel } from '@/lib/sessionChannel';
 
 export interface AuthState {
@@ -38,11 +43,12 @@ export interface AuthState {
   login: (credentials: AuthCredentials) => Promise<void>;
   register: (credentials: AuthCredentials) => Promise<void>;
   logout: () => Promise<void>;
+  expireSession: () => void;
   clearError: () => void;
   setAuthErrorKey: (key: TranslationKey | null) => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isAuthenticated: false,
   isAuthChecked: false,
@@ -133,6 +139,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ error: null, authErrorKey: null });
     try {
       await logoutUser();
+    } catch {
+      // Best-effort server logout: if the cookie is already missing or the
+      // network fails, we still clear local session state cleanly below.
     } finally {
       notifySessionChannel('logged-out', { notifyLocal: true });
       set({
@@ -141,12 +150,45 @@ export const useAuthStore = create<AuthState>((set) => ({
         error: null,
         authErrorKey: null,
       });
+      resetUserStores();
     }
+  },
+
+  expireSession: () => {
+    // Deduplicate concurrent 401/WS failures: only expire once per active session.
+    if (!get().isAuthenticated) {
+      return;
+    }
+
+    set({
+      user: null,
+      isAuthenticated: false,
+      isAuthChecked: true,
+      error: null,
+      authErrorKey: null,
+    });
+    resetUserStores();
+
+    const language = useLanguageStore.getState().language;
+    const message =
+      translations[language]?.auth.errors.sessionExpired ??
+      translations.es.auth.errors.sessionExpired;
+    toast.error(message, { id: 'session-expired' });
   },
 
   clearError: () => set({ error: null, authErrorKey: null }),
   setAuthErrorKey: (key: TranslationKey | null) => set({ authErrorKey: key }),
 }));
+
+// Set up the unauthorized handlers to expire the session when a 401 is received
+setUnauthorizedHandler(() => {
+  useAuthStore.getState().expireSession();
+});
+
+// Set up the socket unauthorized handler to expire the session when a 401 is received
+setSocketUnauthorizedHandler(() => {
+  useAuthStore.getState().expireSession();
+});
 
 // If another tab in this browser logs out, clear local auth state so
 // ProtectedRoute redirects to /login without waiting for a reload.
@@ -158,5 +200,6 @@ onSessionChannel((event) => {
       error: null,
       authErrorKey: null,
     });
+    resetUserStores();
   }
 });
