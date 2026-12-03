@@ -185,7 +185,7 @@ export function GameSidebar({
     {
       key: 'speed',
       label: t('app.sidebar.speed'),
-      value: model.local.speed.toFixed(1),
+      value: String(Math.round(model.local.speed)),
     },
   ];
 

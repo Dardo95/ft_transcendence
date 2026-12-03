@@ -87,7 +87,7 @@ export function PlayerPanel({
           {
             key: 'speed',
             label: t('app.sidebar.speed') || 'Speed',
-            value: local.speed.toFixed(1),
+            value: String(Math.round(local.speed)),
           },
         ]
       : []);
