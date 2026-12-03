@@ -189,24 +189,56 @@ describe('MapRegistryService', () => {
     );
   });
 
-  it('distinguishes outer BORDER (B) tiles from inner INDESTRUCTIBLE (#) walls', async () => {
-    const borderMap = [
-      'BBBBBBB',
-      'B1.+.2B',
-      'B.#.#.B',
-      'B3...4B',
-      'BBBBBBB',
+  it('distinguishes outer WALL (#), interior INDESTRUCTIBLE (X), and DESTRUCTIBLE (O) tiles', async () => {
+    const symbolMap = [
+      '#######',
+      '#1.O.2#',
+      '#.X.X.#',
+      '#3...4#',
+      '#######',
     ].join('\n');
 
-    await writeFile(join(directory, 'bordered.txt'), borderMap);
+    await writeFile(join(directory, 'symbols.txt'), symbolMap);
 
     const registry = new MapRegistryService();
     await registry.loadFromDirectory(directory);
 
-    const loaded = registry.getMap('bordered');
-    expect(loaded.tiles[0][0]).toBe('BORDER');
+    const loaded = registry.getMap('symbols');
+    expect(loaded.tiles[0][0]).toBe('WALL');
     expect(loaded.tiles[2][2]).toBe('INDESTRUCTIBLE');
     expect(loaded.tiles[1][3]).toBe('DESTRUCTIBLE');
     expect(loaded.tiles[1][1]).toBe('FLOOR');
+  });
+
+  it('loads the shipped backend/maps files with three distinct sizes and WALL perimeters', async () => {
+    const registry = new MapRegistryService();
+    await registry.loadFromDirectory();
+
+    expect(registry.getAvailableMaps()).toEqual([
+      { id: 'map1', width: 13, height: 11, spawnPointCount: 4 },
+      { id: 'map2', width: 17, height: 13, spawnPointCount: 4 },
+      { id: 'map3', width: 21, height: 15, spawnPointCount: 4 },
+    ]);
+
+    for (const id of ['map1', 'map2', 'map3']) {
+      const map = registry.getMap(id);
+      for (let x = 0; x < map.width; x++) {
+        expect(map.tiles[0][x]).toBe('WALL');
+        expect(map.tiles[map.height - 1][x]).toBe('WALL');
+      }
+      for (let y = 0; y < map.height; y++) {
+        expect(map.tiles[y][0]).toBe('WALL');
+        expect(map.tiles[y][map.width - 1]).toBe('WALL');
+      }
+    }
+
+    // Four Sections Arena: players spawn in the middle of each quadrant, not the outer corners.
+    const fourSections = registry.getMap('map3');
+    expect(fourSections.spawnPoints).toEqual({
+      1: { x: 5, y: 3 },
+      2: { x: 15, y: 3 },
+      3: { x: 5, y: 11 },
+      4: { x: 15, y: 11 },
+    });
   });
 });
