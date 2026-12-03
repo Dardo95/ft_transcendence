@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { MailIcon } from 'lucide-react';
 import { useLanguage } from '../../../locales/useLanguage';
 import { useAuthStore } from '../store/useAuthStore';
@@ -15,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Icons } from '@/components/ui/icons';
 import { UI } from '@/components/layout/layoutStyles';
 import { PasswordInput } from './PasswordInput';
+import { useAuthRedirect } from '../hooks/useAuthRedirect';
 import { validateLogin, type LoginFormErrors } from '../utils/validation';
 
 export function LoginForm() {
@@ -25,11 +25,11 @@ export function LoginForm() {
   const authErrorKey = useAuthStore((state) => state.authErrorKey);
   const clearError = useAuthStore((state) => state.clearError);
 
-  const navigate = useNavigate();
   const { t } = useLanguage();
   const login = useAuthStore((state) => state.login);
+  const redirectAfterAuth = useAuthRedirect();
 
-  // Handle form submission for user login: validate inputs, call login, and navigate on success.
+  // Handle form submission for user login: validate inputs, call login, and redirect on success.
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clearError();
@@ -50,7 +50,7 @@ export function LoginForm() {
       await login({ email: email.trim(), password });
       const state = useAuthStore.getState();
       if (!state.authErrorKey && state.isAuthenticated) {
-        navigate('/lobby', { replace: true });
+        redirectAfterAuth();
       }
     } finally {
       setIsSubmitting(false);
