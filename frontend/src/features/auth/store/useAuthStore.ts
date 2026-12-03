@@ -23,6 +23,7 @@ import {
 import type { AuthCredentials, UserPrivate } from '@transcendence/shared';
 import { resolveAuthErrorKey } from '../utils/authErrorMessage';
 import type { TranslationKey } from '@/locales/translations';
+import { notifySessionChannel, onSessionChannel } from '@/lib/sessionChannel';
 
 export interface AuthState {
   // State
@@ -133,6 +134,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await logoutUser();
     } finally {
+      notifySessionChannel('logged-out', { notifyLocal: true });
       set({
         user: null,
         isAuthenticated: false,
@@ -145,3 +147,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   clearError: () => set({ error: null, authErrorKey: null }),
   setAuthErrorKey: (key: TranslationKey | null) => set({ authErrorKey: key }),
 }));
+
+// If another tab in this browser logs out, clear local auth state so
+// ProtectedRoute redirects to /login without waiting for a reload.
+onSessionChannel((event) => {
+  if (event === 'logged-out') {
+    useAuthStore.setState({
+      user: null,
+      isAuthenticated: false,
+      error: null,
+      authErrorKey: null,
+    });
+  }
+});

@@ -27,9 +27,9 @@ export const appEn = {
     connecting: 'Connecting...',
     connectingStatus: 'Connecting...',
     disconnected: 'Disconnected',
-    openSession: 'Session opened in another window',
+    openSession: 'Session opened in another browser',
     sessionReplaced:
-      'This account has been logged in on another tab or device. This window has been disconnected.',
+      'This account was signed in on another browser or device. This browser has been disconnected.',
     reloadSession: 'Recover session',
     underConstruction: 'Under construction.',
     logoAlt: 'ft_bomberman logo',
