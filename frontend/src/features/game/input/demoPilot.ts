@@ -4,7 +4,11 @@ import type {
   GamePlayerSnapshot,
   MovementInput,
 } from '@transcendence/shared';
-import { GAME_DEFAULTS, PLAYER_HALF_SIZE } from '@transcendence/shared';
+import {
+  GAME_DEFAULTS,
+  PLAYER_HALF_SIZE,
+  speedLevelToTilesPerSecond,
+} from '@transcendence/shared';
 
 import { EXPLOSION_MS, FUSE_MS } from '../bombs/demoBombs';
 import { DemoWorld } from '../demo/demoWorld';
@@ -206,7 +210,8 @@ export class DemoPilot {
       return;
     }
 
-    const distance = (localPlayer.speed * deltaMs) / 1000;
+    const speedTilesPerSecond = speedLevelToTilesPerSecond(localPlayer.speed);
+    const distance = (speedTilesPerSecond * deltaMs) / 1000;
     const dx = directionX * distance;
     const dy = directionY * distance;
 

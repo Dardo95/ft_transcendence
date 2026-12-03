@@ -7,6 +7,7 @@ import type {
 } from '@transcendence/shared';
 import {
   GAME_DEFAULTS,
+  MAX_SPEED_LEVEL,
   overlapsTile,
   PLAYER_HALF_SIZE,
 } from '@transcendence/shared';
@@ -84,10 +85,7 @@ function applyPowerUp(player: GamePlayerSnapshot, type: PowerUpType): void {
       );
       break;
     case 'SPEED':
-      player.speed = Math.min(
-        GAME_DEFAULTS.maxSpeedTilesPerSecond,
-        player.speed + GAME_DEFAULTS.speedPowerUpIncrement
-      );
+      player.speed = Math.min(MAX_SPEED_LEVEL, player.speed + 1);
       break;
   }
 }

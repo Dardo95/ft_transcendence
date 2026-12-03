@@ -37,7 +37,7 @@ function playerAt(
     alive: true,
     bombCapacity: 1,
     blastRadius: 2,
-    speed: 4,
+    speed: 1,
     ...overrides,
   };
 }
@@ -131,14 +131,14 @@ describe('DemoWorld', () => {
     expect(bren.bombCapacity).toBe(5);
   });
 
-  it('increments speed by 0.5', () => {
+  it('increments speed level by 1', () => {
     const world = new DemoWorld(roomMap(), { random: seqRng([0, 0.9]) });
     world.detonate(BOMB);
     const bren = playerAt();
 
     world.collect([bren], [], 1_000);
 
-    expect(bren.speed).toBe(4.5);
+    expect(bren.speed).toBe(2);
   });
 
   it('ignores dead players', () => {

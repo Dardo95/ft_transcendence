@@ -6,7 +6,7 @@ const DEFAULT_STATS = {
   alive: true,
   bombCapacity: GAME_DEFAULTS.defaultBombCapacity,
   blastRadius: GAME_DEFAULTS.defaultBlastRadius,
-  speed: GAME_DEFAULTS.defaultSpeedTilesPerSecond,
+  speed: GAME_DEFAULTS.defaultSpeedLevel,
 } as const;
 
 export const demoPlayers: readonly GamePlayerSnapshot[] = [
