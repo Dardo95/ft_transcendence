@@ -49,11 +49,11 @@ export ASCII_ART
 
 .DEFAULT_GOAL := all
 
-# INF-17: relink. Each step leaves a stamp file in .make/ and only runs again
-# when something it depends on changed, so a second `make` does nothing.
-
-# Files each image is built from: what its Dockerfile copies, minus what
-# .dockerignore leaves out (and the avatars volume).
+# Stamp files in .make/ prevent relinking when nothing changed:
+# - .make/backend, .make/frontend: source files copied by each Dockerfile
+# - .make/up: images, compose/nginx config, .env and certs (restarts nginx on config/cert change)
+# - Read-only checks re-run a step if .env, certs (IP / 30d), images or the 4 containers drift
+# - Explicit `make build` and `make up` always run
 SRC_FIND = find $(1) \( -name node_modules -o -name dist -o -name coverage \
 	-o -path backend/uploads \) -prune -o -type f ! -name '*.tsbuildinfo' -print
 ROOT_DEPS    := $(wildcard pnpm-workspace.yaml package.json pnpm-lock.yaml .npmrc .dockerignore)
@@ -61,10 +61,7 @@ SHARED_SRC   := $(shell $(call SRC_FIND,shared))
 BACKEND_SRC  := $(shell $(call SRC_FIND,backend))
 FRONTEND_SRC := $(shell $(call SRC_FIND,frontend))
 
-# A stamp only remembers what make did. When this run may build or start the
-# stack, check what Docker and the files really look like (read-only checks)
-# and redo a step whose stamp no longer holds.
-ifneq ($(filter all prep prep-% build up up-% .make/%,$(or $(MAKECMDGOALS),all)),)
+ifneq ($(filter all prep prep-% build up up-% dev .make/%,$(or $(MAKECMDGOALS),all)),)
   ENV_OK := $(shell [ -f .env ] && ! grep -q '^JWT_SECRET=changeme' .env && echo ok)
   CERT_OK := $(shell [ -f certs/key.pem ] && \
 	openssl x509 -in certs/cert.pem -noout -text 2>/dev/null | grep -qE "IP( Address)?:$(CERT_IP)" && \
@@ -92,8 +89,6 @@ prep-tls: certs/cert.pem
 	@echo "$(GREEN)Environment variables initialized.$(RESET)"
 	@echo ""
 
-# Regenerated when missing, not valid for the current IP, or expiring
-# within 30 days (see CERT_OK).
 certs/cert.pem: $(if $(CERT_OK),,FORCE)
 	@mkdir -p certs
 	@echo "$(YELLOW)Generating TLS certificates for $(ACCESS_HOST)...$(RESET)"
@@ -107,20 +102,18 @@ certs/cert.pem: $(if $(CERT_OK),,FORCE)
 .make:
 	@mkdir -p .make
 
-.make/backend: $(BACKEND_SRC) $(SHARED_SRC) $(ROOT_DEPS) $(if $(BACKEND_IMAGE_OK),,FORCE) | .make
+.make/backend: $(BACKEND_SRC) $(SHARED_SRC) $(ROOT_DEPS) $(if $(BACKEND_IMAGE_OK),,FORCE) | .make .env
 	@echo "$(CYAN)Building backend image...$(RESET)"
 	docker compose build backend
 	@touch $@
 	@echo ""
 
-.make/frontend: $(FRONTEND_SRC) $(SHARED_SRC) $(ROOT_DEPS) $(if $(FRONTEND_IMAGE_OK),,FORCE) | .make
+.make/frontend: $(FRONTEND_SRC) $(SHARED_SRC) $(ROOT_DEPS) .env $(if $(FRONTEND_IMAGE_OK),,FORCE) | .make
 	@echo "$(CYAN)Building frontend image...$(RESET)"
 	docker compose build frontend
 	@touch $@
 	@echo ""
 
-# nginx.conf and the certs are mounted, so `up -d` does not reload them:
-# restart nginx when they change on a stack that was already up.
 .make/up: .make/backend .make/frontend docker-compose.yml nginx/nginx.conf \
 		.env certs/cert.pem $(if $(STACK_OK),,FORCE) | .make
 	@echo "$(CYAN)Starting containers...$(RESET)"
@@ -135,14 +128,12 @@ certs/cert.pem: $(if $(CERT_OK),,FORCE)
 	@echo "Access at: $(CYAN)https://$(ACCESS_HOST):8443$(RESET)"
 	@echo ""
 
-# Explicit build / up: always run, whatever the stamps say.
 build: prep
 	@rm -f .make/backend .make/frontend
 	@$(MAKE) --no-print-directory .make/backend .make/frontend
 
 up: prep
-	@rm -f .make/up
-	@$(MAKE) --no-print-directory .make/up
+	@$(MAKE) --no-print-directory STACK_OK= .make/up
 
 down:
 	@echo "$(CYAN)Taking down containers...$(RESET)"
@@ -176,7 +167,8 @@ fclean:
 	@echo "If your editor shows type errors, run $(CYAN)pnpm install$(RESET) from $(CYAN)root directory$(RESET)."
 	@echo ""
 
-re: clean all
+re: clean
+	@$(MAKE) --no-print-directory all
 
 prune:
 	@echo "$(YELLOW)[Warning]$(RESET) This will remove all Docker resources and volumes, including those not related to this project."
