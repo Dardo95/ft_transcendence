@@ -33,8 +33,7 @@ export const useSocketStore = create<SocketState>((set, get) => {
       if (event === 'resumed' && get().sessionReplaced) {
         window.location.reload();
       } else if (event === 'logged-out') {
-        get().disconnect();
-        set({ sessionReplaced: false, isConnected: false });
+        get().reset();
       }
     },
     { includeLocal: true }

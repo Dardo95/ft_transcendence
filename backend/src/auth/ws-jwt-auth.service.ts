@@ -6,7 +6,6 @@ import type { Namespace, Socket } from 'socket.io';
 export interface WsUser {
   id: number;
   username: string;
-  /** Browser session: tabs of one browser share it, other browsers do not. */
   sessionId?: string;
 }
 

@@ -200,5 +200,6 @@ onSessionChannel((event) => {
       error: null,
       authErrorKey: null,
     });
+    resetUserStores();
   }
 });
