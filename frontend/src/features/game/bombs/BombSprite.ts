@@ -1,5 +1,5 @@
 import type { BombSnapshot } from '@transcendence/shared';
-import { Container, Sprite, type Texture } from 'pixi.js';
+import { Container, Sprite, Texture } from 'pixi.js';
 
 import { TILE_SIZE } from '../map/TileMap';
 
@@ -11,6 +11,21 @@ const MAX_PULSE_SCALE = 0.16;
 const WHITE_TINT = 0xffffff;
 const RED_TINT = 0xff4433;
 const RED_FROM_RATIO = 0.4;
+
+export const BOMB_FRAME_MS = 100;
+
+export function bombFrameIndex(
+  nowMs: number,
+  frameCount: number,
+  frameDurationMs = BOMB_FRAME_MS
+): number {
+  if (frameCount <= 0 || frameDurationMs <= 0) {
+    return 0;
+  }
+
+  const safeNowMs = Math.max(0, nowMs);
+  return Math.floor(safeNowMs / frameDurationMs) % frameCount;
+}
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -30,6 +45,7 @@ export class BombSprite extends Container {
   readonly bombId: string;
 
   private readonly body: Sprite;
+  private readonly frames: readonly Texture[];
 
   private detonateAt = 0;
   private fuseWindowMs = 0;
@@ -37,12 +53,15 @@ export class BombSprite extends Container {
   private lastNowMs: number | null = null;
   private phase = 0;
 
-  constructor(bomb: BombSnapshot, texture: Texture) {
+  constructor(bomb: BombSnapshot, frames: readonly Texture[] | Texture) {
     super();
 
     this.bombId = bomb.id;
 
-    this.body = new Sprite(texture);
+    const frameList = Array.isArray(frames) ? frames : [frames];
+    this.frames = frameList.length > 0 ? frameList : [Texture.EMPTY];
+
+    this.body = new Sprite(this.frames[0] ?? Texture.EMPTY);
     this.body.anchor.set(0.5);
     this.body.width = TILE_SIZE;
     this.body.height = TILE_SIZE;
@@ -64,6 +83,7 @@ export class BombSprite extends Container {
       this.hasFuseWindow = false;
       this.lastNowMs = null;
       this.phase = 0;
+      this.body.texture = this.frames[0] ?? Texture.EMPTY;
     }
   }
 
@@ -90,6 +110,10 @@ export class BombSprite extends Container {
       BASE_PULSE_SCALE + (MAX_PULSE_SCALE - BASE_PULSE_SCALE) * urgency;
 
     this.body.scale.set(1 + amplitude * pulse);
+
+    const frameIndex = bombFrameIndex(nowMs, this.frames.length);
+    this.body.texture =
+      this.frames[frameIndex] ?? this.frames[0] ?? Texture.EMPTY;
 
     const redT = clamp01((RED_FROM_RATIO - ratio) / RED_FROM_RATIO);
     this.body.tint = lerpTint(WHITE_TINT, RED_TINT, redT);

@@ -3,7 +3,7 @@ import { Container } from 'pixi.js';
 
 import { PlayerSprite } from './PlayerSprite';
 import type { PlayerTextureMap } from './textures';
-import { PLAYER_COLORS, type PlayerColor } from './types';
+import { PLAYER_COLORS, PLAYER_DIRECTIONS, type PlayerColor } from './types';
 
 export class PlayerLayer extends Container {
   private readonly sprites = new Map<string, PlayerSprite>();
@@ -45,13 +45,16 @@ export class PlayerLayer extends Container {
       }
 
       const color = this.assignColor(player.id);
-      const texture = this.textures[color];
+      const textures = this.textures[color];
 
-      if (!texture) {
+      if (
+        !textures ||
+        !PLAYER_DIRECTIONS.some((direction) => Boolean(textures[direction]))
+      ) {
         continue;
       }
 
-      const sprite = new PlayerSprite(player, texture, color);
+      const sprite = new PlayerSprite(player, textures, color);
       sprite.setLabelsVisible(this.labelsVisible);
       sprite.setHighlighted(player.id === this.highlightedPlayerId);
 
