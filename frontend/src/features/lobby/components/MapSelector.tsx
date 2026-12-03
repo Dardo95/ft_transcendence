@@ -26,18 +26,18 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
   const maps: MapOption[] = [
     {
       id: 'map1',
-      name: t('app.lobby.map1Name') || 'ARENA 01',
-      subtitle: t('app.lobby.map1Hint') || '13 × 11 · classic',
+      name: t('app.lobby.map1Name') || 'Classic Arena',
+      subtitle: t('app.lobby.map1Hint') || '13 × 11 · Small',
     },
     {
       id: 'map2',
-      name: t('app.lobby.map2Name') || 'ARENA 02',
-      subtitle: t('app.lobby.map2Hint') || '13 × 11 · open',
+      name: t('app.lobby.map2Name') || 'Maze Arena',
+      subtitle: t('app.lobby.map2Hint') || '17 × 13 · Medium',
     },
     {
       id: 'map3',
-      name: t('app.lobby.map3Name') || 'ARENA 03',
-      subtitle: t('app.lobby.map3Hint') || '13 × 11 · maze',
+      name: t('app.lobby.map3Name') || 'Four Sections Arena',
+      subtitle: t('app.lobby.map3Hint') || '21 × 15 · Large',
     },
   ];
 

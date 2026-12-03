@@ -76,9 +76,9 @@ export const appEn = {
 
     // Map selector
     mapLabel: 'Selected Map',
-    map1Name: 'Red Map',
-    map2Name: 'Orange Map',
-    map3Name: 'Yellow Map',
+    map1Name: 'Classic Arena',
+    map2Name: 'Maze Arena',
+    map3Name: 'Four Sections Arena',
     activeLabel: 'Active',
 
     // Settings card
@@ -178,9 +178,9 @@ export const appEn = {
     creatingMatch: 'Creating match...',
     hostOnlyStartText: 'Only the host can start the private match.',
     mapHint: 'Choose a map',
-    map1Hint: '13 × 11 · classic',
-    map2Hint: '13 × 11 · open',
-    map3Hint: '13 × 11 · maze',
+    map1Hint: '13 × 11 · Small',
+    map2Hint: '17 × 13 · Medium',
+    map3Hint: '21 × 15 · Large',
     matchStartingIn: 'Match starting in',
     maxPlayers: 'max. 4',
     modeHint: 'Choose your challenge',
