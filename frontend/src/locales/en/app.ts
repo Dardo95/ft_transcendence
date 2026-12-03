@@ -405,6 +405,7 @@ export const appEn = {
     finalSeconds: 'Last 20 seconds!',
     suddenDeath: 'Sudden death!',
     suddenDeathSub: 'Walls are closing in',
+    countdownGo: 'GO!',
   },
 
   topbar: {

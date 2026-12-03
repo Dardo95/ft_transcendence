@@ -81,15 +81,22 @@ export class DemoPilot {
           };
   }
 
+  /** Mantiene el reloj interno alineado durante fases pausadas (p. ej. countdown). */
+  syncTime(nowMs: number): void {
+    this.lastNowMs = nowMs;
+  }
+
   /**
    * Coloca una bomba en la casilla actual. Devuelve false si la
    * rechaza (muerte, casilla ocupada o capacidad agotada), las
    * mismas reglas que el servidor, para que el HUD pueda avisar.
    */
-  placeBomb(): boolean {
+  placeBomb(nowMs: number = this.lastNowMs): boolean {
     if (!this.localPlayer.alive) {
       return false;
     }
+
+    this.lastNowMs = nowMs;
 
     const tile = {
       x: Math.floor(this.localPlayer.position.x),
@@ -119,7 +126,7 @@ export class DemoPilot {
       id: `${this.localPlayer.id}-bomb-${this.nextBombIndex++}`,
       ownerId: this.localPlayer.id,
       position: tile,
-      detonateAt: this.lastNowMs + FUSE_MS,
+      detonateAt: nowMs + FUSE_MS,
       blastRadius: this.localPlayer.blastRadius,
     };
 

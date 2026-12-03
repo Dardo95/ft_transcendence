@@ -411,6 +411,7 @@ export const appEs = {
     finalSeconds: '¡Últimos 20 segundos!',
     suddenDeath: '¡Muerte súbita!',
     suddenDeathSub: 'Los muros se cierran',
+    countdownGo: '¡YA!',
   },
 
   topbar: {

@@ -303,4 +303,17 @@ describe('DemoPilot', () => {
 
     expect(players[0].alive).toBe(false);
   });
+
+  it('uses the current clock when placing a bomb right after a countdown pause', () => {
+    const { pilot, players } = createPilot(1.5, 1.5);
+
+    pilot.syncTime(3000);
+    expect(pilot.placeBomb(3016)).toBe(true);
+    pilot.update(3016, 16);
+
+    expect(players[0].alive).toBe(true);
+    expect(pilot.getBombs()).toHaveLength(1);
+    expect(pilot.getBombs()[0].detonateAt).toBe(3016 + FUSE_MS);
+    expect(pilot.getExplosions()).toHaveLength(0);
+  });
 });

@@ -82,6 +82,7 @@ export interface GameSnapshot {
   mode: GameMode;
   status: GameStatus;
   elapsedMs: number;
+  countdownRemainingMs?: number;
   board: BoardSnapshot;
   players: GamePlayerSnapshot[];
   bombs: BombSnapshot[];

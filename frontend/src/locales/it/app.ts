@@ -409,6 +409,7 @@ export const appIt = {
     finalSeconds: 'Ultimi 20 secondi!',
     suddenDeath: 'Morte improvvisa!',
     suddenDeathSub: 'I muri si stanno chiudendo',
+    countdownGo: 'VIA!',
   },
 
   topbar: {
