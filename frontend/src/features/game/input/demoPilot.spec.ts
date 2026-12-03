@@ -202,17 +202,20 @@ describe('DemoPilot', () => {
 
   it('frees the bomb slot after detonation', () => {
     const { pilot, players } = createPilot(1.5, 1.5);
+    const frameMs = 16;
+    const distancePerFrame = speedLevelToTilesPerSecond(1) * (frameMs / 1000);
+    // Aleja a Bren más allá del radio (blastRadius = 2 → casilla 4+) para cualquier velocidad base.
+    const escapeFrames = Math.ceil(3 / distancePerFrame);
 
     pilot.placeBomb();
-    // Aleja a Bren de la explosión para que sobreviva.
     pilot.setMovement({ up: false, down: false, left: false, right: true });
 
-    for (let frame = 1; frame <= 45; frame++) {
-      pilot.update(frame * 16, 16);
+    for (let frame = 1; frame <= escapeFrames; frame++) {
+      pilot.update(frame * frameMs, frameMs);
     }
 
     pilot.setMovement({ up: false, down: false, left: false, right: false });
-    pilot.update(FUSE_MS, 16);
+    pilot.update(FUSE_MS, frameMs);
 
     expect(players[0].alive).toBe(true);
 
