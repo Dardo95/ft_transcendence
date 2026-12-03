@@ -16,6 +16,23 @@
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
+// Endpoints where a 401 is handled locally by the auth flow rather than
+// indicating that an existing authenticated session expired.
+const AUTH_LIFECYCLE_ENDPOINTS = new Set([
+  '/auth/login',
+  '/auth/register',
+  '/auth/logout',
+]);
+
+type UnauthorizedHandler = () => void;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function setUnauthorizedHandler(
+  handler: UnauthorizedHandler | null
+): void {
+  unauthorizedHandler = handler;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -43,6 +60,7 @@ export async function apiFetch<T>(
 
   // Ensure the endpoint starts with a slash and construct the full URL
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const endpointPath = cleanEndpoint.split('?')[0]; // Extract the path without query parameters
   const url = API_BASE_URL.endsWith('/')
     ? `${API_BASE_URL.slice(0, -1)}${cleanEndpoint}`
     : `${API_BASE_URL}${cleanEndpoint}`;
@@ -55,6 +73,11 @@ export async function apiFetch<T>(
       (Array.isArray(errorBody.message)
         ? errorBody.message[0]
         : errorBody.message) || 'Unauthorized';
+
+    // If the endpoint is not part of the auth lifecycle, invoke the unauthorized handler
+    if (!AUTH_LIFECYCLE_ENDPOINTS.has(endpointPath)) {
+      unauthorizedHandler?.();
+    }
 
     throw new ApiError(message, 401);
   }

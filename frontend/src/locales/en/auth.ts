@@ -85,5 +85,6 @@ export const authEn = {
     invalidCredentials: 'Incorrect email or password.',
     validation: 'Please review the form data.',
     network: 'Could not connect to the server.',
+    sessionExpired: 'Your session has expired. Please log in again.',
   },
 };
