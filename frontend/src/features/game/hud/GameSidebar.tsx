@@ -12,7 +12,8 @@ import { useLanguage } from '../../../locales/useLanguage';
 import { UI } from '../../../components/layout/layoutStyles';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { PLAYER_COLORS, type PlayerColor } from '../players/types';
-import type { HudModel } from './hudModel';
+import type { HudStatKey } from './hudGate';
+import { isStatHighlighted, type HudFlash, type HudModel } from './hudModel';
 
 interface RosterEntry {
   id: string;
@@ -29,6 +30,7 @@ interface AvatarRequest {
 }
 
 interface StatBox {
+  key: HudStatKey;
   label: string;
   value: string;
 }
@@ -63,11 +65,13 @@ export function GameSidebar({
   demo = false,
   threeColumn = false,
   responsive = false,
+  flash = null,
 }: {
   model: HudModel;
   demo?: boolean;
   threeColumn?: boolean;
   responsive?: boolean;
+  flash?: HudFlash | null;
 }) {
   const { t } = useLanguage();
   const gridLayout = threeColumn;
@@ -169,14 +173,17 @@ export function GameSidebar({
 
   const stats: StatBox[] = [
     {
+      key: 'capacity',
       label: t('app.sidebar.bombs'),
       value: String(model.local.availableBombs),
     },
     {
+      key: 'blast',
       label: t('app.sidebar.blast'),
       value: String(model.local.blastRadius),
     },
     {
+      key: 'speed',
       label: t('app.sidebar.speed'),
       value: model.local.speed.toFixed(1),
     },
@@ -297,12 +304,12 @@ export function GameSidebar({
         <div
           className={gridLayout ? UI.game.sidebarGridStats : UI.game.statsGrid}
         >
-          {stats.map(({ label, value }) => (
+          {stats.map(({ key, label, value }) => (
             <div
               key={label}
-              className={
+              className={`${
                 gridLayout ? UI.game.sidebarGridStatCard : UI.game.statCard
-              }
+              }${isStatHighlighted(flash, key) ? ` ${UI.game.statFlash}` : ''}`}
             >
               <p
                 className={

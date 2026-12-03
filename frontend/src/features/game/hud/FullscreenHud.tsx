@@ -4,7 +4,14 @@ import defaultAvatar from '../../../assets/default.jpg';
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
 import type { PlayerColor } from '../players/types';
-import { formatMatchClock, type HudModel, type LocalHud } from './hudModel';
+import type { HudStatKey } from './hudGate';
+import {
+  formatMatchClock,
+  isStatHighlighted,
+  type HudFlash,
+  type HudModel,
+  type LocalHud,
+} from './hudModel';
 import {
   assignRosterColors,
   PLAYER_COLOR_CLASSES,
@@ -25,6 +32,8 @@ export interface PlayerPanelProps {
   color: PlayerColor;
   /** Stats bombas/fuego/velocidad: solo se muestran en el local. */
   local?: LocalHud;
+  /** Aviso breve del HUD (solo se pinta en el panel local). */
+  flash?: HudFlash | null;
   /** Explicit stats override (used by the spectator scoreboard for all players). */
   stats?: PlayerPanelStat[];
   /** Interactive focus target (used by the spectator scoreboard). */
@@ -50,6 +59,7 @@ export function PlayerPanel({
   isLocal = false,
   color,
   local,
+  flash = null,
   stats,
   onClick,
   focused = false,
@@ -58,19 +68,24 @@ export function PlayerPanel({
 }: PlayerPanelProps) {
   const { t } = useLanguage();
 
-  const statEntries =
+  // `key` solo lo producen las stats locales: sirve para el
+  // resalte de aviso; las stats explícitas (espectador) no brillan.
+  const statEntries: (PlayerPanelStat & { key?: HudStatKey })[] =
     stats ??
     (local
       ? [
           {
+            key: 'capacity',
             label: t('app.sidebar.bombs') || 'Bombs',
             value: String(local.availableBombs),
           },
           {
+            key: 'blast',
             label: t('app.sidebar.blast') || 'Blast',
             value: String(local.blastRadius),
           },
           {
+            key: 'speed',
             label: t('app.sidebar.speed') || 'Speed',
             value: local.speed.toFixed(1),
           },
@@ -119,8 +134,15 @@ export function PlayerPanel({
 
       {statEntries.length > 0 && (
         <div className={HUD.surface.statGridTight}>
-          {statEntries.map(({ label, value }) => (
-            <div key={label} className={HUD.surface.statBoxTight}>
+          {statEntries.map(({ key, label, value }) => (
+            <div
+              key={label}
+              className={`${HUD.surface.statBoxTight}${
+                key !== undefined && isStatHighlighted(flash, key)
+                  ? ` ${UI.game.statFlash}`
+                  : ''
+              }`}
+            >
               <p className={HUD.text.valueSmall}>{value}</p>
               <p className={HUD.text.statLabelCompact}>{label}</p>
             </div>
@@ -164,9 +186,11 @@ export function PlayerPanel({
  */
 export function FullscreenHud({
   model,
+  flash = null,
   showAllStats = false,
 }: {
   model: HudModel;
+  flash?: HudFlash | null;
   /** Spectator fullscreen: display power-up stats on every player card. */
   showAllStats?: boolean;
 }) {
@@ -207,6 +231,7 @@ export function FullscreenHud({
       isLocal={entry.isLocal}
       color={entry.color}
       local={showAllStats || entry.isLocal ? entry.playerHud : undefined}
+      flash={entry.isLocal ? flash : null}
     />
   );
 

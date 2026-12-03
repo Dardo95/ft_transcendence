@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseMapText } from '../maps/map-loader.js';
+import { GAME_DEFAULTS } from '../config/game-defaults.js';
 import { createGameSession } from './game-session.factory.js';
 import { placeBomb } from './bomb-system.js';
+
+const FUSE_MS = GAME_DEFAULTS.defaultFuseTime * 1000;
 
 const MAP_TEXT = [
   '#######',
@@ -44,7 +47,7 @@ describe('placeBomb', () => {
     expect(bomb.position).toEqual({ x: 1, y: 1 });
     expect(bomb.ownerId).toBe('alice');
     expect(bomb.placedAtMs).toBe(1000);
-    expect(bomb.detonateAtMs).toBe(1000 + 2500);
+    expect(bomb.detonateAtMs).toBe(1000 + FUSE_MS);
 
     expect(session.players.get('alice')?.activeBombIds.has('bomb-1')).toBe(
       true

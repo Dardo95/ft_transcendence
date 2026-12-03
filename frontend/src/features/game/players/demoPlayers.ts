@@ -1,11 +1,12 @@
 import type { GamePlayerSnapshot } from '@transcendence/shared';
+import { GAME_DEFAULTS } from '@transcendence/shared';
 
 const DEFAULT_STATS = {
   isBot: false,
   alive: true,
-  bombCapacity: 1,
-  blastRadius: 2,
-  speed: 4,
+  bombCapacity: GAME_DEFAULTS.defaultBombCapacity,
+  blastRadius: GAME_DEFAULTS.defaultBlastRadius,
+  speed: GAME_DEFAULTS.defaultSpeedTilesPerSecond,
 } as const;
 
 export const demoPlayers: readonly GamePlayerSnapshot[] = [

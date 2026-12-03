@@ -7,6 +7,8 @@ import { createGameSession } from './game-session.factory.js';
 import { updateBombsAndExplosions } from './explosion-system.js';
 import { getTerrainAt } from './game-board.js';
 
+const FUSE_MS = GAME_DEFAULTS.defaultFuseTime * 1000;
+
 const MAP_TEXT = [
   '#########',
   '#1.+...2#',
@@ -40,10 +42,7 @@ describe('updateBombsAndExplosions', () => {
 
     placeBomb(session, 'alice', 'bomb-1', 1000);
 
-    const result = updateBombsAndExplosions(
-      session,
-      1000 + GAME_DEFAULTS.bombFuseMs - 1
-    );
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS - 1);
 
     expect(result.detonatedBombIds).toEqual([]);
     expect(session.bombs.has('bomb-1')).toBe(true);
@@ -60,10 +59,7 @@ describe('updateBombsAndExplosions', () => {
 
     placeBomb(session, 'alice', 'bomb-1', 1000);
 
-    const result = updateBombsAndExplosions(
-      session,
-      1000 + GAME_DEFAULTS.bombFuseMs
-    );
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS);
 
     expect(result.detonatedBombIds).toEqual(['bomb-1']);
 
@@ -102,10 +98,7 @@ describe('updateBombsAndExplosions', () => {
 
     // La bomba de Bob aún no habría agotado su tiempo,
     // pero la explosión de Alice la alcanza.
-    const result = updateBombsAndExplosions(
-      session,
-      1000 + GAME_DEFAULTS.bombFuseMs
-    );
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS);
 
     expect(result.detonatedBombIds).toContain('bomb-alice');
     expect(result.detonatedBombIds).toContain('bomb-bob');
@@ -122,7 +115,7 @@ describe('updateBombsAndExplosions', () => {
 
     placeBomb(session, 'alice', 'bomb-1', 1000);
 
-    updateBombsAndExplosions(session, 1000 + GAME_DEFAULTS.bombFuseMs);
+    updateBombsAndExplosions(session, 1000 + FUSE_MS);
 
     expect(session.explosions.size).toBeGreaterThan(0);
 
@@ -132,10 +125,7 @@ describe('updateBombsAndExplosions', () => {
       y: 1.5,
     };
 
-    const result = updateBombsAndExplosions(
-      session,
-      1000 + GAME_DEFAULTS.bombFuseMs + 100
-    );
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS + 100);
 
     expect(result.killedPlayerIds).toContain('bob');
     expect(session.players.get('bob')!.alive).toBe(false);
@@ -146,7 +136,7 @@ describe('updateBombsAndExplosions', () => {
 
     placeBomb(session, 'alice', 'bomb-1', 1000);
 
-    const detonationTime = 1000 + GAME_DEFAULTS.bombFuseMs;
+    const detonationTime = 1000 + FUSE_MS;
 
     updateBombsAndExplosions(session, detonationTime);
 

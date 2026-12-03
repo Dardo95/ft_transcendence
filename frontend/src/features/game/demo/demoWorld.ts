@@ -5,25 +5,16 @@ import type {
   PowerUpSnapshot,
   PowerUpType,
 } from '@transcendence/shared';
+import {
+  GAME_DEFAULTS,
+  overlapsTile,
+  PLAYER_HALF_SIZE,
+} from '@transcendence/shared';
 
 import { crossCellsAt } from '../bombs/crossCells';
 import { TileType } from '../map/types';
 
-// Mismos valores que `GAME_DEFAULTS` del backend.
-const POWER_UP_DROP_CHANCE = 0.25;
-const MAX_BOMB_CAPACITY = 5;
-const MAX_BLAST_RADIUS = 8;
-const MAX_SPEED_TILES_PER_SECOND = 7;
-const SPEED_POWER_UP_INCREMENT = 0.5;
-
 const POWER_UP_TYPES: PowerUpType[] = ['EXTRA_BOMB', 'BLAST_RADIUS', 'SPEED'];
-
-// Hitbox de recogida: la del backend (0.3), no la del piloto.
-const PICKUP_HALF_SIZE = 0.3;
-const EPSILON = 1e-9;
-// Hitbox de solidez: la misma que la colisión de muros del
-// piloto (0.4), para que una bomba bloquee como un muro.
-const SOLID_HALF_SIZE = 0.4;
 
 /** Bomba registrada: su casilla + quién puede salir de ella. */
 interface DemoBomb {
@@ -36,20 +27,6 @@ export interface DemoWorldOptions {
   random?: () => number;
 }
 
-function overlapsTile(
-  position: { x: number; y: number },
-  tile: Position
-): boolean {
-  const left = position.x - PICKUP_HALF_SIZE + EPSILON;
-  const right = position.x + PICKUP_HALF_SIZE - EPSILON;
-  const top = position.y - PICKUP_HALF_SIZE + EPSILON;
-  const bottom = position.y + PICKUP_HALF_SIZE - EPSILON;
-
-  return (
-    right > tile.x && left < tile.x + 1 && bottom > tile.y && top < tile.y + 1
-  );
-}
-
 function sameTile(a: Position, b: Position): boolean {
   return a.x === b.x && a.y === b.y;
 }
@@ -59,10 +36,10 @@ function bombOverlaps(
   position: { x: number; y: number },
   bomb: Position
 ): boolean {
-  const minTileX = Math.floor(position.x - SOLID_HALF_SIZE);
-  const maxTileX = Math.floor(position.x + SOLID_HALF_SIZE);
-  const minTileY = Math.floor(position.y - SOLID_HALF_SIZE);
-  const maxTileY = Math.floor(position.y + SOLID_HALF_SIZE);
+  const minTileX = Math.floor(position.x - PLAYER_HALF_SIZE);
+  const maxTileX = Math.floor(position.x + PLAYER_HALF_SIZE);
+  const minTileY = Math.floor(position.y - PLAYER_HALF_SIZE);
+  const maxTileY = Math.floor(position.y + PLAYER_HALF_SIZE);
 
   return (
     bomb.x >= minTileX &&
@@ -72,15 +49,23 @@ function bombOverlaps(
   );
 }
 
+/**
+ * true si la casilla del jugador (misma regla por casilla que
+ * `checkDeath` del piloto) está en una llama activa: vive ⇒
+ * recogible, aunque la hitbox de 0.3 roce la casilla vecina.
+ */
 function isInActiveFlame(
   position: { x: number; y: number },
   explosions: readonly ExplosionSnapshot[],
   nowMs: number
 ): boolean {
+  const tileX = Math.floor(position.x);
+  const tileY = Math.floor(position.y);
+
   return explosions.some(
     (explosion) =>
       nowMs < explosion.expiresAt &&
-      explosion.cells.some((cell) => overlapsTile(position, cell))
+      explosion.cells.some((cell) => cell.x === tileX && cell.y === tileY)
   );
 }
 
@@ -88,17 +73,20 @@ function applyPowerUp(player: GamePlayerSnapshot, type: PowerUpType): void {
   switch (type) {
     case 'EXTRA_BOMB':
       player.bombCapacity = Math.min(
-        MAX_BOMB_CAPACITY,
+        GAME_DEFAULTS.maxBombCapacity,
         player.bombCapacity + 1
       );
       break;
     case 'BLAST_RADIUS':
-      player.blastRadius = Math.min(MAX_BLAST_RADIUS, player.blastRadius + 1);
+      player.blastRadius = Math.min(
+        GAME_DEFAULTS.maxBlastRadius,
+        player.blastRadius + 1
+      );
       break;
     case 'SPEED':
       player.speed = Math.min(
-        MAX_SPEED_TILES_PER_SECOND,
-        player.speed + SPEED_POWER_UP_INCREMENT
+        GAME_DEFAULTS.maxSpeedTilesPerSecond,
+        player.speed + GAME_DEFAULTS.speedPowerUpIncrement
       );
       break;
   }
@@ -347,7 +335,7 @@ export class DemoWorld {
         continue;
       }
 
-      if (this.random() >= POWER_UP_DROP_CHANCE) {
+      if (this.random() >= GAME_DEFAULTS.powerUpDropChance) {
         continue;
       }
 

@@ -8,10 +8,12 @@ import {
   countAlivePlayers,
   formatClock,
   formatMatchClock,
+  isStatHighlighted,
   MATCH_DURATION_MS,
   remainingMatchMs,
   showFinalSecondsAlert,
   showSuddenDeathAlert,
+  type HudFlash,
 } from './hudModel';
 
 function player(
@@ -393,5 +395,26 @@ describe('showFinalSecondsAlert', () => {
 
     expect(showFinalSecondsAlert(atZero)).toBe(false);
     expect(showFinalSecondsAlert(overtime)).toBe(false);
+  });
+});
+
+describe('isStatHighlighted', () => {
+  const speedUp: HudFlash = { kind: 'statUp', stats: ['speed'] };
+
+  it('lights only the stat that went up', () => {
+    expect(isStatHighlighted(speedUp, 'speed')).toBe(true);
+    expect(isStatHighlighted(speedUp, 'blast')).toBe(false);
+    expect(isStatHighlighted(speedUp, 'capacity')).toBe(false);
+  });
+
+  it('lights the bombs box when the server rejects a bomb', () => {
+    const rejected: HudFlash = { kind: 'bombRejected' };
+
+    expect(isStatHighlighted(rejected, 'capacity')).toBe(true);
+    expect(isStatHighlighted(rejected, 'speed')).toBe(false);
+  });
+
+  it('lights nothing without an active flash', () => {
+    expect(isStatHighlighted(null, 'speed')).toBe(false);
   });
 });

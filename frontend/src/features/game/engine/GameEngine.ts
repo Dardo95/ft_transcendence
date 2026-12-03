@@ -20,8 +20,12 @@ import {
   deriveEndScreen,
   type EndScreenState,
 } from '../endScreen';
-import { nextHudGate, type HudGateState } from '../hud/hudGate';
-import { buildHudModel, type HudModel } from '../hud/hudModel';
+import {
+  increasedHudStats,
+  nextHudGate,
+  type HudGateState,
+} from '../hud/hudGate';
+import { buildHudModel, type HudFlash, type HudModel } from '../hud/hudModel';
 import { DemoPilot } from '../input/demoPilot';
 import { DemoWorld } from '../demo/demoWorld';
 import { DemoOvertime } from '../demo/demoOvertime';
@@ -75,13 +79,15 @@ export interface GameEngineCallbacks {
   /** Modelo de HUD reconstruido (solo cuando cambia algo visible). */
   onHud: (model: HudModel) => void;
   /** Resultado nuevo de la partida (muerte/victoria/derrota). */
-  onEndScreen: (state: EndScreenState) => void;
+  onEndScreen: (state: EndScreenState, winnerName: string | null) => void;
   /** Cambio de fase (solo cuando cambia de verdad). */
   onMode: (mode: ViewMode) => void;
   /** Muestreo de FPS del overlay (?debug=1). */
   onFps: (fps: number) => void;
   /** El join inicial falló: sin sala (`rejected`) o sin servidor (`timeout`). */
   onJoinFailed: (reason: GameJoinFailure) => void;
+  /** Aviso breve del HUD: power-up recogido o bomba rechazada. */
+  onHudFlash?: (flash: HudFlash) => void;
   /**
    * Latest server snapshot (only when a new one arrives).
    * The spectator view uses it for its neutral HUD.
@@ -201,6 +207,9 @@ export class GameEngine {
   // Último estado de fin de partida aplicado: solo avisamos a
   // React cuando cambia el resultado.
   private lastEndScreen: EndScreenState = 'playing';
+
+  /** Nombre del bot que ganó la demo (último en pie), si lo hay. */
+  private lastWinnerName: string | null = null;
   // Fases del fixture de demo ya aplicadas a la escena.
   private lastDemoGate: DemoGateState = { bombs: -1, explosions: -1 };
 
@@ -296,6 +305,16 @@ export class GameEngine {
         this.connection.destroy();
         this.callbacks.onJoinFailed(reason);
       },
+      onInputRejected: (rejected) => {
+        if (this.destroyed) {
+          return;
+        }
+
+        // Solo interesa la bomba para el aviso del HUD.
+        if (rejected.action === 'place-bomb') {
+          this.callbacks.onHudFlash?.({ kind: 'bombRejected' });
+        }
+      },
     });
 
     this.keyboard = new KeyboardController({
@@ -310,7 +329,13 @@ export class GameEngine {
         if (this.currentMode === 'server') {
           this.connection.sendBomb();
         } else if (this.currentMode === 'demo') {
-          this.pilot.placeBomb();
+          // Misma regla que el servidor: si la demo rechaza la
+          // colocación, el HUD resalta la caja de bombas.
+          const placed = this.pilot.placeBomb();
+
+          if (!placed) {
+            this.callbacks.onHudFlash?.({ kind: 'bombRejected' });
+          }
         }
       },
     });
@@ -647,9 +672,11 @@ export class GameEngine {
     let isOvertime: boolean;
     let hudLocalId: string | null;
     // Fin de partida: la rama servidor lo deriva del snapshot;
-    // la demo, de sus jugadores (muerte local o bots caídos).
-    // Ambas ramas lo asignan antes de usarlo.
+    // la demo, de sus jugadores (último en pie). Ambas ramas lo
+    // asignan antes de usarlo. `nextWinnerName` nombra al bot
+    // que ganó la demo (null en el servidor y en los demás fin).
     let nextEndScreen: EndScreenState;
+    let nextWinnerName: string | null = null;
 
     if (this.currentMode === 'server') {
       const snapshot = this.latestSnapshot;
@@ -783,9 +810,9 @@ export class GameEngine {
         ]);
       }
 
-      // Muerte súbita: a los 180 s cierra muros en espiral
-      // igual que `overtime-system` del backend; mata a quien
-      // pise una casilla recién cerrada.
+      // Muerte súbita: al superar la duración de la partida
+      // cierra muros en espiral igual que `overtime-system` del
+      // backend; mata a quien pise una casilla recién cerrada.
       const wallKills = this.demoOvertime.update(scene.timeMs, this.players);
 
       if (wallKills.length > 0) {
@@ -822,7 +849,9 @@ export class GameEngine {
       elapsedMs = scene.timeMs;
       isOvertime = this.demoOvertime.isOvertime;
       hudLocalId = LOCAL_PLAYER_ID;
-      nextEndScreen = deriveDemoEndScreen(this.players, LOCAL_PLAYER_ID);
+      const demoEnd = deriveDemoEndScreen(this.players, LOCAL_PLAYER_ID);
+      nextEndScreen = demoEnd.state;
+      nextWinnerName = demoEnd.winnerName;
     }
 
     // Destaca el sprite del jugador seguido por la cámara (local
@@ -871,7 +900,16 @@ export class GameEngine {
     });
 
     if (nextHud) {
+      // Aviso de power-up: solo el stat que subió.
+      const prevHud = this.lastHudGate;
+      const isFirstGate = prevHud.second === -1;
+      const increased = isFirstGate ? [] : increasedHudStats(prevHud, nextHud);
+
       this.lastHudGate = nextHud;
+
+      if (increased.length > 0) {
+        this.callbacks.onHudFlash?.({ kind: 'statUp', stats: increased });
+      }
 
       this.callbacks.onHud(
         buildHudModel(scenePlayers, sceneBombs, hudLocalId, elapsedMs, {
@@ -883,9 +921,13 @@ export class GameEngine {
       );
     }
 
-    if (nextEndScreen !== this.lastEndScreen) {
+    if (
+      nextEndScreen !== this.lastEndScreen ||
+      nextWinnerName !== this.lastWinnerName
+    ) {
       this.lastEndScreen = nextEndScreen;
-      this.callbacks.onEndScreen(nextEndScreen);
+      this.lastWinnerName = nextWinnerName;
+      this.callbacks.onEndScreen(nextEndScreen, nextWinnerName);
     }
   };
 }

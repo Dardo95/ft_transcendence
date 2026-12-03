@@ -4,7 +4,38 @@ import {
   type GamePlayerSnapshot,
 } from '@transcendence/shared';
 
+import type { HudStatKey } from './hudGate';
+
 export const MATCH_DURATION_MS = GAME_DEFAULTS.matchDurationMs;
+
+/**
+ * Aviso breve del HUD (se limpia solo tras `HUD_FLASH_MS`):
+ * `statUp` al recoger un power-up, con los stats que subieron
+ * para resaltar solo esas cajas, y `bombRejected` cuando el
+ * servidor rechaza una bomba por capacidad.
+ */
+export type HudFlash =
+  { kind: 'statUp'; stats: readonly HudStatKey[] } | { kind: 'bombRejected' };
+
+/**
+ * true si la caja `key` debe resaltarse con el aviso activo:
+ * el stat que subió con `statUp`, o las bombas cuando el
+ * servidor rechaza la colocación.
+ */
+export function isStatHighlighted(
+  flash: HudFlash | null,
+  key: HudStatKey
+): boolean {
+  if (flash === null) {
+    return false;
+  }
+
+  if (flash.kind === 'bombRejected') {
+    return key === 'capacity';
+  }
+
+  return flash.stats.includes(key);
+}
 
 export interface LocalHud {
   id: string;

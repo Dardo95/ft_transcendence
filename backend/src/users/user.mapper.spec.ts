@@ -27,12 +27,7 @@ describe('user mapper', () => {
   it('toUserPublic never exposes private fields', () => {
     const user = toUserPublic(row);
 
-    for (const key of [
-      'password',
-      'hasPassword',
-      'oauthProvider',
-      'email',
-    ]) {
+    for (const key of ['password', 'hasPassword', 'oauthProvider', 'email']) {
       expect(user).not.toHaveProperty(key);
     }
   });

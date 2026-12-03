@@ -1,7 +1,7 @@
 import type { BombSnapshot, GamePlayerSnapshot } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
-import { nextHudGate, type HudGateState } from './hudGate';
+import { increasedHudStats, nextHudGate, type HudGateState } from './hudGate';
 
 function player(
   overrides: Partial<GamePlayerSnapshot> = {}
@@ -53,6 +53,34 @@ const INPUTS = {
 describe('nextHudGate', () => {
   it('returns null when nothing visible changed', () => {
     expect(nextHudGate(BASE, INPUTS)).toBeNull();
+  });
+
+  describe('increasedHudStats', () => {
+    it('reports only the stat that went up', () => {
+      const speedUp = { ...BASE, speed: 4.5 };
+      const blastUp = { ...BASE, blast: 3 };
+      const capacityUp = { ...BASE, capacity: 2 };
+
+      expect(increasedHudStats(BASE, speedUp)).toEqual(['speed']);
+      expect(increasedHudStats(BASE, blastUp)).toEqual(['blast']);
+      expect(increasedHudStats(BASE, capacityUp)).toEqual(['capacity']);
+    });
+
+    it('reports every stat that went up in the same tick', () => {
+      const bothUp = { ...BASE, blast: 3, speed: 4.5 };
+
+      expect(increasedHudStats(BASE, bothUp)).toEqual(['blast', 'speed']);
+    });
+
+    it('does not treat a stat decrease as a power-up', () => {
+      const decreased = { ...BASE, capacity: 0 };
+
+      expect(increasedHudStats(BASE, decreased)).toEqual([]);
+    });
+
+    it('returns an empty list when nothing changed', () => {
+      expect(increasedHudStats(BASE, BASE)).toEqual([]);
+    });
   });
 
   it('changes when the clock second advances', () => {

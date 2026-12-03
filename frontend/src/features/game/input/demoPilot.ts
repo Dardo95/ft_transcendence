@@ -4,18 +4,18 @@ import type {
   GamePlayerSnapshot,
   MovementInput,
 } from '@transcendence/shared';
+import { GAME_DEFAULTS, PLAYER_HALF_SIZE } from '@transcendence/shared';
 
 import { EXPLOSION_MS, FUSE_MS } from '../bombs/demoBombs';
 import { DemoWorld } from '../demo/demoWorld';
 import { TileType } from '../map/types';
 
-// Igual que el stat `speed` del fixture (tiles por segundo): el
-// piloto lee `player.speed` en cada paso, que los power-ups
-// SPEED incrementan.
-const SPEED_TILES_PER_SECOND = 4;
-const PLAYER_HALF_SIZE = 0.4;
-// Tope de delta para que una pestaña suspendida no atraviese muros.
-const MAX_STEP_MS = 50;
+// El piloto lee `player.speed` en cada paso: los power-ups SPEED
+// lo incrementan en el mundo de la demo. La hitbox es la de
+// `shared` (PLAYER_HALF_SIZE), la misma que usa el backend.
+// Tope de delta para que una pestaña suspendida no atraviese
+// muros: un tick de `tickRateHz` (50 ms a 20 Hz).
+const MAX_STEP_MS = 1000 / GAME_DEFAULTS.tickRateHz;
 
 const STOPPED: MovementInput = {
   up: false,
@@ -81,9 +81,14 @@ export class DemoPilot {
           };
   }
 
-  placeBomb(): void {
+  /**
+   * Coloca una bomba en la casilla actual. Devuelve false si la
+   * rechaza (muerte, casilla ocupada o capacidad agotada), las
+   * mismas reglas que el servidor, para que el HUD pueda avisar.
+   */
+  placeBomb(): boolean {
     if (!this.localPlayer.alive) {
-      return;
+      return false;
     }
 
     const tile = {
@@ -96,7 +101,7 @@ export class DemoPilot {
     );
 
     if (occupied) {
-      return;
+      return false;
     }
 
     const active = this.bombs.filter(
@@ -104,11 +109,14 @@ export class DemoPilot {
     ).length;
 
     if (active >= this.localPlayer.bombCapacity) {
-      return;
+      return false;
     }
 
     const bomb: BombSnapshot = {
-      id: `pilot-bomb-${this.nextBombIndex++}`,
+      // Id acotado al dueño: los pilotos de la demo (Bren y
+      // cada bot) comparten mundo y las capas de pixi keyean
+      // por id, así que no pueden pisarse entre sí.
+      id: `${this.localPlayer.id}-bomb-${this.nextBombIndex++}`,
       ownerId: this.localPlayer.id,
       position: tile,
       detonateAt: this.lastNowMs + FUSE_MS,
@@ -120,6 +128,8 @@ export class DemoPilot {
     // salir, pero nadie más puede cruzarla (backend).
     this.world.registerBomb(bomb, this.players);
     this.changed = true;
+
+    return true;
   }
 
   getBombs(): readonly BombSnapshot[] {
@@ -189,7 +199,7 @@ export class DemoPilot {
       return;
     }
 
-    const distance = (SPEED_TILES_PER_SECOND * deltaMs) / 1000;
+    const distance = (localPlayer.speed * deltaMs) / 1000;
     const dx = directionX * distance;
     const dy = directionY * distance;
 

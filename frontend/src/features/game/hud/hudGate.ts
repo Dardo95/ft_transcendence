@@ -21,6 +21,36 @@ export interface HudGateInputs {
   isOvertime: boolean;
 }
 
+/** Stats locales que un power-up puede mejorar. */
+export type HudStatKey = 'capacity' | 'blast' | 'speed';
+
+/**
+ * Stats que subieron respecto al estado anterior. La lista es
+ * la que decide qué caja del HUD se resalta: cada power-up
+ * solo mejora su propio stat (dos recogidas en el mismo tick
+ * podrían devolver más de uno).
+ */
+export function increasedHudStats(
+  previous: Pick<HudGateState, 'capacity' | 'blast' | 'speed'>,
+  next: Pick<HudGateState, 'capacity' | 'blast' | 'speed'>
+): HudStatKey[] {
+  const increased: HudStatKey[] = [];
+
+  if (next.capacity > previous.capacity) {
+    increased.push('capacity');
+  }
+
+  if (next.blast > previous.blast) {
+    increased.push('blast');
+  }
+
+  if (next.speed > previous.speed) {
+    increased.push('speed');
+  }
+
+  return increased;
+}
+
 /**
  * Devuelve el próximo estado del gate si algo visible cambió,
  * o `null` si el HUD no necesita repintarse.

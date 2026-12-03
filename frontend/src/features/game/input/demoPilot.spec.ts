@@ -49,6 +49,16 @@ describe('DemoPilot', () => {
     expect(pilot.consumeMoved()).toBe(false);
   });
 
+  it('uses the player speed after a speed power-up', () => {
+    const { pilot, players } = createPilot(1.5, 1.5);
+
+    players[0].speed = 4.5;
+    pilot.setMovement({ up: false, down: false, left: false, right: true });
+    pilot.update(0, 50);
+
+    expect(players[0].position.x).toBeCloseTo(1.725, 5);
+  });
+
   it('does not move when no key is held', () => {
     const { pilot, players } = createPilot(1.5, 1.5);
 
@@ -92,30 +102,75 @@ describe('DemoPilot', () => {
       pilot.update(frame * 16, 16);
     }
 
-    expect(players[0].position.x).toBeGreaterThanOrEqual(1.4);
-    expect(players[0].position.x).toBeLessThanOrEqual(1.5);
+    // Hitbox 0.3 (shared): el jugador se queda a 0.3 del muro.
+    expect(players[0].position.x).toBeGreaterThanOrEqual(1.3);
+    expect(players[0].position.x).toBeLessThanOrEqual(1.4);
   });
 
   it('places one bomb at the player tile and respects capacity', () => {
     const { pilot } = createPilot(1.5, 1.5);
 
-    pilot.placeBomb();
-    pilot.placeBomb();
+    expect(pilot.placeBomb()).toBe(true);
+    // La casilla sigue ocupada por la bomba recién colocada.
+    expect(pilot.placeBomb()).toBe(false);
 
     expect(pilot.getBombs()).toHaveLength(1);
     expect(pilot.getBombs()[0]).toMatchObject({
       ownerId: 'bren',
       position: { x: 1, y: 1 },
       blastRadius: 2,
-      detonateAt: 2500,
+      detonateAt: FUSE_MS,
     });
+  });
+
+  it('reports a rejected placement when no bomb is available', () => {
+    const { pilot } = createPilot(1.5, 1.5);
+
+    expect(pilot.placeBomb()).toBe(true);
+
+    // Sale de la casilla (5 pasos de 0.2 tiles → x = 2.5): la
+    // segunda bomba la rechaza la capacidad, no la casilla.
+    pilot.setMovement({ up: false, down: false, left: false, right: true });
+
+    for (let frame = 1; frame <= 5; frame++) {
+      pilot.update(frame * 50, 50);
+    }
+
+    expect(pilot.placeBomb()).toBe(false);
+    expect(pilot.getBombs()).toHaveLength(1);
+  });
+
+  it('keeps bomb ids unique across pilots sharing a world', () => {
+    const { pilot, players, world } = createPilot(1.5, 1.5);
+
+    // Segundo piloto (como un bot) en el mismo mundo.
+    players.push({
+      id: 'rival',
+      displayName: 'Rival',
+      isBot: true,
+      position: { x: 5.5, y: 1.5 },
+      alive: true,
+      bombCapacity: 1,
+      blastRadius: 1,
+      speed: 4,
+    });
+    const rival = new DemoPilot(world, players, 'rival');
+
+    expect(pilot.placeBomb()).toBe(true);
+    expect(rival.placeBomb()).toBe(true);
+
+    // Sin id compartido: cada bomba conserva su propio
+    // registro en el mundo y su propio sprite en la escena.
+    expect(pilot.getBombs()[0].id).not.toBe(rival.getBombs()[0].id);
+    expect(world.blocksPlayer('rival', 1.5, 1.5)).toBe(true);
+    expect(world.blocksPlayer('bren', 5.5, 1.5)).toBe(true);
   });
 
   it('detonates into a cross explosion and clears it after expiry', () => {
     const { pilot } = createPilot(1.5, 1.5);
 
     pilot.placeBomb();
-    pilot.update(2500, 16);
+    pilot.update(FUSE_MS, 16);
 
     expect(pilot.getBombs()).toHaveLength(0);
     expect(pilot.getExplosions()).toHaveLength(1);
@@ -123,7 +178,7 @@ describe('DemoPilot', () => {
     expect(pilot.getExplosions()[0].cells).toContainEqual({ x: 3, y: 1 });
     expect(pilot.getExplosions()[0].cells).not.toContainEqual({ x: 0, y: 1 });
 
-    pilot.update(3000, 16);
+    pilot.update(FUSE_MS + 500, 16);
     expect(pilot.getExplosions()).toHaveLength(0);
   });
 
@@ -152,7 +207,7 @@ describe('DemoPilot', () => {
     }
 
     pilot.setMovement({ up: false, down: false, left: false, right: false });
-    pilot.update(2500, 16);
+    pilot.update(FUSE_MS, 16);
 
     expect(players[0].alive).toBe(true);
 
@@ -177,11 +232,17 @@ describe('DemoPilot', () => {
     expect(players[0].position.x).toBeCloseTo(2.5, 5);
     expect(pilot.consumeMoved()).toBe(true);
 
-    // Al volver, la bomba ya no deja pasar.
+    // Al volver, la bomba deja estar en la casilla contigua
+    // (hitbox 0.3, la de `shared`) pero no entrar en la suya.
     pilot.setMovement({ up: false, down: false, left: true, right: false });
     pilot.update(300, 50);
 
-    expect(players[0].position.x).toBeCloseTo(2.5, 5);
+    expect(players[0].position.x).toBeCloseTo(2.3, 5);
+    expect(pilot.consumeMoved()).toBe(true);
+
+    pilot.update(350, 50);
+
+    expect(players[0].position.x).toBeCloseTo(2.3, 5);
     expect(pilot.consumeMoved()).toBe(false);
   });
 
@@ -189,7 +250,7 @@ describe('DemoPilot', () => {
     const { pilot, players } = createPilot(1.5, 1.5);
 
     pilot.placeBomb();
-    pilot.update(2500, 16);
+    pilot.update(FUSE_MS, 16);
 
     expect(players[0].alive).toBe(false);
     expect(pilot.consumeMoved()).toBe(true);
@@ -199,12 +260,12 @@ describe('DemoPilot', () => {
     const { pilot, players } = createPilot(1.5, 1.5);
 
     pilot.placeBomb();
-    pilot.update(2500, 16);
+    pilot.update(FUSE_MS, 16);
 
     const deadX = players[0].position.x;
     pilot.setMovement({ up: false, down: false, left: false, right: true });
-    pilot.update(2600, 16);
-    pilot.placeBomb();
+    pilot.update(FUSE_MS + 100, 16);
+    expect(pilot.placeBomb()).toBe(false);
 
     expect(players[0].position.x).toBe(deadX);
     expect(pilot.getBombs()).toHaveLength(0);

@@ -8,6 +8,7 @@ import {
   XIcon,
 } from 'lucide-react';
 import { useLanguage } from '../../../locales/useLanguage';
+import { useGuardedLink } from '../../../features/game/store/useGuardedLink';
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
 
@@ -18,6 +19,7 @@ interface SideDrawerProps {
 
 export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
   const { t } = useLanguage();
+  const guardLink = useGuardedLink();
 
   if (!isOpen) return null;
 
@@ -51,7 +53,11 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
 
           {/* Navigation links */}
           <nav className="flex flex-col gap-2">
-            <Link to="/lobby" onClick={onClose} className={UI.nav.drawerLink}>
+            <Link
+              to="/lobby"
+              onClick={guardLink('/lobby', onClose)}
+              className={UI.nav.drawerLink}
+            >
               <GamepadIcon className={UI.icon.sm} aria-hidden="true" />
               <span>{t('app.lobby.lobbyTitle') || 'Lobby'}</span>
             </Link>
@@ -60,19 +66,27 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
               <TrophyIcon className={UI.icon.sm} aria-hidden="true" />
               <span>{t('app.general.stats') || 'Game Statistics'}</span>
             </Link> */}
-            <Link to="/rules" onClick={onClose} className={UI.nav.drawerLink}>
+            <Link
+              to="/rules"
+              onClick={guardLink('/rules', onClose)}
+              className={UI.nav.drawerLink}
+            >
               <BookOpenIcon className={UI.icon.sm} aria-hidden="true" />
               <span>{t('app.general.aboutGame') || 'Rules'}</span>
             </Link>
 
-            <Link to="/project" onClick={onClose} className={UI.nav.drawerLink}>
+            <Link
+              to="/project"
+              onClick={guardLink('/project', onClose)}
+              className={UI.nav.drawerLink}
+            >
               <PackageIcon className={UI.icon.sm} aria-hidden="true" />
               <span>{t('app.general.aboutProject') || 'Project'}</span>
             </Link>
 
             <Link
               to="/about-us"
-              onClick={onClose}
+              onClick={guardLink('/about-us', onClose)}
               className={UI.nav.drawerLink}
             >
               <ChefHatIcon className={UI.icon.sm} aria-hidden="true" />

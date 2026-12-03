@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -13,6 +14,7 @@ import { useGameParams } from '../hooks/useGameParams';
 import type { GameSnapshot } from '@transcendence/shared';
 import { GameEngine, type ViewMode } from '../engine/GameEngine';
 import type { GameJoinFailure } from '../net/gameConnection';
+import { useMatchGuardStore } from '../store/useMatchGuardStore';
 import { Button } from '../../../components/ui/button';
 import { EndScreenOverlay } from './EndScreenOverlay';
 import type { EndScreenState } from '../endScreen';
@@ -20,12 +22,16 @@ import { GameSidebar } from '../hud/GameSidebar';
 import {
   showFinalSecondsAlert,
   showSuddenDeathAlert,
+  type HudFlash,
   type HudModel,
 } from '../hud/hudModel';
 import { GameTopBar } from '../hud/GameTopBar';
 import { FullscreenHud } from '../hud/FullscreenHud';
 import { MatchAlertBanner } from '../hud/MatchAlertBanner';
 import { UI } from '../../../components/layout/layoutStyles';
+
+// Duración del aviso breve del HUD (power-up / bomba rechazada).
+const HUD_FLASH_MS = 600;
 
 /**
  * Shell React de la partida: crea/destruye el `GameEngine`,
@@ -78,8 +84,10 @@ export function GameViewport({
   const [isZoomedIn, setIsZoomedIn] = useState(false);
   // Pantalla de fin (muerte/victoria/derrota) y su descarte
   // manual ("seguir viendo") hasta que cambie el resultado.
+  // `endWinnerName` nombra al bot que ganó la demo (último en pie).
   const [endScreenState, setEndScreenState] =
     useState<EndScreenState>('playing');
+  const [endWinnerName, setEndWinnerName] = useState<string | null>(null);
   const [endDismissed, setEndDismissed] = useState(false);
   // Overlay de rendimiento: solo con ?debug=1 en la URL.
   const [debugFps, setDebugFps] = useState<number | null>(null);
@@ -89,6 +97,10 @@ export function GameViewport({
   // Id de montaje del motor: incrementarlo lo recrea entero
   // (botón "Reiniciar" de la demo en Rules).
   const [runId, setRunId] = useState(0);
+  // Aviso breve del HUD (power-up recogido / bomba rechazada):
+  // se limpia solo para no dejar la clase de resalte pegada.
+  const [hudFlash, setHudFlash] = useState<HudFlash | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigate = useNavigate();
 
   const { gameIdRef, mapIdRef, debugEnabled } = useGameParams();
@@ -101,6 +113,53 @@ export function GameViewport({
   // the parent re-renders with new function identities.
   const onSnapshotUpdateRef = useRef(onSnapshotUpdate);
   const onJoinFailureRef = useRef(onJoinFailure);
+
+  // salida (GAME-F-17) y aviso breve del HUD.
+  const armGuard = useMatchGuardStore((state) => state.arm);
+  const disarmGuard = useMatchGuardStore((state) => state.disarm);
+  const requestGuard = useMatchGuardStore((state) => state.request);
+
+  const triggerHudFlash = useCallback((flash: HudFlash) => {
+    setHudFlash(flash);
+
+    if (flashTimerRef.current !== null) {
+      clearTimeout(flashTimerRef.current);
+    }
+
+    flashTimerRef.current = setTimeout(() => {
+      flashTimerRef.current = null;
+      setHudFlash(null);
+    }, HUD_FLASH_MS);
+  }, []);
+
+  // Limpia el temporizador del flash al desmontar.
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) {
+        clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
+
+  // salida (GAME-F-17)
+  const guardArmed =
+    !demo &&
+    !spectator &&
+    !joinFailure &&
+    viewMode === 'server' &&
+    endScreenState === 'playing';
+
+  useEffect(() => {
+    if (!guardArmed) {
+      return undefined;
+    }
+
+    armGuard(() => engineRef.current?.abandon());
+
+    return () => {
+      disarmGuard();
+    };
+  }, [guardArmed, armGuard, disarmGuard]);
 
   useEffect(() => {
     onSnapshotUpdateRef.current = onSnapshotUpdate;
@@ -125,8 +184,9 @@ export function GameViewport({
       callbacks: {
         onHud: setHudModel,
         onMode: setViewMode,
-        onEndScreen: (state) => {
+        onEndScreen: (state, winnerName) => {
           setEndScreenState(state);
+          setEndWinnerName(winnerName);
           // Un resultado nuevo vuelve a mostrar la pantalla (si
           // el jugador había descartado la de muerte).
           setEndDismissed(false);
@@ -139,6 +199,7 @@ export function GameViewport({
         onSnapshotUpdate: (snapshot) => {
           onSnapshotUpdateRef.current?.(snapshot);
         },
+        onHudFlash: triggerHudFlash,
       },
     });
     engineRef.current = engine;
@@ -150,8 +211,17 @@ export function GameViewport({
     };
     // Las refs del hook son estables (useRef): listarlas calma
     // a exhaustive-deps sin recrear el motor. `demo` cambia el
-    // modo, `spectator` el rol y `runId` lo recrea entero.
-  }, [containerRef, gameIdRef, mapIdRef, demo, runId, spectator]);
+    // modo, `spectator` el rol y `runId` lo recrea entero
+    // (reiniciar la demo).
+  }, [
+    containerRef,
+    gameIdRef,
+    mapIdRef,
+    demo,
+    runId,
+    spectator,
+    triggerHudFlash,
+  ]);
 
   const localPlayerId = hudModel?.local?.id ?? null;
 
@@ -177,6 +247,7 @@ export function GameViewport({
   // (el nuevo empieza con todos los jugadores en pie).
   const restartDemo = (): void => {
     setEndScreenState('playing');
+    setEndWinnerName(null);
     setEndDismissed(false);
     setJoinFailure(null);
     setRunId((id) => id + 1);
@@ -264,8 +335,13 @@ export function GameViewport({
               demo
                 ? undefined
                 : () => {
-                    engineRef.current?.abandon();
-                    navigate('/lobby');
+                    // (GAME-F-17) salida del juego
+                    requestGuard({
+                      abandon: () => engineRef.current?.abandon(),
+                      proceed: () => {
+                        navigate('/lobby');
+                      },
+                    });
                   }
             }
           />
@@ -326,6 +402,7 @@ export function GameViewport({
           {endScreenState !== 'playing' && !endDismissed && (
             <EndScreenOverlay
               state={endScreenState}
+              winnerName={endWinnerName}
               onReturnToLobby={() => navigate('/lobby')}
               onKeepWatching={() => setEndDismissed(true)}
               onRestart={demo ? restartDemo : undefined}
@@ -349,7 +426,9 @@ export function GameViewport({
               topbar y el sidebar quedan fuera del elemento
               fullscreen, así que este overlay es la única UI.
               z-10 < EndScreenOverlay (z-20); sin eventos. */}
-          {isFullscreen && hudModel && <FullscreenHud model={hudModel} />}
+          {isFullscreen && hudModel && (
+            <FullscreenHud model={hudModel} flash={hudFlash} />
+          )}
         </div>
       </div>
 
@@ -369,6 +448,7 @@ export function GameViewport({
             demo={demo}
             threeColumn={!isFullscreen}
             responsive={!demo && !isFullscreen}
+            flash={hudFlash}
           />
         )}
       </aside>

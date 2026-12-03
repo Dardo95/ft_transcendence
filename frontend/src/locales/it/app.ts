@@ -360,6 +360,11 @@ export const appIt = {
   game: {
     viewportLabel: 'Area di gioco',
     sidebarLabel: 'Pannello laterale della partita',
+    leaveConfirm: {
+      title: 'Abbandonare la partita?',
+      yes: 'Sì',
+      no: 'No',
+    },
   },
 
   spectator: {
@@ -421,6 +426,7 @@ export const appIt = {
   endScreen: {
     deadTitle: 'Sei morto',
     victoryTitle: 'Hai vinto',
+    winnerTitle: 'Ha vinto {name}',
     defeatTitle: 'Hai perso',
     drawTitle: 'Pareggio',
     returnLobby: 'Torna alla lobby',

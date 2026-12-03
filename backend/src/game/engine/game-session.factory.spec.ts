@@ -132,7 +132,7 @@ describe('createGameSession', () => {
 
     expect(session.players.get('alice')?.bombCapacity).toBe(1);
     expect(session.players.get('alice')?.speedTilesPerSecond).toBe(4);
-    expect(session.settings.bombFuseMs).toBe(2_500);
+    expect(session.settings.bombFuseMs).toBe(3_000);
   });
 
   it('rejects a private match with only one player', () => {

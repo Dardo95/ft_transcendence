@@ -362,6 +362,11 @@ export const appEs = {
   game: {
     viewportLabel: 'Área de juego',
     sidebarLabel: 'Panel lateral de la partida',
+    leaveConfirm: {
+      title: '¿Abandonar partida?',
+      yes: 'Sí',
+      no: 'No',
+    },
   },
 
   spectator: {
@@ -423,6 +428,7 @@ export const appEs = {
   endScreen: {
     deadTitle: 'Has muerto',
     victoryTitle: 'Ganaste',
+    winnerTitle: 'Ganó {name}',
     defeatTitle: 'Perdiste',
     drawTitle: 'Empate',
     returnLobby: 'Volver al lobby',
