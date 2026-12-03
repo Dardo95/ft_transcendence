@@ -32,9 +32,9 @@ export const appEs = {
     connecting: 'Conectando...',
     connectingStatus: 'Conectando...',
     disconnected: 'Desconectado',
-    openSession: 'Sesión abierta en otra ventana',
+    openSession: 'Sesión abierta en otro navegador',
     sessionReplaced:
-      'Esta cuenta se ha iniciado en otra pestaña o dispositivo. Esta ventana ha quedado desconectada.',
+      'Esta cuenta se ha iniciado en otro navegador o dispositivo. Este navegador ha quedado desconectado.',
     reloadSession: 'Recuperar sesión',
     underConstruction: 'En construcción.',
     logoAlt: 'Logotipo de ft_bomberman',

@@ -32,9 +32,9 @@ export const appIt = {
     connecting: 'Connessione in corso...',
     connectingStatus: 'Connessione in corso...',
     disconnected: 'Disconnesso',
-    openSession: "Sessione aperta in un'altra finestra",
+    openSession: 'Sessione aperta in un altro browser',
     sessionReplaced:
-      "Questo account è stato aperto in un'altra scheda o dispositivo. Questa finestra è stata disconnessa.",
+      'Questo account è stato aperto in un altro browser o dispositivo. Questo browser è stato disconnesso.',
     reloadSession: 'Recupera sessione',
     underConstruction: 'In costruzione.',
     logoAlt: 'Logo di ft_bomberman',

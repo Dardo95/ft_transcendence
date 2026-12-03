@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { chatSocket, gameSocket } from '@/lib/socket';
+import { notifySessionChannel, onSessionChannel } from '@/lib/sessionChannel';
 import type { Socket } from 'socket.io-client';
 
 interface SocketState {
@@ -10,28 +11,24 @@ interface SocketState {
   disconnect: () => void;
 }
 
-// Tabs of one browser share the session: when one of them connects, the
-// others that were replaced by another browser recover too.
-const SESSION_CHANNEL = 'transcendence:session';
-const SESSION_RESUMED = 'resumed';
-
-const sessionChannel =
-  typeof BroadcastChannel === 'undefined'
-    ? null
-    : new BroadcastChannel(SESSION_CHANNEL);
-
 export const useSocketStore = create<SocketState>((set, get) => {
   chatSocket.on('connect', () => {
     set({ isConnected: true });
-    sessionChannel?.postMessage(SESSION_RESUMED);
+    notifySessionChannel('resumed');
   });
 
-  // Same action as the overlay's "Recover session" button.
-  sessionChannel?.addEventListener('message', (event: MessageEvent) => {
-    if (event.data === SESSION_RESUMED && get().sessionReplaced) {
-      window.location.reload();
-    }
-  });
+  // Same-browser tabs stay in sync on recovery (reload) and logout (clear state).
+  onSessionChannel(
+    (event) => {
+      if (event === 'resumed' && get().sessionReplaced) {
+        window.location.reload();
+      } else if (event === 'logged-out') {
+        get().disconnect();
+        set({ sessionReplaced: false, isConnected: false });
+      }
+    },
+    { includeLocal: true }
+  );
 
   chatSocket.on('disconnect', () => {
     set({ isConnected: false });
