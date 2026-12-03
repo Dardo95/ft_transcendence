@@ -28,6 +28,7 @@ import { resolveAuthErrorKey } from '../utils/authErrorMessage';
 import { resetUserStores } from '../utils/sessionCleanup';
 import { translations, type TranslationKey } from '@/locales/translations';
 import { useLanguageStore } from '@/locales/useLanguageStore';
+import { notifySessionChannel, onSessionChannel } from '@/lib/sessionChannel';
 
 export interface AuthState {
   // State
@@ -142,6 +143,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // Best-effort server logout: if the cookie is already missing or the
       // network fails, we still clear local session state cleanly below.
     } finally {
+      notifySessionChannel('logged-out', { notifyLocal: true });
       set({
         user: null,
         isAuthenticated: false,
@@ -186,4 +188,17 @@ setUnauthorizedHandler(() => {
 // Set up the socket unauthorized handler to expire the session when a 401 is received
 setSocketUnauthorizedHandler(() => {
   useAuthStore.getState().expireSession();
+});
+
+// If another tab in this browser logs out, clear local auth state so
+// ProtectedRoute redirects to /login without waiting for a reload.
+onSessionChannel((event) => {
+  if (event === 'logged-out') {
+    useAuthStore.setState({
+      user: null,
+      isAuthenticated: false,
+      error: null,
+      authErrorKey: null,
+    });
+  }
 });
