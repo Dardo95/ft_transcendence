@@ -54,6 +54,7 @@ export class GameScene extends Container {
   // Overlays de mesa por índice de `TABLE_DECOR_URLS` (`null`
   // donde el asset faltó).
   private tableDecorTextures: (Texture | null)[] = [];
+  private indestructibleDecorIndices = new Map<string, number>();
   private players: readonly GamePlayerSnapshot[];
   private bombs: readonly BombSnapshot[] = [];
   private explosions: readonly ExplosionSnapshot[] = [];
@@ -275,6 +276,12 @@ export class GameScene extends Container {
           this.destructibleLayer.addChild(sprite);
         } else if (tile === TileType.INDESTRUCTIBLE) {
           this.indestructibleLayer.addChild(sprite);
+
+          const decor = this.createIndestructibleDecorSprite(x, y);
+
+          if (decor) {
+            this.indestructibleLayer.addChild(decor);
+          }
         } else {
           this.wallLayer.addChild(sprite);
         }
@@ -295,7 +302,15 @@ export class GameScene extends Container {
    * casilla tira la suya al construir el mapa.
    */
   private createIndestructibleDecorSprite(x: number, y: number): Sprite | null {
-    const texture = this.tableDecorTextures[pickTableDecorIndex()] ?? null;
+    const key = `${x}:${y}`;
+    let decorIndex = this.indestructibleDecorIndices.get(key);
+
+    if (decorIndex === undefined) {
+      decorIndex = pickTableDecorIndex();
+      this.indestructibleDecorIndices.set(key, decorIndex);
+    }
+
+    const texture = this.tableDecorTextures[decorIndex] ?? null;
 
     if (!texture) {
       return null;
