@@ -2,6 +2,7 @@ import type { BombSnapshot } from '@transcendence/shared';
 import { Container, Sprite, Texture } from 'pixi.js';
 
 import { TILE_SIZE } from '../map/TileMap';
+import { bombFrameIndex } from './bombFrameIndex';
 
 const MIN_FUSE_MS = 1;
 const BASE_PULSE_HZ = 2;
@@ -11,21 +12,6 @@ const MAX_PULSE_SCALE = 0.16;
 const WHITE_TINT = 0xffffff;
 const RED_TINT = 0xff4433;
 const RED_FROM_RATIO = 0.4;
-
-export const BOMB_FRAME_MS = 100;
-
-export function bombFrameIndex(
-  nowMs: number,
-  frameCount: number,
-  frameDurationMs = BOMB_FRAME_MS
-): number {
-  if (frameCount <= 0 || frameDurationMs <= 0) {
-    return 0;
-  }
-
-  const safeNowMs = Math.max(0, nowMs);
-  return Math.floor(safeNowMs / frameDurationMs) % frameCount;
-}
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));

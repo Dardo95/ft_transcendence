@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bombFrameIndex, BOMB_FRAME_MS } from './BombSprite';
+import { bombFrameIndex, BOMB_FRAME_MS } from './bombFrameIndex';
 
 describe('bombFrameIndex', () => {
   it('starts at frame 0', () => {
