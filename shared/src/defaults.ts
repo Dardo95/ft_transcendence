@@ -34,5 +34,5 @@ export const GAME_DEFAULTS = {
 
   // Probabilidad de que un muro destruido revele
   // un power-up
-  powerUpDropChance: 0.3,
+  powerUpDropChance: 0.4,
 } as const;
