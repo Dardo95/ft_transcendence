@@ -1,14 +1,20 @@
-import type {
-  ExplosionSnapshot,
-  GamePlayerSnapshot,
+import {
+  demoMap,
+  GAME_DEFAULTS,
+  PLAYER_HALF_SIZE,
+  speedLevelToTilesPerSecond,
+  type ExplosionSnapshot,
+  type GamePlayerSnapshot,
 } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
-import { testMap } from '../map/TileMap';
+import { boardToTileMap } from '../map/boardConversion';
 import { TileType } from '../map/types';
 import { FUSE_MS } from '../bombs/demoBombs';
 import { DemoWorld } from '../demo/demoWorld';
 import { DemoPilot } from './demoPilot';
+
+const DEMO_TILE_MAP = boardToTileMap(demoMap.tiles);
 
 function createPilot(
   x: number,
@@ -27,11 +33,11 @@ function createPilot(
       alive: true,
       bombCapacity: 1,
       blastRadius: 2,
-      speed: 4,
+      speed: 1,
     },
   ];
 
-  const world = new DemoWorld(testMap);
+  const world = new DemoWorld(DEMO_TILE_MAP);
 
   return { pilot: new DemoPilot(world, players, 'bren'), players, world };
 }
@@ -39,24 +45,26 @@ function createPilot(
 describe('DemoPilot', () => {
   it('moves the local player with the held keys', () => {
     const { pilot, players } = createPilot(1.5, 1.5);
+    const maxStepSeconds = 1 / GAME_DEFAULTS.tickRateHz;
+    const expectedX = 1.5 + speedLevelToTilesPerSecond(1) * maxStepSeconds;
 
     pilot.setMovement({ up: false, down: false, left: false, right: true });
-    // El delta se topa a 50 ms: 4 tiles/s * 0.05 s = 0.2 tiles.
     pilot.update(0, 100);
 
-    expect(players[0].position.x).toBeCloseTo(1.7, 5);
+    expect(players[0].position.x).toBeCloseTo(expectedX, 5);
     expect(pilot.consumeMoved()).toBe(true);
     expect(pilot.consumeMoved()).toBe(false);
   });
 
   it('uses the player speed after a speed power-up', () => {
     const { pilot, players } = createPilot(1.5, 1.5);
+    const expectedX = 1.5 + speedLevelToTilesPerSecond(2) * 0.05;
 
-    players[0].speed = 4.5;
+    players[0].speed = 2;
     pilot.setMovement({ up: false, down: false, left: false, right: true });
     pilot.update(0, 50);
 
-    expect(players[0].position.x).toBeCloseTo(1.725, 5);
+    expect(players[0].position.x).toBeCloseTo(expectedX, 5);
   });
 
   it('does not move when no key is held', () => {
@@ -183,11 +191,11 @@ describe('DemoPilot', () => {
   });
 
   it('burns a crate through the shared world', () => {
-    // Caja de testMap en (5,2): la bomba en (5,1) la alcanza.
+    // Caja de demoMap en (5,2): la bomba en (5,1) la alcanza.
     const { pilot, world } = createPilot(5.5, 1.5);
 
     pilot.placeBomb();
-    expect(world.map[2][5]).toBe(TileType.BLOCK);
+    expect(world.map[2][5]).toBe(TileType.DESTRUCTIBLE);
 
     pilot.update(FUSE_MS + 1, 16);
 
@@ -197,17 +205,20 @@ describe('DemoPilot', () => {
 
   it('frees the bomb slot after detonation', () => {
     const { pilot, players } = createPilot(1.5, 1.5);
+    const frameMs = 16;
+    const distancePerFrame = speedLevelToTilesPerSecond(1) * (frameMs / 1000);
+    // Aleja a Bren más allá del radio (blastRadius = 2 → casilla 4+) para cualquier velocidad base.
+    const escapeFrames = Math.ceil(3 / distancePerFrame);
 
     pilot.placeBomb();
-    // Aleja a Bren de la explosión para que sobreviva.
     pilot.setMovement({ up: false, down: false, left: false, right: true });
 
-    for (let frame = 1; frame <= 45; frame++) {
-      pilot.update(frame * 16, 16);
+    for (let frame = 1; frame <= escapeFrames; frame++) {
+      pilot.update(frame * frameMs, frameMs);
     }
 
     pilot.setMovement({ up: false, down: false, left: false, right: false });
-    pilot.update(FUSE_MS, 16);
+    pilot.update(FUSE_MS, frameMs);
 
     expect(players[0].alive).toBe(true);
 
@@ -218,31 +229,36 @@ describe('DemoPilot', () => {
 
   it('cannot walk back through the bomb it placed', () => {
     const { pilot, players } = createPilot(1.5, 1.5);
+    const stepMs = 50;
+    const stepDistance = speedLevelToTilesPerSecond(1) * (stepMs / 1000);
+    // Pasos necesarios para superar x = 2 + PLAYER_HALF_SIZE y soltar el pass-through.
+    const exitSteps = Math.ceil((0.5 + PLAYER_HALF_SIZE + 0.2) / stepDistance);
 
     pilot.placeBomb();
 
-    // Salir de la casilla: 5 pasos de 50 ms (0.2 tiles cada
-    // uno) llevan a x = 2.5, ya fuera de la bomba.
     pilot.setMovement({ up: false, down: false, left: false, right: true });
 
-    for (let frame = 1; frame <= 5; frame++) {
-      pilot.update(frame * 50, 50);
+    for (let frame = 1; frame <= exitSteps; frame++) {
+      pilot.update(frame * stepMs, stepMs);
     }
 
-    expect(players[0].position.x).toBeCloseTo(2.5, 5);
+    const exitedX = players[0].position.x;
+    expect(exitedX).toBeGreaterThan(2 + PLAYER_HALF_SIZE);
     expect(pilot.consumeMoved()).toBe(true);
 
-    // Al volver, la bomba deja estar en la casilla contigua
-    // (hitbox 0.3, la de `shared`) pero no entrar en la suya.
+    // Al volver hacia la izquierda, la bomba impide volver a entrar en su casilla.
     pilot.setMovement({ up: false, down: false, left: true, right: false });
-    pilot.update(300, 50);
+    let nowMs = exitSteps * stepMs;
+    for (let frame = 0; frame < exitSteps; frame++) {
+      nowMs += stepMs;
+      pilot.update(nowMs, stepMs);
+    }
 
-    expect(players[0].position.x).toBeCloseTo(2.3, 5);
-    expect(pilot.consumeMoved()).toBe(true);
+    expect(players[0].position.x).toBeGreaterThanOrEqual(2 + PLAYER_HALF_SIZE);
+    expect(players[0].position.x).toBeLessThanOrEqual(exitedX);
 
-    pilot.update(350, 50);
-
-    expect(players[0].position.x).toBeCloseTo(2.3, 5);
+    pilot.consumeMoved();
+    pilot.update(nowMs + stepMs, stepMs);
     expect(pilot.consumeMoved()).toBe(false);
   });
 
@@ -302,5 +318,18 @@ describe('DemoPilot', () => {
     pilot.update(2600, 16, [fixtureExplosion]);
 
     expect(players[0].alive).toBe(false);
+  });
+
+  it('uses the current clock when placing a bomb right after a countdown pause', () => {
+    const { pilot, players } = createPilot(1.5, 1.5);
+
+    pilot.syncTime(3000);
+    expect(pilot.placeBomb(3016)).toBe(true);
+    pilot.update(3016, 16);
+
+    expect(players[0].alive).toBe(true);
+    expect(pilot.getBombs()).toHaveLength(1);
+    expect(pilot.getBombs()[0].detonateAt).toBe(3016 + FUSE_MS);
+    expect(pilot.getExplosions()).toHaveLength(0);
   });
 });

@@ -89,7 +89,7 @@ export function SpectatorScoreboard({
                       },
                       {
                         label: t('app.spectator.speed') || 'Speed',
-                        value: player.speed.toFixed(1),
+                        value: String(Math.round(player.speed)),
                       },
                     ]}
                     onClick={() => onFocusPlayer(player.id)}

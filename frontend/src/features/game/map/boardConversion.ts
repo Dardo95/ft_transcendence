@@ -8,8 +8,9 @@ import { TileType } from './types';
  */
 const TERRAIN_TO_TILE: Record<TerrainType, TileType> = {
   FLOOR: TileType.FLOOR,
-  DESTRUCTIBLE: TileType.BLOCK,
-  INDESTRUCTIBLE: TileType.WALL,
+  WALL: TileType.WALL,
+  DESTRUCTIBLE: TileType.DESTRUCTIBLE,
+  INDESTRUCTIBLE: TileType.INDESTRUCTIBLE,
 };
 
 export function boardToTileMap(

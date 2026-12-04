@@ -46,7 +46,7 @@ describe('crossCellsAt', () => {
 
   it('burns a crate by including it and stopping behind', () => {
     const map = openMap();
-    map[3][4] = TileType.BLOCK;
+    map[3][4] = TileType.DESTRUCTIBLE;
 
     const cells = crossCellsAt(map, { x: 3, y: 3 }, 3);
 
@@ -55,9 +55,9 @@ describe('crossCellsAt', () => {
     expect(cells).not.toContainEqual({ x: 6, y: 3 });
   });
 
-  it('stops an arm at a table without burning it', () => {
+  it('stops an arm at an indestructible tile without burning it', () => {
     const map = openMap();
-    map[3][4] = TileType.TABLE;
+    map[3][4] = TileType.INDESTRUCTIBLE;
 
     const cells = crossCellsAt(map, { x: 3, y: 3 }, 3);
 
