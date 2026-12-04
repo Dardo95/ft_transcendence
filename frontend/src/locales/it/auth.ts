@@ -86,5 +86,6 @@ export const authIt = {
     invalidCredentials: 'Email o password non corretti.',
     validation: 'Controlla i dati del modulo.',
     network: 'Impossibile connettersi al server.',
+    sessionExpired: 'La tua sessione è scaduta. Accedi di nuovo.',
   },
 };

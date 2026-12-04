@@ -3,9 +3,9 @@ import { CircleIcon, CircleOffIcon, InfoIcon, Users } from 'lucide-react';
 import type { UserPublic } from '@transcendence/shared';
 
 import bombUrl from '../../../assets/sprites/bomb_pressure_cooker.png';
-import crateUrl from '../../../assets/sprites/crate_wood.png';
+import destructibleTileUrl from '../../../assets/sprites/crate_wood.png';
 import powerUpUrl from '../../../assets/sprites/powerup_extrabomb.png';
-import tileWallUrl from '../../../assets/sprites/tile_table.png';
+import indestructibleTileUrl from '../../../assets/sprites/tile_table.png';
 import defaultAvatar from '../../../assets/default.jpg';
 import { ApiError, apiFetch } from '../../../api/api';
 import { useLanguage } from '../../../locales/useLanguage';
@@ -185,13 +185,13 @@ export function GameSidebar({
     {
       key: 'speed',
       label: t('app.sidebar.speed'),
-      value: model.local.speed.toFixed(1),
+      value: String(Math.round(model.local.speed)),
     },
   ];
 
   const legend: LegendItem[] = [
-    { src: tileWallUrl, label: t('app.legend.wall') },
-    { src: crateUrl, label: t('app.legend.crate') },
+    { src: indestructibleTileUrl, label: t('app.legend.wall') },
+    { src: destructibleTileUrl, label: t('app.legend.crate') },
     { src: bombUrl, label: t('app.legend.bomb') },
     { src: powerUpUrl, label: t('app.legend.powerUp') },
   ];

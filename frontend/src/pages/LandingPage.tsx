@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { useLanguage } from '../locales/useLanguage';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 
@@ -15,17 +14,6 @@ import backgroundImage from '../assets/ui_login_bg.svg';
 export function LandingPage() {
   const { t } = useLanguage();
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isAuthChecked = useAuthStore((state) => state.isAuthChecked);
-  const authErrorKey = useAuthStore((state) => state.authErrorKey);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (authErrorKey) return;
-    if (isAuthChecked && isAuthenticated) {
-      navigate('/lobby', { replace: true });
-    }
-  }, [isAuthenticated, isAuthChecked, navigate, authErrorKey]);
 
   return (
     <div

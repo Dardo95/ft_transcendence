@@ -27,9 +27,9 @@ export const appEn = {
     connecting: 'Connecting...',
     connectingStatus: 'Connecting...',
     disconnected: 'Disconnected',
-    openSession: 'Session opened in another window',
+    openSession: 'Session opened in another browser',
     sessionReplaced:
-      'This account has been logged in on another tab or device. This window has been disconnected.',
+      'This account was signed in on another browser or device. This browser has been disconnected.',
     reloadSession: 'Recover session',
     underConstruction: 'Under construction.',
     logoAlt: 'ft_bomberman logo',
@@ -76,9 +76,9 @@ export const appEn = {
 
     // Map selector
     mapLabel: 'Selected Map',
-    map1Name: 'Red Map',
-    map2Name: 'Orange Map',
-    map3Name: 'Yellow Map',
+    map1Name: 'Classic Arena',
+    map2Name: 'Maze Arena',
+    map3Name: 'Four Sections Arena',
     activeLabel: 'Active',
 
     // Settings card
@@ -178,9 +178,9 @@ export const appEn = {
     creatingMatch: 'Creating match...',
     hostOnlyStartText: 'Only the host can start the private match.',
     mapHint: 'Choose a map',
-    map1Hint: '13 × 11 · classic',
-    map2Hint: '13 × 11 · open',
-    map3Hint: '13 × 11 · maze',
+    map1Hint: '14 × 11 · Small',
+    map2Hint: '18 × 13 · Medium',
+    map3Hint: '26 × 17 · Large',
     matchStartingIn: 'Match starting in',
     maxPlayers: 'max. 4',
     modeHint: 'Choose your challenge',
@@ -405,6 +405,7 @@ export const appEn = {
     finalSeconds: 'Last 20 seconds!',
     suddenDeath: 'Sudden death!',
     suddenDeathSub: 'Walls are closing in',
+    countdownGo: 'GO!',
   },
 
   topbar: {

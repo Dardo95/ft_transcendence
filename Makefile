@@ -49,11 +49,37 @@ export ASCII_ART
 
 .DEFAULT_GOAL := all
 
-all: prep build up
+# Stamp files in .make/ prevent relinking when nothing changed:
+# - .make/backend, .make/frontend: source files copied by each Dockerfile
+# - .make/up: images, compose/nginx config, .env and certs (restarts nginx on config/cert change)
+# - Read-only checks re-run a step if .env, certs (IP / 30d), images or the 4 containers drift
+# - Explicit `make build` and `make up` always run
+SRC_FIND = find $(1) \( -name node_modules -o -name dist -o -name coverage \
+	-o -path backend/uploads \) -prune -o -type f ! -name '*.tsbuildinfo' -print
+ROOT_DEPS    := $(wildcard pnpm-workspace.yaml package.json pnpm-lock.yaml .npmrc .dockerignore)
+SHARED_SRC   := $(shell $(call SRC_FIND,shared))
+BACKEND_SRC  := $(shell $(call SRC_FIND,backend))
+FRONTEND_SRC := $(shell $(call SRC_FIND,frontend))
+
+ifneq ($(filter all prep prep-% build up up-% dev .make/%,$(or $(MAKECMDGOALS),all)),)
+  ENV_OK := $(shell [ -f .env ] && ! grep -q '^JWT_SECRET=changeme' .env && echo ok)
+  CERT_OK := $(shell [ -f certs/key.pem ] && \
+	openssl x509 -in certs/cert.pem -noout -text 2>/dev/null | grep -qE "IP( Address)?:$(CERT_IP)" && \
+	openssl x509 -in certs/cert.pem -checkend 2592000 >/dev/null 2>&1 && echo ok)
+  BACKEND_IMAGE_OK  := $(shell docker image inspect backend:latest >/dev/null 2>&1 && echo ok)
+  FRONTEND_IMAGE_OK := $(shell docker image inspect frontend:latest >/dev/null 2>&1 && echo ok)
+  STACK_OK := $(shell [ "$$(docker compose ps -q --status running 2>/dev/null | wc -l)" -eq 4 ] && echo ok)
+endif
+
+all: .make/up
 
 prep: prep-env prep-tls
 
-prep-env:
+prep-env: .env
+
+prep-tls: certs/cert.pem
+
+.env: $(if $(ENV_OK),,FORCE)
 	@cp -n .env.example .env 2>/dev/null || true
 	@chmod 600 .env
 	@if grep -q '^JWT_SECRET=changeme' .env; then \
@@ -63,39 +89,56 @@ prep-env:
 	@echo "$(GREEN)Environment variables initialized.$(RESET)"
 	@echo ""
 
-prep-tls:
+certs/cert.pem: $(if $(CERT_OK),,FORCE)
 	@mkdir -p certs
-	@if [ ! -f certs/cert.pem ] || [ ! -f certs/key.pem ] || \
-		! openssl x509 -in certs/cert.pem -noout -text 2>/dev/null | grep -E "IP( Address)?:$(CERT_IP)" >/dev/null 2>&1 || \
-		! openssl x509 -in certs/cert.pem -checkend 2592000 >/dev/null 2>&1; then \
-		echo "$(YELLOW)Generating TLS certificates for $(ACCESS_HOST)...$(RESET)"; \
-		openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-			-keyout certs/key.pem -out certs/cert.pem \
-			-subj "/C=ES/ST=Madrid/L=Madrid/O=42Madrid/CN=$(ACCESS_HOST)" \
-			-addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:$(CERT_IP)" 2>/dev/null; \
-		echo "$(GREEN)Certificates generated successfully.$(RESET)"; \
-	else \
-		echo "$(GREEN)Certificates are valid for $(ACCESS_HOST).$(RESET)"; \
-	fi
-	@echo "Detected IP: $(CYAN)$(ACCESS_HOST)$(RESET)"
+	@echo "$(YELLOW)Generating TLS certificates for $(ACCESS_HOST)...$(RESET)"
+	@openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+		-keyout certs/key.pem -out certs/cert.pem \
+		-subj "/C=ES/ST=Madrid/L=Madrid/O=42Madrid/CN=$(ACCESS_HOST)" \
+		-addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:$(CERT_IP)" 2>/dev/null
+	@echo "$(GREEN)Certificates generated successfully.$(RESET)"
 	@echo ""
 
-build: prep
-	@echo "$(CYAN)Building Docker images...$(RESET)"
-	docker compose build
+.make:
+	@mkdir -p .make
+
+.make/backend: $(BACKEND_SRC) $(SHARED_SRC) $(ROOT_DEPS) $(if $(BACKEND_IMAGE_OK),,FORCE) | .make .env
+	@echo "$(CYAN)Building backend image...$(RESET)"
+	docker compose build backend
+	@touch $@
 	@echo ""
 
-up: prep
+.make/frontend: $(FRONTEND_SRC) $(SHARED_SRC) $(ROOT_DEPS) .env $(if $(FRONTEND_IMAGE_OK),,FORCE) | .make
+	@echo "$(CYAN)Building frontend image...$(RESET)"
+	docker compose build frontend
+	@touch $@
+	@echo ""
+
+.make/up: .make/backend .make/frontend docker-compose.yml nginx/nginx.conf \
+		.env certs/cert.pem $(if $(STACK_OK),,FORCE) | .make
 	@echo "$(CYAN)Starting containers...$(RESET)"
 	docker compose up -d
+	@if [ -f $@ ] && [ -n "$(filter nginx/nginx.conf certs/cert.pem,$?)" ]; then \
+		echo "$(CYAN)Reloading nginx config and certificates...$(RESET)"; \
+		docker compose restart nginx; \
+	fi
+	@touch $@
 	@printf "$$ASCII_ART\n"
 	@echo "$(GREEN)Infrastructure is up!$(RESET)"
 	@echo "Access at: $(CYAN)https://$(ACCESS_HOST):8443$(RESET)"
 	@echo ""
 
+build: prep
+	@rm -f .make/backend .make/frontend
+	@$(MAKE) --no-print-directory .make/backend .make/frontend
+
+up: prep
+	@$(MAKE) --no-print-directory STACK_OK= .make/up
+
 down:
 	@echo "$(CYAN)Taking down containers...$(RESET)"
 	docker compose down
+	@rm -f .make/up
 	@echo ""
 
 # **************************************************************************** #
@@ -104,11 +147,13 @@ down:
 clean:
 	@echo "$(YELLOW)Cleaning containers and volumes...$(RESET)"
 	docker compose down --volumes --remove-orphans
+	@rm -f .make/up
 	@echo ""
 
 fclean:
 	@echo "$(YELLOW)Cleaning containers, images and volumes...$(RESET)"
 	docker compose down --volumes --remove-orphans --rmi all 2>/dev/null || true
+	rm -rf .make
 	@echo "$(YELLOW)Removing certs...$(RESET)"
 	rm -f certs/cert.pem certs/key.pem
 	@echo "$(YELLOW)Removing node_modules, dist and caches...$(RESET)"
@@ -122,7 +167,8 @@ fclean:
 	@echo "If your editor shows type errors, run $(CYAN)pnpm install$(RESET) from $(CYAN)root directory$(RESET)."
 	@echo ""
 
-re: clean all
+re: clean
+	@$(MAKE) --no-print-directory all
 
 prune:
 	@echo "$(YELLOW)[Warning]$(RESET) This will remove all Docker resources and volumes, including those not related to this project."
@@ -142,6 +188,7 @@ clean-db:
 	@echo "$(YELLOW)Cleaning database volume...$(RESET)"
 	docker compose down --volumes --remove-orphans
 	docker volume rm ft_postgres_data 2>/dev/null || true
+	@rm -f .make/up
 	@echo "$(GREEN)Database volume cleaned!$(RESET)"
 	@echo ""
 
@@ -155,6 +202,7 @@ dev: prep-env
 	@echo ""
 	@echo "$(CYAN)Stopping NGINX container if running...$(RESET)"
 	docker compose rm -sf nginx 2>/dev/null || true
+	@rm -f .make/up
 	@echo ""
 	@echo "$(CYAN)Building and starting development containers...$(RESET)"
 	FRONTEND_URL=http://$(ACCESS_HOST):5173,http://localhost:5173 \

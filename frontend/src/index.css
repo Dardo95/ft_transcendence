@@ -154,6 +154,8 @@
   --banner-sheen-end: rgba(19, 22, 26, 0.96);
   --banner-panel-shadow:
     0 25px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(255, 124, 54, 0.1);
+  --countdown-number-glow: 0 4px 24px rgba(249, 115, 22, 0.55);
+  --countdown-go-glow: 0 4px 24px rgba(16, 185, 129, 0.55);
   --tile-warm-from: rgba(113, 69, 43, 1);
   --tile-warm-to: rgba(58, 40, 30, 1);
   --tile-cool-from: rgba(54, 59, 62, 1);

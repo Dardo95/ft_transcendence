@@ -41,6 +41,7 @@ interface LobbyState {
   clearError: () => void;
   clearNotice: () => void;
   clearFeedback: () => void;
+  reset: () => void;
 }
 
 export const useLobbyStore = create<LobbyState>((set) => ({
@@ -236,5 +237,15 @@ export const useLobbyStore = create<LobbyState>((set) => ({
 
   clearFeedback: () => {
     set({ error: null, notice: null, noticeData: null });
+  },
+
+  reset: () => {
+    set({
+      lobby: null,
+      lobbyInvitations: [],
+      error: null,
+      notice: null,
+      noticeData: null,
+    });
   },
 }));

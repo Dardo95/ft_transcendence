@@ -3,6 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import * as argon2 from 'argon2';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../database/prisma.service.js';
@@ -209,15 +210,27 @@ export class AuthService {
 
   /*----------utils-----------*/
 
-  // Public entry point to re-issue a token, e.g. after a username change.
-  issueAccessToken(user: { id: number; username: string }): string {
-    return this.sign(user);
+  /**
+   * Re-issues a token, e.g. after a username change. Pass the current `sid`
+   * so the browser keeps its session and its other tabs stay connected.
+   */
+  issueAccessToken(
+    user: { id: number; username: string },
+    sessionId?: string
+  ): string {
+    return this.sign(user, sessionId);
   }
 
-  private sign(user: { id: number; username: string }) {
+  // `sid` identifies the browser: its tabs share the cookie, other browsers
+  // get a new one on login. The realtime gateways use it to tell them apart.
+  private sign(
+    user: { id: number; username: string },
+    sessionId: string = randomUUID()
+  ) {
     const payload = {
       sub: user.id,
       username: user.username,
+      sid: sessionId,
     };
     return this.jwtService.sign(payload);
   }

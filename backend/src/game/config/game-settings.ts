@@ -1,6 +1,9 @@
 import { WsException } from '@nestjs/websockets';
 
-import type { GameSettings } from '@transcendence/shared';
+import {
+  speedLevelToTilesPerSecond,
+  type GameSettings,
+} from '@transcendence/shared';
 
 import { GAME_DEFAULTS } from './game-defaults.js';
 
@@ -10,7 +13,7 @@ import { GAME_DEFAULTS } from './game-defaults.js';
  */
 export const DEFAULT_GAME_SETTINGS: GameSettings = {
   initialBombs: GAME_DEFAULTS.defaultBombCapacity,
-  initialSpeed: 1,
+  initialSpeed: GAME_DEFAULTS.defaultSpeedLevel,
   fuseTime: GAME_DEFAULTS.defaultFuseTime,
 };
 
@@ -111,10 +114,7 @@ export function resolveGameSettings(
       GAME_DEFAULTS.maxBombCapacity,
       Math.max(1, settings.initialBombs)
     ),
-    speedTilesPerSecond: Math.min(
-      GAME_DEFAULTS.maxSpeedTilesPerSecond,
-      GAME_DEFAULTS.defaultSpeedTilesPerSecond + (settings.initialSpeed - 1)
-    ),
+    speedTilesPerSecond: speedLevelToTilesPerSecond(settings.initialSpeed),
     bombFuseMs: Math.round(settings.fuseTime * 1000),
   };
 }

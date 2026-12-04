@@ -1,3 +1,7 @@
+import {
+  GAME_DEFAULTS,
+  speedLevelToTilesPerSecond,
+} from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import { parseMapText } from '../maps/map-loader.js';
@@ -106,7 +110,9 @@ describe('createGameSession', () => {
 
     for (const participant of session.players.values()) {
       expect(participant.bombCapacity).toBe(2);
-      expect(participant.speedTilesPerSecond).toBe(6);
+      expect(participant.speedTilesPerSecond).toBe(
+        speedLevelToTilesPerSecond(3)
+      );
     }
 
     expect(session.settings.bombFuseMs).toBe(5_000);
@@ -130,9 +136,15 @@ describe('createGameSession', () => {
       nowMs: 1000,
     });
 
-    expect(session.players.get('alice')?.bombCapacity).toBe(1);
-    expect(session.players.get('alice')?.speedTilesPerSecond).toBe(4);
-    expect(session.settings.bombFuseMs).toBe(3_000);
+    expect(session.players.get('alice')?.bombCapacity).toBe(
+      GAME_DEFAULTS.defaultBombCapacity
+    );
+    expect(session.players.get('alice')?.speedTilesPerSecond).toBe(
+      GAME_DEFAULTS.defaultSpeedTilesPerSecond
+    );
+    expect(session.settings.bombFuseMs).toBe(
+      GAME_DEFAULTS.defaultFuseTime * 1000
+    );
   });
 
   it('rejects a private match with only one player', () => {

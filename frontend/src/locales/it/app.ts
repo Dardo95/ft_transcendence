@@ -32,9 +32,9 @@ export const appIt = {
     connecting: 'Connessione in corso...',
     connectingStatus: 'Connessione in corso...',
     disconnected: 'Disconnesso',
-    openSession: "Sessione aperta in un'altra finestra",
+    openSession: 'Sessione aperta in un altro browser',
     sessionReplaced:
-      "Questo account è stato aperto in un'altra scheda o dispositivo. Questa finestra è stata disconnessa.",
+      'Questo account è stato aperto in un altro browser o dispositivo. Questo browser è stato disconnesso.',
     reloadSession: 'Recupera sessione',
     underConstruction: 'In costruzione.',
     logoAlt: 'Logo di ft_bomberman',
@@ -79,9 +79,9 @@ export const appIt = {
     modePublicSub: 'Matchmaking aperto',
 
     mapLabel: 'Mappa Selezionata',
-    map1Name: 'Red Map',
-    map2Name: 'Orange Map',
-    map3Name: 'Yellow Map',
+    map1Name: 'Classic Arena',
+    map2Name: 'Maze Arena',
+    map3Name: 'Four Sections Arena',
     activeLabel: 'Attivo',
 
     settingsLabel: 'Impostazioni',
@@ -184,9 +184,9 @@ export const appIt = {
     creatingMatch: 'Creazione partita...',
     hostOnlyStartText: "Solo l'host può avviare la partita privata.",
     mapHint: 'Scegli una mappa',
-    map1Hint: '13 × 11 · classica',
-    map2Hint: '13 × 11 · aperta',
-    map3Hint: '13 × 11 · labirinto',
+    map1Hint: '14 × 11 · Piccola',
+    map2Hint: '18 × 13 · Media',
+    map3Hint: '26 × 17 · Grande',
     matchStartingIn: 'La partita inizia tra',
     maxPlayers: 'max 4',
     modeHint: 'Scegli la tua sfida',
@@ -409,6 +409,7 @@ export const appIt = {
     finalSeconds: 'Ultimi 20 secondi!',
     suddenDeath: 'Morte improvvisa!',
     suddenDeathSub: 'I muri si stanno chiudendo',
+    countdownGo: 'VIA!',
   },
 
   topbar: {

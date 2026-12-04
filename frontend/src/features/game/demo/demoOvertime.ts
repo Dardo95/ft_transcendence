@@ -86,7 +86,7 @@ export class DemoOvertime {
       pickOvertimeCorner(this.mapId)
     ).filter((position) => {
       const tile = map[position.y]?.[position.x];
-      return tile === TileType.FLOOR || tile === TileType.BLOCK;
+      return tile === TileType.FLOOR || tile === TileType.DESTRUCTIBLE;
     });
   }
 }

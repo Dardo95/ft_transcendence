@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { UserPublic } from '@transcendence/shared';
+import { ApiError } from '@/api/api';
 import { chatSocket } from '@/lib/socket';
 import {
   type FriendUser,
@@ -36,6 +37,11 @@ interface FriendsState {
   unblockUser: (username: string) => Promise<void>;
   clearError: () => void;
   clearBlockedError: () => void;
+  reset: () => void;
+}
+
+function isUnauthorizedError(reason: unknown): boolean {
+  return reason instanceof ApiError && reason.status === 401;
 }
 
 const FRIENDS_LOAD_ERROR = 'errorFriendsLoad';
@@ -79,6 +85,18 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
         getBlockedUsers(),
       ]);
 
+    if (
+      (friendsResult.status === 'rejected' &&
+        isUnauthorizedError(friendsResult.reason)) ||
+      (requestsResult.status === 'rejected' &&
+        isUnauthorizedError(requestsResult.reason)) ||
+      (blockedResult.status === 'rejected' &&
+        isUnauthorizedError(blockedResult.reason))
+    ) {
+      set({ isLoading: false });
+      return;
+    }
+
     const next: Partial<FriendsState> = { isLoading: false };
 
     if (friendsResult.status === 'fulfilled') {
@@ -117,7 +135,10 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
         blockedUsers: blocked.map((entry) => entry.user),
         blockedError: null,
       });
-    } catch {
+    } catch (error) {
+      if (isUnauthorizedError(error)) {
+        return;
+      }
       // Keep the current list when the endpoint is temporarily unavailable,
       // but let the card render a recoverable retry action.
       set({ blockedError: BLOCKED_LOAD_ERROR });
@@ -179,4 +200,14 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 
   clearError: () => set({ error: null }),
   clearBlockedError: () => set({ blockedError: null }),
+  reset: () =>
+    set({
+      friends: [],
+      incomingFriendRequests: [],
+      blockedUsers: [],
+      isLoading: false,
+      isBlockedLoading: false,
+      error: null,
+      blockedError: null,
+    }),
 }));

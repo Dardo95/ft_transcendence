@@ -14,10 +14,11 @@ import {
   WebSocketServer,
   WsException,
 } from '@nestjs/websockets';
-import type {
-  GameSnapshot,
-  MatchmakingRequest,
-  MovementInput,
+import {
+  tilesPerSecondToSpeedLevel,
+  type GameSnapshot,
+  type MatchmakingRequest,
+  type MovementInput,
 } from '@transcendence/shared';
 import { randomUUID } from 'node:crypto';
 import type { Namespace, Socket } from 'socket.io';
@@ -27,6 +28,7 @@ import { ChatGateway } from '../chat/chat.gateway.js';
 import { WsExceptionsFilter } from '../common/filters/ws-exception.filter.js';
 import { websocketOptions } from '../realtime/websocket-options.js';
 
+import { GAME_DEFAULTS } from './config/game-defaults.js';
 import { placeBomb } from './engine/bomb-system.js';
 import type { GameTickResult } from './engine/game-engine.js';
 import type { GameSession } from './engine/game-state.js';
@@ -536,6 +538,10 @@ export class GameGateway
 
   private toGameSnapshot(session: GameSession): GameSnapshot {
     const nowMs = this.gameManager.getNowMs();
+    const countdownRemainingMs =
+      session.status === 'COUNTDOWN'
+        ? Math.max(0, session.createdAtMs + GAME_DEFAULTS.countdownMs - nowMs)
+        : undefined;
 
     return {
       gameId: session.id,
@@ -546,6 +552,7 @@ export class GameGateway
         session.startedAtMs === null
           ? 0
           : Math.max(0, nowMs - session.startedAtMs),
+      ...(countdownRemainingMs !== undefined ? { countdownRemainingMs } : {}),
 
       board: {
         width: session.board.width,
@@ -561,7 +568,7 @@ export class GameGateway
         alive: player.alive,
         bombCapacity: player.bombCapacity,
         blastRadius: player.blastRadius,
-        speed: player.speedTilesPerSecond,
+        speed: tilesPerSecondToSpeedLevel(player.speedTilesPerSecond),
       })),
 
       bombs: [...session.bombs.values()].map((bomb) => ({

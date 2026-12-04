@@ -1,5 +1,8 @@
-import type { GamePlayerSnapshot } from '@transcendence/shared';
-import { GAME_DEFAULTS } from '@transcendence/shared';
+import {
+  GAME_DEFAULTS,
+  speedLevelToTilesPerSecond,
+  type GamePlayerSnapshot,
+} from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -25,7 +28,7 @@ function corridorMap(width: number, crateAt?: number): number[][] {
       return TileType.WALL;
     }
 
-    return x === crateAt ? TileType.BLOCK : TileType.FLOOR;
+    return x === crateAt ? TileType.DESTRUCTIBLE : TileType.FLOOR;
   });
 
   return [
@@ -65,7 +68,7 @@ const HUD_BASE: HudGateState = {
   localAlive: true,
   capacity: GAME_DEFAULTS.defaultBombCapacity,
   blast: GAME_DEFAULTS.defaultBlastRadius,
-  speed: GAME_DEFAULTS.defaultSpeedTilesPerSecond,
+  speed: 1,
   isOvertime: false,
 };
 
@@ -100,8 +103,7 @@ describe('speed power-up flow', () => {
       random: seqRng([0, 0.9]),
     });
     const position = { x: 5.5, y: 1.5 };
-    const baseSpeed = GAME_DEFAULTS.defaultSpeedTilesPerSecond;
-    const bren = playerAt(position, baseSpeed);
+    const bren = playerAt(position, 1);
 
     world.detonate({ position: { x: 4, y: 1 }, blastRadius: 2 });
 
@@ -110,7 +112,7 @@ describe('speed power-up flow', () => {
 
     world.collect([bren], [], 1_000);
 
-    expect(bren.speed).toBe(4.5);
+    expect(bren.speed).toBe(2);
     expect(world.getPowerUps()).toHaveLength(0);
     expect(world.consumePowerUpsChanged()).toBe(true);
 
@@ -120,19 +122,20 @@ describe('speed power-up flow', () => {
       throw new Error('[powerUpFlow] expected a HUD update');
     }
 
-    expect(next.speed).toBe(4.5);
+    expect(next.speed).toBe(2);
     expect(increasedHudStats(HUD_BASE, next)).toEqual(['speed']);
   });
 
   it('moves proportionally faster with the boost', () => {
-    // 62 ticks de 16 ms = 992 ms: 4 tiles/s → 3.968 tiles.
-    const baseSpeed = GAME_DEFAULTS.defaultSpeedTilesPerSecond;
-    const boostedSpeed = baseSpeed + GAME_DEFAULTS.speedPowerUpIncrement;
-    const base = distanceOver1s(baseSpeed);
-    const boosted = distanceOver1s(boostedSpeed);
+    // 62 ticks de 16 ms = 0.992 s.
+    const durationSeconds = (62 * 16) / 1000;
+    const baseSpeed = speedLevelToTilesPerSecond(1);
+    const boostedSpeed = speedLevelToTilesPerSecond(2);
+    const base = distanceOver1s(1);
+    const boosted = distanceOver1s(2);
 
-    expect(base).toBeCloseTo(3.968, 3);
-    expect(boosted).toBeCloseTo(4.464, 3);
-    expect(boosted / base).toBeCloseTo(1.125, 5);
+    expect(base).toBeCloseTo(baseSpeed * durationSeconds, 3);
+    expect(boosted).toBeCloseTo(boostedSpeed * durationSeconds, 3);
+    expect(boosted / base).toBeCloseTo(boostedSpeed / baseSpeed, 5);
   });
 });

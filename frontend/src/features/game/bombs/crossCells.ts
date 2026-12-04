@@ -34,9 +34,9 @@ export function crossCellsAt(
       const y = origin.y + direction.y * distance;
       const tile = map[y]?.[x];
 
-      // Indestructible o fuera del mapa: el rayo se corta
+      // Indestructible, borde o fuera del mapa: el rayo se corta
       // sin quemar esa casilla.
-      if (tile !== TileType.FLOOR && tile !== TileType.BLOCK) {
+      if (tile !== TileType.FLOOR && tile !== TileType.DESTRUCTIBLE) {
         break;
       }
 

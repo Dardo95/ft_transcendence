@@ -1,6 +1,16 @@
 import { create } from 'zustand';
 import { chatSocket, gameSocket } from '@/lib/socket';
+import { notifySessionChannel, onSessionChannel } from '@/lib/sessionChannel';
 import type { Socket } from 'socket.io-client';
+
+type SocketUnauthorizedHandler = () => void;
+let socketUnauthorizedHandler: SocketUnauthorizedHandler | null = null;
+
+export function setSocketUnauthorizedHandler(
+  handler: SocketUnauthorizedHandler | null
+): void {
+  socketUnauthorizedHandler = handler;
+}
 
 interface SocketState {
   isConnected: boolean;
@@ -8,19 +18,42 @@ interface SocketState {
   socket: Socket;
   connect: () => void;
   disconnect: () => void;
+  reset: () => void;
 }
 
 export const useSocketStore = create<SocketState>((set, get) => {
   chatSocket.on('connect', () => {
     set({ isConnected: true });
+    notifySessionChannel('resumed');
   });
+
+  // Same-browser tabs stay in sync on recovery (reload) and logout (clear state).
+  onSessionChannel(
+    (event) => {
+      if (event === 'resumed' && get().sessionReplaced) {
+        window.location.reload();
+      } else if (event === 'logged-out') {
+        get().reset();
+      }
+    },
+    { includeLocal: true }
+  );
 
   chatSocket.on('disconnect', () => {
     set({ isConnected: false });
   });
 
-  chatSocket.on('connect_error', () => {
+  chatSocket.on('connect_error', (err) => {
     set({ isConnected: false });
+    if (err?.message === 'Unauthorized') {
+      socketUnauthorizedHandler?.();
+    }
+  });
+
+  gameSocket.on('connect_error', (err) => {
+    if (err?.message === 'Unauthorized') {
+      socketUnauthorizedHandler?.();
+    }
   });
 
   chatSocket.on('session:replaced', () => {
@@ -60,6 +93,14 @@ export const useSocketStore = create<SocketState>((set, get) => {
       if (gameSocket.connected) {
         gameSocket.disconnect();
       }
+    },
+
+    reset: () => {
+      // Disconnect unconditionally (even while a reconnection attempt is in
+      // progress) so Socket.IO stops retrying with a missing/expired cookie.
+      chatSocket.disconnect();
+      gameSocket.disconnect();
+      set({ isConnected: false, sessionReplaced: false });
     },
   };
 });

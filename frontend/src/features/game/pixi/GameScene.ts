@@ -39,9 +39,9 @@ async function loadTableDecorTextures(): Promise<(Texture | null)[]> {
 
 export class GameScene extends Container {
   private floorLayer = new Container();
-  private blockLayer = new Container();
+  private destructibleLayer = new Container();
   private wallLayer = new Container();
-  private tableLayer = new Container();
+  private indestructibleLayer = new Container();
   private bombLayer = new BombLayer();
   private powerUpLayer = new PowerUpLayer();
   private playerLayer = new PlayerLayer();
@@ -70,8 +70,8 @@ export class GameScene extends Container {
     this.players = players;
 
     this.addChild(this.floorLayer);
-    this.addChild(this.blockLayer);
-    this.addChild(this.tableLayer);
+    this.addChild(this.destructibleLayer);
+    this.addChild(this.indestructibleLayer);
     this.addChild(this.wallLayer);
     // Power-ups sobre el piso y bajo los jugadores: se ven al
     // destruir la caja y se pisan para recogerlos.
@@ -134,14 +134,14 @@ export class GameScene extends Container {
       // tablero en una partida. Si llegara a pasar, se repinta
       // entero en vez de dejar sprites fuera del nuevo tamaño.
       this.clearLayer(this.floorLayer);
-      this.clearLayer(this.blockLayer);
+      this.clearLayer(this.destructibleLayer);
       this.clearLayer(this.wallLayer);
-      this.clearLayer(this.tableLayer);
+      this.clearLayer(this.indestructibleLayer);
       this.buildMap();
       return;
     }
 
-    this.rebuildWallsAndBlocks();
+    this.rebuildObstacles();
   }
 
   setLabelsVisible(visible: boolean): void {
@@ -206,7 +206,7 @@ export class GameScene extends Container {
         // El piso se pinta siempre debajo de las cajas: cuando
         // una explosión la elimine, quedará el suelo y no un
         // hueco en el tablero.
-        if (tile === TileType.BLOCK) {
+        if (tile === TileType.DESTRUCTIBLE) {
           const floor = this.createTileSprite(TileType.FLOOR, x, y);
 
           if (floor) {
@@ -224,15 +224,15 @@ export class GameScene extends Container {
           this.floorLayer.addChild(sprite);
         } else if (tile === TileType.WALL) {
           this.wallLayer.addChild(sprite);
-        } else if (tile === TileType.BLOCK) {
-          this.blockLayer.addChild(sprite);
-        } else if (tile === TileType.TABLE) {
-          this.tableLayer.addChild(sprite);
+        } else if (tile === TileType.DESTRUCTIBLE) {
+          this.destructibleLayer.addChild(sprite);
+        } else if (tile === TileType.INDESTRUCTIBLE) {
+          this.indestructibleLayer.addChild(sprite);
 
-          const decor = this.createTableDecorSprite(x, y);
+          const decor = this.createIndestructibleDecorSprite(x, y);
 
           if (decor) {
-            this.tableLayer.addChild(decor);
+            this.indestructibleLayer.addChild(decor);
           }
         } else {
           this.floorLayer.addChild(sprite);
@@ -244,19 +244,24 @@ export class GameScene extends Container {
   }
 
   /**
-   * Repinta las capas de cajas y muros. Normalmente solo desaparecen
-   * cajas al explotar, pero durante overtime también aparecen muros
-   * nuevos sobre casillas de suelo o cajas.
+   * Repinta las capas de cajas destructibles, obstáculos indestructibles
+   * y muros. Normalmente solo desaparecen cajas al explotar, pero durante
+   * overtime también aparecen muros (`WALL`) sobre casillas de suelo o cajas.
    */
-  private rebuildWallsAndBlocks(): void {
-    this.clearLayer(this.blockLayer);
+  private rebuildObstacles(): void {
+    this.clearLayer(this.destructibleLayer);
+    this.clearLayer(this.indestructibleLayer);
     this.clearLayer(this.wallLayer);
 
     for (let y = 0; y < this.map.length; y++) {
       for (let x = 0; x < this.map[y].length; x++) {
         const tile = this.map[y][x];
 
-        if (tile !== TileType.BLOCK && tile !== TileType.WALL) {
+        if (
+          tile !== TileType.DESTRUCTIBLE &&
+          tile !== TileType.INDESTRUCTIBLE &&
+          tile !== TileType.WALL
+        ) {
           continue;
         }
 
@@ -266,8 +271,10 @@ export class GameScene extends Container {
           continue;
         }
 
-        if (tile === TileType.BLOCK) {
-          this.blockLayer.addChild(sprite);
+        if (tile === TileType.DESTRUCTIBLE) {
+          this.destructibleLayer.addChild(sprite);
+        } else if (tile === TileType.INDESTRUCTIBLE) {
+          this.indestructibleLayer.addChild(sprite);
         } else {
           this.wallLayer.addChild(sprite);
         }
@@ -287,7 +294,7 @@ export class GameScene extends Container {
    * Overlay aleatorio del electrodoméstico sobre la mesa: cada
    * casilla tira la suya al construir el mapa.
    */
-  private createTableDecorSprite(x: number, y: number): Sprite | null {
+  private createIndestructibleDecorSprite(x: number, y: number): Sprite | null {
     const texture = this.tableDecorTextures[pickTableDecorIndex()] ?? null;
 
     if (!texture) {

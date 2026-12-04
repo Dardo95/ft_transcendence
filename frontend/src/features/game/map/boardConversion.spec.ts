@@ -7,13 +7,13 @@ import { TileType } from './types';
 describe('boardToTileMap', () => {
   it('maps every terrain to its tile number', () => {
     const tiles: TerrainType[][] = [
-      ['INDESTRUCTIBLE', 'FLOOR', 'DESTRUCTIBLE'],
-      ['FLOOR', 'INDESTRUCTIBLE', 'FLOOR'],
+      ['WALL', 'FLOOR', 'DESTRUCTIBLE'],
+      ['FLOOR', 'INDESTRUCTIBLE', 'WALL'],
     ];
 
     expect(boardToTileMap(tiles)).toEqual([
-      [TileType.WALL, TileType.FLOOR, TileType.BLOCK],
-      [TileType.FLOOR, TileType.WALL, TileType.FLOOR],
+      [TileType.WALL, TileType.FLOOR, TileType.DESTRUCTIBLE],
+      [TileType.FLOOR, TileType.INDESTRUCTIBLE, TileType.WALL],
     ]);
   });
 
@@ -38,12 +38,12 @@ describe('boardToTileMap', () => {
 describe('sameBoard', () => {
   it('accepts boards with the same tiles', () => {
     const a = [
-      [TileType.WALL, TileType.FLOOR, TileType.BLOCK],
-      [TileType.FLOOR, TileType.BLOCK, TileType.FLOOR],
+      [TileType.WALL, TileType.FLOOR, TileType.DESTRUCTIBLE],
+      [TileType.FLOOR, TileType.DESTRUCTIBLE, TileType.FLOOR],
     ];
     const b = [
-      [TileType.WALL, TileType.FLOOR, TileType.BLOCK],
-      [TileType.FLOOR, TileType.BLOCK, TileType.FLOOR],
+      [TileType.WALL, TileType.FLOOR, TileType.DESTRUCTIBLE],
+      [TileType.FLOOR, TileType.DESTRUCTIBLE, TileType.FLOOR],
     ];
 
     expect(sameBoard(a, b)).toBe(true);
@@ -51,7 +51,7 @@ describe('sameBoard', () => {
 
   it('rejects a board with a destroyed crate', () => {
     const before = [
-      [TileType.WALL, TileType.BLOCK],
+      [TileType.WALL, TileType.DESTRUCTIBLE],
       [TileType.FLOOR, TileType.FLOOR],
     ];
     const after = [
@@ -80,12 +80,12 @@ describe('sameBoard', () => {
   });
 
   it('does not mutate its arguments', () => {
-    const a = [[TileType.FLOOR, TileType.BLOCK]];
+    const a = [[TileType.FLOOR, TileType.DESTRUCTIBLE]];
     const b = [[TileType.FLOOR, TileType.FLOOR]];
 
     sameBoard(a, b);
 
-    expect(a).toEqual([[TileType.FLOOR, TileType.BLOCK]]);
+    expect(a).toEqual([[TileType.FLOOR, TileType.DESTRUCTIBLE]]);
     expect(b).toEqual([[TileType.FLOOR, TileType.FLOOR]]);
   });
 });

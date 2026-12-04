@@ -6,11 +6,13 @@ import type { Namespace, Socket } from 'socket.io';
 export interface WsUser {
   id: number;
   username: string;
+  sessionId?: string;
 }
 
 interface AccessTokenPayload {
   sub: number;
   username: string;
+  sid?: string;
 }
 
 @Injectable()
@@ -52,9 +54,15 @@ export class WsJwtAuthService {
       }
 
       // Guardamos la identidad verificada en el socket.
+      // Tokens issued before `sid` existed count as their own session,
+      // which keeps the old one-socket-per-user behaviour for them.
       socket.data.user = {
         id: payload.sub,
         username: payload.username,
+        sessionId:
+          typeof payload.sid === 'string' && payload.sid
+            ? payload.sid
+            : socket.id,
       } satisfies WsUser;
 
       next();

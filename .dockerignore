@@ -19,3 +19,4 @@ backend/uploads/avatars/*
 .claude
 .vscode
 .idea
+.make

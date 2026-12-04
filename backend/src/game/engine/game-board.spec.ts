@@ -10,7 +10,7 @@ import {
   isWalkableTile,
 } from './game-board.js';
 
-const MAP_TEXT = ['#######', '#1.+.2#', '#.....#', '#3...4#', '#######'].join(
+const MAP_TEXT = ['#######', '#1.O.2#', '#..X..#', '#3...4#', '#######'].join(
   '\n'
 );
 
@@ -32,7 +32,8 @@ describe('GameBoard', () => {
 
     expect(getTerrainAt(board, 3, 1)).toBe('DESTRUCTIBLE');
     expect(getTerrainAt(board, 2, 1)).toBe('FLOOR');
-    expect(getTerrainAt(board, 0, 0)).toBe('INDESTRUCTIBLE');
+    expect(getTerrainAt(board, 0, 0)).toBe('WALL');
+    expect(getTerrainAt(board, 3, 2)).toBe('INDESTRUCTIBLE');
   });
 
   it('does not allow coordinates outside the board', () => {
