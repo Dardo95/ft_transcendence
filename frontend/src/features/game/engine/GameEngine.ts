@@ -1,4 +1,5 @@
 import {
+  demoMap,
   GAME_DEFAULTS,
   type BombSnapshot,
   type ExplosionSnapshot,
@@ -44,7 +45,7 @@ import {
 } from '../input/botBrain';
 import { KeyboardController } from '../input/keyboard';
 import { boardToTileMap } from '../map/boardConversion';
-import { testMap, TILE_SIZE } from '../map/TileMap';
+import { TILE_SIZE } from '../map/TileMap';
 import { GameConnection, type GameJoinFailure } from '../net/gameConnection';
 import { demoPlayers } from '../players/demoPlayers';
 import { GameScene } from '../pixi/GameScene';
@@ -183,8 +184,8 @@ export class GameEngine {
   // el HUD y el brain de los bots leen estas medidas.
   private activeMap: readonly number[][];
   private readonly mapSize = {
-    width: testMap[0].length * TILE_SIZE,
-    height: testMap.length * TILE_SIZE,
+    width: demoMap.width * TILE_SIZE,
+    height: demoMap.height * TILE_SIZE,
   };
 
   // Resuelto cuando la app de Pixi termina de inicializar:
@@ -254,11 +255,10 @@ export class GameEngine {
       ? 0
       : GAME_DEFAULTS.countdownMs;
 
-    // Mundo de la demo: copia viva del fixture (las cajas
-    // destruidas y los power-ups no deben mutar `testMap`,
-    // que es compartido entre montajes) compartida por Bren,
-    // los bots y la escena.
-    this.demoWorld = new DemoWorld(testMap);
+    // Mundo de la demo: copia viva del mapa compartido (`demoMap`)
+    // para no mutar la definición entre montajes, compartida por
+    // Bren, los bots y la escena.
+    this.demoWorld = new DemoWorld(boardToTileMap(demoMap.tiles));
     this.activeMap = this.demoWorld.map;
     this.demoOvertime = new DemoOvertime(this.demoWorld, this.mapIdRef.current);
 

@@ -1,4 +1,5 @@
 import {
+  demoMap,
   GAME_DEFAULTS,
   PLAYER_HALF_SIZE,
   speedLevelToTilesPerSecond,
@@ -7,11 +8,13 @@ import {
 } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
-import { testMap } from '../map/TileMap';
+import { boardToTileMap } from '../map/boardConversion';
 import { TileType } from '../map/types';
 import { FUSE_MS } from '../bombs/demoBombs';
 import { DemoWorld } from '../demo/demoWorld';
 import { DemoPilot } from './demoPilot';
+
+const DEMO_TILE_MAP = boardToTileMap(demoMap.tiles);
 
 function createPilot(
   x: number,
@@ -34,7 +37,7 @@ function createPilot(
     },
   ];
 
-  const world = new DemoWorld(testMap);
+  const world = new DemoWorld(DEMO_TILE_MAP);
 
   return { pilot: new DemoPilot(world, players, 'bren'), players, world };
 }
@@ -188,7 +191,7 @@ describe('DemoPilot', () => {
   });
 
   it('burns a crate through the shared world', () => {
-    // Caja de testMap en (5,2): la bomba en (5,1) la alcanza.
+    // Caja de demoMap en (5,2): la bomba en (5,1) la alcanza.
     const { pilot, world } = createPilot(5.5, 1.5);
 
     pilot.placeBomb();

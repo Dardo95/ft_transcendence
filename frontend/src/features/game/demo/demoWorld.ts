@@ -103,7 +103,7 @@ function applyPowerUp(player: GamePlayerSnapshot, type: PowerUpType): void {
  * inyectado para los tests. No encadena bombas.
  */
 export class DemoWorld {
-  /** Copia privada: `testMap` (módulo) nunca se muta. */
+  /** Copia privada: `demoMap` (módulo compartido) nunca se muta. */
   readonly map: number[][];
   private powerUps: PowerUpSnapshot[] = [];
   /** Bombas vivas por id, con quién puede salir de cada una. */

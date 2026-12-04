@@ -1,5 +1,5 @@
 import type { GamePlayerSnapshot } from '@transcendence/shared';
-import { GAME_DEFAULTS } from '@transcendence/shared';
+import { demoMap, GAME_DEFAULTS } from '@transcendence/shared';
 
 const DEFAULT_STATS = {
   isBot: false,
@@ -9,29 +9,34 @@ const DEFAULT_STATS = {
   speed: GAME_DEFAULTS.defaultSpeedLevel,
 } as const;
 
+function spawnCenter(slot: 1 | 2 | 3 | 4): { x: number; y: number } {
+  const spawn = demoMap.spawnPoints[slot];
+  return { x: spawn.x + 0.5, y: spawn.y + 0.5 };
+}
+
 export const demoPlayers: readonly GamePlayerSnapshot[] = [
   {
     id: 'bren',
     displayName: 'Bren',
-    position: { x: 1.5, y: 1.5 },
+    position: spawnCenter(1),
     ...DEFAULT_STATS,
   },
   {
     id: 'eduardo',
     displayName: 'Eduardo',
-    position: { x: 15.5, y: 1.5 },
+    position: spawnCenter(2),
     ...DEFAULT_STATS,
   },
   {
     id: 'oliver',
     displayName: 'Oliver',
-    position: { x: 1.5, y: 10.5 },
+    position: spawnCenter(3),
     ...DEFAULT_STATS,
   },
   {
     id: 'raul',
     displayName: 'Raúl',
-    position: { x: 15.5, y: 9.5 },
+    position: spawnCenter(4),
     ...DEFAULT_STATS,
   },
 ];
