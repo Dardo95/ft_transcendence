@@ -82,10 +82,29 @@ services:
       backend:
         condition: service_healthy
 
+  # Cloudflare tunnel (optional): only starts with COMPOSE_PROFILES=tunnel in .env.
+  # Fixed IP so nginx trusts CF-Connecting-IP only from this container.
+  cloudflared:
+    container_name: ft_cloudflared
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+    networks:
+      ft_network:
+        ipv4_address: 172.28.0.100
+    depends_on:
+      - nginx
+
 networks:
   ft_network:
     name: ft_network
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
 
 volumes:
   ft_postgres_data:

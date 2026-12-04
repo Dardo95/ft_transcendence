@@ -3,9 +3,12 @@ const defaultOrigins =
     ? 'https://localhost:8443'
     : 'http://localhost:5173,https://localhost:8443';
 
-const allowedOrigins = (process.env.FRONTEND_URL ?? defaultOrigins)
-  .split(',')
-  .map((origin) => origin.trim());
+const allowedOrigins = [
+  ...(process.env.FRONTEND_URL ?? defaultOrigins).split(','),
+  process.env.PUBLIC_URL ?? '',
+]
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 export const websocketOptions = {
   cors: {

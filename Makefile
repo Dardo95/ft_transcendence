@@ -68,7 +68,7 @@ ifneq ($(filter all prep prep-% build up up-% dev .make/%,$(or $(MAKECMDGOALS),a
 	openssl x509 -in certs/cert.pem -checkend 2592000 >/dev/null 2>&1 && echo ok)
   BACKEND_IMAGE_OK  := $(shell docker image inspect backend:latest >/dev/null 2>&1 && echo ok)
   FRONTEND_IMAGE_OK := $(shell docker image inspect frontend:latest >/dev/null 2>&1 && echo ok)
-  STACK_OK := $(shell [ "$$(docker compose ps -q --status running 2>/dev/null | wc -l)" -eq 4 ] && echo ok)
+  STACK_OK := $(shell [ "$$(docker compose ps -q --status running 2>/dev/null | wc -l)" -eq "$$(docker compose config --services 2>/dev/null | wc -l)" ] && echo ok)
 endif
 
 all: .make/up

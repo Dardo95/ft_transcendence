@@ -26,9 +26,8 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   private getFrontendUrl(): string {
-    return process.env.NODE_ENV === 'development'
-      ? 'http://localhost:5173'
-      : 'https://localhost:8443';
+    if (process.env.NODE_ENV === 'development') return 'http://localhost:5173';
+    return process.env.PUBLIC_URL || 'https://localhost:8443';
   }
 
   @Post('register')
@@ -80,8 +79,9 @@ export class AuthController {
   googleLogin(@Req() req: Request, @Res() res: Response) {
     const frontendUrl = this.getFrontendUrl();
 
-    // Google solo acepta volver a localhost. Si el usuario entró por IP,
-    // primero lo pasamos a localhost para que la cookie de state quede ahí.
+    // Google solo acepta volver a la URL registrada (PUBLIC_URL o localhost).
+    // Si el usuario entró por otro host, primero lo pasamos a esa URL para
+    // que la cookie de state quede ahí.
     if (req.hostname !== new URL(frontendUrl).hostname) {
       return res.redirect(`${frontendUrl}/api/auth/google`);
     }
