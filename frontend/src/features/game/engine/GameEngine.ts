@@ -708,6 +708,12 @@ export class GameEngine {
         this.container.clientWidth,
         this.container.clientHeight
       );
+      // Sacar el canvas del flujo de layout: evita que el tamaño inline que
+      // escribe Pixi (`autoDensity`) impida encoger al contenedor al salir
+      // de pantalla completa.
+      this.app.canvas.style.position = 'absolute';
+      this.app.canvas.style.inset = '0';
+      this.app.canvas.style.display = 'block';
       this.container.appendChild(this.app.canvas);
       this.app.ticker.add(this.tick);
       this.initialized = true;
