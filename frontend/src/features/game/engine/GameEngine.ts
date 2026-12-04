@@ -575,8 +575,8 @@ export class GameEngine {
         this.mapSize.height,
         this.viewport,
         {
-          x: focused.position.x * TILE_SIZE + TILE_SIZE / 2,
-          y: focused.position.y * TILE_SIZE + TILE_SIZE / 2,
+          x: focused.position.x * TILE_SIZE,
+          y: focused.position.y * TILE_SIZE,
         }
       );
     }
@@ -600,8 +600,8 @@ export class GameEngine {
       this.mapSize.height,
       this.viewport,
       {
-        x: local.position.x * TILE_SIZE + TILE_SIZE / 2,
-        y: local.position.y * TILE_SIZE + TILE_SIZE / 2,
+        x: local.position.x * TILE_SIZE,
+        y: local.position.y * TILE_SIZE,
       }
     );
   }
@@ -785,7 +785,18 @@ export class GameEngine {
         scene.setPowerUps(snapshot.powerUps);
         // El tablero viaja en cada snapshot; la escena decide
         // si repinta (solo cuando una explosión cambia casillas).
-        scene.setTiles(boardToTileMap(snapshot.board.tiles));
+        const nextMap = boardToTileMap(snapshot.board.tiles);
+        const dimensionsChanged =
+          nextMap.length !== this.activeMap.length ||
+          (nextMap[0]?.length ?? 0) !== (this.activeMap[0]?.length ?? 0);
+        this.activeMap = nextMap;
+        scene.setTiles(nextMap);
+
+        if (dimensionsChanged) {
+          this.mapSize.width = (nextMap[0]?.length ?? 0) * TILE_SIZE;
+          this.mapSize.height = nextMap.length * TILE_SIZE;
+          this.fitMap();
+        }
         nextEndScreen = deriveEndScreen(snapshot, hudLocalId);
       } else {
         // Sin snapshot nuevo no hay nada nuevo que derivar.

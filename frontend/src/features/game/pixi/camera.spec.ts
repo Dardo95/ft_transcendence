@@ -21,6 +21,32 @@ describe('computeMapViewportFit', () => {
     expect(fit.scale).toBeCloseTo(800 / 1344);
     expect(fit.offset).toEqual({ x: 0, y: 71 });
   });
+
+  it('frames 13x11, 17x13, and 21x15 maps centered on 16:9 viewports', () => {
+    const viewport1080p = { width: 1920, height: 1080 };
+    const maps = [
+      { width: 13 * 64, height: 11 * 64 },
+      { width: 17 * 64, height: 13 * 64 },
+      { width: 21 * 64, height: 15 * 64 },
+    ];
+
+    for (const map of maps) {
+      const fit = computeMapViewportFit(map.width, map.height, viewport1080p);
+
+      expect(fit.scale).toBe(1);
+      expect(fit.offset).toEqual({
+        x: Math.round((viewport1080p.width - map.width) / 2),
+        y: Math.round((viewport1080p.height - map.height) / 2),
+      });
+    }
+
+    const fit720p = computeMapViewportFit(21 * 64, 15 * 64, {
+      width: 1280,
+      height: 720,
+    });
+    expect(fit720p.scale).toBeCloseTo(720 / (15 * 64));
+    expect(fit720p.offset).toEqual({ x: 136, y: 0 });
+  });
 });
 
 describe('computeSceneOffset', () => {
