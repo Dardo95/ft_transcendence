@@ -10,7 +10,7 @@ export const GAME_DEFAULTS = {
 
   // Inicio y duración
   countdownMs: 3_000,
-  matchDurationMs: 150_000,
+  matchDurationMs: 120_000,
 
   // Overtime: first tile closes after a short warning, then one tile per interval.
   overtimeFirstWallDelayMs: 1_000,
@@ -25,7 +25,7 @@ export const GAME_DEFAULTS = {
   defaultBombCapacity: 1,
   defaultBlastRadius: 1,
   defaultSpeedLevel: 1,
-  defaultSpeedTilesPerSecond: 3,
+  defaultSpeedTilesPerSecond: 3.5,
 
   // Límites de las mejoras
   maxBombCapacity: 5,
@@ -35,7 +35,7 @@ export const GAME_DEFAULTS = {
 
   // Probabilidad de que un muro destruido revele
   // un power-up
-  powerUpDropChance: 0.3,
+  powerUpDropChance: 0.6,
 } as const;
 
 /**
