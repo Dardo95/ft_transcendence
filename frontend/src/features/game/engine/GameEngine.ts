@@ -515,6 +515,14 @@ export class GameEngine {
       return;
     }
 
+    if (snapshot.status === 'FINISHED') {
+      this.serverWasInCountdown = false;
+      this.serverCountdownFallbackRemainingMs = null;
+      this.goRemainingMs = 0;
+      this.setCountdownStep(null);
+      return;
+    }
+
     if (this.serverWasInCountdown) {
       this.serverWasInCountdown = false;
       this.serverCountdownFallbackRemainingMs = null;

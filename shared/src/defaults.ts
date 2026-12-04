@@ -52,7 +52,7 @@ export const MAP_LIMITS = {
 /**
  * Nivel máximo de velocidad (entero desde `defaultSpeedLevel` = 1,
  * +1 por cada paso de `speedPowerUpIncrement` hasta `maxSpeedTilesPerSecond`):
- *   1 → 4.0 · 2 → 4.5 · 3 → 5.0 · 4 → 5.5 · 5 → 6.0 · 6 → 6.5 · 7 → 7.0 tiles/s
+ *   1 → 3.0 · 2 → 3.5 · 3 → 4.0 · ... · 9 → 7.0 tiles/s
  */
 export const MAX_SPEED_LEVEL =
   Math.round(
