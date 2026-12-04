@@ -27,17 +27,17 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
     {
       id: 'map1',
       name: t('app.lobby.map1Name') || 'Classic Arena',
-      subtitle: t('app.lobby.map1Hint') || '14 × 11 · Small',
+      subtitle: t('app.lobby.map1Hint') || '13 × 11 · Small',
     },
     {
       id: 'map2',
       name: t('app.lobby.map2Name') || 'Maze Arena',
-      subtitle: t('app.lobby.map2Hint') || '18 × 13 · Medium',
+      subtitle: t('app.lobby.map2Hint') || '17 × 13 · Medium',
     },
     {
       id: 'map3',
       name: t('app.lobby.map3Name') || 'Four Sections Arena',
-      subtitle: t('app.lobby.map3Hint') || '26 × 17 · Large',
+      subtitle: t('app.lobby.map3Hint') || '25 × 17 · Large',
     },
   ];
 
