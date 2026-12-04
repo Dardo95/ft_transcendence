@@ -15,8 +15,12 @@ const FULL_ALPHA_RATIO = 0.5;
 
 const TEXTURE_BY_KIND: Record<ExplosionCellKind, FxTextureName> = {
   center: 'explosionCenter',
-  horizontal: 'explosionHorizontal',
-  vertical: 'explosionVertical',
+  horizontalLeft: 'explosionHorizontalLeft',
+  horizontalBetween: 'explosionHorizontalBetween',
+  horizontalRight: 'explosionHorizontalRight',
+  verticalUp: 'explosionVerticalUp',
+  verticalBetween: 'explosionVerticalBetween',
+  verticalDown: 'explosionVerticalDown',
 };
 
 function clamp01(value: number): number {
