@@ -2,7 +2,7 @@ export type GameMode = "PUBLIC" | "PRIVATE" | "PRACTICE";
 
 export type GameStatus = "COUNTDOWN" | "RUNNING" | "OVERTIME" | "FINISHED";
 
-export type TerrainType = "FLOOR" | "DESTRUCTIBLE" | "INDESTRUCTIBLE";
+export type TerrainType = "FLOOR" | "WALL" | "DESTRUCTIBLE" | "INDESTRUCTIBLE";
 
 export type PowerUpType = "EXTRA_BOMB" | "BLAST_RADIUS" | "SPEED";
 
@@ -82,6 +82,7 @@ export interface GameSnapshot {
   mode: GameMode;
   status: GameStatus;
   elapsedMs: number;
+  countdownRemainingMs?: number;
   board: BoardSnapshot;
   players: GamePlayerSnapshot[];
   bombs: BombSnapshot[];

@@ -133,7 +133,7 @@ describe('updateOvertime', () => {
     const result = updateOvertime(session, firstWallAt());
 
     expect(result.closedTiles).toEqual([{ x: 1, y: 1 }]);
-    expect(session.board.tiles[1][1]).toBe('INDESTRUCTIBLE');
+    expect(session.board.tiles[1][1]).toBe('WALL');
     expect(session.overtime?.nextTileIndex).toBe(1);
   });
 
@@ -155,7 +155,7 @@ describe('updateOvertime', () => {
     );
 
     expect(next.closedTiles).toEqual([{ x: 2, y: 1 }]);
-    expect(session.board.tiles[1][2]).toBe('INDESTRUCTIBLE');
+    expect(session.board.tiles[1][2]).toBe('WALL');
   });
 
   it('catches up all tiles that became due while preserving spiral order', () => {

@@ -1,20 +1,21 @@
+import { demoMap } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
-import { testMap } from '../map/TileMap';
+import { boardToTileMap } from '../map/boardConversion';
 import { TileType } from '../map/types';
 import { demoPlayers } from './demoPlayers';
 
 describe('demoPlayers', () => {
-  it('places Eduardo and Raul on map floor tiles', () => {
-    for (const id of ['eduardo', 'raul']) {
-      const player = demoPlayers.find((candidate) => candidate.id === id);
+  it('places all demo players on demoMap floor tiles', () => {
+    const demoTileMap = boardToTileMap(demoMap.tiles);
 
-      expect(player).toBeDefined();
+    expect(demoPlayers).toHaveLength(4);
 
-      const tileX = Math.floor(player!.position.x);
-      const tileY = Math.floor(player!.position.y);
+    for (const player of demoPlayers) {
+      const tileX = Math.floor(player.position.x);
+      const tileY = Math.floor(player.position.y);
 
-      expect(testMap[tileY]?.[tileX]).toBe(TileType.FLOOR);
+      expect(demoTileMap[tileY]?.[tileX]).toBe(TileType.FLOOR);
     }
   });
 });

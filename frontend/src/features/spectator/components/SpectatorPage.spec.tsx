@@ -85,7 +85,7 @@ function makeSnapshot(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
         alive: true,
         bombCapacity: 2,
         blastRadius: 3,
-        speed: 1.2,
+        speed: 4,
       },
       {
         id: 'p2',
@@ -217,8 +217,9 @@ describe('SpectatorPage', () => {
     expect(container.textContent).toContain('Bombs');
     expect(container.textContent).toContain('Blast');
     expect(container.textContent).toContain('Speed');
-    expect(container.textContent).toContain('1.2');
-    expect(container.textContent).toContain('1.0');
+    expect(container.textContent).toContain('4Speed');
+    expect(container.textContent).toContain('1Speed');
+    expect(container.textContent).not.toContain('.0');
   });
 
   it('displays availableBombs (bombCapacity minus active bombs) per player in the scoreboard', () => {
@@ -232,7 +233,7 @@ describe('SpectatorPage', () => {
           alive: true,
           bombCapacity: 3,
           blastRadius: 4,
-          speed: 1.2,
+          speed: 4,
         },
         {
           id: 'p2',

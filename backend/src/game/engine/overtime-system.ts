@@ -3,6 +3,7 @@ import {
   overlapsTile,
   pickOvertimeCorner,
   type Position,
+  type TerrainType,
 } from '@transcendence/shared';
 
 import { GAME_DEFAULTS } from '../config/game-defaults.js';
@@ -34,6 +35,10 @@ function emptyResult(started = false): OvertimeUpdateResult {
   return { started, closedTiles: [], killedPlayerIds: [] };
 }
 
+function isSolidWall(terrain: TerrainType | null): boolean {
+  return terrain === 'WALL' || terrain === 'INDESTRUCTIBLE';
+}
+
 function createOvertimeState(
   session: GameSession,
   startedAtMs: number
@@ -43,10 +48,10 @@ function createOvertimeState(
     session.board.height,
     pickOvertimeCorner(session.id)
   )
-    // Existing indestructible tiles already form part of the closing barrier.
+    // Existing indestructible/border tiles already form part of the closing barrier.
     .filter(
       (position) =>
-        getTerrainAt(session.board, position.x, position.y) !== 'INDESTRUCTIBLE'
+        !isSolidWall(getTerrainAt(session.board, position.x, position.y))
     );
 
   return {
@@ -60,12 +65,12 @@ function closeTile(session: GameSession, position: Position): string[] {
   const { x, y } = position;
   const terrain = getTerrainAt(session.board, x, y);
 
-  if (terrain === null || terrain === 'INDESTRUCTIBLE') {
+  if (terrain === null || isSolidWall(terrain)) {
     return [];
   }
 
-  // Closing walls are authoritative terrain, not destructible blocks.
-  session.board.tiles[y][x] = 'INDESTRUCTIBLE';
+  // Closing tiles become solid outer walls (`WALL` → `tile_wall.png`).
+  session.board.tiles[y][x] = 'WALL';
 
   // A wall consumes bombs and power-ups on its tile.
   for (const [bombId, bomb] of session.bombs) {
@@ -161,10 +166,7 @@ export function updateOvertime(
     );
     const killed = closeTile(session, position);
 
-    if (
-      terrainBeforeClose !== null &&
-      terrainBeforeClose !== 'INDESTRUCTIBLE'
-    ) {
+    if (terrainBeforeClose !== null && !isSolidWall(terrainBeforeClose)) {
       closedTiles.push({ ...position });
     }
 

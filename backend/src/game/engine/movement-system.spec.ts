@@ -1,3 +1,4 @@
+import { GAME_DEFAULTS, PLAYER_HALF_SIZE } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import { parseMapText } from '../maps/map-loader.js';
@@ -8,6 +9,8 @@ import {
 } from './movement-system.js';
 
 import { placeBomb } from './bomb-system.js';
+
+const STEP_X_AFTER_50MS = 1.5 + GAME_DEFAULTS.defaultSpeedTilesPerSecond * 0.05;
 
 const MAP_TEXT = [
   '#######',
@@ -91,7 +94,9 @@ describe('continuous movement', () => {
     setPlayerMovementInput(session, 'alice', RIGHT);
     updatePlayerMovement(session, 0.05);
 
-    expect(session.players.get('alice')?.position.x).toBeCloseTo(1.7);
+    expect(session.players.get('alice')?.position.x).toBeCloseTo(
+      STEP_X_AFTER_50MS
+    );
 
     expect(session.players.get('alice')?.position.y).toBeCloseTo(1.5);
   });
@@ -190,7 +195,7 @@ describe('continuous movement', () => {
 
     updatePlayerMovement(session, 0.05);
 
-    expect(alice.position.x).toBeCloseTo(1.7);
+    expect(alice.position.x).toBeCloseTo(STEP_X_AFTER_50MS);
     expect(alice.position.y).toBeCloseTo(1.5);
   });
 
@@ -283,7 +288,9 @@ describe('continuous movement', () => {
 
     updatePlayerMovement(session, 0.05);
 
-    expect(session.players.get('alice')!.position.x).toBeCloseTo(1.7);
+    expect(session.players.get('alice')!.position.x).toBeCloseTo(
+      STEP_X_AFTER_50MS
+    );
 
     expect(session.bombs.get('bomb-1')!.passThroughPlayerIds.has('alice')).toBe(
       true
@@ -302,7 +309,10 @@ describe('continuous movement', () => {
       right: true,
     });
 
-    for (let i = 0; i < 5; i++) {
+    const stepDistance = GAME_DEFAULTS.defaultSpeedTilesPerSecond * 0.05;
+    const exitSteps = Math.ceil((0.5 + PLAYER_HALF_SIZE + 0.2) / stepDistance);
+
+    for (let i = 0; i < exitSteps; i++) {
       updatePlayerMovement(session, 0.05);
     }
 

@@ -7,6 +7,7 @@ import type {
 } from '@transcendence/shared';
 import {
   GAME_DEFAULTS,
+  MAX_SPEED_LEVEL,
   overlapsTile,
   PLAYER_HALF_SIZE,
 } from '@transcendence/shared';
@@ -84,10 +85,7 @@ function applyPowerUp(player: GamePlayerSnapshot, type: PowerUpType): void {
       );
       break;
     case 'SPEED':
-      player.speed = Math.min(
-        GAME_DEFAULTS.maxSpeedTilesPerSecond,
-        player.speed + GAME_DEFAULTS.speedPowerUpIncrement
-      );
+      player.speed = Math.min(MAX_SPEED_LEVEL, player.speed + 1);
       break;
   }
 }
@@ -105,7 +103,7 @@ function applyPowerUp(player: GamePlayerSnapshot, type: PowerUpType): void {
  * inyectado para los tests. No encadena bombas.
  */
 export class DemoWorld {
-  /** Copia privada: `testMap` (módulo) nunca se muta. */
+  /** Copia privada: `demoMap` (módulo compartido) nunca se muta. */
   readonly map: number[][];
   private powerUps: PowerUpSnapshot[] = [];
   /** Bombas vivas por id, con quién puede salir de cada una. */
@@ -204,7 +202,7 @@ export class DemoWorld {
     const destroyed: Position[] = [];
 
     for (const cell of cells) {
-      if (this.map[cell.y]?.[cell.x] === TileType.BLOCK) {
+      if (this.map[cell.y]?.[cell.x] === TileType.DESTRUCTIBLE) {
         this.map[cell.y][cell.x] = TileType.FLOOR;
         destroyed.push(cell);
       }
@@ -272,7 +270,7 @@ export class DemoWorld {
   ): string[] {
     const tile = this.map[y]?.[x];
 
-    if (tile !== TileType.FLOOR && tile !== TileType.BLOCK) {
+    if (tile !== TileType.FLOOR && tile !== TileType.DESTRUCTIBLE) {
       return [];
     }
 

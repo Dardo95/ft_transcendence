@@ -27,6 +27,8 @@ import {
 } from '../hud/hudModel';
 import { GameTopBar } from '../hud/GameTopBar';
 import { FullscreenHud } from '../hud/FullscreenHud';
+import { CountdownOverlay } from '../hud/CountdownOverlay';
+import type { CountdownStep } from '../hud/countdown';
 import { MatchAlertBanner } from '../hud/MatchAlertBanner';
 import { UI } from '../../../components/layout/layoutStyles';
 
@@ -100,6 +102,9 @@ export function GameViewport({
   // Aviso breve del HUD (power-up recogido / bomba rechazada):
   // se limpia solo para no dejar la clase de resalte pegada.
   const [hudFlash, setHudFlash] = useState<HudFlash | null>(null);
+  const [countdownStep, setCountdownStep] = useState<CountdownStep | null>(
+    null
+  );
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigate = useNavigate();
 
@@ -200,6 +205,7 @@ export function GameViewport({
           onSnapshotUpdateRef.current?.(snapshot);
         },
         onHudFlash: triggerHudFlash,
+        onCountdown: setCountdownStep,
       },
     });
     engineRef.current = engine;
@@ -250,6 +256,7 @@ export function GameViewport({
     setEndWinnerName(null);
     setEndDismissed(false);
     setJoinFailure(null);
+    setCountdownStep(null);
     setRunId((id) => id + 1);
   };
 
@@ -298,6 +305,7 @@ export function GameViewport({
         {hudModel && showSuddenDeathAlert(hudModel) && (
           <MatchAlertBanner kind="suddenDeath" />
         )}
+        <CountdownOverlay step={countdownStep} />
         {isFullscreen && hudModel && (
           <FullscreenHud model={hudModel} showAllStats />
         )}
@@ -422,6 +430,7 @@ export function GameViewport({
           {hudModel && showSuddenDeathAlert(hudModel) && (
             <MatchAlertBanner kind="suddenDeath" />
           )}
+          <CountdownOverlay step={countdownStep} />
           {/* HUD superpuesto solo en pantalla completa: el
               topbar y el sidebar quedan fuera del elemento
               fullscreen, así que este overlay es la única UI.

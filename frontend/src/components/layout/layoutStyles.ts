@@ -275,6 +275,14 @@ const GAME_FAILURE_TITLE = 'text-foreground text-lg font-black';
 const GAME_FAILURE_DESCRIPTION = 'text-muted-foreground text-sm';
 const GAME_DEBUG_BADGE =
   'absolute right-2 bottom-2 z-10 rounded border border-border bg-background/80 px-2 py-1 font-mono text-xs text-primary';
+const GAME_COUNTDOWN_OVERLAY =
+  'pointer-events-none absolute inset-0 z-10 flex items-center justify-center';
+const GAME_COUNTDOWN_BADGE =
+  'flex min-w-32 items-center justify-center rounded-2xl border border-border/80 bg-overlay px-8 py-5 shadow-2xl backdrop-blur-xs motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-75 motion-safe:duration-200';
+const GAME_COUNTDOWN_TEXT_BASE =
+  'font-heading font-black tracking-wider uppercase select-none';
+const GAME_COUNTDOWN_NUMBER = `${GAME_COUNTDOWN_TEXT_BASE} text-7xl text-primary [text-shadow:var(--countdown-number-glow)] sm:text-8xl`;
+const GAME_COUNTDOWN_GO = `${GAME_COUNTDOWN_TEXT_BASE} text-6xl text-success-foreground [text-shadow:var(--countdown-go-glow)] sm:text-7xl`;
 const GAME_SIDEBAR_STACK = 'flex min-w-0 flex-col gap-3';
 const GAME_SIDEBAR_PANEL = `${CARD_BASE} p-3`;
 const GAME_SIDEBAR_GRID =
@@ -552,6 +560,10 @@ export const UI = {
     failureTitle: GAME_FAILURE_TITLE,
     failureDescription: GAME_FAILURE_DESCRIPTION,
     debugBadge: GAME_DEBUG_BADGE,
+    countdownOverlay: GAME_COUNTDOWN_OVERLAY,
+    countdownBadge: GAME_COUNTDOWN_BADGE,
+    countdownNumber: GAME_COUNTDOWN_NUMBER,
+    countdownGo: GAME_COUNTDOWN_GO,
     sidebarStack: GAME_SIDEBAR_STACK,
     sidebarPanel: GAME_SIDEBAR_PANEL,
     sidebarGrid: GAME_SIDEBAR_GRID,

@@ -9,11 +9,11 @@ import { DemoWorld } from './demoWorld';
 function roomMap(): number[][] {
   const wall = TileType.WALL;
   const floor = TileType.FLOOR;
-  const block = TileType.BLOCK;
+  const destructible = TileType.DESTRUCTIBLE;
   return [
     [wall, wall, wall, wall, wall],
     [wall, floor, floor, floor, wall],
-    [wall, floor, block, floor, wall],
+    [wall, floor, destructible, floor, wall],
     [wall, floor, floor, floor, wall],
     [wall, wall, wall, wall, wall],
   ];
