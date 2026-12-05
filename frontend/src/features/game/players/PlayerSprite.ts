@@ -1,5 +1,5 @@
 import type { GamePlayerSnapshot } from '@transcendence/shared';
-import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 
 import { TILE_SIZE } from '../map/TileMap';
 import {
@@ -7,7 +7,16 @@ import {
   segmentDuration,
   segmentPosition,
 } from './interpolation';
-import { getPlayerLabel, PLAYER_COLOR_HEX, type PlayerColor } from './types';
+import {
+  DEFAULT_PLAYER_DIRECTION,
+  directionFromDelta,
+  getPlayerLabel,
+  PLAYER_COLOR_HEX,
+  PLAYER_DIRECTIONS,
+  type PlayerColor,
+  type PlayerDirection,
+  type PlayerTextureSet,
+} from './types';
 
 const LABEL_GAP = 4;
 const PLATE_PADDING_X = 6;
@@ -23,6 +32,9 @@ export class PlayerSprite extends Container {
   private readonly nameGroup = new Container();
   private readonly namePlate = new Graphics();
   private readonly nameTag: Text;
+  private readonly textures: PlayerTextureSet;
+
+  private direction: PlayerDirection = DEFAULT_PLAYER_DIRECTION;
 
   // Par de snapshots en reproducción con retardo: se muestra
   // `prev*` avanzando linealmente hacia `curr*` desde la
@@ -47,14 +59,15 @@ export class PlayerSprite extends Container {
 
   constructor(
     player: GamePlayerSnapshot,
-    texture: Texture,
+    textures: PlayerTextureSet,
     color: PlayerColor
   ) {
     super();
 
     this.playerId = player.id;
+    this.textures = textures;
 
-    this.body = new Sprite(texture);
+    this.body = new Sprite(this.currentTexture());
     this.body.anchor.set(0.5);
     this.body.width = TILE_SIZE;
     this.body.height = TILE_SIZE;
@@ -101,10 +114,22 @@ export class PlayerSprite extends Container {
     this.alpha = player.alive ? 1 : DEAD_ALPHA;
     this.zIndex = targetY;
 
-    if (
+    const shouldSnap =
       !this.hasPosition ||
-      exceedsSnapDistance(this.renderedX, this.renderedY, targetX, targetY)
-    ) {
+      exceedsSnapDistance(this.renderedX, this.renderedY, targetX, targetY);
+
+    if (!shouldSnap && this.hasPosition) {
+      const direction = directionFromDelta(
+        targetX - this.currX,
+        targetY - this.currY
+      );
+
+      if (direction !== null) {
+        this.direction = direction;
+      }
+    }
+
+    if (shouldSnap) {
       this.snapTo(targetX, targetY);
       return;
     }
@@ -120,6 +145,8 @@ export class PlayerSprite extends Container {
     this.currX = targetX;
     this.currY = targetY;
     this.currArrivalMs = this.sceneMs;
+
+    this.applyTexture();
   }
 
   setLabelsVisible(visible: boolean): void {
@@ -150,6 +177,28 @@ export class PlayerSprite extends Container {
 
     this.position.set(Math.round(this.renderedX), Math.round(this.renderedY));
     this.zIndex = this.renderedY;
+  }
+
+  private currentTexture(): Texture {
+    const preferred = this.textures[this.direction];
+
+    if (preferred) {
+      return preferred;
+    }
+
+    for (const direction of PLAYER_DIRECTIONS) {
+      const texture = this.textures[direction];
+
+      if (texture) {
+        return texture;
+      }
+    }
+
+    return Texture.EMPTY;
+  }
+
+  private applyTexture(): void {
+    this.body.texture = this.currentTexture();
   }
 
   private layoutNameTag(): void {
@@ -189,5 +238,7 @@ export class PlayerSprite extends Container {
 
     this.position.set(Math.round(x), Math.round(y));
     this.zIndex = this.renderedY;
+
+    this.applyTexture();
   }
 }

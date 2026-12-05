@@ -2,7 +2,9 @@ import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
 
-import mapUrl from '@/assets/map1_lobby.png';
+import map1Url from '@/assets/map1_lobby.png';
+import map2Url from '@/assets/map2_lobby.png';
+import map3Url from '@/assets/map3_lobby.png';
 
 import type { MapId } from '../types';
 
@@ -16,28 +18,32 @@ interface MapOption {
   id: MapId;
   name: string;
   subtitle: string;
+  art: string;
 }
 
 export function MapSelector({ selectedMap, onChange, disabled }: Props) {
   const { t } = useLanguage();
 
-  // Todos los mapas muestran el mismo arte por ahora. El id que se envía al
-  // backend sigue siendo map1, map2 o map3 y determina el .txt cargado.
+  // Cada arena muestra su propio arte. El id que se envía al backend
+  // sigue siendo map1, map2 o map3 y determina el .txt cargado.
   const maps: MapOption[] = [
     {
       id: 'map1',
       name: t('app.lobby.map1Name') || 'Classic Arena',
-      subtitle: t('app.lobby.map1Hint') || '13 × 11 · Small',
+      subtitle: t('app.lobby.map1Hint') || '14 × 11 · Small',
+      art: map1Url,
     },
     {
       id: 'map2',
       name: t('app.lobby.map2Name') || 'Maze Arena',
-      subtitle: t('app.lobby.map2Hint') || '17 × 13 · Medium',
+      subtitle: t('app.lobby.map2Hint') || '18 × 13 · Medium',
+      art: map2Url,
     },
     {
       id: 'map3',
       name: t('app.lobby.map3Name') || 'Four Sections Arena',
-      subtitle: t('app.lobby.map3Hint') || '25 × 17 · Large',
+      subtitle: t('app.lobby.map3Hint') || '26 × 17 · Large',
+      art: map3Url,
     },
   ];
 
@@ -66,7 +72,7 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
             >
               <span className="bg-secondary relative mb-2 block aspect-[1.5] overflow-hidden rounded-[0.4rem]">
                 <img
-                  src={mapUrl}
+                  src={map.art}
                   alt={map.name}
                   className="absolute inset-0 h-full w-full object-cover"
                 />

@@ -12,9 +12,30 @@ import { PowerUpLayer } from '../bombs/PowerUpLayer';
 import { loadFxTextures } from '../bombs/textures';
 import { sameBoard } from '../map/boardConversion';
 import { getTileTexture, TILE_SIZE } from '../map/TileMap';
+import { pickTableDecorIndex, TABLE_DECOR_URLS } from '../map/tableDecor';
 import { TileType } from '../map/types';
 import { PlayerLayer } from '../players/PlayerLayer';
 import { loadPlayerTextures } from '../players/textures';
+
+/**
+ * Carga los overlays de mesa. Devuelve `null` en las posiciones
+ * cuyo asset faltó para no romper el pintado del tablero.
+ */
+async function loadTableDecorTextures(): Promise<(Texture | null)[]> {
+  const results = await Promise.allSettled(
+    TABLE_DECOR_URLS.map(async (url) => {
+      const texture = await Assets.load<Texture>(url);
+      texture.source.scaleMode = 'nearest';
+      texture.source.autoGenerateMipmaps = false;
+      return texture;
+    })
+  );
+
+  return TABLE_DECOR_URLS.map((_, index) => {
+    const result = results[index];
+    return result?.status === 'fulfilled' ? result.value : null;
+  });
+}
 
 export class GameScene extends Container {
   private floorLayer = new Container();
@@ -30,6 +51,10 @@ export class GameScene extends Container {
   // true cuando `buildMap` ya pintó el tablero: hasta entonces
   // `setTiles` solo guarda el mapa para que `init()` lo use.
   private mapBuilt = false;
+  // Overlays de mesa por índice de `TABLE_DECOR_URLS` (`null`
+  // donde el asset faltó).
+  private tableDecorTextures: (Texture | null)[] = [];
+  private indestructibleDecorIndices = new Map<string, number>();
   private players: readonly GamePlayerSnapshot[];
   private bombs: readonly BombSnapshot[] = [];
   private explosions: readonly ExplosionSnapshot[] = [];
@@ -139,11 +164,14 @@ export class GameScene extends Container {
 
   private async init(): Promise<void> {
     try {
-      const [sheet, playerTextures, fxTextures] = await Promise.all([
-        Assets.load('/game/atlas/tileset.json'),
-        loadPlayerTextures(),
-        loadFxTextures(),
-      ]);
+      const [sheet, playerTextures, fxTextures, tableDecor] = await Promise.all(
+        [
+          Assets.load('/game/atlas/tileset.json'),
+          loadPlayerTextures(),
+          loadFxTextures(),
+          loadTableDecorTextures(),
+        ]
+      );
 
       const atlas = sheet.textures as Record<string, Texture>;
 
@@ -161,6 +189,7 @@ export class GameScene extends Container {
       this.bombLayer.setTextures(fxTextures);
       this.explosionLayer.setTextures(fxTextures);
       this.powerUpLayer.setTextures(fxTextures);
+      this.tableDecorTextures = tableDecor;
       this.setBombs(this.bombs);
       this.setExplosions(this.explosions);
       this.setPowerUps(this.powerUps);
@@ -200,6 +229,12 @@ export class GameScene extends Container {
           this.destructibleLayer.addChild(sprite);
         } else if (tile === TileType.INDESTRUCTIBLE) {
           this.indestructibleLayer.addChild(sprite);
+
+          const decor = this.createIndestructibleDecorSprite(x, y);
+
+          if (decor) {
+            this.indestructibleLayer.addChild(decor);
+          }
         } else {
           this.floorLayer.addChild(sprite);
         }
@@ -241,6 +276,12 @@ export class GameScene extends Container {
           this.destructibleLayer.addChild(sprite);
         } else if (tile === TileType.INDESTRUCTIBLE) {
           this.indestructibleLayer.addChild(sprite);
+
+          const decor = this.createIndestructibleDecorSprite(x, y);
+
+          if (decor) {
+            this.indestructibleLayer.addChild(decor);
+          }
         } else {
           this.wallLayer.addChild(sprite);
         }
@@ -254,6 +295,35 @@ export class GameScene extends Container {
     for (const child of layer.removeChildren()) {
       child.destroy({ children: true });
     }
+  }
+
+  /**
+   * Overlay aleatorio del electrodoméstico sobre la mesa: cada
+   * casilla tira la suya al construir el mapa.
+   */
+  private createIndestructibleDecorSprite(x: number, y: number): Sprite | null {
+    const key = `${x}:${y}`;
+    let decorIndex = this.indestructibleDecorIndices.get(key);
+
+    if (decorIndex === undefined) {
+      decorIndex = pickTableDecorIndex();
+      this.indestructibleDecorIndices.set(key, decorIndex);
+    }
+
+    const texture = this.tableDecorTextures[decorIndex] ?? null;
+
+    if (!texture) {
+      return null;
+    }
+
+    const sprite = new Sprite(texture);
+    sprite.roundPixels = true;
+    sprite.width = TILE_SIZE;
+    sprite.height = TILE_SIZE;
+    sprite.x = Math.round(x * TILE_SIZE);
+    sprite.y = Math.round(y * TILE_SIZE);
+
+    return sprite;
   }
 
   private createTileSprite(tile: number, x: number, y: number): Sprite | null {
