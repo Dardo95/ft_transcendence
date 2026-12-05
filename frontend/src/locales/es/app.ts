@@ -204,6 +204,7 @@ export const appEs = {
     searchDoesNotExpire: 'la búsqueda no caduca',
     searchingMatch: 'BUSCANDO PARTIDA',
     searchingPlayers: 'Buscando jugadores...',
+    startNow: 'Empezar ya',
     settingsHint: 'Personaliza la partida',
   },
   friends: {

@@ -196,6 +196,7 @@ export const appEn = {
     searchDoesNotExpire: 'the search does not expire',
     searchingMatch: 'SEARCHING FOR A MATCH',
     searchingPlayers: 'Searching for players...',
+    startNow: 'Start now',
     settingsHint: 'Customize the match',
   },
   friends: {

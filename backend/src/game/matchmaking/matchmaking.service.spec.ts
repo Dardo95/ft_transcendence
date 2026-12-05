@@ -530,4 +530,33 @@ describe('MatchmakingService', () => {
     unsubscribe();
     service.onModuleDestroy();
   });
+
+  it('starts an active public countdown immediately when any matched player calls startPublicMatchNow', async () => {
+    vi.useFakeTimers();
+
+    const { service, sessions } = createHarness([
+      createLobby('lobby-a', [1]),
+      createLobby('lobby-b', [2]),
+    ]);
+
+    service.requestMatchmaking(user(1), request('PUBLIC'));
+    expect(service.startPublicMatchNow(1)).toBe(false);
+    expect(sessions).toHaveLength(0);
+
+    service.requestMatchmaking(user(2), request('PUBLIC'));
+    expect(sessions).toHaveLength(0);
+
+    expect(service.startPublicMatchNow(2)).toBe(true);
+    expect(sessions).toHaveLength(1);
+    expect(sessions[0].players.map((player) => player.userId)).toEqual([
+      '1',
+      '2',
+    ]);
+
+    // Timer was cleared, so advancing time must not create a duplicate session.
+    await vi.advanceTimersByTimeAsync(PUBLIC_MATCH_COUNTDOWN_MS);
+    expect(sessions).toHaveLength(1);
+
+    service.onModuleDestroy();
+  });
 });

@@ -202,6 +202,7 @@ export const appIt = {
     searchDoesNotExpire: 'la ricerca non scade',
     searchingMatch: 'RICERCA PARTITA',
     searchingPlayers: 'Ricerca giocatori...',
+    startNow: 'Inizia ora',
     settingsHint: 'Personalizza la partita',
   },
   friends: {

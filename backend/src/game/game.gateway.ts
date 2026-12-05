@@ -186,6 +186,12 @@ export class GameGateway
     });
   }
 
+  @SubscribeMessage('game:startMatchmakingNow')
+  handleStartMatchmakingNow(@ConnectedSocket() client: Socket): void {
+    const user = this.getAuthenticatedUser(client);
+    this.matchmaking.startPublicMatchNow(user.id);
+  }
+
   // --------------------------------------------------
   // JOIN / RECONNECTION
   // --------------------------------------------------

@@ -227,7 +227,8 @@ export function LobbyPage() {
   // game:found is emitted for the whole lobby.
   useEffect(() => {
     const handleMatchmakingStatus = (payload: unknown) => {
-      const update = readMatchmakingStatus(payload);
+      const nowMs = Date.now();
+      const update = readMatchmakingStatus(payload, nowMs);
 
       if (!update) {
         return;
@@ -247,11 +248,9 @@ export function LobbyPage() {
       }
 
       const statusPayload = payload as MatchmakingStatusPayload;
+      setIsConnectingRequested(false);
       if (update.type === 'countdown') {
-        setClockNow(Date.now());
-      } else {
-        // A fresh search is no longer a terminal connection transition.
-        setIsConnectingRequested(false);
+        setClockNow(nowMs);
       }
 
       setMatchmaking({
@@ -389,6 +388,11 @@ export function LobbyPage() {
     gameSocket.emit('game:cancelMatchmaking');
   };
 
+  const handleStartNow = () => {
+    setIsConnectingRequested(true);
+    gameSocket.emit('game:startMatchmakingNow');
+  };
+
   const handleRetryMatchmaking = () => {
     const payload = lastMatchmakingPayload.current;
 
@@ -422,6 +426,7 @@ export function LobbyPage() {
             matchmaking={matchmaking}
             countdown={countdown}
             onCancel={handleCancelSearch}
+            onStartNow={handleStartNow}
           />
         )
       )}
