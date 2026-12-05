@@ -9,61 +9,71 @@ import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
 
 import logoUrl from '../assets/ui_logo.svg';
-import backgroundImage from '../assets/ui_login_bg.svg';
+import backgroundImage from '../assets/ui_login_bg.webp';
 
 export function LandingPage() {
   const { t } = useLanguage();
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
 
+  function handleTabChange(tab: 'login' | 'register') {
+    setAuthTab(tab);
+    useAuthStore.getState().clearError();
+  }
+
   return (
-    <div
-      className="text-foreground relative flex h-full w-full flex-col justify-between overflow-x-hidden font-sans select-none"
-      style={{
-        backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
-      }}
-    >
-      {/* Main content area: Responsive 2-column layout on full screen, stacked on split screen */}
-      <main className="z-10 flex flex-1 items-center justify-center px-4 py-8 md:px-8 lg:px-12">
-        <div className="grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+    <>
+      {/* Full-bleed 4K background illustration + subtle readability scrim */}
+      <div aria-hidden="true" className={UI.landing.backdrop}>
+        <img
+          src={backgroundImage}
+          alt=""
+          width={3840}
+          height={1923}
+          fetchPriority="high"
+          decoding="async"
+          className={UI.landing.backdropImage}
+        />
+        <div className={UI.landing.scrimOverlay} />
+      </div>
+
+      {/* Main content area: Compact centered 2-column layout preserving side artwork */}
+      <div className={UI.landing.content}>
+        <div className={UI.landing.grid}>
           {/* Left side: Branding, Logo and Motto */}
-          <div className="flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-left">
+          <div className={UI.landing.brandCol}>
             {/* Logo */}
-            <div className="relative mb-4 flex w-full items-center justify-center">
+            <div className={UI.landing.logoWrap}>
               <img
                 src={logoUrl}
                 alt={t('app.general.logoAlt') || 'ft_bomberman logo'}
-                className="h-28 w-auto object-contain sm:h-36 lg:h-44"
+                className={UI.landing.logo}
               />
             </div>
 
             {/* Subtitle / Battle Badge */}
-            <div className={UI.badge.header}>
-              <span className="text-primary">❖</span>
-              <span>
-                {t('app.general.battlefield') || 'THE KITCHEN IS A BATTLEFIELD'}
-              </span>
-              <span className="text-primary">❖</span>
+            <div className={UI.landing.badge}>
+              <span aria-hidden="true">❖</span>
+              <span>{t('app.general.battlefield') || 'ENTER THE ARENA'}</span>
+              <span aria-hidden="true">❖</span>
             </div>
 
-            <p className={`${UI.text.pageSubtitle} lg:mx-0`}>
+            <p className={UI.landing.subtitle}>
               {t('app.general.subTitle') ||
-                'Fine cuisine, destruction, pressure cookers, and unleashed steam. Sign up or log in to enter the service.'}
+                'Register or log in to join multiplayer matches, compete with other players, and connect with friends.'}
             </p>
           </div>
 
           {/* Right side: Floating card with Tabs and Forms */}
-          <div className="w-full lg:col-span-5">
-            <Card className="mx-auto w-full max-w-md p-6 sm:p-8">
-              <div className="mb-6 flex pb-1">
+          <div className={UI.landing.authCol}>
+            <Card className={UI.landing.authCard}>
+              <div role="tablist" className={UI.landing.tabList}>
                 <button
+                  id="auth-tab-login"
                   type="button"
-                  onClick={() => {
-                    setAuthTab('login');
-                    useAuthStore.getState().clearError();
-                  }}
+                  role="tab"
+                  aria-selected={authTab === 'login'}
+                  aria-controls="auth-panel-login"
+                  onClick={() => handleTabChange('login')}
                   className={`${UI.btn.tab} ${
                     authTab === 'login' ? UI.btn.tabActive : UI.btn.tabInactive
                   }`}
@@ -71,11 +81,12 @@ export function LandingPage() {
                   {t('auth.login.tab') || 'Log in'}
                 </button>
                 <button
+                  id="auth-tab-register"
                   type="button"
-                  onClick={() => {
-                    setAuthTab('register');
-                    useAuthStore.getState().clearError();
-                  }}
+                  role="tab"
+                  aria-selected={authTab === 'register'}
+                  aria-controls="auth-panel-register"
+                  onClick={() => handleTabChange('register')}
                   className={`${UI.btn.tab} ${
                     authTab === 'register'
                       ? UI.btn.tabActive
@@ -87,7 +98,18 @@ export function LandingPage() {
               </div>
 
               {/* Render of Forms */}
-              <div className="w-full">
+              <div
+                id={
+                  authTab === 'login'
+                    ? 'auth-panel-login'
+                    : 'auth-panel-register'
+                }
+                role="tabpanel"
+                aria-labelledby={
+                  authTab === 'login' ? 'auth-tab-login' : 'auth-tab-register'
+                }
+                className="w-full"
+              >
                 {authTab === 'login' ? (
                   <LoginForm key="login" />
                 ) : (
@@ -96,17 +118,14 @@ export function LandingPage() {
               </div>
 
               {/* Inferior Link Switch */}
-              <div className="text-muted-foreground mt-5 text-center text-sm">
+              <div className={UI.landing.switchRow}>
                 {authTab === 'login' ? (
                   <>
                     {t('auth.login.noAccount') || "Don't have an account?"}{' '}
                     <Button
                       type="button"
                       variant="link"
-                      onClick={() => {
-                        setAuthTab('register');
-                        useAuthStore.getState().clearError();
-                      }}
+                      onClick={() => handleTabChange('register')}
                       className={UI.btn.link}
                     >
                       {t('auth.login.registerInstead') || 'Sign up'}
@@ -115,14 +134,11 @@ export function LandingPage() {
                 ) : (
                   <>
                     {t('auth.register.alreadyHaveAccount') ||
-                      'Already have an account?'}
+                      'Already have an account?'}{' '}
                     <Button
                       type="button"
                       variant="link"
-                      onClick={() => {
-                        setAuthTab('login');
-                        useAuthStore.getState().clearError();
-                      }}
+                      onClick={() => handleTabChange('login')}
                       className={UI.btn.link}
                     >
                       {t('auth.register.loginInstead') || 'Log in'}
@@ -133,7 +149,7 @@ export function LandingPage() {
             </Card>
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

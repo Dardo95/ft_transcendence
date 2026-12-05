@@ -1,14 +1,21 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { FooterPublic } from './FooterPublic';
 import { HeaderPublic } from './HeaderPublic';
 import { UI } from '@/components/layout/layoutStyles';
 
 export function AppLayoutPublic() {
+  const { pathname } = useLocation();
+  const isLoginPage = pathname === '/login';
+
   return (
     <div className={UI.chrome.publicFrame}>
       <HeaderPublic />
 
-      <main className="flex w-full grow flex-col items-center justify-center p-4 md:p-8">
+      <main
+        className={
+          isLoginPage ? UI.chrome.publicMainFullBleed : UI.chrome.publicMain
+        }
+      >
         <Outlet />
       </main>
 

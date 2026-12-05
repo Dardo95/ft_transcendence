@@ -12,6 +12,15 @@ const APP_FRAME =
 const PUBLIC_FRAME = `relative ${APP_FRAME} overflow-x-hidden`;
 const HEADER_CHROME =
   'sticky top-0 z-40 flex w-full items-center justify-between border-b border-border bg-background/90 py-3 backdrop-blur-md md:px-4';
+const HEADER_PUBLIC =
+  'relative z-10 flex w-full items-center justify-end bg-transparent px-4 py-3';
+const HEADER_PUBLIC_FLOATING =
+  'pointer-events-none absolute top-0 right-0 left-0 z-20 flex w-full items-center justify-end bg-transparent px-4 py-3 [&>*]:pointer-events-auto';
+const HEADER_PUBLIC_LOGO_WRAP = 'absolute top-5 left-8 flex items-center gap-2';
+const PUBLIC_MAIN =
+  'flex w-full grow flex-col items-center justify-center p-4 md:p-8';
+const PUBLIC_MAIN_FULL_BLEED =
+  'relative flex w-full grow flex-col items-center justify-center';
 const FOOTER_CHROME =
   'z-10 w-full border-t border-border bg-background/80 py-4 text-center text-sm text-muted-foreground backdrop-blur-sm';
 const FOOTER_NAV = 'flex flex-wrap items-center justify-center gap-6 gap-y-2';
@@ -343,6 +352,31 @@ const SPECTATOR_LIVE_TEXT = 'font-mono text-[10px] font-bold tracking-wider';
 const SPECTATOR_ERROR_CARD = `${CARD_BASE} flex flex-col items-center gap-4 p-6 text-center`;
 const SPECTATOR_ERROR_ACTIONS = 'flex flex-wrap justify-center gap-3';
 
+/* Landing page */
+const LANDING_BACKDROP =
+  'pointer-events-none absolute inset-0 z-0 overflow-hidden select-none';
+const LANDING_BACKDROP_IMAGE = 'h-full w-full object-cover object-center';
+const LANDING_SCRIM_OVERLAY =
+  'absolute inset-0 [background:var(--landing-scrim-overlay)]';
+const LANDING_CONTENT =
+  'relative z-10 flex w-full flex-1 items-center justify-center px-4 pt-16 pb-8 md:px-8 md:py-8';
+const LANDING_GRID =
+  'grid w-full max-w-4xl grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8';
+const LANDING_BRAND_COL =
+  'flex flex-col items-center text-center select-none lg:col-span-6 lg:items-start lg:text-left';
+const LANDING_LOGO_WRAP =
+  'relative mb-4 flex w-full items-center justify-center lg:justify-start';
+const LANDING_LOGO =
+  'h-24 w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-32 lg:h-36';
+const LANDING_BADGE =
+  'border-primary/45 bg-background/70 text-primary mb-3 inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wider uppercase shadow-md backdrop-blur-sm';
+const LANDING_SUBTITLE =
+  'text-foreground/95 max-w-md text-sm leading-relaxed [text-shadow:var(--landing-text-shadow)] sm:text-base';
+const LANDING_AUTH_COL = 'w-full lg:col-span-6';
+const LANDING_AUTH_CARD = 'mx-auto w-full max-w-[26rem] p-6 sm:p-7';
+const LANDING_TAB_LIST = 'mb-6 flex pb-1';
+const LANDING_SWITCH_ROW = 'text-muted-foreground mt-5 text-center text-sm';
+
 /**
  * Single grouped token object. Import once per file: `import { UI } from ...`.
  */
@@ -363,6 +397,11 @@ export const UI = {
     appFrame: APP_FRAME,
     publicFrame: PUBLIC_FRAME,
     header: HEADER_CHROME,
+    headerPublic: HEADER_PUBLIC,
+    headerPublicFloating: HEADER_PUBLIC_FLOATING,
+    headerPublicLogoWrap: HEADER_PUBLIC_LOGO_WRAP,
+    publicMain: PUBLIC_MAIN,
+    publicMainFullBleed: PUBLIC_MAIN_FULL_BLEED,
     footer: FOOTER_CHROME,
     footerNav: FOOTER_NAV,
     drawer: DRAWER_PANEL,
@@ -606,6 +645,22 @@ export const UI = {
     liveText: SPECTATOR_LIVE_TEXT,
     errorCard: SPECTATOR_ERROR_CARD,
     errorActions: SPECTATOR_ERROR_ACTIONS,
+  },
+  landing: {
+    backdrop: LANDING_BACKDROP,
+    backdropImage: LANDING_BACKDROP_IMAGE,
+    scrimOverlay: LANDING_SCRIM_OVERLAY,
+    content: LANDING_CONTENT,
+    grid: LANDING_GRID,
+    brandCol: LANDING_BRAND_COL,
+    logoWrap: LANDING_LOGO_WRAP,
+    logo: LANDING_LOGO,
+    badge: LANDING_BADGE,
+    subtitle: LANDING_SUBTITLE,
+    authCol: LANDING_AUTH_COL,
+    authCard: LANDING_AUTH_CARD,
+    tabList: LANDING_TAB_LIST,
+    switchRow: LANDING_SWITCH_ROW,
   },
   link: {
     profileRow: LINK_PROFILE_ROW,
