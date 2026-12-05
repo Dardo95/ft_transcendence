@@ -63,10 +63,7 @@
   --color-banner-glow: var(--banner-glow);
   --color-banner-sheen-start: var(--banner-sheen-start);
   --color-banner-sheen-end: var(--banner-sheen-end);
-  --color-tile-warm-from: var(--tile-warm-from);
-  --color-tile-warm-to: var(--tile-warm-to);
-  --color-tile-cool-from: var(--tile-cool-from);
-  --color-tile-cool-to: var(--tile-cool-to);
+  --color-banner-art-glow: var(--banner-art-glow);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -148,18 +145,18 @@
   --chart-4: rgba(161, 161, 170, 1);
   --chart-5: rgba(220, 38, 38, 1);
 
-  /* Lobby hero banner and battlefield tile gradients */
+  /* Lobby hero banner gradients, art glow, and shadows */
   --banner-glow: rgba(255, 137, 68, 0.16);
   --banner-sheen-start: rgba(40, 43, 46, 0.96);
   --banner-sheen-end: rgba(19, 22, 26, 0.96);
-  --banner-panel-shadow:
-    0 25px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(255, 124, 54, 0.1);
+  --banner-bg:
+    radial-gradient(circle at 80% 50%, var(--banner-glow), transparent 30%),
+    linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
+  --banner-art-glow: rgba(255, 255, 255, 0.5);
+  --banner-art-shadow: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+  --status-dot-glow: 0 0 10px currentColor;
   --countdown-number-glow: 0 4px 24px rgba(249, 115, 22, 0.55);
   --countdown-go-glow: 0 4px 24px rgba(16, 185, 129, 0.55);
-  --tile-warm-from: rgba(113, 69, 43, 1);
-  --tile-warm-to: rgba(58, 40, 30, 1);
-  --tile-cool-from: rgba(54, 59, 62, 1);
-  --tile-cool-to: rgba(27, 32, 36, 1);
 
   /* Landing page hero scrim and readability shadows */
   --landing-scrim-overlay: radial-gradient(

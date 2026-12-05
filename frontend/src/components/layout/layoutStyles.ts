@@ -377,6 +377,27 @@ const LANDING_AUTH_CARD = 'mx-auto w-full max-w-[26rem] p-6 sm:p-7';
 const LANDING_TAB_LIST = 'mb-6 flex pb-1';
 const LANDING_SWITCH_ROW = 'text-muted-foreground mt-5 text-center text-sm';
 
+/* Lobby top banner */
+const LOBBY_BANNER_CARD =
+  'relative my-6 grid min-h-[250px] items-center gap-6 p-[clamp(1.3rem,4vw,2.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.9fr)]';
+const LOBBY_BANNER_BACKDROP =
+  'pointer-events-none absolute inset-0 [background:var(--banner-bg)]';
+const LOBBY_BANNER_STATUS_WRAP = 'absolute top-6 right-6 z-20';
+const LOBBY_BANNER_STATUS_PILL = `${INNER_BOX} text-secondary-foreground inline-flex items-center gap-2 px-3 py-2 text-[0.65rem] font-extrabold tracking-wider backdrop-blur-sm`;
+const LOBBY_BANNER_STATUS_DOT = `${STATUS_DOT} h-[0.48rem] w-[0.48rem] shadow-[var(--status-dot-glow)]`;
+const LOBBY_BANNER_STATUS_ONLINE = 'bg-success text-success';
+const LOBBY_BANNER_STATUS_OFFLINE = 'bg-destructive text-destructive';
+const LOBBY_BANNER_CONTENT = 'relative z-10';
+const LOBBY_BANNER_HEADING = 'mt-2 mb-3 text-5xl leading-10 tracking-normal';
+const LOBBY_BANNER_USERNAME = 'text-primary not-italic';
+const LOBBY_BANNER_DESCRIPTION = `${MUTED_TEXT} max-w-[520px] leading-relaxed`;
+const LOBBY_BANNER_ART_WRAP =
+  'relative w-[min(100%,370px)] justify-self-center select-none';
+const LOBBY_BANNER_ART_GLOW =
+  'bg-banner-art-glow pointer-events-none absolute inset-[12%] rounded-full blur-[100px]';
+const LOBBY_BANNER_ART_IMAGE =
+  'relative h-auto w-full object-contain [filter:var(--banner-art-shadow)]';
+
 /**
  * Single grouped token object. Import once per file: `import { UI } from ...`.
  */
@@ -661,6 +682,22 @@ export const UI = {
     authCard: LANDING_AUTH_CARD,
     tabList: LANDING_TAB_LIST,
     switchRow: LANDING_SWITCH_ROW,
+  },
+  lobbyBanner: {
+    card: LOBBY_BANNER_CARD,
+    backdrop: LOBBY_BANNER_BACKDROP,
+    statusWrap: LOBBY_BANNER_STATUS_WRAP,
+    statusPill: LOBBY_BANNER_STATUS_PILL,
+    statusDot: LOBBY_BANNER_STATUS_DOT,
+    statusOnline: LOBBY_BANNER_STATUS_ONLINE,
+    statusOffline: LOBBY_BANNER_STATUS_OFFLINE,
+    content: LOBBY_BANNER_CONTENT,
+    heading: LOBBY_BANNER_HEADING,
+    username: LOBBY_BANNER_USERNAME,
+    description: LOBBY_BANNER_DESCRIPTION,
+    artWrap: LOBBY_BANNER_ART_WRAP,
+    artGlow: LOBBY_BANNER_ART_GLOW,
+    artImage: LOBBY_BANNER_ART_IMAGE,
   },
   link: {
     profileRow: LINK_PROFILE_ROW,
