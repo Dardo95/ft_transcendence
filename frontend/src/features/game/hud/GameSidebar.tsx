@@ -4,7 +4,9 @@ import type { UserPublic } from '@transcendence/shared';
 
 import bombUrl from '../../../assets/sprites/bomb_pressure_cooker.png';
 import destructibleTileUrl from '../../../assets/sprites/crate_wood.png';
-import powerUpUrl from '../../../assets/sprites/powerup_extrabomb.png';
+import powerUpBombUrl from '../../../assets/sprites/powerup_extrabomb.png';
+import powerUpRangeUrl from '../../../assets/sprites/powerup_range.png';
+import powerUpSpeedUrl from '../../../assets/sprites/powerup_speed.png';
 import indestructibleTileUrl from '../../../assets/sprites/tile_table.png';
 import defaultAvatar from '../../../assets/default.jpg';
 import { ApiError, apiFetch } from '../../../api/api';
@@ -193,7 +195,9 @@ export function GameSidebar({
     { src: indestructibleTileUrl, label: t('app.legend.wall') },
     { src: destructibleTileUrl, label: t('app.legend.crate') },
     { src: bombUrl, label: t('app.legend.bomb') },
-    { src: powerUpUrl, label: t('app.legend.powerUp') },
+    { src: powerUpSpeedUrl, label: t('app.legend.powerUpSpeed') },
+    { src: powerUpRangeUrl, label: t('app.legend.powerUpRange') },
+    { src: powerUpBombUrl, label: t('app.legend.powerUpBomb') },
   ];
 
   return (

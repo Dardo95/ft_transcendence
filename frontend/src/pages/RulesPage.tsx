@@ -12,6 +12,9 @@ import {
   Zap,
 } from 'lucide-react';
 
+import powerUpBombUrl from '../assets/sprites/powerup_extrabomb.png';
+import powerUpRangeUrl from '../assets/sprites/powerup_range.png';
+import powerUpSpeedUrl from '../assets/sprites/powerup_speed.png';
 import { useLanguage } from '../locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
 import { Card } from '@/components/ui/card';
@@ -22,6 +25,24 @@ const MECHANICS = [
   { key: 'bombPlacement', icon: Bomb },
   { key: 'powerUps', icon: Zap },
   { key: 'multiplayer', icon: Users },
+] as const;
+
+const POWER_UPS = [
+  {
+    src: powerUpSpeedUrl,
+    labelKey: 'app.legend.powerUpSpeed',
+    fallback: '+1 Speed',
+  },
+  {
+    src: powerUpRangeUrl,
+    labelKey: 'app.legend.powerUpRange',
+    fallback: '+1 Range',
+  },
+  {
+    src: powerUpBombUrl,
+    labelKey: 'app.legend.powerUpBomb',
+    fallback: '+1 Bomb',
+  },
 ] as const;
 
 const MATCH_MODES = [
@@ -208,6 +229,24 @@ export function RulesPage() {
                 <p className={UI.text.body}>
                   {t(`app.aboutGame.mechanics.${key}.description`)}
                 </p>
+                {key === 'powerUps' && (
+                  <ul className="border-border/80 mt-3 flex flex-wrap gap-3 border-t pt-3">
+                    {POWER_UPS.map(({ src, labelKey, fallback }) => (
+                      <li key={labelKey} className={UI.game.legendItem}>
+                        <img
+                          src={src}
+                          alt=""
+                          aria-hidden="true"
+                          className={UI.game.legendIcon}
+                          style={{ imageRendering: 'pixelated' }}
+                        />
+                        <span className={UI.text.body}>
+                          {t(labelKey) || fallback}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </Card>
             ))}
           </div>

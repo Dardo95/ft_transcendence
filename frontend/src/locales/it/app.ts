@@ -455,6 +455,8 @@ export const appIt = {
     wall: 'Muro indivisibile',
     crate: 'Muro distruttibile',
     bomb: 'Bomba',
-    powerUp: 'Power-up',
+    powerUpSpeed: '+1 Velocità',
+    powerUpRange: '+1 Raggio',
+    powerUpBomb: '+1 Bomba',
   },
 } as const;
