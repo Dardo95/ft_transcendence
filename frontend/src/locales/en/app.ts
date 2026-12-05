@@ -88,6 +88,7 @@ export const appEn = {
     fuseTimeLabel: 'Fuse',
     fixedPublicLabel: 'Fixed values in public',
     hostOnlyLabel: 'Host only',
+    characterColorLabel: 'Character color',
 
     // Matchmaking button
     matchmakingPracticeText: 'Start Practice',

@@ -90,6 +90,7 @@ export const appIt = {
     fuseTimeLabel: 'Miccia',
     fixedPublicLabel: 'Valori fissi in pubblico',
     hostOnlyLabel: 'Solo host',
+    characterColorLabel: 'Colore personaggio',
 
     matchmakingPracticeText: 'Inizia Pratica',
     matchmakingPrivateHostText: 'Inizia Partita Privata',

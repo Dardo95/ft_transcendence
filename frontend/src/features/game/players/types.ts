@@ -1,9 +1,11 @@
-import type { GamePlayerSnapshot } from '@transcendence/shared';
+import {
+  PLAYER_COLORS,
+  type GamePlayerSnapshot,
+  type PlayerColor,
+} from '@transcendence/shared';
 import type { Texture } from 'pixi.js';
 
-export const PLAYER_COLORS = ['blue', 'green', 'red', 'yellow'] as const;
-
-export type PlayerColor = (typeof PLAYER_COLORS)[number];
+export { PLAYER_COLORS, type PlayerColor };
 
 export const PLAYER_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 

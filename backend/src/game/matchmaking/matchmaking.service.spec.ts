@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { MatchmakingRequest } from '@transcendence/shared';
+import { PLAYER_COLORS, type MatchmakingRequest } from '@transcendence/shared';
 
 import type { WsUser } from '../../auth/ws-jwt-auth.service.js';
 
@@ -34,6 +34,7 @@ function createLobby(id: string, userIds: number[]): LobbySnapshot {
       username: `player-${userId}`,
       joinedAt: new Date(index).toISOString(),
       isHost: index === 0,
+      color: PLAYER_COLORS[index] ?? PLAYER_COLORS[0],
     })),
   };
 }
@@ -326,16 +327,19 @@ describe('MatchmakingService', () => {
             id: '1',
             userId: '1',
             displayName: 'player-1',
+            color: 'blue',
           },
           {
             id: '2',
             userId: '2',
             displayName: 'player-2',
+            color: 'green',
           },
           {
             id: '3',
             userId: '3',
             displayName: 'player-3',
+            color: 'red',
           },
         ],
       })
@@ -420,6 +424,7 @@ describe('MatchmakingService', () => {
             id: '1',
             userId: '1',
             displayName: 'player-1',
+            color: 'blue',
           },
         ],
       })

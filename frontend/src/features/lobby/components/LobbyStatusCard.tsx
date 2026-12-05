@@ -14,6 +14,7 @@ import { UI } from '@/components/layout/layoutStyles';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
 import {
+  assignRosterColors,
   PLAYER_COLOR_CLASSES,
   PLAYER_COLOR_GLOW_CLASSES,
   PLAYER_COLOR_UNDERLINE_CLASSES,
@@ -103,6 +104,15 @@ export function LobbyStatusCard() {
   }, [avatarRequestKey]);
 
   const isHost = lobby?.hostUserId === user?.id;
+  const members = lobby ? assignRosterColors(lobby.members) : [];
+  const used = new Set(members.map((m) => m.color));
+  const slots = [
+    ...members.map((member) => ({ color: member.color, member })),
+    ...PLAYER_COLORS.filter((color) => !used.has(color)).map((color) => ({
+      color,
+      member: null,
+    })),
+  ];
 
   return (
     <Card className={UI.lobbyStatus.card}>
@@ -125,8 +135,7 @@ export function LobbyStatusCard() {
           </div>
 
           <ul className={UI.lobbyStatus.slotsGrid}>
-            {PLAYER_COLORS.map((color, index) => {
-              const member = lobby.members[index];
+            {slots.map(({ color, member }, index) => {
               const spriteUrl = CHARACTER_SPRITES[color];
 
               if (!member) {

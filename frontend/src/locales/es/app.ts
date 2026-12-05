@@ -91,6 +91,7 @@ export const appEs = {
     fuseTimeLabel: 'Mecha',
     fixedPublicLabel: 'Valores fijos en público',
     hostOnlyLabel: 'Solo anfitrión',
+    characterColorLabel: 'Color del personaje',
 
     matchmakingPracticeText: 'Empezar Práctica',
     matchmakingPrivateHostText: 'Empezar Partida Privada',

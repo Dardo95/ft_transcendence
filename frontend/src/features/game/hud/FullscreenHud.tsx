@@ -201,6 +201,7 @@ export function FullscreenHud({
       ? model.players.map((player) => ({
           id: player.id,
           name: player.name,
+          color: player.color,
           alive: player.alive,
           isLocal: model.local?.id === player.id,
           playerHud: player,
@@ -209,6 +210,7 @@ export function FullscreenHud({
           {
             id: model.local.id,
             name: model.local.name,
+            color: model.local.color,
             alive: model.local.alive,
             isLocal: true,
             playerHud: model.local,
@@ -216,6 +218,7 @@ export function FullscreenHud({
           ...model.rivals.map((rival) => ({
             id: rival.id,
             name: rival.name,
+            color: rival.color,
             alive: rival.alive,
             isLocal: false,
             playerHud: undefined,

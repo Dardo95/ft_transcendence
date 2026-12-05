@@ -34,20 +34,30 @@ export const PLAYER_COLOR_GLOW_CLASSES: Record<PlayerColor, string> = {
   yellow: 'bg-yellow-400/45',
 };
 
-/**
- * Replica PlayerLayer.assignColor: primer color libre en orden
- * de aparición. El roster va en el mismo orden que el array de
- * jugadores del canvas, así el gorrito coincide con el
- * personaje del tablero (bren=blue, eduardo=green…).
- */
+/** Relleno y borde de los círculos selectores de color en ajustes. */
+export const PLAYER_COLOR_SWATCH_CLASSES: Record<PlayerColor, string> = {
+  blue: 'bg-blue-500 border-blue-300/70',
+  green: 'bg-emerald-500 border-emerald-300/70',
+  red: 'bg-red-500 border-red-300/70',
+  yellow: 'bg-yellow-400 border-yellow-200/80',
+};
+
+export function getSavedCharacterColor(): PlayerColor {
+  const saved = localStorage.getItem('character_color');
+  return PLAYER_COLORS.find((color) => color === saved) ?? PLAYER_COLORS[0];
+}
+
 export function assignRosterColors<T extends object>(
   entries: readonly T[]
 ): (T & { color: PlayerColor })[] {
   const used = new Set<PlayerColor>();
 
   return entries.map((entry) => {
+    const requested = (entry as { color?: PlayerColor }).color;
     const color =
-      PLAYER_COLORS.find((item) => !used.has(item)) ?? PLAYER_COLORS[0];
+      requested && !used.has(requested)
+        ? requested
+        : (PLAYER_COLORS.find((item) => !used.has(item)) ?? PLAYER_COLORS[0]);
     used.add(color);
     return { ...entry, color };
   });

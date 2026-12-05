@@ -26,6 +26,7 @@ import { LobbyNotifications } from '@/features/lobby/components/LobbyNotificatio
 import { LobbyTopBanner } from '@/features/lobby/components/LobbyTopBanner';
 import { MatchmakingStatusBanner } from '@/features/lobby/components/MatchmakingStatusBanner';
 
+import { getSavedCharacterColor } from '../features/game/hud/rosterColors';
 import {
   DEFAULT_GAME_SETTINGS,
   type GameMode,
@@ -63,7 +64,9 @@ export function LobbyPage() {
   const clearNotice = useLobbyStore((state) => state.clearNotice);
 
   const lobbyListeners = useLobbyStore((state) => state.initListeners);
+  const setMemberColor = useLobbyStore((state) => state.setMemberColor);
   const friendsListeners = useFriendsStore((state) => state.initListeners);
+  const syncedColorLobbyIdRef = useRef<string | null>(null);
 
   // Matchmaking state
   const [isGameConnected, setIsGameConnected] = useState(gameSocket.connected);
@@ -95,6 +98,22 @@ export function LobbyPage() {
     setGameError(null);
     setCanRetryGameError(false);
   }, []);
+
+  useEffect(() => {
+    if (!lobby || !user?.id) {
+      syncedColorLobbyIdRef.current = null;
+      return;
+    }
+    if (syncedColorLobbyIdRef.current === lobby.id) return;
+    syncedColorLobbyIdRef.current = lobby.id;
+
+    const preferred = getSavedCharacterColor();
+    const self = lobby.members.find((m) => m.userId === user.id);
+    const taken = lobby.members.some(
+      (m) => m.userId !== user.id && m.color === preferred
+    );
+    if (self && self.color !== preferred && !taken) setMemberColor(preferred);
+  }, [lobby, setMemberColor, user?.id]);
 
   const reportActiveGameCheckFailure = useCallback(() => {
     setGameError(

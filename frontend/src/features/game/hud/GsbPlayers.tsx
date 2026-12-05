@@ -7,12 +7,18 @@ import { ApiError, apiFetch } from '../../../api/api';
 import { useLanguage } from '../../../locales/useLanguage';
 import { UI } from '../../../components/layout/layoutStyles';
 import { useAuthStore } from '../../auth/store/useAuthStore';
-import { PLAYER_COLORS, type PlayerColor } from '../players/types';
+import type { PlayerColor } from '../players/types';
 import type { LocalHud, RivalHud } from './hudModel';
+import {
+  assignRosterColors,
+  PLAYER_COLOR_CLASSES,
+  PLAYER_COLOR_UNDERLINE_CLASSES,
+} from './rosterColors';
 
 interface RosterEntry {
   id: string;
   name: string;
+  color?: PlayerColor;
   avatarUrl: string | null;
   isBot: boolean;
   alive: boolean;
@@ -23,22 +29,6 @@ interface AvatarRequest {
   id: string;
   username: string;
 }
-
-// Mismos colores que los marcadores de los jugadores del canvas
-// (PLAYER_COLORS), para que el borde del avatar del sidebar coincida
-// con el color del personaje que se ve en el tablero.
-const PLAYER_COLOR_CLASSES: Record<PlayerColor, string> = {
-  blue: 'bg-blue-950 text-blue-300 border-blue-700',
-  green: 'bg-emerald-950 text-emerald-300 border-emerald-700',
-  red: 'bg-red-950 text-red-300 border-red-700',
-  yellow: 'bg-yellow-950 text-yellow-300 border-yellow-700',
-};
-const PLAYER_COLOR_UNDERLINE_CLASSES: Record<PlayerColor, string> = {
-  blue: 'border-b-blue-700',
-  green: 'border-b-emerald-700',
-  red: 'border-b-red-700',
-  yellow: 'border-b-yellow-700',
-};
 
 interface GsbPlayersProps {
   local: LocalHud;
@@ -123,6 +113,7 @@ export function GsbPlayers({
     {
       id: local.id,
       name: local.isBot ? 'Bot' : local.name,
+      color: local.color,
       avatarUrl: demo || local.isBot ? null : localAvatarUrl,
       isBot: local.isBot,
       alive: local.alive,
@@ -131,6 +122,7 @@ export function GsbPlayers({
     ...rivals.map((rival) => ({
       id: rival.id,
       name: rival.isBot ? 'Bot' : rival.name,
+      color: rival.color,
       avatarUrl: demo || rival.isBot ? null : (rivalAvatars[rival.id] ?? null),
       isBot: rival.isBot,
       alive: rival.alive,
@@ -138,15 +130,7 @@ export function GsbPlayers({
     })),
   ];
 
-  // Replica PlayerLayer.assignColor: el primer color libre sigue el
-  // orden de aparición en el roster y el canvas.
-  const usedColors = new Set<PlayerColor>();
-  const rosterWithColor = roster.map((entry) => {
-    const color =
-      PLAYER_COLORS.find((item) => !usedColors.has(item)) ?? PLAYER_COLORS[0];
-    usedColors.add(color);
-    return { ...entry, color };
-  });
+  const rosterWithColor = assignRosterColors(roster);
 
   return (
     <section

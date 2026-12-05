@@ -379,6 +379,11 @@ export class MatchmakingService implements OnModuleDestroy {
   ): CreatedMatchmakingResult {
     this.assertUsersAvailable([user.id]);
 
+    const lobby = this.lobbyService.getLobbyForUser(user.id);
+    const memberColor = lobby?.members.find(
+      (member) => member.userId === user.id
+    )?.color;
+
     const session = this.gameManager.createSession({
       mode: 'PRACTICE',
       mapId,
@@ -387,12 +392,11 @@ export class MatchmakingService implements OnModuleDestroy {
           id: String(user.id),
           userId: String(user.id),
           displayName: user.username,
+          ...(memberColor ? { color: memberColor } : {}),
         },
       ],
       settings,
     });
-
-    const lobby = this.lobbyService.getLobbyForUser(user.id);
 
     this.notifyMatchCreated({
       session,
@@ -439,6 +443,7 @@ export class MatchmakingService implements OnModuleDestroy {
       id: String(member.userId),
       userId: String(member.userId),
       displayName: member.username,
+      color: member.color,
     }));
   }
 

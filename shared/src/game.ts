@@ -1,3 +1,7 @@
+export const PLAYER_COLORS = ["blue", "green", "red", "yellow"] as const;
+
+export type PlayerColor = (typeof PLAYER_COLORS)[number];
+
 export type GameMode = "PUBLIC" | "PRIVATE" | "PRACTICE";
 
 export type GameStatus = "COUNTDOWN" | "RUNNING" | "OVERTIME" | "FINISHED";
@@ -40,6 +44,7 @@ export interface MatchmakingRequest {
 export interface GamePlayerSnapshot {
   id: string;
   displayName?: string;
+  color?: PlayerColor;
   isBot: boolean;
   position: Position;
   alive: boolean;

@@ -1,4 +1,10 @@
-import type { GameMode, GameSettings, Position } from '@transcendence/shared';
+import {
+  PLAYER_COLORS,
+  type GameMode,
+  type GameSettings,
+  type PlayerColor,
+  type Position,
+} from '@transcendence/shared';
 
 import { GAME_DEFAULTS } from '../config/game-defaults.js';
 import {
@@ -25,6 +31,9 @@ export interface GameSessionPlayerInput {
   userId?: string;
 
   displayName: string;
+
+  /** Preferred character color chosen in the lobby. */
+  color?: PlayerColor;
 }
 
 export interface CreateGameSessionOptions {
@@ -86,6 +95,7 @@ function getSpawnOrder(playerCount: number): number[] {
 
 function createPlayer(
   input: GameSessionPlayerInput,
+  color: PlayerColor,
   spawnPoint: Position,
   isBot: boolean,
   settings: ResolvedGameSettings
@@ -94,6 +104,7 @@ function createPlayer(
     id: input.id,
     ...(input.userId ? { userId: input.userId } : {}),
     displayName: input.displayName,
+    color,
     isBot,
 
     // Aparecer en el centro de la casilla.
@@ -176,6 +187,7 @@ export function createGameSession(
   }
 
   const spawnOrder = getSpawnOrder(roster.length);
+  const usedColors = new Set<PlayerColor>();
   const sessionPlayers = new Map<string, GamePlayer>();
 
   roster.forEach(({ input, isBot }, index) => {
@@ -193,9 +205,16 @@ export function createGameSession(
       throw new Error(`Spawn point ${spawnId} is not on floor`);
     }
 
+    const requested = !isBot ? input.color : undefined;
+    const color =
+      requested && !usedColors.has(requested)
+        ? requested
+        : (PLAYER_COLORS.find((c) => !usedColors.has(c)) ?? PLAYER_COLORS[0]);
+    usedColors.add(color);
+
     sessionPlayers.set(
       input.id,
-      createPlayer(input, spawnPosition, isBot, settings)
+      createPlayer(input, color, spawnPosition, isBot, settings)
     );
   });
 

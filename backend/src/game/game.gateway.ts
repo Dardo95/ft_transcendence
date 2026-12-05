@@ -569,6 +569,7 @@ export class GameGateway
       players: [...session.players.values()].map((player) => ({
         id: player.id,
         displayName: player.displayName,
+        color: player.color,
         isBot: player.isBot,
         position: { ...player.position },
         alive: player.alive,

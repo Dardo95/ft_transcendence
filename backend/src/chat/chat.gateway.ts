@@ -478,6 +478,20 @@ export class ChatGateway
     });
   }
 
+  @SubscribeMessage('lobby:setColor')
+  handleSetLobbyColor(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { color?: unknown } | undefined
+  ): void {
+    const user = client.data.user as WsUser;
+    try {
+      const lobby = this.lobbyService.setMemberColor(user.id, body?.color);
+      this.server.to(`lobby:${lobby.id}`).emit('lobby:updated', lobby);
+    } catch (error) {
+      this.emitLobbyError(client, 'lobby:setColor', error);
+    }
+  }
+
   @SubscribeMessage('chat:send')
   async handleSend(
     @ConnectedSocket() client: Socket,

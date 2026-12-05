@@ -2,6 +2,7 @@ import type {
   GameMode,
   GameStatus,
   MovementInput,
+  PlayerColor,
   Position,
   PowerUpType,
   TerrainType,
@@ -22,6 +23,7 @@ export interface GamePlayer {
   id: string;
   userId?: string;
   displayName: string;
+  color: PlayerColor;
   isBot: boolean;
 
   position: WorldPosition;
