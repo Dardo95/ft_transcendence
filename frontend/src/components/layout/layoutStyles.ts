@@ -8,7 +8,7 @@
 
 /* Application chrome */
 const APP_FRAME =
-  'flex min-h-screen flex-col justify-between bg-background font-sans text-foreground';
+  'flex min-h-screen flex-col justify-between bg-app-tiles font-sans text-foreground';
 const PUBLIC_FRAME = `relative ${APP_FRAME} overflow-x-hidden`;
 const HEADER_CHROME =
   'sticky top-0 z-40 flex w-full items-center justify-between border-b border-border bg-background/90 py-3 backdrop-blur-md md:px-4';
@@ -270,9 +270,10 @@ const GAME_VIEWPORT_FULLSCREEN_COLUMN =
   'flex min-h-0 min-w-0 flex-1 flex-col gap-3';
 const GAME_VIEWPORT_FULLSCREEN_SIDEBAR =
   'w-full shrink-0 lg:w-72 lg:overflow-y-auto';
-const GAME_VIEWPORT_FRAME =
-  'relative overflow-hidden rounded-lg border border-border bg-background';
-const GAME_VIEWPORT_COMPACT = 'h-[70vh] min-h-[320px]';
+const GAME_VIEWPORT_FRAME = 'relative overflow-hidden bg-background';
+const GAME_VIEWPORT_WINDOWED =
+  'rounded-xl border-2 border-primary/50 shadow-[var(--game-viewport-shadow)]';
+const GAME_VIEWPORT_COMPACT = `${GAME_VIEWPORT_WINDOWED} h-[70vh] min-h-[320px]`;
 const GAME_VIEWPORT_MATCH = `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-0 lg:flex-1`;
 const GAME_VIEWPORT_FULLSCREEN = 'min-h-0 min-w-0 flex-1 rounded-none border-0';
 const GAME_LOADING_OVERLAY =
