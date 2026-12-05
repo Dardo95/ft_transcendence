@@ -399,6 +399,19 @@ const LOBBY_BANNER_ART_GLOW =
 const LOBBY_BANNER_ART_IMAGE =
   'relative h-auto w-full object-contain [filter:var(--banner-art-shadow)]';
 
+/* Matchmaking CTA card (Keycap style) */
+const MATCHMAKING_CARD = 'flex flex-col items-center gap-2.5 p-4';
+const MATCHMAKING_BUTTON = `${KEYCAP_BASE} h-12 w-full px-5 text-sm font-black uppercase tracking-wider disabled:active:translate-y-0 disabled:active:border-b-4`;
+const MATCHMAKING_BUTTON_READY =
+  'border-primary-keycap-edge bg-primary text-primary-foreground hover:bg-primary/90';
+const MATCHMAKING_BUTTON_SEARCHING =
+  'border-destructive-keycap-edge bg-destructive text-primary-foreground hover:bg-destructive/90';
+const MATCHMAKING_SPINNER =
+  'border-primary-foreground/35 border-t-primary-foreground mr-2 inline-block size-3.5 animate-spin rounded-full border-2 align-middle';
+const MATCHMAKING_NOTICE_WARNING =
+  'text-warning text-center text-xs font-medium';
+const MATCHMAKING_NOTICE_HINT = 'text-primary text-center text-xs font-medium';
+
 /**
  * Single grouped token object. Import once per file: `import { UI } from ...`.
  */
@@ -699,6 +712,15 @@ export const UI = {
     artWrap: LOBBY_BANNER_ART_WRAP,
     artGlow: LOBBY_BANNER_ART_GLOW,
     artImage: LOBBY_BANNER_ART_IMAGE,
+  },
+  matchmaking: {
+    card: MATCHMAKING_CARD,
+    button: MATCHMAKING_BUTTON,
+    buttonReady: MATCHMAKING_BUTTON_READY,
+    buttonSearching: MATCHMAKING_BUTTON_SEARCHING,
+    spinner: MATCHMAKING_SPINNER,
+    noticeWarning: MATCHMAKING_NOTICE_WARNING,
+    noticeHint: MATCHMAKING_NOTICE_HINT,
   },
   link: {
     profileRow: LINK_PROFILE_ROW,
