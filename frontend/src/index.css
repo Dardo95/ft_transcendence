@@ -173,8 +173,8 @@
   --landing-text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
 
   /* App tiled floor backdrop (darkened tile_floor.png) and game viewport frame */
-  --app-tile-overlay: rgba(9, 9, 14, 0.8);
-  --app-tile-size: 64px 64px;
+  --app-tile-overlay: rgba(9, 9, 14, 0.85);
+  --app-tile-size: 90px 90px;
   --game-viewport-shadow:
     0 0 0 4px rgba(9, 9, 11, 0.85), 0 20px 50px rgba(0, 0, 0, 0.65),
     0 0 28px rgba(249, 115, 22, 0.14);
