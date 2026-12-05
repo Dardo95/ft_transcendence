@@ -26,6 +26,14 @@ export const PLAYER_COLOR_RING_CLASSES: Record<PlayerColor, string> = {
   yellow: 'ring-yellow-500',
 };
 
+/** Halo luminoso detrás del sprite del personaje en el lobby. */
+export const PLAYER_COLOR_GLOW_CLASSES: Record<PlayerColor, string> = {
+  blue: 'bg-blue-500/50',
+  green: 'bg-emerald-500/45',
+  red: 'bg-red-500/50',
+  yellow: 'bg-yellow-400/45',
+};
+
 /**
  * Replica PlayerLayer.assignColor: primer color libre en orden
  * de aparición. El roster va en el mismo orden que el array de

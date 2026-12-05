@@ -412,6 +412,44 @@ const MATCHMAKING_NOTICE_WARNING =
   'text-warning text-center text-xs font-medium';
 const MATCHMAKING_NOTICE_HINT = 'text-primary text-center text-xs font-medium';
 
+/* Lobby status card (4 fixed player slots) */
+const LOBBY_STATUS_CARD = 'p-5';
+const LOBBY_STATUS_STACK = 'space-y-4';
+const LOBBY_STATUS_HEADER = 'flex items-center justify-between gap-2';
+const LOBBY_STATUS_TITLE_GROUP =
+  'text-primary flex items-center gap-2 text-xs font-black tracking-wider uppercase';
+const LOBBY_STATUS_COUNT = 'text-muted-foreground font-mono text-xs font-bold';
+const LOBBY_STATUS_HOST_BADGE =
+  'bg-primary/15 text-primary rounded-full px-3 py-1 text-xs font-semibold';
+const LOBBY_STATUS_SLOTS_GRID = 'grid grid-cols-1 gap-2.5 sm:grid-cols-2';
+const LOBBY_STATUS_SLOT_BASE =
+  'flex min-h-24 items-center gap-2.5 rounded-xl px-3 py-2';
+const LOBBY_STATUS_SLOT_OCCUPIED = `${LOBBY_STATUS_SLOT_BASE} ${INNER_BOX} border-b-2`;
+const LOBBY_STATUS_SLOT_EMPTY = `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 border border-dashed`;
+const LOBBY_STATUS_AVATAR_FRAME =
+  'size-10 shrink-0 overflow-hidden rounded-full border-4';
+const LOBBY_STATUS_AVATAR_EMPTY =
+  'border-border text-muted-foreground/50 flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed';
+const LOBBY_STATUS_MEMBER_INFO = 'min-w-0 flex-1';
+const LOBBY_STATUS_MEMBER_NAME =
+  'text-foreground block truncate text-sm font-semibold';
+const LOBBY_STATUS_MEMBER_META =
+  'text-muted-foreground flex items-center gap-1.5 text-[11px]';
+const LOBBY_STATUS_EMPTY_LABEL =
+  'text-muted-foreground/60 block truncate text-xs font-medium';
+const LOBBY_STATUS_CHAR_STAGE =
+  'relative flex w-16 shrink-0 items-center justify-center pt-1.5 pb-2.5';
+const LOBBY_STATUS_CHAR_GLOW =
+  'pointer-events-none absolute inset-x-0 top-3 bottom-0 z-0 rounded-full blur-md';
+const LOBBY_STATUS_CHAR_FLOOR_SHADOW =
+  'pointer-events-none absolute inset-x-1.5 bottom-0 z-[5] h-3 rounded-full [background:var(--lobby-char-floor-shadow)] motion-safe:animate-[lobby-char-shadow-pulse_2.2s_ease-in-out_infinite]';
+const LOBBY_STATUS_CHAR_SPRITE =
+  'relative z-10 size-16 object-contain [filter:var(--lobby-char-shadow)] motion-safe:animate-[lobby-char-hop_2.2s_ease-in-out_infinite]';
+const LOBBY_STATUS_CHAR_SPRITE_EMPTY =
+  'relative z-10 size-16 object-contain opacity-20 grayscale';
+const LOBBY_STATUS_LOADING =
+  'flex min-h-56 flex-col items-center justify-center gap-4 text-center';
+
 /**
  * Single grouped token object. Import once per file: `import { UI } from ...`.
  */
@@ -721,6 +759,29 @@ export const UI = {
     spinner: MATCHMAKING_SPINNER,
     noticeWarning: MATCHMAKING_NOTICE_WARNING,
     noticeHint: MATCHMAKING_NOTICE_HINT,
+  },
+  lobbyStatus: {
+    card: LOBBY_STATUS_CARD,
+    stack: LOBBY_STATUS_STACK,
+    header: LOBBY_STATUS_HEADER,
+    titleGroup: LOBBY_STATUS_TITLE_GROUP,
+    count: LOBBY_STATUS_COUNT,
+    hostBadge: LOBBY_STATUS_HOST_BADGE,
+    slotsGrid: LOBBY_STATUS_SLOTS_GRID,
+    slotOccupied: LOBBY_STATUS_SLOT_OCCUPIED,
+    slotEmpty: LOBBY_STATUS_SLOT_EMPTY,
+    avatarFrame: LOBBY_STATUS_AVATAR_FRAME,
+    avatarEmpty: LOBBY_STATUS_AVATAR_EMPTY,
+    memberInfo: LOBBY_STATUS_MEMBER_INFO,
+    memberName: LOBBY_STATUS_MEMBER_NAME,
+    memberRole: LOBBY_STATUS_MEMBER_META,
+    emptyLabel: LOBBY_STATUS_EMPTY_LABEL,
+    charStage: LOBBY_STATUS_CHAR_STAGE,
+    charGlow: LOBBY_STATUS_CHAR_GLOW,
+    charFloorShadow: LOBBY_STATUS_CHAR_FLOOR_SHADOW,
+    charSprite: LOBBY_STATUS_CHAR_SPRITE,
+    charSpriteEmpty: LOBBY_STATUS_CHAR_SPRITE_EMPTY,
+    loading: LOBBY_STATUS_LOADING,
   },
   link: {
     profileRow: LINK_PROFILE_ROW,

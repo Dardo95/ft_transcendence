@@ -199,6 +199,7 @@ export const appEs = {
     modePrivateShort: 'PRIVADA',
     modePublicShort: 'PÚBLICA',
     playersInGroup: 'jugador(es) en tu grupo',
+    openSlot: 'Hueco libre',
     preparingSearch: 'Preparando la búsqueda...',
     readyLabel: 'LISTO PARA JUGAR',
     searchDoesNotExpire: 'la búsqueda no caduca',

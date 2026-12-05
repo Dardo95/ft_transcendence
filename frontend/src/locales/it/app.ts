@@ -197,6 +197,7 @@ export const appIt = {
     modePrivateShort: 'PRIVATA',
     modePublicShort: 'PUBBLICA',
     playersInGroup: 'giocatore/i nel tuo gruppo',
+    openSlot: 'Posto libero',
     preparingSearch: 'Preparazione della ricerca...',
     readyLabel: 'PRONTO A GIOCARE',
     searchDoesNotExpire: 'la ricerca non scade',

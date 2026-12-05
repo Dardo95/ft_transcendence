@@ -191,6 +191,7 @@ export const appEn = {
     modePrivateShort: 'PRIVATE',
     modePublicShort: 'PUBLIC',
     playersInGroup: 'player(s) in your group',
+    openSlot: 'Open slot',
     preparingSearch: 'Preparing matchmaking...',
     readyLabel: 'READY TO PLAY',
     searchDoesNotExpire: 'the search does not expire',

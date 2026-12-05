@@ -158,6 +158,13 @@
     linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
   --banner-art-glow: rgba(255, 255, 255, 0.5);
   --banner-art-shadow: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+  --lobby-char-shadow: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.85));
+  --lobby-char-floor-shadow: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.65) 55%,
+    transparent 78%
+  );
   --status-dot-glow: 0 0 10px currentColor;
   --countdown-number-glow: 0 4px 24px rgba(249, 115, 22, 0.55);
   --countdown-go-glow: 0 4px 24px rgba(16, 185, 129, 0.55);
@@ -254,4 +261,37 @@
     url('./assets/sprites/tile_floor.png');
   background-repeat: repeat;
   background-size: var(--app-tile-size);
+}
+
+@keyframes lobby-char-hop {
+  0%,
+  28%,
+  45%,
+  100% {
+    transform: translateY(0);
+  }
+  14% {
+    transform: translateY(-8px);
+  }
+  36% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes lobby-char-shadow-pulse {
+  0%,
+  28%,
+  45%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  14% {
+    transform: scaleX(0.68);
+    opacity: 0.45;
+  }
+  36% {
+    transform: scaleX(0.86);
+    opacity: 0.72;
+  }
 }
