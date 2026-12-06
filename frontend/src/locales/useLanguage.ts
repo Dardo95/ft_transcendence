@@ -9,8 +9,33 @@
  */
 
 import { useCallback } from 'react';
+import {
+  AVATAR_MAX_SIZE_MB,
+  CHAT_LIMITS,
+  EMAIL_MAX_LENGTH,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PLAYER_LIMITS,
+} from '@transcendence/shared';
 import { useLanguageStore } from './useLanguageStore';
 import { translations, type TranslationKey } from './translations';
+
+const SHARED_TRANSLATION_VALUES: Record<string, number> = {
+  chatMax: CHAT_LIMITS.maxMessageLength,
+  playerMin: PLAYER_LIMITS.minPlayersPerMatch,
+  playerMax: PLAYER_LIMITS.maxPlayersPerMatch,
+  emailMax: EMAIL_MAX_LENGTH,
+  passwordMin: PASSWORD_MIN_LENGTH,
+  passwordMax: PASSWORD_MAX_LENGTH,
+  avatarMaxMb: AVATAR_MAX_SIZE_MB,
+};
+
+function interpolateSharedValues(value: string): string {
+  return value.replace(
+    /\{(chatMax|playerMin|playerMax|emailMax|passwordMin|passwordMax|avatarMaxMb)\}/g,
+    (match, key: string) => String(SHARED_TRANSLATION_VALUES[key] ?? match)
+  );
+}
 
 export function useLanguage() {
   const language = useLanguageStore((state) => state.language);
@@ -39,7 +64,7 @@ export function useLanguage() {
     (path: TranslationKey | (string & {})): string => {
       const value = resolve(path);
 
-      return typeof value === 'string' ? value : ''; // Triggers the || fallback in the UI
+      return typeof value === 'string' ? interpolateSharedValues(value) : ''; // Triggers the || fallback in the UI
     },
     [resolve]
   );
@@ -50,7 +75,9 @@ export function useLanguage() {
       const value = resolve(path);
 
       return Array.isArray(value)
-        ? value.filter((entry): entry is string => typeof entry === 'string')
+        ? value
+            .filter((entry): entry is string => typeof entry === 'string')
+            .map(interpolateSharedValues)
         : [];
     },
     [resolve]

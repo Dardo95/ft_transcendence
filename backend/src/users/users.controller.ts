@@ -33,6 +33,7 @@ import { UsersService } from './users.service.js';
 import { ChatGateway } from '../chat/chat.gateway.js';
 import { GameManagerService } from '../game/sessions/game-manager.service.js';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { AVATAR_MAX_BYTES } from '@transcendence/shared';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -107,7 +108,7 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
     FileInterceptor('avatar', {
-      limits: { fileSize: 2 * 1024 * 1024 },
+      limits: { fileSize: AVATAR_MAX_BYTES },
       fileFilter: (_req, file, cb) => {
         const allowed = ['image/png', 'image/jpeg', 'image/webp'];
         if (!allowed.includes(file.mimetype)) {

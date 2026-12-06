@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { PLAYER_LIMITS } from '@transcendence/shared';
+
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
@@ -205,7 +207,7 @@ describe('LobbyPage connecting-to-match transition', () => {
     expect(container.textContent).toContain('Connecting to match...');
 
     emitGameEvent('exception', {
-      message: 'Private matches require between 2 and 4 players',
+      message: `Private matches require between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`,
     });
 
     expect(container.textContent).not.toContain('Connecting to match...');

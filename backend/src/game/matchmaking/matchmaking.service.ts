@@ -1,8 +1,13 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 import { randomUUID } from 'node:crypto';
-
-import type { GameSettings, MatchmakingRequest } from '@transcendence/shared';
+import {
+  DEFAULT_GAME_SETTINGS,
+  PLAYER_LIMITS,
+  TIMING_DEFAULTS,
+  type GameSettings,
+  type MatchmakingRequest,
+} from '@transcendence/shared';
 
 import type { WsUser } from '../../auth/ws-jwt-auth.service.js';
 import {
@@ -10,18 +15,11 @@ import {
   type LobbyMembershipChangedEvent,
   type LobbySnapshot,
 } from '../../lobby/lobby.service.js';
-import {
-  DEFAULT_GAME_SETTINGS,
-  normalizeGameSettings,
-} from '../config/game-settings.js';
+import { normalizeGameSettings } from '../config/game-settings.js';
 import { GameManagerService } from '../sessions/game-manager.service.js';
 import type { GameSession } from '../engine/game-state.js';
 import type { GameSessionPlayerInput } from '../engine/game-session.factory.js';
 import { MapRegistryService } from '../maps/map-registry.service.js';
-
-export const PUBLIC_MATCH_COUNTDOWN_MS = 15_000;
-
-const MAX_PLAYERS_PER_MATCH = 4;
 
 interface QueuedLobbyGroup {
   id: string;
@@ -191,8 +189,8 @@ export class MatchmakingService implements OnModuleDestroy {
   }
 
   /**
-   * Starts the caller's active public countdown immediately as long as at
-   * least 2 players are already matched in that batch.
+   * Starts the caller's active public countdown immediately as long as
+   * enough players are already matched in that batch.
    */
   startPublicMatchNow(userId: number): boolean {
     const groupId = this.groupIdByUserId.get(userId);
@@ -208,7 +206,7 @@ export class MatchmakingService implements OnModuleDestroy {
         continue;
       }
 
-      if (batch.playerCount < 2) {
+      if (batch.playerCount < PLAYER_LIMITS.minPlayersPerMatch) {
         return false;
       }
 
@@ -259,7 +257,7 @@ export class MatchmakingService implements OnModuleDestroy {
       this.releaseGroup(group);
       this.notifyGroupStatus(group, 'CANCELLED');
 
-      if (batch.playerCount < 2) {
+      if (batch.playerCount < PLAYER_LIMITS.minPlayersPerMatch) {
         clearTimeout(batch.timer);
         this.activeBatchesByMap.delete(mapId);
 
@@ -347,10 +345,12 @@ export class MatchmakingService implements OnModuleDestroy {
       throw new WsException('Only the lobby host can start a private match');
     }
     if (
-      lobby.members.length < 2 ||
-      lobby.members.length > MAX_PLAYERS_PER_MATCH
+      lobby.members.length < PLAYER_LIMITS.minPlayersPerMatch ||
+      lobby.members.length > PLAYER_LIMITS.maxPlayersPerMatch
     ) {
-      throw new WsException('Private matches require between 2 and 4 players');
+      throw new WsException(
+        `Private matches require between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`
+      );
     }
 
     const players = this.toSessionPlayers(lobby);
@@ -418,8 +418,10 @@ export class MatchmakingService implements OnModuleDestroy {
       throw new WsException('Your lobby is empty');
     }
 
-    if (lobby.members.length > MAX_PLAYERS_PER_MATCH) {
-      throw new WsException('A lobby cannot have more than 4 players');
+    if (lobby.members.length > PLAYER_LIMITS.maxPlayersPerMatch) {
+      throw new WsException(
+        `A lobby cannot have more than ${PLAYER_LIMITS.maxPlayersPerMatch} players`
+      );
     }
 
     return lobby;
@@ -503,8 +505,8 @@ export class MatchmakingService implements OnModuleDestroy {
 
   /**
    * Starts a new batch once a compatible set of whole lobby groups can form
-   * a match of 2-4 players. During its 15-second countdown, later groups are
-   * added only when the complete group fits in the remaining slots.
+   * a match within the configured player limits. During the lobby countdown,
+   * later groups are added only when the complete group fits in the remaining slots.
    */
   private tryStartNextBatch(mapId: string): void {
     const activeBatch = this.activeBatchesByMap.get(mapId);
@@ -535,7 +537,7 @@ export class MatchmakingService implements OnModuleDestroy {
     );
 
     const batchId = randomUUID();
-    const countdownEndsAt = Date.now() + PUBLIC_MATCH_COUNTDOWN_MS;
+    const countdownEndsAt = Date.now() + TIMING_DEFAULTS.lobbyCountdownMs;
 
     const batch: PublicMatchmakingBatch = {
       id: batchId,
@@ -545,7 +547,7 @@ export class MatchmakingService implements OnModuleDestroy {
       countdownEndsAt,
       timer: setTimeout(() => {
         this.finishPublicBatch(mapId, batchId);
-      }, PUBLIC_MATCH_COUNTDOWN_MS),
+      }, TIMING_DEFAULTS.lobbyCountdownMs),
     };
 
     this.activeBatchesByMap.set(mapId, batch);
@@ -563,7 +565,7 @@ export class MatchmakingService implements OnModuleDestroy {
     for (let i = 0; i < waiting.length; i++) {
       const first = waiting[i];
 
-      if (first.players.length >= 2) {
+      if (first.players.length >= PLAYER_LIMITS.minPlayersPerMatch) {
         return [first];
       }
 
@@ -572,7 +574,7 @@ export class MatchmakingService implements OnModuleDestroy {
 
         if (
           first.players.length + second.players.length <=
-          MAX_PLAYERS_PER_MATCH
+          PLAYER_LIMITS.maxPlayersPerMatch
         ) {
           return [first, second];
         }
@@ -587,7 +589,10 @@ export class MatchmakingService implements OnModuleDestroy {
     const remaining: QueuedLobbyGroup[] = [];
 
     for (const group of waiting) {
-      if (batch.playerCount + group.players.length <= MAX_PLAYERS_PER_MATCH) {
+      if (
+        batch.playerCount + group.players.length <=
+        PLAYER_LIMITS.maxPlayersPerMatch
+      ) {
         batch.groups.push(group);
         batch.playerCount += group.players.length;
       } else {
@@ -624,7 +629,7 @@ export class MatchmakingService implements OnModuleDestroy {
       0
     );
 
-    if (playerCount >= 2) {
+    if (playerCount >= PLAYER_LIMITS.minPlayersPerMatch) {
       const players = validGroups.flatMap((group) => group.players);
 
       try {

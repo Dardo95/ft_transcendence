@@ -11,7 +11,7 @@ import { useLanguage } from '../../../locales/useLanguage';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useGameParams } from '../hooks/useGameParams';
 
-import type { GameSnapshot } from '@transcendence/shared';
+import { TIMING_DEFAULTS, type GameSnapshot } from '@transcendence/shared';
 import { GameEngine, type ViewMode } from '../engine/GameEngine';
 import type { GameJoinFailure } from '../net/gameConnection';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
@@ -31,9 +31,6 @@ import { CountdownOverlay } from '../hud/CountdownOverlay';
 import type { CountdownStep } from '../hud/countdown';
 import { MatchAlertBanner } from '../hud/MatchAlertBanner';
 import { UI } from '../../../components/layout/layoutStyles';
-
-// Duración del aviso breve del HUD (power-up / bomba rechazada).
-const HUD_FLASH_MS = 600;
 
 /**
  * Shell React de la partida: crea/destruye el `GameEngine`,
@@ -134,7 +131,7 @@ export function GameViewport({
     flashTimerRef.current = setTimeout(() => {
       flashTimerRef.current = null;
       setHudFlash(null);
-    }, HUD_FLASH_MS);
+    }, TIMING_DEFAULTS.hudFlashMs);
   }, []);
 
   // Limpia el temporizador del flash al desmontar.

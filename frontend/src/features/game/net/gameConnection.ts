@@ -1,3 +1,4 @@
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 import type {
   GameSnapshot,
   MovementDirection,
@@ -18,9 +19,6 @@ import type {
  * - Dibujar (lo hace `GameViewport`).
  * - Gestionar el ciclo de vida del socket (lo hace `useSocketStore`).
  */
-
-/** Segundos de espera del snapshot inicial antes de rendirse. */
-export const JOIN_TIMEOUT_MS = 3000;
 
 export type GameJoinFailure = 'timeout' | 'rejected';
 
@@ -232,7 +230,10 @@ export class GameConnection {
         ? { gameId: this.gameId, spectator: true }
         : { gameId: this.gameId }
     );
-    this.timer = setTimeout(() => this.fail('timeout'), JOIN_TIMEOUT_MS);
+    this.timer = setTimeout(
+      () => this.fail('timeout'),
+      TIMING_DEFAULTS.gameJoinTimeoutMs
+    );
   }
 
   private fail(reason: GameJoinFailure): void {

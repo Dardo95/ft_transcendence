@@ -175,14 +175,9 @@ describe('continuous movement', () => {
   it('falls back to older directions and restores the priority when clear', () => {
     const map = parseMapText(
       'priority-map',
-      [
-        '#######',
-        '#1....#',
-        '##....#',
-        '#..2..#',
-        '#3...4#',
-        '#######',
-      ].join('\n')
+      ['#######', '#1....#', '##....#', '#..2..#', '#3...4#', '#######'].join(
+        '\n'
+      )
     );
     const session = createGameSession({
       id: 'priority-test',
@@ -198,9 +193,9 @@ describe('continuous movement', () => {
     const alice = session.players.get('alice')!;
     alice.position = { x: 2.31, y: 2.5 };
 
-    expect(
-      setPlayerMovementInput(session, 'alice', ['left', 'up'])
-    ).toEqual({ success: true });
+    expect(setPlayerMovementInput(session, 'alice', ['left', 'up'])).toEqual({
+      success: true,
+    });
 
     // La izquierda está bloqueada por la pared; se utiliza ↑ como fallback.
     updatePlayerMovement(session, 0.1);

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/locales/useLanguage';
 
@@ -63,7 +64,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
       return;
     }
 
-    // Debounce of about 300 ms
+    // Debounce shared with the rest of the application
     const timer = setTimeout(async () => {
       // Cancel the previous request if there was one
       if (abortControllerRef.current) {
@@ -106,7 +107,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
           setIsLoading(false);
         }
       }
-    }, 300);
+    }, TIMING_DEFAULTS.friendSearchDebounceMs);
 
     return () => {
       clearTimeout(timer);

@@ -101,7 +101,7 @@ export interface WorldPosition {
   y: number;
 }
 
-export type MovementDirection = 'up' | 'down' | 'left' | 'right';
+export type MovementDirection = "up" | "down" | "left" | "right";
 
 /**
  * Direcciones mantenidas por el jugador, ordenadas por prioridad

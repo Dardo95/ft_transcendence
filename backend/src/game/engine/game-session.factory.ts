@@ -1,5 +1,6 @@
 import {
   PLAYER_COLORS,
+  PLAYER_LIMITS,
   type GameMode,
   type GameSettings,
   type PlayerColor,
@@ -71,21 +72,26 @@ function validatePlayers(
     return;
   }
 
-  if (players.length < 2 || players.length > 4) {
-    throw new Error(`${mode} mode requires between 2 and 4 players`);
+  if (
+    players.length < PLAYER_LIMITS.minPlayersPerMatch ||
+    players.length > PLAYER_LIMITS.maxPlayersPerMatch
+  ) {
+    throw new Error(
+      `${mode} mode requires between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`
+    );
   }
 }
 
 function getSpawnOrder(playerCount: number): number[] {
   switch (playerCount) {
-    case 2:
+    case PLAYER_LIMITS.minPlayersPerMatch:
       // Posiciones opuestas del tablero.
       return [1, 4];
 
-    case 3:
+    case PLAYER_LIMITS.maxPlayersPerMatch - 1:
       return [1, 2, 3];
 
-    case 4:
+    case PLAYER_LIMITS.maxPlayersPerMatch:
       return [1, 2, 3, 4];
 
     default:

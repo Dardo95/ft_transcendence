@@ -1,4 +1,8 @@
 import { useState, type FormEvent } from 'react';
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from '@transcendence/shared';
 import type {
   ChangePasswordInput,
   ChangePasswordResponse,
@@ -238,7 +242,7 @@ export function ChangePasswordForm({
 
       <p className={UI.text.microLabel}>
         {t('profile.passwordChangeHint') ||
-          'The new password must be 8-128 characters with at least one letter and one number, differ from the current one, and match the confirmation.'}
+          `The new password must be ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} characters with at least one letter and one number, differ from the current one, and match the confirmation.`}
       </p>
 
       {submitError && (

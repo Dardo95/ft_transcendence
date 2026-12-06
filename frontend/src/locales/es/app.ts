@@ -131,29 +131,29 @@ export const appEs = {
     lobbyErrorInvitationIdRequired:
       'A la invitación le falta su identificador.',
     lobbyErrorMessageLength:
-      'Los mensajes deben tener entre 1 y 500 caracteres.',
+      'Los mensajes deben tener entre 1 y {chatMax} caracteres.',
     lobbyErrorGeneric:
       'No se pudo completar la acción del lobby. Inténtalo de nuevo.',
     chatErrorInvalidMessage:
-      'Los mensajes deben tener entre 1 y 500 caracteres.',
+      'Los mensajes deben tener entre 1 y {chatMax} caracteres.',
     chatErrorRateLimit:
       'Estás enviando mensajes demasiado rápido. Espera un momento.',
     chatErrorGeneric: 'No se pudo enviar el mensaje. Inténtalo de nuevo.',
 
     // Info texts
     searchInfoText:
-      'Esperando jugadores públicos (arranque automático con 4 jugadores o al agotar el tiempo si hay al menos 2 jugadores).',
+      'Esperando jugadores públicos (arranque automático con {playerMax} jugadores o al agotar el tiempo si hay al menos {playerMin} jugadores).',
     needPrivateText:
-      'Se necesita al menos 2 jugadores en la sala para empezar en modo privado.',
+      'Se necesita al menos {playerMin} jugadores en la sala para empezar en modo privado.',
     needPublicText:
-      'Se necesita al menos 2 jugadores en la sala para empezar en modo público.',
+      'Se necesita al menos {playerMin} jugadores en la sala para empezar en modo público.',
     practiceInfoText:
       'Se puede empezar la práctica en cualquier momento, ya que es un modo de juego individual contra un bot.',
     matchmakingFailed: 'No se pudo iniciar la partida. Inténtalo de nuevo.',
     matchmakingActiveGame:
       'Ya tienes una partida en curso. Termínala antes de empezar otra.',
     matchmakingPrivatePlayers:
-      'Una partida privada necesita entre 2 y 4 jugadores.',
+      'Una partida privada necesita entre {playerMin} y {playerMax} jugadores.',
     matchmakingDifferentMap:
       'Tu lobby ya está buscando en otro mapa. Cancela esa búsqueda antes de elegir otro.',
     matchmakingNotInLobby:
@@ -191,7 +191,7 @@ export const appEs = {
     map2Hint: '17 × 13 · Mediano',
     map3Hint: '25 × 17 · Grande',
     matchStartingIn: 'La partida comienza en',
-    maxPlayers: 'máx. 4',
+    maxPlayers: 'máx. {playerMax}',
     modeHint: 'Elige tu desafío',
     modePracticeBadge: 'Ideal para probar',
     modePrivateBadge: 'Sin desconocidos',
@@ -337,12 +337,12 @@ export const appEs = {
       private: {
         label: 'Partida privada',
         description:
-          'Juega con entre 2 y 4 participantes de tu lobby actual en una partida privada.',
+          'Juega con entre {playerMin} y {playerMax} participantes de tu lobby actual en una partida privada.',
       },
       public: {
         label: 'Emparejamiento público',
         description:
-          'Únete a la cola abierta. La partida empieza cuando hay al menos 2 jugadores y admite hasta 4.',
+          'Únete a la cola abierta. La partida empieza cuando hay al menos {playerMin} jugadores y admite hasta {playerMax}.',
       },
     },
     demoTitle: 'Prueba la arena',

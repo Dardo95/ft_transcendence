@@ -1,7 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
-import { PLAYER_COLORS, type PlayerColor } from '@transcendence/shared';
 import { randomUUID } from 'node:crypto';
+import {
+  PLAYER_COLORS,
+  PLAYER_LIMITS,
+  type PlayerColor,
+} from '@transcendence/shared';
 
 import type { WsUser } from '../auth/ws-jwt-auth.service.js';
 
@@ -267,7 +271,7 @@ export class LobbyService {
     if (targetLobby && targetLobby.members.length > 1)
       throw new WsException('User is already in a lobby with other members');
 
-    if (lobby.members.size >= 4) {
+    if (lobby.members.size >= PLAYER_LIMITS.maxPlayersPerMatch) {
       throw new WsException('Lobby is full');
     }
 
@@ -328,7 +332,7 @@ export class LobbyService {
     }
 
     // Comprobamos el límite ANTES de abandonar su lobby actual.
-    if (lobby.members.size >= 4) {
+    if (lobby.members.size >= PLAYER_LIMITS.maxPlayersPerMatch) {
       throw new WsException('Lobby is full');
     }
 
