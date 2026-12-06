@@ -2,7 +2,6 @@ import { PlayIcon } from 'lucide-react';
 
 import { Button } from '../../../components/ui/button';
 import { useLanguage } from '../../../locales/useLanguage';
-import { HUD } from './hudStyles';
 
 interface DemoStartOverlayProps {
   onStart: () => void;
