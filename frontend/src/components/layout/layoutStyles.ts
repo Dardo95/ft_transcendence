@@ -368,7 +368,7 @@ const LANDING_BRAND_COL =
 const LANDING_LOGO_WRAP =
   'relative mb-4 flex w-full items-center justify-center lg:justify-start';
 const LANDING_LOGO =
-  'h-24 w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-32 lg:h-36';
+  'h-30 w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-38 lg:h-46';
 const LANDING_BADGE =
   'border-primary/45 bg-background/70 text-primary mb-3 inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wider uppercase shadow-md backdrop-blur-sm';
 const LANDING_SUBTITLE =
