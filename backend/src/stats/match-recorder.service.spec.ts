@@ -21,15 +21,16 @@ function player(
   id: string,
   userId?: string,
   eliminatedAtMs?: number,
-  isBot = false
+  isBot = false,
+  kills = 0
 ) {
-  return { id, userId, isBot, eliminatedAtMs };
+  return { id, userId, isBot, eliminatedAtMs, kills };
 }
 
 function session(overrides: Partial<Record<string, unknown>> = {}) {
   // p1 wins, p3 falls at 61s (last), p2 at 30s (first out).
   const players = [
-    player('p1', '1'),
+    player('p1', '1', undefined, false, 2),
     player('p2', '2', 30_000),
     player('p3', '3', 61_000),
   ];
@@ -91,9 +92,9 @@ describe('MatchRecorderService', () => {
     const { data } = prisma.match.create.mock.calls[0][0];
     expect(data).toMatchObject({ gameMode: 'PUBLIC', mapId: 'map2' });
     expect(data.players.create).toEqual([
-      { userId: 1, result: 'WIN', position: 1 },
-      { userId: 2, result: 'LOSS', position: 3 },
-      { userId: 3, result: 'LOSS', position: 2 },
+      { userId: 1, result: 'WIN', position: 1, kills: 2 },
+      { userId: 2, result: 'LOSS', position: 3, kills: 0 },
+      { userId: 3, result: 'LOSS', position: 2, kills: 0 },
     ]);
     expect(data.finishedAt.getTime() - data.createdAt.getTime()).toBe(60_000);
 
@@ -127,9 +128,9 @@ describe('MatchRecorderService', () => {
 
     const { data } = prisma.match.create.mock.calls[0][0];
     expect(data.players.create).toEqual([
-      { userId: 1, result: 'DRAW', position: 1 },
-      { userId: 2, result: 'LOSS', position: 3 },
-      { userId: 3, result: 'DRAW', position: 1 },
+      { userId: 1, result: 'DRAW', position: 1, kills: 0 },
+      { userId: 2, result: 'LOSS', position: 3, kills: 0 },
+      { userId: 3, result: 'DRAW', position: 1, kills: 0 },
     ]);
     expect(prisma.user.update).toHaveBeenCalledWith({
       where: { id: 1 },

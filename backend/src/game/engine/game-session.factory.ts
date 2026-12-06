@@ -126,6 +126,7 @@ function createPlayer(
     blastRadius: GAME_DEFAULTS.defaultBlastRadius,
 
     activeBombIds: new Set<string>(),
+    kills: 0,
 
     movementInput: {
       up: false,

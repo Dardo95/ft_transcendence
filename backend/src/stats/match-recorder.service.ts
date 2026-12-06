@@ -75,7 +75,12 @@ export class MatchRecorderService implements OnModuleInit, OnModuleDestroy {
       // 1 + players who lasted longer, so players who fell together tie.
       const position =
         1 + everyone.filter((other) => fellAt(other) > fellAt(player)).length;
-      return { userId: Number(player.userId), result, position };
+      return {
+        userId: Number(player.userId),
+        result,
+        position,
+        kills: player.kills,
+      };
     });
 
     try {

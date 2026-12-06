@@ -146,6 +146,41 @@ describe('updateBombsAndExplosions', () => {
     expect(session.players.get('alice')!.activeBombIds.size).toBe(0);
 
     expect(session.players.get('bob')!.activeBombIds.size).toBe(0);
+
+    // Each one dies in the other's flames: both get the kill.
+    expect(session.players.get('alice')!.kills).toBe(1);
+    expect(session.players.get('bob')!.kills).toBe(1);
+  });
+
+  it("gives the kill to the bomb's owner", () => {
+    const session = createRunningSession();
+    const alice = session.players.get('alice')!;
+    const bob = session.players.get('bob')!;
+
+    placeBomb(session, 'alice', 'bomb-1', 1000);
+
+    // Alice walks away and Bob stands next to her bomb.
+    alice.position = { x: 4.5, y: 3.5 };
+    bob.position = { x: 2.5, y: 1.5 };
+
+    updateBombsAndExplosions(session, 1000 + FUSE_MS);
+
+    expect(alice.alive).toBe(true);
+    expect(bob.alive).toBe(false);
+    expect(alice.kills).toBe(1);
+    expect(bob.kills).toBe(0);
+  });
+
+  it('does not count a suicide as a kill', () => {
+    const session = createRunningSession();
+    const alice = session.players.get('alice')!;
+
+    placeBomb(session, 'alice', 'bomb-1', 1000);
+
+    updateBombsAndExplosions(session, 1000 + FUSE_MS);
+
+    expect(alice.alive).toBe(false);
+    expect(alice.kills).toBe(0);
   });
 
   it('handles simultaneous overlapping explosions without duplicating deaths', () => {
@@ -234,6 +269,7 @@ describe('updateBombsAndExplosions', () => {
 
     expect(result.killedPlayerIds).toContain('bob');
     expect(session.players.get('bob')!.alive).toBe(false);
+    expect(session.players.get('alice')!.kills).toBe(1);
   });
 
   it('removes expired flames', () => {

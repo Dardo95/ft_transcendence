@@ -155,6 +155,7 @@ describe('power-up collection', () => {
 
     session.explosions.set('explosion-1', {
       id: 'explosion-1',
+      ownerId: 'alice',
       cells: [{ x: 2, y: 2 }],
       expiresAtMs: 5000,
     });
