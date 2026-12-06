@@ -61,9 +61,6 @@ export const profileIt = {
   authentication: 'Autenticazione',
   localAccount: 'Account locale',
   googleOAuth: 'Google OAuth',
-  twoFactor: 'Autenticazione a due fattori',
-  twoFactorEnabled: 'Attiva',
-  twoFactorDisabled: 'Disattivata',
   managedByGoogle: 'Gestito da Google',
   googleLinked: 'Collegato a Google',
   emailChangePasswordHint:

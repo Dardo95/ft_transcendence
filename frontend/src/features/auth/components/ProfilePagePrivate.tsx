@@ -109,10 +109,6 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
         day: 'numeric',
       })
     : '—';
-  // Two-factor authentication status is currently not going to be implemented, so this field is commented out for now.
-  // const twoFactorStatus = user.twoFaEnabled
-  //   ? t('profile.twoFactorEnabled') || 'Enabled'
-  //   : t('profile.twoFactorDisabled') || 'Disabled';
 
   const outcomeMessage = (outcome: UpdateProfileOutcome): string => {
     switch (outcome) {
@@ -325,15 +321,6 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     //   label: t('profile.authentication') || 'Authentication',
     //   value: authenticationMethod,
     //   tone: 'text-foreground',
-    //   fullWidth: false,
-    // },
-    // Two-factor authentication status is currently not going to be implemented, so this field is commented out for now.
-    // {
-    //   label: t('profile.twoFactor') || 'Two-factor authentication',
-    //   value: twoFactorStatus,
-    //   tone: user.twoFaEnabled
-    //     ? 'text-success-foreground'
-    //     : 'text-muted-foreground',
     //   fullWidth: false,
     // },
   ];

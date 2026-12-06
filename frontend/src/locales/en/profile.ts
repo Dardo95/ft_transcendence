@@ -60,9 +60,6 @@ export const profileEn = {
   authentication: 'Authentication',
   localAccount: 'Local Account',
   googleOAuth: 'Google OAuth',
-  twoFactor: 'Two-factor authentication',
-  twoFactorEnabled: 'Enabled',
-  twoFactorDisabled: 'Disabled',
   managedByGoogle: 'Managed by Google',
   googleLinked: 'Google linked',
   emailChangePasswordHint:

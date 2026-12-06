@@ -70,4 +70,3 @@ backend/uploads/avatars/*
 
 # Makefile stamps
 .make/
-.make/*

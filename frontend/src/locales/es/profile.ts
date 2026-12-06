@@ -61,9 +61,6 @@ export const profileEs = {
   authentication: 'Autenticación',
   localAccount: 'Cuenta local',
   googleOAuth: 'Google OAuth',
-  twoFactor: 'Autenticación en dos pasos',
-  twoFactorEnabled: 'Activada',
-  twoFactorDisabled: 'Desactivada',
   managedByGoogle: 'Gestionado por Google',
   googleLinked: 'Vinculada a Google',
   emailChangePasswordHint:
