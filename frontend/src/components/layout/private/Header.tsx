@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 
-import logoUrl from '@/assets/ui_logo.svg';
+import logoUrl from '@/assets/ui_logo_line.svg';
 import defaultAvatar from '@/assets/default.jpg';
 
 interface HeaderProps {
@@ -88,19 +88,24 @@ export function Header({ onOpenDrawer }: HeaderProps) {
       </Button>
 
       {/* Center section: logo */}
-      <div className="flex gap-2">
-        <img
-          src={logoUrl}
-          alt={t('app.general.logoAlt') || 'ft_bomberman logo'}
-          className={`absolute top-1/2 left-1/2 m-0 h-12 -translate-x-1/2 -translate-y-1/2 ${UI.chrome.logo}`}
+      <div className={UI.chrome.headerLogoWrap}>
+        <button
+          type="button"
+          className={UI.chrome.headerLogoButton}
           onClick={() =>
             requestGuard({ abandon, proceed: () => navigate('/lobby') })
           }
-        />
+        >
+          <img
+            src={logoUrl}
+            alt={t('app.general.logoAlt') || 'ft_bomberman logo'}
+            className={UI.chrome.headerLogoLine}
+          />
+        </button>
       </div>
 
       {/* Right section: Language switcher and user profile dropdown */}
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <LanguageSwitcher />
 
         {/* User avatar menu */}
