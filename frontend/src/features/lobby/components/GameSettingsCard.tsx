@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { PLAYER_COLORS, type PlayerColor } from '@transcendence/shared';
+import {
+  GAME_SETTINGS_LIMITS,
+  PLAYER_COLORS,
+  type PlayerColor,
+} from '@transcendence/shared';
 
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
@@ -106,8 +110,8 @@ export function GameSettingsCard({
         <SettingRow
           label={t('app.lobby.initialBombsLabel') || 'Initial bombs'}
           value={String(settings.initialBombs)}
-          min={1}
-          max={3}
+          min={GAME_SETTINGS_LIMITS.initialBombs.min}
+          max={GAME_SETTINGS_LIMITS.initialBombs.max}
           current={settings.initialBombs}
           disabled={isSlidersDisabled}
           onChange={(initialBombs) => onChange({ ...settings, initialBombs })}
@@ -116,8 +120,8 @@ export function GameSettingsCard({
         <SettingRow
           label={t('app.lobby.initialSpeedLabel') || 'Base speed'}
           value={String(settings.initialSpeed)}
-          min={1}
-          max={3}
+          min={GAME_SETTINGS_LIMITS.initialSpeed.min}
+          max={GAME_SETTINGS_LIMITS.initialSpeed.max}
           current={settings.initialSpeed}
           disabled={isSlidersDisabled}
           onChange={(initialSpeed) => onChange({ ...settings, initialSpeed })}
@@ -126,8 +130,8 @@ export function GameSettingsCard({
         <SettingRow
           label={t('app.lobby.fuseTimeLabel') || 'Fuse'}
           value={`${settings.fuseTime}s`}
-          min={2}
-          max={5}
+          min={GAME_SETTINGS_LIMITS.fuseTime.min}
+          max={GAME_SETTINGS_LIMITS.fuseTime.max}
           current={settings.fuseTime}
           disabled={isSlidersDisabled}
           onChange={(fuseTime) => onChange({ ...settings, fuseTime })}

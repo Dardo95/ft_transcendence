@@ -103,6 +103,7 @@ function closeTile(session: GameSession, position: Position): string[] {
     if (player.alive && overlapsTile(player.position, position)) {
       player.alive = false;
       player.movementInput = { ...STOPPED_MOVEMENT };
+      player.movementPriorities = [];
       killedPlayerIds.push(player.id);
     }
   }

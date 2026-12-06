@@ -40,15 +40,17 @@ export const authEs = {
   validation: {
     emailRequired: 'El correo electrónico es obligatorio.',
     emailInvalid: 'Introduce un correo electrónico válido.',
-    emailTooLong: 'El correo no puede superar los 254 caracteres.',
+    emailTooLong: 'El correo no puede superar los {emailMax} caracteres.',
     usernameRequired: 'El nombre de usuario es obligatorio.',
     usernameInvalid:
       'El nombre debe tener entre 3 y 20 caracteres y no contener espacios.',
     passwordRequired: 'La contraseña es obligatoria.',
-    passwordTooShort: 'La contraseña debe tener al menos 8 caracteres.',
-    passwordTooLong: 'La contraseña no puede superar los 128 caracteres.',
+    passwordTooShort:
+      'La contraseña debe tener al menos {passwordMin} caracteres.',
+    passwordTooLong:
+      'La contraseña no puede superar los {passwordMax} caracteres.',
     passwordInvalid:
-      'La contraseña debe tener entre 8 y 128 caracteres e incluir al menos una letra y un número.',
+      'La contraseña debe tener entre {passwordMin} y {passwordMax} caracteres e incluir al menos una letra y un número.',
     passwordConfirmationRequired: 'Confirma la nueva contraseña.',
     passwordMismatch: 'Las contraseñas no coinciden.',
     currentPasswordRequired: 'Introduce tu contraseña actual.',
@@ -58,7 +60,7 @@ export const authEs = {
       'No se pudo cambiar la contraseña. Inténtalo de nuevo.',
     oauthAccount: 'Las cuentas de Google no tienen contraseña local.',
     avatarType: 'Solo se permiten imágenes JPG, PNG o WebP.',
-    avatarTooLarge: 'La imagen debe pesar 2 MB o menos.',
+    avatarTooLarge: 'La imagen debe pesar {avatarMaxMb} MB o menos.',
     avatarEmpty: 'El archivo seleccionado está vacío.',
     avatarInvalidImage: 'No se pudo procesar la imagen.',
     avatarUploadFailed: 'No se pudo subir el avatar. Inténtalo de nuevo.',

@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { PLAYER_LIMITS } from '@transcendence/shared';
+
 import { act, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -96,7 +98,7 @@ describe('LobbyNotifications recoverable errors', () => {
     const onRetryGameError = vi.fn();
     const onDismissGameError = vi.fn();
     const container = renderNotifications({
-      gameError: 'A private match needs between 2 and 4 players.',
+      gameError: `A private match needs between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players.`,
       onRetryGameError,
       onDismissGameError,
     });
@@ -104,7 +106,7 @@ describe('LobbyNotifications recoverable errors', () => {
     const alert = container.querySelector('[role="alert"]');
 
     expect(alert?.textContent).toContain(
-      'A private match needs between 2 and 4 players.'
+      `A private match needs between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players.`
     );
 
     const retry = Array.from(

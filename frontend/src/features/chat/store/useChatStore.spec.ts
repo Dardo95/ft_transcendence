@@ -1,3 +1,4 @@
+import { CHAT_LIMITS } from '@transcendence/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useChatStore } from './useChatStore';
@@ -69,7 +70,7 @@ describe('useChatStore exception handling', () => {
     emitChatEvent('exception', {
       status: 'error',
       event: 'chat:send',
-      message: 'Message must contain between 1 and 500 characters',
+      message: `Message must contain between 1 and ${CHAT_LIMITS.maxMessageLength} characters`,
     });
 
     expect(useChatStore.getState().errorKey).toBe(

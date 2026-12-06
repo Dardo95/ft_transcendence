@@ -19,6 +19,7 @@ import {
   PLAYER_COLOR_GLOW_CLASSES,
   PLAYER_COLOR_UNDERLINE_CLASSES,
 } from '@/features/game/hud/rosterColors';
+import { PLAYER_LIMITS } from '@transcendence/shared';
 import { PLAYER_COLORS, type PlayerColor } from '@/features/game/players/types';
 import { useLanguage } from '@/locales/useLanguage';
 
@@ -123,7 +124,7 @@ export function LobbyStatusCard() {
               <Users className={UI.icon.sm} aria-hidden="true" />
               <span>{t('app.lobby.yourLobby') || 'Your lobby'}</span>
               <span className={UI.lobbyStatus.count}>
-                ({lobby.members.length}/{PLAYER_COLORS.length})
+                ({lobby.members.length}/{PLAYER_LIMITS.maxPlayersPerMatch})
               </span>
             </div>
 

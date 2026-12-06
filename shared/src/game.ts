@@ -101,6 +101,16 @@ export interface WorldPosition {
   y: number;
 }
 
+export type MovementDirection = "up" | "down" | "left" | "right";
+
+/**
+ * Direcciones mantenidas por el jugador, ordenadas por prioridad
+ * (la primera es la última tecla pulsada). Una lista vacía detiene
+ * el movimiento.
+ */
+export type MovementPriorityInput = MovementDirection[];
+
+/** Dirección cardinal efectiva, utilizada también por los pilotos locales. */
 export interface MovementInput {
   up: boolean;
   down: boolean;

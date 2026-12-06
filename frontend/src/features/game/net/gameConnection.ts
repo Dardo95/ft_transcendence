@@ -1,4 +1,10 @@
-import type { GameSnapshot, MovementInput } from '@transcendence/shared';
+import { TIMING_DEFAULTS } from '@transcendence/shared';
+import type {
+  GameSnapshot,
+  MovementDirection,
+  MovementInput,
+  MovementPriorityInput,
+} from '@transcendence/shared';
 
 /**
  * Conexión de la partida con el backend.
@@ -13,9 +19,6 @@ import type { GameSnapshot, MovementInput } from '@transcendence/shared';
  * - Dibujar (lo hace `GameViewport`).
  * - Gestionar el ciclo de vida del socket (lo hace `useSocketStore`).
  */
-
-/** Segundos de espera del snapshot inicial antes de rendirse. */
-export const JOIN_TIMEOUT_MS = 3000;
 
 export type GameJoinFailure = 'timeout' | 'rejected';
 
@@ -72,6 +75,38 @@ function extractJoinedSnapshot(payload: unknown): GameSnapshot | null {
   return isGameSnapshot(snapshot) ? snapshot : null;
 }
 
+const MOVEMENT_DIRECTIONS: readonly MovementDirection[] = [
+  'up',
+  'down',
+  'left',
+  'right',
+];
+
+function toMovementPriorities(
+  movement: MovementPriorityInput | MovementInput
+): MovementPriorityInput {
+  if (Array.isArray(movement)) {
+    if (
+      movement.length > MOVEMENT_DIRECTIONS.length ||
+      movement.some(
+        (direction) =>
+          !MOVEMENT_DIRECTIONS.includes(direction as MovementDirection)
+      ) ||
+      new Set(movement).size !== movement.length
+    ) {
+      return [];
+    }
+
+    return [...movement];
+  }
+
+  const directions = MOVEMENT_DIRECTIONS.filter(
+    (direction) => movement[direction] === true
+  );
+
+  return directions.length > 1 ? [] : directions;
+}
+
 export class GameConnection {
   private readonly socket: GameSocketLike;
   private readonly callbacks: GameConnectionCallbacks;
@@ -114,12 +149,15 @@ export class GameConnection {
     this.requestJoin();
   }
 
-  sendMovement(movement: MovementInput): void {
+  sendMovement(movement: MovementPriorityInput | MovementInput): void {
     if (!this.joined || this.spectator) {
       return;
     }
 
-    this.socket.emit('game:input', { action: 'movement', input: movement });
+    this.socket.emit('game:input', {
+      action: 'movement',
+      input: toMovementPriorities(movement),
+    });
   }
 
   sendBomb(): void {
@@ -192,7 +230,10 @@ export class GameConnection {
         ? { gameId: this.gameId, spectator: true }
         : { gameId: this.gameId }
     );
-    this.timer = setTimeout(() => this.fail('timeout'), JOIN_TIMEOUT_MS);
+    this.timer = setTimeout(
+      () => this.fail('timeout'),
+      TIMING_DEFAULTS.gameJoinTimeoutMs
+    );
   }
 
   private fail(reason: GameJoinFailure): void {

@@ -2,7 +2,9 @@ import type {
   BombSnapshot,
   ExplosionSnapshot,
   GamePlayerSnapshot,
+  MovementDirection,
   MovementInput,
+  MovementPriorityInput,
 } from '@transcendence/shared';
 import {
   GAME_DEFAULTS,
@@ -21,12 +23,42 @@ import { TileType } from '../map/types';
 // muros: un tick de `tickRateHz` (50 ms a 20 Hz).
 const MAX_STEP_MS = 1000 / GAME_DEFAULTS.tickRateHz;
 
-const STOPPED: MovementInput = {
-  up: false,
-  down: false,
-  left: false,
-  right: false,
-};
+const STOPPED: MovementPriorityInput = [];
+
+const MOVEMENT_DIRECTIONS: readonly MovementDirection[] = [
+  'up',
+  'down',
+  'left',
+  'right',
+];
+
+function normalizeMovementPriorities(
+  movement: MovementPriorityInput | MovementInput
+): MovementPriorityInput {
+  if (Array.isArray(movement)) {
+    if (
+      movement.length > MOVEMENT_DIRECTIONS.length ||
+      movement.some(
+        (direction) =>
+          !MOVEMENT_DIRECTIONS.includes(direction as MovementDirection)
+      ) ||
+      new Set(movement).size !== movement.length
+    ) {
+      return [];
+    }
+
+    return [...movement];
+  }
+
+  const directions = MOVEMENT_DIRECTIONS.filter(
+    (direction) => movement[direction] === true
+  );
+  const hasInvalidValue = MOVEMENT_DIRECTIONS.some(
+    (direction) => typeof movement[direction] !== 'boolean'
+  );
+
+  return hasInvalidValue || directions.length > 1 ? [] : directions;
+}
 
 /**
  * Controla un jugador local en el demo: aplica el estado de
@@ -41,7 +73,7 @@ export class DemoPilot {
   private readonly players: GamePlayerSnapshot[];
   private readonly localPlayer: GamePlayerSnapshot;
 
-  private movement: MovementInput = STOPPED;
+  private movement: MovementPriorityInput = STOPPED;
   private bombs: BombSnapshot[] = [];
   private explosions: ExplosionSnapshot[] = [];
   private lastNowMs = 0;
@@ -65,24 +97,8 @@ export class DemoPilot {
     this.localPlayer = localPlayer;
   }
 
-  setMovement(movement: MovementInput): void {
-    const activeDirections =
-      Number(movement.up) +
-      Number(movement.down) +
-      Number(movement.left) +
-      Number(movement.right);
-
-    // La demo aplica la misma regla que el servidor: una o ninguna
-    // dirección activa. Un input diagonal se descarta por completo.
-    this.movement =
-      activeDirections > 1
-        ? STOPPED
-        : {
-            up: movement.up,
-            down: movement.down,
-            left: movement.left,
-            right: movement.right,
-          };
+  setMovement(movement: MovementPriorityInput | MovementInput): void {
+    this.movement = normalizeMovementPriorities(movement);
   }
 
   /** Mantiene el reloj interno alineado durante fases pausadas (p. ej. countdown). */
@@ -192,41 +208,45 @@ export class DemoPilot {
   }
 
   private moveLocalPlayer(deltaMs: number): void {
-    if (!this.localPlayer.alive) {
+    if (!this.localPlayer.alive || this.movement.length === 0) {
       return;
     }
 
-    const { movement, localPlayer } = this;
-
-    const directionX = Number(movement.right) - Number(movement.left);
-    const directionY = Number(movement.down) - Number(movement.up);
-
-    // La demo tampoco permite diagonales, incluso si recibe un input
-    // que no procede del KeyboardController.
-    if (
-      (directionX !== 0 && directionY !== 0) ||
-      (directionX === 0 && directionY === 0)
-    ) {
-      return;
-    }
-
-    const speedTilesPerSecond = speedLevelToTilesPerSecond(localPlayer.speed);
+    const speedTilesPerSecond = speedLevelToTilesPerSecond(
+      this.localPlayer.speed
+    );
     const distance = (speedTilesPerSecond * deltaMs) / 1000;
-    const dx = directionX * distance;
-    const dy = directionY * distance;
+    const position = this.localPlayer.position;
 
-    const position = localPlayer.position;
+    for (const direction of this.movement) {
+      let nextX = position.x;
+      let nextY = position.y;
 
-    // Eje por eje: si un eje está bloqueado, el otro se
-    // desliza junto al muro (como hace el servidor).
-    if (dx !== 0 && !this.collides(position.x + dx, position.y)) {
-      position.x += dx;
+      switch (direction) {
+        case 'up':
+          nextY -= distance;
+          break;
+        case 'down':
+          nextY += distance;
+          break;
+        case 'left':
+          nextX -= distance;
+          break;
+        case 'right':
+          nextX += distance;
+          break;
+      }
+
+      // La demo también prueba las direcciones por prioridad. Si la
+      // principal está bloqueada, utiliza el siguiente fallback.
+      if (this.collides(nextX, nextY)) {
+        continue;
+      }
+
+      position.x = nextX;
+      position.y = nextY;
       this.moved = true;
-    }
-
-    if (dy !== 0 && !this.collides(position.x, position.y + dy)) {
-      position.y += dy;
-      this.moved = true;
+      return;
     }
   }
 
@@ -262,7 +282,7 @@ export class DemoPilot {
 
     if (hit) {
       localPlayer.alive = false;
-      this.movement = STOPPED;
+      this.movement = [];
       this.moved = true;
     }
   }

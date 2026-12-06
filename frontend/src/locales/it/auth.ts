@@ -40,15 +40,16 @@ export const authIt = {
   validation: {
     emailRequired: "L'email è obbligatoria.",
     emailInvalid: 'Inserisci un indirizzo email valido.',
-    emailTooLong: "L'email non può superare i 254 caratteri.",
+    emailTooLong: "L'email non può superare i {emailMax} caratteri.",
     usernameRequired: 'Il nome utente è obbligatorio.',
     usernameInvalid:
       'Il nome utente deve avere 3-20 caratteri e non contenere spazi.',
     passwordRequired: 'La password è obbligatoria.',
-    passwordTooShort: 'La password deve contenere almeno 8 caratteri.',
-    passwordTooLong: 'La password non può superare i 128 caratteri.',
+    passwordTooShort:
+      'La password deve contenere almeno {passwordMin} caratteri.',
+    passwordTooLong: 'La password non può superare i {passwordMax} caratteri.',
     passwordInvalid:
-      'La password deve avere tra 8 e 128 caratteri e includere almeno una lettera e un numero.',
+      'La password deve avere tra {passwordMin} e {passwordMax} caratteri e includere almeno una lettera e un numero.',
     passwordConfirmationRequired: 'Conferma la nuova password.',
     passwordMismatch: 'Le password non coincidono.',
     currentPasswordRequired: 'Inserisci la password attuale.',
@@ -57,7 +58,7 @@ export const authIt = {
     passwordUpdateFailed: 'Impossibile cambiare la password. Riprova.',
     oauthAccount: 'Gli account Google non hanno una password locale.',
     avatarType: 'Sono consentite solo immagini JPG, PNG o WebP.',
-    avatarTooLarge: "L'immagine deve pesare 2 MB o meno.",
+    avatarTooLarge: "L'immagine deve pesare {avatarMaxMb} MB o meno.",
     avatarEmpty: 'Il file selezionato è vuoto.',
     avatarInvalidImage: "Impossibile elaborare l'immagine.",
     avatarUploadFailed: "Impossibile caricare l'avatar. Riprova.",

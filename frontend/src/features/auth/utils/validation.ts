@@ -1,5 +1,7 @@
 import type { TranslationKey } from '@/locales/translations';
 import {
+  AVATAR_MAX_BYTES,
+  EMAIL_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PASSWORD_REGEX,
@@ -19,8 +21,7 @@ export {
   USERNAME_REGEX,
 };
 
-export const EMAIL_MAX_LENGTH = 254;
-export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+export { AVATAR_MAX_BYTES, EMAIL_MAX_LENGTH };
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Backwards-compatible alias; username rules live in @transcendence/shared.

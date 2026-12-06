@@ -138,19 +138,19 @@ export const appIt = {
     lobbyErrorInvitationIdRequired: "All'invito manca il suo identificatore.",
     lobbyErrorGeneric: "Impossibile completare l'azione del lobby. Riprova.",
     chatErrorInvalidMessage:
-      'I messaggi devono contenere tra 1 e 500 caratteri.',
+      'I messaggi devono contenere tra 1 e {chatMax} caratteri.',
     chatErrorRateLimit:
       'Stai inviando messaggi troppo velocemente. Attendi un momento.',
     chatErrorGeneric: 'Impossibile inviare il messaggio. Riprova.',
 
     // Info texts
     needPrivateText:
-      'Sono necessari almeno 2 giocatori nella sala per iniziare in privato.',
+      'Sono necessari almeno {playerMin} giocatori nella sala per iniziare in privato.',
     matchmakingFailed: 'Impossibile avviare la partita. Riprova.',
     matchmakingActiveGame:
       'Hai già una partita in corso. Falla terminare prima di iniziarne una nuova.',
     matchmakingPrivatePlayers:
-      'Una partita privata richiede tra 2 e 4 giocatori.',
+      'Una partita privata richiede tra {playerMin} e {playerMax} giocatori.',
     matchmakingDifferentMap:
       'Il tuo lobby sta già cercando su un’altra mappa. Annulla quella ricerca prima di sceglierne un’altra.',
     matchmakingNotInLobby:
@@ -185,7 +185,7 @@ export const appIt = {
     mapSizeMedium: 'Media',
     mapSizeLarge: 'Grande',
     matchStartingIn: 'La partita inizia tra',
-    maxPlayers: 'max 4',
+    maxPlayers: 'max {playerMax}',
     modeHint: 'Scegli la tua sfida',
     modePracticeShort: 'PRATICA',
     modePrivateShort: 'PRIVATA',
@@ -315,12 +315,12 @@ export const appIt = {
       private: {
         label: 'Partita privata',
         description:
-          'Gioca con 2–4 partecipanti della lobby attuale in una partita privata.',
+          'Gioca con {playerMin}–{playerMax} partecipanti della lobby attuale in una partita privata.',
       },
       public: {
         label: 'Matchmaking pubblico',
         description:
-          'Entra nella coda aperta. La partita inizia con almeno 2 giocatori e può ospitarne fino a 4.',
+          'Entra nella coda aperta. La partita inizia con almeno {playerMin} giocatori e può ospitarne fino a {playerMax}.',
       },
     },
     demoTitle: 'Prova l’arena',

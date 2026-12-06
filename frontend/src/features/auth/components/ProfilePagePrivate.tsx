@@ -31,6 +31,7 @@ import {
 } from '../service/authService';
 import { useAuthStore } from '../store/useAuthStore';
 import {
+  EMAIL_MAX_LENGTH,
   validateEmail,
   validateLoginPassword,
   validateUsername,
@@ -306,7 +307,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
       draft: emailDraft,
       setDraft: setEmailDraft,
       type: 'email' as const,
-      maxLength: 254,
+      maxLength: EMAIL_MAX_LENGTH,
     },
   ];
 
@@ -456,7 +457,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                               ? t('profile.usernameHint') ||
                                 '3-20 characters, no spaces.'
                               : t('profile.emailHint') ||
-                                'Enter a valid email address (254 characters max).'}
+                                `Enter a valid email address (${EMAIL_MAX_LENGTH} characters max).`}
                           </p>
 
                           {field.key === 'email' && (

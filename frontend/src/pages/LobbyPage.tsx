@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  DEFAULT_GAME_SETTINGS,
+  PLAYER_LIMITS,
+  TIMING_DEFAULTS,
+} from '@transcendence/shared';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
@@ -28,7 +33,6 @@ import { MatchmakingStatusBanner } from '@/features/lobby/components/Matchmaking
 
 import { getSavedCharacterColor } from '../features/game/hud/rosterColors';
 import {
-  DEFAULT_GAME_SETTINGS,
   type GameMode,
   type GameSettings,
   type MapId,
@@ -49,8 +53,6 @@ interface MatchmakingStatusPayload {
  * Safety net for the transition state: if navigation never completes after
  * the server accepted the match, the lobby must not stay blocked forever.
  */
-const CONNECTING_TIMEOUT_MS = 15_000;
-
 export function LobbyPage() {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -92,7 +94,8 @@ export function LobbyPage() {
   const playersCount = lobby?.members?.length ?? 1;
 
   const isSearching = matchmaking !== null;
-  const canStartPrivate = isHost && playersCount > 1;
+  const canStartPrivate =
+    isHost && playersCount >= PLAYER_LIMITS.minPlayersPerMatch;
 
   const dismissGameError = useCallback(() => {
     setGameError(null);
@@ -351,7 +354,7 @@ export function LobbyPage() {
         t('app.lobby.matchmakingTimeout') ||
           'The match is taking too long to open. Please try again.'
       );
-    }, CONNECTING_TIMEOUT_MS);
+    }, TIMING_DEFAULTS.lobbyConnectingTimeoutMs);
 
     return () => window.clearTimeout(timer);
   }, [isConnectingToMatch, t]);

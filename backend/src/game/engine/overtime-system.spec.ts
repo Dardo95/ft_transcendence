@@ -180,6 +180,7 @@ describe('updateOvertime', () => {
     const alice = session.players.get('alice')!;
 
     alice.movementInput.right = true;
+    alice.movementPriorities = ['right'];
 
     updateOvertime(session, overtimeAt());
 
@@ -193,6 +194,7 @@ describe('updateOvertime', () => {
       left: false,
       right: false,
     });
+    expect(alice.movementPriorities).toEqual([]);
   });
 
   it('removes bombs and power-ups trapped in a closing tile', () => {

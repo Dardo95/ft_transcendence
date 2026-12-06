@@ -2,6 +2,7 @@ import type {
   GameMode,
   GameStatus,
   MovementInput,
+  MovementPriorityInput,
   PlayerColor,
   Position,
   PowerUpType,
@@ -35,7 +36,10 @@ export interface GamePlayer {
 
   activeBombIds: Set<string>;
 
+  /** Dirección efectiva del último subpaso (compatibilidad/diagnóstico). */
   movementInput: MovementInput;
+  /** Teclas mantenidas, de la más prioritaria a la menos prioritaria. */
+  movementPriorities: MovementPriorityInput;
 }
 
 export interface BombState {

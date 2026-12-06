@@ -1,4 +1,5 @@
 import { MAP_LIMITS } from "./defaults.js";
+import { PLAYER_LIMITS } from "./limits.js";
 import type { Position, TerrainType } from "./game.js";
 
 export interface LoadedMap {
@@ -91,7 +92,7 @@ export function parseMapText(mapId: string, rawText: string): LoadedMap {
     tiles.push(tileRow);
   }
 
-  for (let spawnId = 1; spawnId <= 4; spawnId++) {
+  for (let spawnId = 1; spawnId <= PLAYER_LIMITS.maxPlayersPerMatch; spawnId++) {
     if (!spawnPoints[spawnId]) {
       throw new Error(`Map ${mapId}: missing spawn ${spawnId}`);
     }

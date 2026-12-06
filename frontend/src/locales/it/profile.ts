@@ -24,9 +24,10 @@ export const profileIt = {
   usernameTaken: 'Questo nome utente è già in uso.',
   emailTaken: 'Questa email è già registrata.',
   usernameHint: 'Tra 3 e 20 caratteri, senza spazi.',
-  emailHint: 'Inserisci un indirizzo email valido (massimo 254 caratteri).',
+  emailHint:
+    'Inserisci un indirizzo email valido (massimo {emailMax} caratteri).',
   passwordChangeHint:
-    'La nuova password deve avere tra 8 e 128 caratteri con almeno una lettera e un numero, essere diversa da quella attuale e coincidere con la conferma.',
+    'La nuova password deve avere tra {passwordMin} e {passwordMax} caratteri con almeno una lettera e un numero, essere diversa da quella attuale e coincidere con la conferma.',
   currentPassword: 'Password attuale',
   currentPasswordPlaceholder: 'Inserisci la password attuale',
   newPassword: 'Nuova password',

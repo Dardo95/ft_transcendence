@@ -1,3 +1,4 @@
+import { PLAYER_LIMITS } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import { resolveMatchmakingErrorKey } from './matchmakingErrorMessage';
@@ -12,7 +13,7 @@ describe('resolveMatchmakingErrorKey', () => {
   it('maps recoverable room failures to their own keys', () => {
     expect(
       resolveMatchmakingErrorKey(
-        'Private matches require between 2 and 4 players'
+        `Private matches require between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`
       )
     ).toBe('app.lobby.matchmakingPrivatePlayers');
 

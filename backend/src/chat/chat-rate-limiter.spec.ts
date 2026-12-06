@@ -1,9 +1,10 @@
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 import { ChatRateLimiter } from './chat-rate-limiter.js';
 
 describe('ChatRateLimiter', () => {
   function createLimiter(start = 1_000) {
     let now = start;
-    const limiter = new ChatRateLimiter(500, () => now);
+    const limiter = new ChatRateLimiter(undefined, () => now);
     return {
       limiter,
       advance: (ms: number) => {
@@ -22,7 +23,7 @@ describe('ChatRateLimiter', () => {
     const { limiter, advance } = createLimiter();
 
     limiter.tryAcquire(1);
-    advance(499);
+    advance(TIMING_DEFAULTS.chatCooldownMs - 1);
 
     expect(limiter.tryAcquire(1)).toBe(false);
   });
@@ -31,7 +32,7 @@ describe('ChatRateLimiter', () => {
     const { limiter, advance } = createLimiter();
 
     limiter.tryAcquire(1);
-    advance(500);
+    advance(TIMING_DEFAULTS.chatCooldownMs);
 
     expect(limiter.tryAcquire(1)).toBe(true);
   });
@@ -40,7 +41,7 @@ describe('ChatRateLimiter', () => {
     const { limiter, advance } = createLimiter();
 
     limiter.tryAcquire(1);
-    advance(300);
+    advance(TIMING_DEFAULTS.chatCooldownMs - 200);
     limiter.tryAcquire(1); // rejected
     advance(200);
 

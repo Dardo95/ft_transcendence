@@ -135,18 +135,19 @@ export const appEn = {
     lobbyErrorGeneric:
       'The lobby action could not be completed. Please try again.',
     chatErrorInvalidMessage:
-      'Messages must contain between 1 and 500 characters.',
+      'Messages must contain between 1 and {chatMax} characters.',
     chatErrorRateLimit:
       'You are sending messages too fast. Please wait a moment.',
     chatErrorGeneric: 'Could not send the message. Please try again.',
 
     // Info texts
     needPrivateText:
-      'At least 2 players are needed in the room to start a private match.',
+      'At least {playerMin} players are needed in the room to start a private match.',
     matchmakingFailed: 'The match could not be started. Try again.',
     matchmakingActiveGame:
       'You already have a match in progress. Finish it before starting another one.',
-    matchmakingPrivatePlayers: 'A private match needs between 2 and 4 players.',
+    matchmakingPrivatePlayers:
+      'A private match needs between {playerMin} and {playerMax} players.',
     matchmakingDifferentMap:
       'Your lobby is already searching on another map. Cancel that search before choosing a new one.',
     matchmakingNotInLobby:
@@ -180,7 +181,7 @@ export const appEn = {
     mapSizeMedium: 'Medium',
     mapSizeLarge: 'Large',
     matchStartingIn: 'Match starting in',
-    maxPlayers: 'max. 4',
+    maxPlayers: 'max. {playerMax}',
     modeHint: 'Choose your challenge',
     modePracticeShort: 'PRACTICE',
     modePrivateShort: 'PRIVATE',
@@ -311,12 +312,12 @@ export const appEn = {
       private: {
         label: 'Private match',
         description:
-          'Play with 2–4 players from your current lobby in a private match.',
+          'Play with {playerMin}–{playerMax} players from your current lobby in a private match.',
       },
       public: {
         label: 'Public matchmaking',
         description:
-          'Join the open queue. A match starts when at least 2 players are ready and supports up to 4 players.',
+          'Join the open queue. A match starts when at least {playerMin} players are ready and supports up to {playerMax} players.',
       },
     },
     demoTitle: 'Try the arena',
