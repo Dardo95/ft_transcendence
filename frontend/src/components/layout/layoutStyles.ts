@@ -450,6 +450,36 @@ const LOBBY_STATUS_CHAR_SPRITE_EMPTY =
 const LOBBY_STATUS_LOADING =
   'flex min-h-56 flex-col items-center justify-center gap-4 text-center';
 
+/* Lobby mode selector & settings color picker */
+const LOBBY_MODE_OPTION =
+  'group text-foreground relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-b-2 px-3 py-4 text-center transition-all disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0';
+const LOBBY_MODE_OPTION_ACTIVE =
+  'border-primary bg-primary/10 -translate-y-0.5 shadow-[var(--lobby-mode-active-shadow)]';
+const LOBBY_MODE_OPTION_IDLE = `${INNER_BOX} hover:border-primary/45 hover:bg-background/80 hover:-translate-y-0.5`;
+const LOBBY_MODE_ACTIVE_BADGE =
+  'bg-primary/90 text-primary-foreground absolute top-2 right-2 rounded px-1.5 py-0.5 text-[0.52rem] font-black tracking-wider uppercase';
+const LOBBY_MODE_ICON_PILL =
+  'mb-2.5 flex size-10 items-center justify-center rounded-xl border transition-colors';
+const LOBBY_MODE_ICON_PILL_ACTIVE =
+  'border-primary/40 bg-primary/20 text-primary';
+const LOBBY_MODE_ICON_PILL_IDLE =
+  'border-border/80 bg-secondary/80 text-muted-foreground group-hover:text-foreground';
+const LOBBY_MODE_TITLE = 'block text-xs font-black tracking-wider uppercase';
+const LOBBY_MODE_SUBTITLE =
+  'text-muted-foreground mt-1 block text-[0.68rem] leading-snug';
+const LOBBY_SETTINGS_COLOR_ROW = `mt-2.5 flex items-center justify-between gap-3 px-3 py-2.5 ${INNER_BOX}`;
+const LOBBY_SETTINGS_COLOR_LABEL =
+  'text-secondary-foreground text-[0.68rem] font-bold tracking-wider';
+const LOBBY_SETTINGS_COLOR_GROUP = 'flex items-center gap-2.5';
+const LOBBY_SETTINGS_SWATCH =
+  'focus-visible:ring-primary flex size-6 items-center justify-center rounded-full border-2 transition-transform focus-visible:ring-2 focus-visible:outline-none';
+const LOBBY_SETTINGS_SWATCH_SELECTED =
+  'ring-foreground ring-offset-background scale-110 ring-2 ring-offset-2';
+const LOBBY_SETTINGS_SWATCH_IDLE =
+  'cursor-pointer opacity-85 hover:scale-110 hover:opacity-100';
+const LOBBY_SETTINGS_SWATCH_DISABLED = 'cursor-not-allowed opacity-25';
+const LOBBY_SETTINGS_SWATCH_TAKEN_ICON = `text-background ${ICON_XS} stroke-[3]`;
+
 /**
  * Single grouped token object. Import once per file: `import { UI } from ...`.
  */
@@ -782,6 +812,27 @@ export const UI = {
     charSprite: LOBBY_STATUS_CHAR_SPRITE,
     charSpriteEmpty: LOBBY_STATUS_CHAR_SPRITE_EMPTY,
     loading: LOBBY_STATUS_LOADING,
+  },
+  lobbyMode: {
+    option: LOBBY_MODE_OPTION,
+    optionActive: LOBBY_MODE_OPTION_ACTIVE,
+    optionIdle: LOBBY_MODE_OPTION_IDLE,
+    activeBadge: LOBBY_MODE_ACTIVE_BADGE,
+    iconPill: LOBBY_MODE_ICON_PILL,
+    iconPillActive: LOBBY_MODE_ICON_PILL_ACTIVE,
+    iconPillIdle: LOBBY_MODE_ICON_PILL_IDLE,
+    title: LOBBY_MODE_TITLE,
+    subtitle: LOBBY_MODE_SUBTITLE,
+  },
+  lobbySettings: {
+    colorRow: LOBBY_SETTINGS_COLOR_ROW,
+    colorLabel: LOBBY_SETTINGS_COLOR_LABEL,
+    colorGroup: LOBBY_SETTINGS_COLOR_GROUP,
+    swatch: LOBBY_SETTINGS_SWATCH,
+    swatchSelected: LOBBY_SETTINGS_SWATCH_SELECTED,
+    swatchIdle: LOBBY_SETTINGS_SWATCH_IDLE,
+    swatchDisabled: LOBBY_SETTINGS_SWATCH_DISABLED,
+    swatchTakenIcon: LOBBY_SETTINGS_SWATCH_TAKEN_ICON,
   },
   link: {
     profileRow: LINK_PROFILE_ROW,

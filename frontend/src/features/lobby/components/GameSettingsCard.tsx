@@ -135,18 +135,18 @@ export function GameSettingsCard({
       </div>
 
       <div
-        className={`mt-2.5 flex items-center justify-between gap-3 px-3 py-2.5 ${UI.card.inner} ${
+        className={`${UI.lobbySettings.colorRow} ${
           disabled ? 'opacity-60 select-none' : ''
         }`}
       >
-        <span className="text-secondary-foreground text-[0.68rem] font-bold tracking-wider">
+        <span className={UI.lobbySettings.colorLabel}>
           {t('app.lobby.characterColorLabel') || 'Character color'}
         </span>
 
         <div
           role="radiogroup"
           aria-label={t('app.lobby.characterColorLabel') || 'Character color'}
-          className="flex items-center gap-2.5"
+          className={UI.lobbySettings.colorGroup}
         >
           {PLAYER_COLORS.map((color) => {
             const takenBy = lobby?.members.find(
@@ -165,19 +165,19 @@ export function GameSettingsCard({
                 title={takenBy ? `${color} (${takenBy.username})` : color}
                 disabled={isOptionDisabled}
                 onClick={() => handleSelectColor(color)}
-                className={`focus-visible:ring-primary flex size-6 items-center justify-center rounded-full border-2 transition-transform focus-visible:ring-2 focus-visible:outline-none ${
+                className={`${UI.lobbySettings.swatch} ${
                   PLAYER_COLOR_SWATCH_CLASSES[color]
                 } ${
                   isSelected
-                    ? 'ring-foreground ring-offset-background scale-110 ring-2 ring-offset-2'
+                    ? UI.lobbySettings.swatchSelected
                     : isOptionDisabled
-                      ? 'cursor-not-allowed opacity-25'
-                      : 'cursor-pointer opacity-85 hover:scale-110 hover:opacity-100'
+                      ? UI.lobbySettings.swatchDisabled
+                      : UI.lobbySettings.swatchIdle
                 }`}
               >
                 {takenBy && (
                   <X
-                    className="text-background size-3.5 stroke-[3]"
+                    className={UI.lobbySettings.swatchTakenIcon}
                     aria-hidden="true"
                   />
                 )}

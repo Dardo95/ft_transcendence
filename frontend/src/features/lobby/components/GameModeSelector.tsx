@@ -1,3 +1,5 @@
+import { Bot, Globe, Users, type LucideIcon } from 'lucide-react';
+
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
@@ -12,10 +14,9 @@ interface Props {
 
 interface ModeOption {
   id: GameMode;
-  icon: string;
+  icon: LucideIcon;
   title: string;
   subtitle: string;
-  badge: string;
 }
 
 export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
@@ -24,26 +25,21 @@ export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
   const modes: ModeOption[] = [
     {
       id: 'practice',
-      icon: '🎮',
-      title: t('app.lobby.modePracticeTitle') || 'PRACTICE',
-      subtitle: t('app.lobby.modePracticeSub') || '1 player + passive bot',
-      badge: t('app.lobby.modePracticeBadge') || 'Great for testing',
+      icon: Bot,
+      title: t('app.lobby.modePracticeTitle') || 'Practice',
+      subtitle: t('app.lobby.modePracticeSub') || '1 vs Bot',
     },
     {
       id: 'private',
-      icon: '👥',
-      title: t('app.lobby.modePrivateTitle') || 'PRIVATE',
-      subtitle:
-        t('app.lobby.modePrivateSub') || 'Only members of your lobby (2–4).',
-      badge: t('app.lobby.modePrivateBadge') || 'Friends only',
+      icon: Users,
+      title: t('app.lobby.modePrivateTitle') || 'Private Match',
+      subtitle: t('app.lobby.modePrivateSub') || 'Room members only',
     },
     {
       id: 'public',
-      icon: '🌐',
-      title: t('app.lobby.modePublicTitle') || 'PUBLIC',
-      subtitle:
-        t('app.lobby.modePublicSub') || 'Your lobby against other groups.',
-      badge: t('app.lobby.modePublicBadge') || 'Open matchmaking',
+      icon: Globe,
+      title: t('app.lobby.modePublicTitle') || 'Public Match',
+      subtitle: t('app.lobby.modePublicSub') || 'Open matchmaking',
     },
   ];
 
@@ -56,28 +52,45 @@ export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
         </small>
       </div>
 
-      <div className={UI.shell.grid3Tight}>
+      <div
+        role="radiogroup"
+        aria-label={t('app.lobby.modeLabel') || 'GAME MODE'}
+        className={UI.shell.grid3Tight}
+      >
         {modes.map((mode) => {
           const isSelected = selectedMode === mode.id;
+          const Icon = mode.icon;
 
           return (
             <button
               key={mode.id}
               type="button"
+              role="radio"
+              aria-checked={isSelected}
               disabled={disabled}
               onClick={() => onChange(mode.id)}
-              className={`${UI.btn.option} p-3 ${
-                isSelected ? UI.btn.optionActive : UI.card.inner
+              className={`${UI.lobbyMode.option} ${
+                isSelected ? UI.lobbyMode.optionActive : UI.lobbyMode.optionIdle
               }`}
             >
-              <span className="mb-2 block text-2xl">{mode.icon}</span>
-              <strong className="block text-[0.72rem] font-black tracking-wider">
-                {mode.title}
-              </strong>
-              <small className={UI.text.optionHint}>{mode.subtitle}</small>
-              <span className="text-primary mt-2 inline-block text-[0.53rem] font-black tracking-wider">
-                {mode.badge}
+              {isSelected && (
+                <span className={UI.lobbyMode.activeBadge}>
+                  {t('app.lobby.activeLabel') || 'ACTIVE'}
+                </span>
+              )}
+
+              <span
+                className={`${UI.lobbyMode.iconPill} ${
+                  isSelected
+                    ? UI.lobbyMode.iconPillActive
+                    : UI.lobbyMode.iconPillIdle
+                }`}
+              >
+                <Icon className={UI.icon.md} aria-hidden="true" />
               </span>
+
+              <strong className={UI.lobbyMode.title}>{mode.title}</strong>
+              <small className={UI.lobbyMode.subtitle}>{mode.subtitle}</small>
             </button>
           );
         })}
