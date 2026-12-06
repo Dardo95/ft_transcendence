@@ -259,7 +259,7 @@ export function LobbyStatusCard() {
           </div>
 
           <span className="text-primary animate-pulse">
-            {t('app.general.connectingStatus') || 'Connecting...'}
+            {t('app.common.connecting') || 'Connecting...'}
           </span>
         </div>
       )}

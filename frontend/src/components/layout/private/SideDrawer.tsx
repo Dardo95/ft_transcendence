@@ -11,6 +11,7 @@ import { useLanguage } from '../../../locales/useLanguage';
 import { useGuardedLink } from '../../../features/game/store/useGuardedLink';
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
+import { APP_NAME } from '@/lib/brand';
 
 interface SideDrawerProps {
   isOpen: boolean;
@@ -36,9 +37,7 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
       <aside className={UI.overlay.drawerPanel}>
         <div className="flex flex-col gap-6">
           <div className="border-border flex items-center justify-between border-b pb-4">
-            <h2 className="text-primary text-lg font-bold">
-              {t('app.general.title') || 'ft_bomberman'}
-            </h2>
+            <h2 className="text-primary text-lg font-bold">{APP_NAME}</h2>
             <Button
               type="button"
               variant="ghost"

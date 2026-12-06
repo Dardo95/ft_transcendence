@@ -133,7 +133,7 @@ export const useLobbyStore = create<LobbyState>((set) => ({
       const message =
         typeof data?.message === 'string' && data.message.trim()
           ? data.message
-          : 'errorLobbyOperationFailed';
+          : 'lobbyErrorGeneric';
 
       set({ error: message, notice: null, noticeData: null });
 

@@ -239,7 +239,7 @@ export function GlobalChat() {
             variant="ghost"
             size="icon-xs"
             className={UI.btn.iconDanger}
-            aria-label={t('app.lobby.dismissNotification') || 'Dismiss'}
+            aria-label={t('app.common.dismissNotification') || 'Dismiss'}
             onClick={clearError}
           >
             ×

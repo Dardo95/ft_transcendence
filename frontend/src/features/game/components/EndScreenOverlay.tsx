@@ -76,7 +76,7 @@ export function EndScreenOverlay({
         >
           {onRestart
             ? t('app.endScreen.restart') || 'Restart'
-            : t('app.endScreen.returnLobby') || 'Back to lobby'}
+            : t('app.common.backToLobby') || 'Back to lobby'}
         </Button>
 
         {state === 'dead' && onKeepWatching && (

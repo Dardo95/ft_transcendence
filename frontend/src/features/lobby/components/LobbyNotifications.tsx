@@ -52,8 +52,8 @@ export function LobbyNotifications({
   useAutoDismiss(gameError, onDismissGameError);
   useAutoDismiss(notice, onDismissNotice);
 
-  const dismissLabel = t('app.lobby.dismissNotification') || 'Dismiss';
-  const retryLabel = t('app.lobby.retry') || 'Retry';
+  const dismissLabel = t('app.common.dismissNotification') || 'Dismiss';
+  const retryLabel = t('app.common.retry') || 'Retry';
 
   if (!error && !gameError && !notice) {
     return null;

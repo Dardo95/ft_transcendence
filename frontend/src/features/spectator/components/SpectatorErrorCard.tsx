@@ -25,26 +25,26 @@ export function SpectatorErrorCard({
       <p className={UI.game.failureTitle}>
         {rejected
           ? t('app.spectator.matchUnavailable') || 'Match unavailable'
-          : t('app.spectator.connectionLost') ||
+          : t('app.common.connectionLostTitle') ||
             'Could not connect to the server'}
       </p>
       <p className={UI.game.failureDescription}>
         {rejected
-          ? t('app.spectator.matchUnavailableSubtitle') ||
+          ? t('app.common.matchUnavailableSubtitle') ||
             'This match does not exist or has already ended.'
-          : t('app.spectator.connectionLostSubtitle') ||
+          : t('app.common.connectionLostSubtitle') ||
             'The server did not respond in time.'}
       </p>
       <div className={UI.spectator.errorActions}>
         {!rejected && (
           <Button type="button" size="lg" onClick={onRetry}>
             <RefreshCwIcon className={UI.icon.sm} aria-hidden="true" />
-            {t('app.spectator.retry') || 'Retry'}
+            {t('app.common.retry') || 'Retry'}
           </Button>
         )}
         <Button type="button" variant="outline" size="lg" onClick={onBack}>
           <ArrowLeftIcon className={UI.icon.sm} aria-hidden="true" />
-          {t('app.spectator.backToLobby') || 'Back to lobby'}
+          {t('app.common.backToLobby') || 'Back to lobby'}
         </Button>
       </div>
     </div>

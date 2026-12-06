@@ -108,11 +108,9 @@ export function RulesPage() {
                 <div
                   className="flex flex-col items-center"
                   role="group"
-                  aria-label={t('app.aboutGame.wasdLabel') || 'WASD controls'}
+                  aria-label="WASD"
                 >
-                  <span className={`${UI.text.sublabel} mb-2`}>
-                    {t('app.aboutGame.wasdLabel') || 'WASD'}
-                  </span>
+                  <span className={`${UI.text.sublabel} mb-2`}>WASD</span>
                   <div className="grid grid-cols-3 gap-1.5">
                     <span aria-hidden="true" />
                     <Keycap

@@ -269,7 +269,7 @@ export function ChangePasswordForm({
           className={UI.btn.smGhost}
         >
           <X className={UI.icon.xs} aria-hidden="true" />
-          {t('profile.cancel') || 'Cancel'}
+          {t('app.common.cancel') || 'Cancel'}
         </Button>
       </div>
     </form>

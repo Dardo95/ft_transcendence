@@ -62,8 +62,8 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
       })
     : '—';
   const statusLabel = user.isOnline
-    ? t('profile.statusOnline') || 'Online'
-    : t('profile.statusOffline') || 'Offline';
+    ? t('app.common.online') || 'Online'
+    : t('app.common.offline') || 'Offline';
 
   const details = [
     {
@@ -237,7 +237,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
                     <AlertDialogContent>
                       <AlertDialogHeader>
                         <AlertDialogTitle>
-                          {t('profile.blockUserTitle') || 'Block user'}
+                          {t('profile.blockUser') || 'Block user'}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
                           {(
@@ -250,7 +250,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
                       </AlertDialogHeader>
                       <AlertDialogFooter className="flex items-center justify-end gap-2">
                         <AlertDialogCancel>
-                          {t('profile.cancel') || 'Cancel'}
+                          {t('app.common.cancel') || 'Cancel'}
                         </AlertDialogCancel>
                         <AlertDialogAction
                           variant="destructive"

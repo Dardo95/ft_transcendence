@@ -29,20 +29,20 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
   const maps: MapOption[] = [
     {
       id: 'map1',
-      name: t('app.lobby.map1Name') || 'Classic Arena',
-      subtitle: t('app.lobby.map1Hint') || '14 × 11 · Small',
+      name: 'Classic Arena',
+      subtitle: `13 × 11 · ${t('app.lobby.mapSizeSmall') || 'Small'}`,
       art: map1Url,
     },
     {
       id: 'map2',
-      name: t('app.lobby.map2Name') || 'Maze Arena',
-      subtitle: t('app.lobby.map2Hint') || '18 × 13 · Medium',
+      name: 'Maze Arena',
+      subtitle: `17 × 13 · ${t('app.lobby.mapSizeMedium') || 'Medium'}`,
       art: map2Url,
     },
     {
       id: 'map3',
-      name: t('app.lobby.map3Name') || 'Four Sections Arena',
-      subtitle: t('app.lobby.map3Hint') || '26 × 17 · Large',
+      name: 'Four Sections Arena',
+      subtitle: `25 × 17 · ${t('app.lobby.mapSizeLarge') || 'Large'}`,
       art: map3Url,
     },
   ];

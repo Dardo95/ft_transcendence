@@ -70,7 +70,7 @@ const LOBBY_ERROR_RULES: LobbyErrorRule[] = [
   },
   {
     marker: 'between 1 and 500 characters',
-    key: 'app.lobby.lobbyErrorMessageLength',
+    key: 'app.lobby.chatErrorInvalidMessage',
   },
 ];
 

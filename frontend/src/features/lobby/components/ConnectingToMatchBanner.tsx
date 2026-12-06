@@ -26,7 +26,7 @@ export function ConnectingToMatchBanner() {
           {t('app.lobby.connectingMatchEyebrow') || 'MATCH READY'}
         </span>
         <strong className="text-foreground mt-1 block text-[0.95rem]">
-          {t('app.lobby.connectingToMatch') || 'Connecting to match...'}
+          {t('app.common.connectingToMatch') || 'Connecting to match...'}
         </strong>
         <span className="text-muted-foreground mt-0.5 block text-[0.7rem]">
           {t('app.lobby.connectingToMatchHint') ||

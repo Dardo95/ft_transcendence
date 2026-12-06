@@ -1,6 +1,7 @@
 import { useLanguage } from '../locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
+import { PROJECT_VERSION_BADGE } from '@/lib/brand';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/ui/icons';
 
@@ -261,7 +262,7 @@ export function ProjectPage() {
         {/* Header Section */}
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
-            <span>{t('project.versionBadge') || '42 Transcendence v21.2'}</span>
+            <span>{PROJECT_VERSION_BADGE}</span>
           </div>
 
           <h1 className={UI.text.pageTitle}>

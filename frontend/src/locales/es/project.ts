@@ -11,7 +11,6 @@
 
 export const projectEs = {
   title: 'Sobre el Proyecto',
-  versionBadge: '42 Transcendence v21.2',
   repository: 'Repositorio',
   repositoryAria: 'Repositorio de GitHub del proyecto',
   subtitle:

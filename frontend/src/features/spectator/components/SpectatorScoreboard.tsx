@@ -58,7 +58,7 @@ export function SpectatorScoreboard({
 
       {!hasSnapshot ? (
         <p className={`${UI.text.muted} mt-2`}>
-          {t('app.spectator.loading') || 'Connecting to match...'}
+          {t('app.common.connectingToMatch') || 'Connecting to match...'}
         </p>
       ) : (
         <>
@@ -80,15 +80,15 @@ export function SpectatorScoreboard({
                     fullWidth
                     stats={[
                       {
-                        label: t('app.spectator.bombs') || 'Bombs',
+                        label: t('app.common.bombs') || 'Bombs',
                         value: String(availableBombs),
                       },
                       {
-                        label: t('app.spectator.blast') || 'Blast',
+                        label: t('app.common.blast') || 'Blast',
                         value: String(player.blastRadius),
                       },
                       {
-                        label: t('app.spectator.speed') || 'Speed',
+                        label: t('app.common.speed') || 'Speed',
                         value: String(Math.round(player.speed)),
                       },
                     ]}

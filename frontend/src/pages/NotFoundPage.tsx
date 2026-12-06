@@ -51,7 +51,7 @@ export function NotFoundPage() {
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
             <FileQuestion className={UI.icon.xs} aria-hidden="true" />
-            <span>{t('app.notFound.badge') || 'ERROR 404'}</span>
+            <span>ERROR 404</span>
           </div>
 
           <h1 className={UI.text.pageTitle}>
@@ -79,7 +79,7 @@ export function NotFoundPage() {
                 <HomeIcon className="size-4" aria-hidden="true" />
                 <span>
                   {isAuthenticated
-                    ? t('app.notFound.backLobby') || 'Back to Lobby'
+                    ? t('app.common.backToLobby') || 'Back to lobby'
                     : t('app.notFound.backHome') || 'Go to Login'}
                 </span>
               </Link>

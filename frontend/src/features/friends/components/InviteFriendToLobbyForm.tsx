@@ -57,7 +57,7 @@ export function InviteFriendToLobbyForm() {
         <Input
           value={friendUsername}
           onChange={handleUsernameChange}
-          placeholder={t('app.friends.inviteLobbyPlaceholder') || 'Username'}
+          placeholder={t('app.common.username') || 'Username'}
           disabled={!isConnected || isFull || !isHost}
           maxLength={USERNAME_MAX_LENGTH}
         />

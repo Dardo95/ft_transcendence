@@ -275,7 +275,7 @@ export function GameViewport({
         {viewMode === 'connecting' && !joinFailure && (
           <div className={UI.game.loadingOverlay}>
             <span className={UI.game.loadingText}>
-              {t('app.general.connecting') || 'Connecting...'}
+              {t('app.common.connecting') || 'Connecting...'}
             </span>
           </div>
         )}
@@ -284,14 +284,14 @@ export function GameViewport({
             <p className={UI.game.failureTitle}>
               {joinFailure === 'rejected'
                 ? t('app.joinFailure.notFoundTitle') || 'Match not found'
-                : t('app.joinFailure.connectionLostTitle') ||
+                : t('app.common.connectionLostTitle') ||
                   'Could not connect to the server'}
             </p>
             <p className={UI.game.failureDescription}>
               {joinFailure === 'rejected'
-                ? t('app.joinFailure.notFoundSubtitle') ||
+                ? t('app.common.matchUnavailableSubtitle') ||
                   'This match does not exist or has already ended.'
-                : t('app.joinFailure.connectionLostSubtitle') ||
+                : t('app.common.connectionLostSubtitle') ||
                   'The server did not respond in time.'}
             </p>
           </div>
@@ -370,7 +370,7 @@ export function GameViewport({
           {viewMode === 'connecting' && !joinFailure && (
             <div className={UI.game.loadingOverlay}>
               <span className={UI.game.loadingText}>
-                {t('app.general.connecting') || 'Connecting...'}
+                {t('app.common.connecting') || 'Connecting...'}
               </span>
             </div>
           )}
@@ -379,12 +379,12 @@ export function GameViewport({
               <p className={UI.game.failureTitle}>
                 {joinFailure === 'rejected'
                   ? t('app.joinFailure.notFoundTitle')
-                  : t('app.joinFailure.connectionLostTitle')}
+                  : t('app.common.connectionLostTitle')}
               </p>
               <p className={UI.game.failureDescription}>
                 {joinFailure === 'rejected'
-                  ? t('app.joinFailure.notFoundSubtitle')
-                  : t('app.joinFailure.connectionLostSubtitle')}
+                  ? t('app.common.matchUnavailableSubtitle')
+                  : t('app.common.connectionLostSubtitle')}
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 {joinFailure === 'timeout' && (
@@ -393,7 +393,7 @@ export function GameViewport({
                     size="lg"
                     onClick={() => window.location.reload()}
                   >
-                    {t('app.joinFailure.retry')}
+                    {t('app.common.retry')}
                   </Button>
                 )}
                 <Button
@@ -402,7 +402,7 @@ export function GameViewport({
                   size="lg"
                   onClick={() => navigate('/lobby')}
                 >
-                  {t('app.endScreen.returnLobby')}
+                  {t('app.common.backToLobby')}
                 </Button>
               </div>
             </div>

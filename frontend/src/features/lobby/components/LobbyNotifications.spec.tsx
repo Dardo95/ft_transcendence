@@ -9,8 +9,8 @@ import { LobbyNotifications } from './LobbyNotifications';
 const MESSAGES: Record<string, string> = {
   'app.lobby.lobbyErrorLobbyGone':
     'This lobby no longer exists. We refreshed your lobby.',
-  'app.lobby.dismissNotification': 'Dismiss notification',
-  'app.lobby.retry': 'Retry',
+  'app.common.dismissNotification': 'Dismiss notification',
+  'app.common.retry': 'Retry',
 };
 
 vi.mock('@/locales/useLanguage', () => ({

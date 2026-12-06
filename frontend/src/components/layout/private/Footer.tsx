@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../../locales/useLanguage';
 import { useGuardedLink } from '../../../features/game/store/useGuardedLink';
 import { UI } from '@/components/layout/layoutStyles';
+import { APP_COPYRIGHT } from '@/lib/brand';
 
 export function Footer() {
   const { t } = useLanguage();
@@ -23,7 +24,7 @@ export function Footer() {
     <footer className={UI.chrome.footer}>
       <nav className={UI.chrome.footerNav}>
         {/* Year and Application Title */}
-        <span>© 2026 {t('app.general.title') || 'ft_bomberman'}</span>
+        <span>{APP_COPYRIGHT}</span>
 
         <span aria-hidden="true">✦</span>
 

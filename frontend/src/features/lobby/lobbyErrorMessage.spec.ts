@@ -25,7 +25,7 @@ describe('resolveLobbyErrorKey', () => {
     ['Invitation ID is required', 'app.lobby.lobbyErrorInvitationIdRequired'],
     [
       'Message must contain between 1 and 500 characters',
-      'app.lobby.lobbyErrorMessageLength',
+      'app.lobby.chatErrorInvalidMessage',
     ],
   ])('maps %s to its own key', (message, expected) => {
     expect(resolveLobbyErrorKey(message)).toBe(expected);
