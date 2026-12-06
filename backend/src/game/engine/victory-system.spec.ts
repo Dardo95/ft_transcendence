@@ -33,6 +33,30 @@ function createRunningSession() {
 }
 
 describe('checkGameOutcome', () => {
+  it('stamps when each player is eliminated, only once', () => {
+    const session = createRunningSession();
+    session.players.get('bob')!.alive = false;
+
+    checkGameOutcome(session, 2000);
+    checkGameOutcome(session, 3000);
+
+    expect(session.players.get('bob')!.eliminatedAtMs).toBe(2000);
+    expect(session.players.get('alice')!.eliminatedAtMs).toBeUndefined();
+  });
+
+  it('stamps players who die together in the final tick with the finish time', () => {
+    const session = createRunningSession();
+    session.players.get('alice')!.alive = false;
+    session.players.get('bob')!.alive = false;
+
+    const result = checkGameOutcome(session, 4000);
+
+    expect(result.isDraw).toBe(true);
+    expect(session.players.get('alice')!.eliminatedAtMs).toBe(4000);
+    expect(session.players.get('bob')!.eliminatedAtMs).toBe(4000);
+    expect(session.finishedAtMs).toBe(4000);
+  });
+
   it('does not finish while two or more players are alive', () => {
     const session = createRunningSession();
 

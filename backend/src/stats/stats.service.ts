@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { MatchStatus } from '@prisma/client';
+import type { GameMode } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service.js';
 import { MatchHistoryQueryDto } from './dto/match-history-query.dto.js';
 
@@ -21,7 +21,6 @@ export interface UserStats {
 export interface MatchHistoryPlayer {
   username: string;
   result: MatchPlayerResult;
-  isWinner: boolean;
   score: number;
   kills: number;
   position: number | null;
@@ -29,10 +28,10 @@ export interface MatchHistoryPlayer {
 
 export interface MatchHistoryItem {
   matchId: number;
-  gameMode: string;
+  gameMode: GameMode;
   mapId: string | null;
   createdAt: Date;
-  finishedAt: Date | null;
+  finishedAt: Date;
   result: MatchPlayerResult;
   score: number;
   kills: number;
@@ -55,21 +54,11 @@ interface StatsUser {
 
 interface PlayerResultSource {
   result: MatchPlayerResult | null;
-  isWinner: boolean;
 }
 
-/**
- * Resuelve el resultado individual.
- *
- * Los registros antiguos no tienen `result`, por lo que
- * se interpretan usando el campo heredado `isWinner`.
- */
+// A player without a stored result counts as a loss.
 function resolvePlayerResult(player: PlayerResultSource): MatchPlayerResult {
-  if (player.result !== null) {
-    return player.result;
-  }
-
-  return player.isWinner ? 'WIN' : 'LOSS';
+  return player.result ?? 'LOSS';
 }
 
 @Injectable()
@@ -109,10 +98,7 @@ export class StatsService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
 
-    const where = {
-      status: MatchStatus.FINISHED,
-      players: { some: { userId } },
-    };
+    const where = { players: { some: { userId } } };
 
     const [total, matches] = await Promise.all([
       this.prisma.match.count({ where }),
@@ -135,7 +121,6 @@ export class StatsService {
               kills: true,
               position: true,
               result: true,
-              isWinner: true,
               user: { select: { username: true } },
             },
           },
@@ -165,7 +150,6 @@ export class StatsService {
             return {
               username: player.user.username,
               result,
-              isWinner: result === 'WIN',
               score: player.score,
               kills: player.kills,
               position: player.position,
@@ -181,15 +165,11 @@ export class StatsService {
 
   private async buildStats(user: StatsUser): Promise<UserStats> {
     const players = await this.prisma.matchPlayer.findMany({
-      where: {
-        userId: user.id,
-        match: { status: MatchStatus.FINISHED },
-      },
+      where: { userId: user.id },
       select: {
         score: true,
         kills: true,
         result: true,
-        isWinner: true,
       },
     });
 

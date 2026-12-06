@@ -15,7 +15,6 @@ model User {
   password       String?  // null when the user logs in via OAuth
   avatarUrl      String?  // null = default avatar
   xp             Int      @default(0)
-  isOnline       Boolean  @default(false)
   oauthProvider  String?  // "google", "42", etc.
   oauthId        String?
   createdAt      DateTime @default(now())
@@ -29,14 +28,13 @@ model User {
 }
 
 // ─── MATCHES ────────────────────────────────────────────────
+// Only finished matches are saved (PRACTICE games are not).
 model Match {
   id          Int         @id @default(autoincrement())
-  status      MatchStatus @default(WAITING)
-  gameMode    GameMode    @default(CLASSIC)
-  maxPlayers  Int         @default(4)
+  gameMode    GameMode
   mapId       String?
   createdAt   DateTime    @default(now())
-  finishedAt  DateTime?
+  finishedAt  DateTime
 
   players          MatchPlayer[]
 
@@ -51,9 +49,6 @@ model MatchPlayer {
   kills     Int     @default(0)
   position  Int?
   result    MatchPlayerResult?
-
-  // Inherit field for compatibility
-  isWinner  Boolean @default(false)
 
   match  Match @relation(fields: [matchId], references: [id])
   user   User  @relation(fields: [userId], references: [id])
@@ -78,15 +73,10 @@ model Friendship {
 }
 
 // ─── ENUMS ──────────────────────────────────────────────────
-enum MatchStatus {
-  WAITING
-  IN_PROGRESS
-  FINISHED
-}
-
 enum GameMode {
-  CLASSIC
-  TOURNAMENT
+  PUBLIC
+  PRIVATE
+  PRACTICE
 }
 
 enum FriendshipStatus {

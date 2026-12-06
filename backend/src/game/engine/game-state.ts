@@ -29,6 +29,10 @@ export interface GamePlayer {
 
   position: WorldPosition;
   alive: boolean;
+  /** Engine time when the player died; set by the victory system. */
+  eliminatedAtMs?: number;
+  /** Other players killed with this player's bombs (suicides do not count). */
+  kills: number;
 
   speedTilesPerSecond: number;
   bombCapacity: number;
@@ -60,6 +64,8 @@ export interface BombState {
 
 export interface ActiveExplosionState {
   id: string;
+  /** Player who placed the bomb: the owner of any kill. */
+  ownerId: string;
   cells: Position[];
   expiresAtMs: number;
 }
