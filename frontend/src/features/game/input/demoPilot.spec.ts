@@ -56,6 +56,18 @@ describe('DemoPilot', () => {
     expect(pilot.consumeMoved()).toBe(false);
   });
 
+  it('falls back to the next held direction when the priority is blocked', () => {
+    const { pilot, players } = createPilot(1.5, 1.31);
+
+    // Cerca del borde superior, ↑ choca con la pared; → está libre
+    // y debe actuar como fallback.
+    pilot.setMovement(['up', 'right']);
+    pilot.update(0, 100);
+
+    expect(players[0].position.x).toBeGreaterThan(1.5);
+    expect(players[0].position.y).toBe(1.31);
+  });
+
   it('uses the player speed after a speed power-up', () => {
     const { pilot, players } = createPilot(1.5, 1.5);
     const expectedX = 1.5 + speedLevelToTilesPerSecond(2) * 0.05;
