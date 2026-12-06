@@ -337,6 +337,12 @@ export const appIt = {
     quickLinksHint:
       'Scopri le regole, la suddivisione del progetto o conosci il team.',
   },
+  errorBoundary: {
+    badge: 'ERRORE IMPREVISTO',
+    title: 'Qualcosa è andato storto',
+    subtitle:
+      'Si è verificato un errore imprevisto durante il caricamento della pagina. Puoi riprovare o tornare a una schermata sicura.',
+  },
   game: {
     viewportLabel: 'Area di gioco',
     sidebarLabel: 'Pannello laterale della partita',

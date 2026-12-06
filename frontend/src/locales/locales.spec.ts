@@ -1,3 +1,7 @@
+/// <reference types="node" />
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { translations, type SupportedLanguage } from './translations';
@@ -25,19 +29,28 @@ function flattenLocale(node: Record<string, unknown>, prefix = ''): FlatLocale {
   return result;
 }
 
-const rawSourceModules = import.meta.glob<string>('/src/**/*.{ts,tsx}', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
+const LOCALES_DIR = dirname(fileURLToPath(import.meta.url));
+const SRC_DIR = resolve(LOCALES_DIR, '..');
 
-const productionSources = Object.entries(rawSourceModules)
-  .filter(
-    ([filePath]) =>
-      !filePath.startsWith('/src/locales/') && !/\.spec\.tsx?$/.test(filePath)
-  )
-  .map(([, source]) => source)
-  .join('\n');
+function readProductionSources(dir: string): string {
+  const chunks: string[] = [];
+
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = join(dir, entry.name);
+
+    if (entry.isDirectory()) {
+      if (fullPath === LOCALES_DIR) continue;
+      chunks.push(readProductionSources(fullPath));
+    } else if (
+      /\.(ts|tsx)$/.test(entry.name) &&
+      !/\.spec\.tsx?$/.test(entry.name)
+    ) {
+      chunks.push(readFileSync(fullPath, 'utf8'));
+    }
+  }
+
+  return chunks.join('\n');
+}
 
 function extractDynamicTemplates(source: string): RegExp[] {
   const templates = new Set<string>();
@@ -136,6 +149,7 @@ describe('locales integrity', () => {
   });
 
   it('has no unused translation keys in frontend production code', () => {
+    const productionSources = readProductionSources(SRC_DIR);
     const dynamicPatterns = extractDynamicTemplates(productionSources);
     const unusedKeys = Object.keys(flattened.en).filter(
       (key) => !isKeyReferenced(key, productionSources, dynamicPatterns)

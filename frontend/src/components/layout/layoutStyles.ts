@@ -495,6 +495,8 @@ const LOBBY_SETTINGS_SWATCH_TAKEN_ICON = `text-background ${ICON_XS} stroke-[3]`
 export const UI = {
   shell: {
     page: 'flex w-full justify-center px-4 py-4',
+    centeredPage:
+      'flex min-h-screen w-full items-center justify-center bg-app-tiles px-4 py-8 font-sans text-foreground',
     container: 'w-full max-w-5xl space-y-8',
     containerCompact: 'w-full max-w-4xl space-y-8',
     bootScreen: 'bg-background fixed inset-0',

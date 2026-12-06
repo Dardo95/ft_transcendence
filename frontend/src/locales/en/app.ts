@@ -333,6 +333,12 @@ export const appEn = {
     quickLinksHint:
       'Explore the game rules, the project breakdown, or meet the team.',
   },
+  errorBoundary: {
+    badge: 'UNEXPECTED ERROR',
+    title: 'Something went wrong',
+    subtitle:
+      'An unexpected error occurred while rendering this page. You can try again or return to a safe page.',
+  },
 
   game: {
     viewportLabel: 'Game viewport',

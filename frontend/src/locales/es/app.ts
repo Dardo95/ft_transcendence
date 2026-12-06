@@ -339,6 +339,12 @@ export const appEs = {
     quickLinksHint:
       'Descubre las reglas, el desglose del proyecto o conoce al equipo.',
   },
+  errorBoundary: {
+    badge: 'ERROR INESPERADO',
+    title: 'Algo salió mal',
+    subtitle:
+      'Se ha producido un error inesperado al mostrar esta página. Puedes reintentar o volver a una pantalla segura.',
+  },
   game: {
     viewportLabel: 'Área de juego',
     sidebarLabel: 'Panel lateral de la partida',
