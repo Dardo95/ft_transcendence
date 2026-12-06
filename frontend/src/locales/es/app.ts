@@ -91,6 +91,7 @@ export const appEs = {
     fuseTimeLabel: 'Mecha',
     fixedPublicLabel: 'Valores fijos en público',
     hostOnlyLabel: 'Solo anfitrión',
+    characterColorLabel: 'Color del personaje',
 
     matchmakingPracticeText: 'Empezar Práctica',
     matchmakingPrivateHostText: 'Empezar Partida Privada',
@@ -199,11 +200,13 @@ export const appEs = {
     modePrivateShort: 'PRIVADA',
     modePublicShort: 'PÚBLICA',
     playersInGroup: 'jugador(es) en tu grupo',
+    openSlot: 'Hueco libre',
     preparingSearch: 'Preparando la búsqueda...',
     readyLabel: 'LISTO PARA JUGAR',
     searchDoesNotExpire: 'la búsqueda no caduca',
     searchingMatch: 'BUSCANDO PARTIDA',
     searchingPlayers: 'Buscando jugadores...',
+    startNow: 'Empezar ya',
     settingsHint: 'Personaliza la partida',
   },
   friends: {
@@ -456,6 +459,8 @@ export const appEs = {
     wall: 'Muro indestructible',
     crate: 'Muro destructible',
     bomb: 'Bomba',
-    powerUp: 'Power-up',
+    powerUpSpeed: '+1 Velocidad',
+    powerUpRange: '+1 Alcance',
+    powerUpBomb: '+1 Bomba',
   },
 } as const;

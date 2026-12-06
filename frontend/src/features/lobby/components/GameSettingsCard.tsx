@@ -1,6 +1,16 @@
+import { useState } from 'react';
+import { X } from 'lucide-react';
+import { PLAYER_COLORS, type PlayerColor } from '@transcendence/shared';
+
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
+import { useAuthStore } from '@/features/auth/store/useAuthStore';
+import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import {
+  getSavedCharacterColor,
+  PLAYER_COLOR_SWATCH_CLASSES,
+} from '@/features/game/hud/rosterColors';
 
 import { type GameSettings } from '../types';
 
@@ -58,14 +68,25 @@ export function GameSettingsCard({
   disabled = false,
 }: Props) {
   const { t } = useLanguage();
-  const isDisabled = disabled || isPublicMode || !isHost;
+  const userId = useAuthStore((state) => state.user?.id ?? null);
+  const lobby = useLobbyStore((state) => state.lobby);
+  const setMemberColor = useLobbyStore((state) => state.setMemberColor);
+  const [savedColor, setSavedColor] = useState<PlayerColor>(
+    getSavedCharacterColor
+  );
+
+  const isSlidersDisabled = disabled || isPublicMode || !isHost;
+  const activeColor =
+    lobby?.members.find((m) => m.userId === userId)?.color ?? savedColor;
+
+  const handleSelectColor = (color: PlayerColor) => {
+    localStorage.setItem('character_color', color);
+    setSavedColor(color);
+    if (lobby) setMemberColor(color);
+  };
 
   return (
-    <Card
-      className={`min-w-0 p-4 transition-opacity ${
-        isDisabled ? 'opacity-60 select-none' : 'opacity-100'
-      }`}
-    >
+    <Card className="min-w-0 p-4">
       <div className={UI.row.sectionLabel}>
         <span>03 / {t('app.lobby.settingsLabel') || 'SETTINGS'}</span>
         <small className={UI.text.hint}>
@@ -77,14 +98,18 @@ export function GameSettingsCard({
         </small>
       </div>
 
-      <div className={UI.shell.grid3Tight}>
+      <div
+        className={`${UI.shell.grid3Tight} transition-opacity ${
+          isSlidersDisabled ? 'opacity-60 select-none' : 'opacity-100'
+        }`}
+      >
         <SettingRow
           label={t('app.lobby.initialBombsLabel') || 'Initial bombs'}
           value={String(settings.initialBombs)}
           min={1}
           max={3}
           current={settings.initialBombs}
-          disabled={isDisabled}
+          disabled={isSlidersDisabled}
           onChange={(initialBombs) => onChange({ ...settings, initialBombs })}
         />
 
@@ -94,7 +119,7 @@ export function GameSettingsCard({
           min={1}
           max={3}
           current={settings.initialSpeed}
-          disabled={isDisabled}
+          disabled={isSlidersDisabled}
           onChange={(initialSpeed) => onChange({ ...settings, initialSpeed })}
         />
 
@@ -104,9 +129,62 @@ export function GameSettingsCard({
           min={2}
           max={5}
           current={settings.fuseTime}
-          disabled={isDisabled}
+          disabled={isSlidersDisabled}
           onChange={(fuseTime) => onChange({ ...settings, fuseTime })}
         />
+      </div>
+
+      <div
+        className={`${UI.lobbySettings.colorRow} ${
+          disabled ? 'opacity-60 select-none' : ''
+        }`}
+      >
+        <span className={UI.lobbySettings.colorLabel}>
+          {t('app.lobby.characterColorLabel') || 'Character color'}
+        </span>
+
+        <div
+          role="radiogroup"
+          aria-label={t('app.lobby.characterColorLabel') || 'Character color'}
+          className={UI.lobbySettings.colorGroup}
+        >
+          {PLAYER_COLORS.map((color) => {
+            const takenBy = lobby?.members.find(
+              (m) => m.userId !== userId && m.color === color
+            );
+            const isSelected = activeColor === color;
+            const isOptionDisabled = disabled || Boolean(takenBy);
+
+            return (
+              <button
+                key={color}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                aria-label={takenBy ? `${color} (${takenBy.username})` : color}
+                title={takenBy ? `${color} (${takenBy.username})` : color}
+                disabled={isOptionDisabled}
+                onClick={() => handleSelectColor(color)}
+                className={`${UI.lobbySettings.swatch} ${
+                  PLAYER_COLOR_SWATCH_CLASSES[color]
+                } ${
+                  isSelected
+                    ? UI.lobbySettings.swatchSelected
+                    : isOptionDisabled
+                      ? UI.lobbySettings.swatchDisabled
+                      : UI.lobbySettings.swatchIdle
+                }`}
+              >
+                {takenBy && (
+                  <X
+                    className={UI.lobbySettings.swatchTakenIcon}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </Card>
   );

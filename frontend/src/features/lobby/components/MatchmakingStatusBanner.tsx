@@ -9,6 +9,7 @@ interface Props {
   matchmaking: MatchmakingState;
   countdown: number | null;
   onCancel: () => void;
+  onStartNow?: () => void;
 }
 
 function modeLabel(mode: string, t: (key: string) => string): string {
@@ -26,6 +27,7 @@ export function MatchmakingStatusBanner({
   matchmaking,
   countdown,
   onCancel,
+  onStartNow,
 }: Props) {
   const { t } = useLanguage();
 
@@ -56,6 +58,12 @@ export function MatchmakingStatusBanner({
     matchmaking.status === 'COUNTDOWN' ||
     matchmaking.status === 'REQUESTING';
 
+  const canStartNow =
+    Boolean(onStartNow) &&
+    matchmaking.mode.toUpperCase() === 'PUBLIC' &&
+    matchmaking.status === 'COUNTDOWN' &&
+    (matchmaking.playersInCurrentMatch ?? 0) >= 2;
+
   return (
     <Card className="border-primary/25 bg-primary/5 my-4 flex flex-wrap items-center gap-4 p-4">
       <div className="border-primary/20 border-t-primary h-8 w-8 shrink-0 animate-spin rounded-full border-[3px]" />
@@ -72,15 +80,28 @@ export function MatchmakingStatusBanner({
         </span>
       </div>
 
-      {canCancel && (
-        <Button
-          type="button"
-          variant="destructive"
-          className={UI.btn.action}
-          onClick={onCancel}
-        >
-          {t('app.lobby.cancelSearch') || 'Cancel search'}
-        </Button>
+      {(canStartNow || canCancel) && (
+        <div className={UI.row.actions}>
+          {canStartNow && (
+            <Button
+              type="button"
+              className={UI.btn.action}
+              onClick={onStartNow}
+            >
+              {t('app.lobby.startNow') || 'Start now'}
+            </Button>
+          )}
+          {canCancel && (
+            <Button
+              type="button"
+              variant="secondary"
+              className={UI.btn.action}
+              onClick={onCancel}
+            >
+              {t('app.lobby.cancelSearch') || 'Cancel search'}
+            </Button>
+          )}
+        </div>
       )}
     </Card>
   );

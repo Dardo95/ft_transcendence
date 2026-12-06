@@ -186,6 +186,12 @@ export class GameGateway
     });
   }
 
+  @SubscribeMessage('game:startMatchmakingNow')
+  handleStartMatchmakingNow(@ConnectedSocket() client: Socket): void {
+    const user = this.getAuthenticatedUser(client);
+    this.matchmaking.startPublicMatchNow(user.id);
+  }
+
   // --------------------------------------------------
   // JOIN / RECONNECTION
   // --------------------------------------------------
@@ -563,6 +569,7 @@ export class GameGateway
       players: [...session.players.values()].map((player) => ({
         id: player.id,
         displayName: player.displayName,
+        color: player.color,
         isBot: player.isBot,
         position: { ...player.position },
         alive: player.alive,

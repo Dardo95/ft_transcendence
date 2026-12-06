@@ -1,3 +1,4 @@
+import type { PlayerColor } from '@transcendence/shared';
 import { create } from 'zustand';
 import { chatSocket } from '@/lib/socket';
 import { shouldResyncLobby } from '@/features/lobby/lobbyErrorMessage';
@@ -7,6 +8,7 @@ export interface LobbyMember {
   username: string;
   joinedAt: string;
   isHost: boolean;
+  color: PlayerColor;
 }
 
 export interface LobbySnapshot {
@@ -38,6 +40,7 @@ interface LobbyState {
   inviteFriendToLobby: (username: string) => void;
   acceptLobbyInvitation: (invitationId: string) => void;
   rejectLobbyInvitation: (invitationId: string) => void;
+  setMemberColor: (color: PlayerColor) => void;
   clearError: () => void;
   clearNotice: () => void;
   clearFeedback: () => void;
@@ -225,6 +228,17 @@ export const useLobbyStore = create<LobbyState>((set) => ({
     if (chatSocket.connected) {
       chatSocket.emit('lobby:reject', { invitationId });
     }
+  },
+
+  setMemberColor: (color: PlayerColor) => {
+    set({ error: null, notice: null, noticeData: null });
+
+    if (!chatSocket.connected) {
+      set({ error: 'errorNotConnected' });
+      return;
+    }
+
+    chatSocket.emit('lobby:setColor', { color });
   },
 
   clearError: () => {

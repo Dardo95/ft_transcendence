@@ -2,6 +2,7 @@ import {
   GAME_DEFAULTS,
   type BombSnapshot,
   type GamePlayerSnapshot,
+  type PlayerColor,
 } from '@transcendence/shared';
 
 import type { HudStatKey } from './hudGate';
@@ -40,6 +41,7 @@ export function isStatHighlighted(
 export interface LocalHud {
   id: string;
   name: string;
+  color?: PlayerColor;
   isBot: boolean;
   alive: boolean;
   bombCapacity: number;
@@ -51,6 +53,7 @@ export interface LocalHud {
 export interface RivalHud {
   id: string;
   name: string;
+  color?: PlayerColor;
   isBot: boolean;
   alive: boolean;
 }
@@ -92,6 +95,7 @@ function buildPlayerHud(
   return {
     id: player.id,
     name: player.displayName ?? player.id,
+    ...(player.color ? { color: player.color } : {}),
     isBot: player.isBot,
     alive: player.alive,
     bombCapacity: player.bombCapacity,
@@ -130,6 +134,7 @@ export function buildRivalHud(
     .map((player) => ({
       id: player.id,
       name: player.displayName ?? player.id,
+      ...(player.color ? { color: player.color } : {}),
       isBot: player.isBot,
       alive: player.alive,
     }));
@@ -229,6 +234,7 @@ export function buildHudModel(
       : players.slice(0, 4).map((player) => ({
           id: player.id,
           name: player.displayName ?? player.id,
+          ...(player.color ? { color: player.color } : {}),
           isBot: player.isBot,
           alive: player.alive,
         }));

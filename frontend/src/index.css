@@ -35,6 +35,7 @@
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-keycap-edge: var(--primary-keycap-edge);
 
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -47,6 +48,7 @@
 
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-keycap-edge: var(--destructive-keycap-edge);
 
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
@@ -106,6 +108,7 @@
   /* Primary action: Flame burner orange (Orange 500) */
   --primary: rgba(249, 115, 22, 1);
   --primary-foreground: rgba(255, 255, 255, 1);
+  --primary-keycap-edge: rgba(194, 65, 12, 1); /* Orange 700 */
 
   /* Secondary surfaces & pills: Tempered steel (Zinc 800) */
   --secondary: rgba(39, 39, 42, 1);
@@ -122,6 +125,7 @@
   /* Status feedback: Fire red & Emerald */
   --destructive: rgba(220, 38, 38, 1); /* Red 600 */
   --destructive-foreground: rgba(254, 202, 202, 1); /* Red 200 */
+  --destructive-keycap-edge: rgba(153, 27, 27, 1); /* Red 800 */
   --success: rgba(5, 150, 105, 1); /* Emerald 600 */
   --success-foreground: rgba(167, 243, 208, 1); /* Emerald 200 */
   --warning: rgba(245, 158, 11, 1); /* Amber 500 */
@@ -154,6 +158,15 @@
     linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
   --banner-art-glow: rgba(255, 255, 255, 0.5);
   --banner-art-shadow: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+  --lobby-char-shadow: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.85));
+  --lobby-char-floor-shadow: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.65) 55%,
+    transparent 78%
+  );
+  --lobby-mode-active-shadow:
+    inset 0 0 0 1px var(--primary), 0 6px 18px rgba(249, 115, 22, 0.16);
   --status-dot-glow: 0 0 10px currentColor;
   --countdown-number-glow: 0 4px 24px rgba(249, 115, 22, 0.55);
   --countdown-go-glow: 0 4px 24px rgba(16, 185, 129, 0.55);
@@ -167,6 +180,13 @@
   );
   --landing-logo-shadow: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.65));
   --landing-text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+
+  /* App tiled floor backdrop (darkened tile_floor.png) and game viewport frame */
+  --app-tile-overlay: rgba(9, 9, 14, 0.85);
+  --app-tile-size: 90px 90px;
+  --game-viewport-shadow:
+    0 0 0 4px rgba(9, 9, 11, 0.85), 0 20px 50px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(249, 115, 22, 0.14);
 
   /* Sidebar navigation drawer */
   --sidebar: rgba(9, 9, 11, 1);
@@ -232,5 +252,48 @@
 
   ::-webkit-scrollbar-thumb:hover {
     background: var(--primary);
+  }
+}
+
+/* Darkened repeating tile_floor.png backdrop for application frames */
+@utility bg-app-tiles {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(var(--app-tile-overlay), var(--app-tile-overlay)),
+    url('./assets/sprites/tile_floor.png');
+  background-repeat: repeat;
+  background-size: var(--app-tile-size);
+}
+
+@keyframes lobby-char-hop {
+  0%,
+  28%,
+  45%,
+  100% {
+    transform: translateY(0);
+  }
+  14% {
+    transform: translateY(-8px);
+  }
+  36% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes lobby-char-shadow-pulse {
+  0%,
+  28%,
+  45%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  14% {
+    transform: scaleX(0.68);
+    opacity: 0.45;
+  }
+  36% {
+    transform: scaleX(0.86);
+    opacity: 0.72;
   }
 }

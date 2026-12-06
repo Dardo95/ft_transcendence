@@ -48,6 +48,7 @@ export interface PublicMatchmakingResult {
   playerCount: number;
   playersInCurrentMatch: number;
   countdownEndsAt?: number;
+  countdownRemainingMs?: number;
 }
 
 export interface CreatedMatchmakingResult {
@@ -74,6 +75,7 @@ export interface PublicMatchmakingStatusEvent {
   playerCount: number;
   playersInCurrentMatch: number;
   countdownEndsAt?: number;
+  countdownRemainingMs?: number;
 }
 
 type MatchmakingStatusListener = (event: PublicMatchmakingStatusEvent) => void;
@@ -186,6 +188,35 @@ export class MatchmakingService implements OnModuleDestroy {
     }
 
     return cancelled;
+  }
+
+  /**
+   * Starts the caller's active public countdown immediately as long as at
+   * least 2 players are already matched in that batch.
+   */
+  startPublicMatchNow(userId: number): boolean {
+    const groupId = this.groupIdByUserId.get(userId);
+
+    if (!groupId) {
+      return false;
+    }
+
+    for (const [mapId, batch] of this.activeBatchesByMap) {
+      const inBatch = batch.groups.some((group) => group.id === groupId);
+
+      if (!inBatch) {
+        continue;
+      }
+
+      if (batch.playerCount < 2) {
+        return false;
+      }
+
+      this.finishPublicBatch(mapId, batch.id);
+      return true;
+    }
+
+    return false;
   }
 
   private handleLobbyMembershipChanged(
@@ -348,6 +379,11 @@ export class MatchmakingService implements OnModuleDestroy {
   ): CreatedMatchmakingResult {
     this.assertUsersAvailable([user.id]);
 
+    const lobby = this.lobbyService.getLobbyForUser(user.id);
+    const memberColor = lobby?.members.find(
+      (member) => member.userId === user.id
+    )?.color;
+
     const session = this.gameManager.createSession({
       mode: 'PRACTICE',
       mapId,
@@ -356,12 +392,11 @@ export class MatchmakingService implements OnModuleDestroy {
           id: String(user.id),
           userId: String(user.id),
           displayName: user.username,
+          ...(memberColor ? { color: memberColor } : {}),
         },
       ],
       settings,
     });
-
-    const lobby = this.lobbyService.getLobbyForUser(user.id);
 
     this.notifyMatchCreated({
       session,
@@ -408,6 +443,7 @@ export class MatchmakingService implements OnModuleDestroy {
       id: String(member.userId),
       userId: String(member.userId),
       displayName: member.username,
+      color: member.color,
     }));
   }
 
@@ -665,6 +701,10 @@ export class MatchmakingService implements OnModuleDestroy {
         playerCount: group.players.length,
         playersInCurrentMatch: activeBatch.playerCount,
         countdownEndsAt: activeBatch.countdownEndsAt,
+        countdownRemainingMs: Math.max(
+          0,
+          activeBatch.countdownEndsAt - Date.now()
+        ),
       };
     }
 
@@ -736,6 +776,9 @@ export class MatchmakingService implements OnModuleDestroy {
       playersInCurrentMatch: result?.playersInCurrentMatch ?? 0,
       ...(result?.countdownEndsAt !== undefined
         ? { countdownEndsAt: result.countdownEndsAt }
+        : {}),
+      ...(result?.countdownRemainingMs !== undefined
+        ? { countdownRemainingMs: result.countdownRemainingMs }
         : {}),
     };
 

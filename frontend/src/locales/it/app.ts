@@ -90,6 +90,7 @@ export const appIt = {
     fuseTimeLabel: 'Miccia',
     fixedPublicLabel: 'Valori fissi in pubblico',
     hostOnlyLabel: 'Solo host',
+    characterColorLabel: 'Colore personaggio',
 
     matchmakingPracticeText: 'Inizia Pratica',
     matchmakingPrivateHostText: 'Inizia Partita Privata',
@@ -197,11 +198,13 @@ export const appIt = {
     modePrivateShort: 'PRIVATA',
     modePublicShort: 'PUBBLICA',
     playersInGroup: 'giocatore/i nel tuo gruppo',
+    openSlot: 'Posto libero',
     preparingSearch: 'Preparazione della ricerca...',
     readyLabel: 'PRONTO A GIOCARE',
     searchDoesNotExpire: 'la ricerca non scade',
     searchingMatch: 'RICERCA PARTITA',
     searchingPlayers: 'Ricerca giocatori...',
+    startNow: 'Inizia ora',
     settingsHint: 'Personalizza la partita',
   },
   friends: {
@@ -454,6 +457,8 @@ export const appIt = {
     wall: 'Muro indivisibile',
     crate: 'Muro distruttibile',
     bomb: 'Bomba',
-    powerUp: 'Power-up',
+    powerUpSpeed: '+1 Velocità',
+    powerUpRange: '+1 Raggio',
+    powerUpBomb: '+1 Bomba',
   },
 } as const;

@@ -88,6 +88,7 @@ export const appEn = {
     fuseTimeLabel: 'Fuse',
     fixedPublicLabel: 'Fixed values in public',
     hostOnlyLabel: 'Host only',
+    characterColorLabel: 'Character color',
 
     // Matchmaking button
     matchmakingPracticeText: 'Start Practice',
@@ -191,11 +192,13 @@ export const appEn = {
     modePrivateShort: 'PRIVATE',
     modePublicShort: 'PUBLIC',
     playersInGroup: 'player(s) in your group',
+    openSlot: 'Open slot',
     preparingSearch: 'Preparing matchmaking...',
     readyLabel: 'READY TO PLAY',
     searchDoesNotExpire: 'the search does not expire',
     searchingMatch: 'SEARCHING FOR A MATCH',
     searchingPlayers: 'Searching for players...',
+    startNow: 'Start now',
     settingsHint: 'Customize the match',
   },
   friends: {
@@ -450,6 +453,8 @@ export const appEn = {
     wall: 'Indestructible wall',
     crate: 'Destructible wall',
     bomb: 'Bomb',
-    powerUp: 'Power-up',
+    powerUpSpeed: '+1 Speed',
+    powerUpRange: '+1 Range',
+    powerUpBomb: '+1 Bomb',
   },
 } as const;
