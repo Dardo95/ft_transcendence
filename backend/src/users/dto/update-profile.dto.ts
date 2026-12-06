@@ -1,9 +1,10 @@
 import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { USERNAME_MAX_LENGTH } from '@transcendence/shared';
 
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(USERNAME_MAX_LENGTH)
   username?: string;
 
   @IsOptional()
