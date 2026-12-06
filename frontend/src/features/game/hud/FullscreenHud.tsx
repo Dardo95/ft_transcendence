@@ -76,17 +76,17 @@ export function PlayerPanel({
       ? [
           {
             key: 'capacity',
-            label: t('app.sidebar.bombs') || 'Bombs',
+            label: t('app.common.bombs') || 'Bombs',
             value: String(local.availableBombs),
           },
           {
             key: 'blast',
-            label: t('app.sidebar.blast') || 'Blast',
+            label: t('app.common.blast') || 'Blast',
             value: String(local.blastRadius),
           },
           {
             key: 'speed',
-            label: t('app.sidebar.speed') || 'Speed',
+            label: t('app.common.speed') || 'Speed',
             value: String(Math.round(local.speed)),
           },
         ]

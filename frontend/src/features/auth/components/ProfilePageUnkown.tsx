@@ -15,7 +15,7 @@ export function ProfilePageUnkown() {
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
             <FileQuestion className={UI.icon.xs} aria-hidden="true" />
-            <span>{t('app.notFound.badge') || 'ERROR 404'}</span>
+            <span>ERROR 404</span>
           </div>
 
           <h1 className={UI.text.pageTitle}>
@@ -40,7 +40,7 @@ export function ProfilePageUnkown() {
             <Button size="lg" asChild>
               <Link to="/lobby" className="gap-2 font-semibold">
                 <ArrowLeft className={UI.icon.sm} aria-hidden="true" />
-                {t('profile.backToLobby') || 'Back to Lobby'}
+                {t('app.common.backToLobby') || 'Back to lobby'}
               </Link>
             </Button>
           </div>

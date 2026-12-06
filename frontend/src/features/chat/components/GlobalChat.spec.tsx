@@ -128,7 +128,7 @@ describe('GlobalChat error notices', () => {
     expect(alert?.textContent).toContain('app.lobby.chatErrorRateLimit');
 
     const dismissButton = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="app.lobby.dismissNotification"]'
+      'button[aria-label="app.common.dismissNotification"]'
     );
     expect(dismissButton).not.toBeNull();
 

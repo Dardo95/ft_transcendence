@@ -28,9 +28,9 @@ export function BlockedUsersCard() {
   const [error, setError] = useState<string | null>(null);
   const [failedUser, setFailedUser] = useState<string | null>(null);
 
-  const retryLabel = t('app.friends.retry') || 'Retry';
+  const retryLabel = t('app.common.retry') || 'Retry';
   const dismissLabel =
-    t('app.friends.dismissNotification') || 'Dismiss notification';
+    t('app.common.dismissNotification') || 'Dismiss notification';
   const isInitialLoading =
     (isLoading || isBlockedLoading) && blockedUsers.length === 0;
 

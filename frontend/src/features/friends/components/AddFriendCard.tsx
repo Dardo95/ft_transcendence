@@ -100,7 +100,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
           return; // Intentionally cancelled by a newer keystroke
         }
         setSearchError(
-          t('app.friends.networkError') || 'Could not connect to the server.'
+          t('app.common.networkError') || 'Could not connect to the server.'
         );
       } finally {
         if (abortControllerRef.current === controller) {
@@ -190,8 +190,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
       setFeedback({
         text:
           err instanceof TypeError
-            ? t('app.friends.networkError') ||
-              'Could not connect to the server.'
+            ? t('app.common.networkError') || 'Could not connect to the server.'
             : err instanceof Error && err.message
               ? err.message
               : t('app.friends.sendRequestError') || 'Error sending request',

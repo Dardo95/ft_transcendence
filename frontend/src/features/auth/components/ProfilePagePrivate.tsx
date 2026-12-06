@@ -110,10 +110,6 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
         day: 'numeric',
       })
     : '—';
-  // Two-factor authentication status is currently not going to be implemented, so this field is commented out for now.
-  // const twoFactorStatus = user.twoFaEnabled
-  //   ? t('profile.twoFactorEnabled') || 'Enabled'
-  //   : t('profile.twoFactorDisabled') || 'Disabled';
 
   const outcomeMessage = (outcome: UpdateProfileOutcome): string => {
     switch (outcome) {
@@ -123,11 +119,13 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
         return t('profile.emailTaken') || 'That email is already registered.';
       case 'invalid_username':
         return (
-          t('profile.invalidUsername') ||
+          t('auth.validation.usernameInvalid') ||
           'Username must be 3-20 characters with no spaces.'
         );
       case 'invalid_email':
-        return t('profile.invalidEmail') || 'Enter a valid email address.';
+        return (
+          t('auth.validation.emailInvalid') || 'Enter a valid email address.'
+        );
       default:
         return '';
     }
@@ -293,7 +291,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
   const editableFields = [
     {
       key: 'username' as const,
-      label: t('profile.username') || 'Username',
+      label: t('app.common.username') || 'Username',
       value: user.username,
       canEdit: true,
       draft: usernameDraft,
@@ -303,7 +301,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     },
     {
       key: 'email' as const,
-      label: t('profile.email') || 'Email',
+      label: t('app.common.email') || 'Email',
       value: user.email,
       canEdit: user.hasPassword,
       draft: emailDraft,
@@ -326,15 +324,6 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     //   label: t('profile.authentication') || 'Authentication',
     //   value: authenticationMethod,
     //   tone: 'text-foreground',
-    //   fullWidth: false,
-    // },
-    // Two-factor authentication status is currently not going to be implemented, so this field is commented out for now.
-    // {
-    //   label: t('profile.twoFactor') || 'Two-factor authentication',
-    //   value: twoFactorStatus,
-    //   tone: user.twoFaEnabled
-    //     ? 'text-success-foreground'
-    //     : 'text-muted-foreground',
     //   fullWidth: false,
     // },
   ];
@@ -501,7 +490,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                             className={UI.btn.smGhost}
                           >
                             <X className={UI.icon.xs} aria-hidden="true" />
-                            {t('profile.cancel') || 'Cancel'}
+                            {t('app.common.cancel') || 'Cancel'}
                           </Button>
                         </div>
                       </form>
@@ -554,7 +543,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className={UI.text.fieldLabel}>
-                          {t('profile.password') || 'Password'}
+                          {t('app.common.password') || 'Password'}
                         </p>
                         <p className="text-foreground mt-1 text-sm font-medium break-all">
                           **********
@@ -566,9 +555,11 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                         variant="outline"
                         size="icon-sm"
                         onClick={() => startEditing('password')}
-                        title={editLabel(t('profile.password') || 'Password')}
+                        title={editLabel(
+                          t('app.common.password') || 'Password'
+                        )}
                         aria-label={editLabel(
-                          t('profile.password') || 'Password'
+                          t('app.common.password') || 'Password'
                         )}
                         className={`${UI.btn.iconGhost} self-end`}
                       >

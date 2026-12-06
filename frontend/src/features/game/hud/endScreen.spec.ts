@@ -13,6 +13,7 @@ function snapshot(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
     players: [
       {
         id: 'local',
+        displayName: 'Local',
         isBot: false,
         position: { x: 0, y: 0 },
         alive: true,
@@ -22,6 +23,7 @@ function snapshot(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
       },
       {
         id: 'rival',
+        displayName: 'Rival',
         isBot: true,
         position: { x: 1, y: 1 },
         alive: true,
@@ -53,7 +55,10 @@ function playerAlive(id: string, alive: boolean, displayName = id) {
 
 describe('deriveEndScreen', () => {
   it('keeps playing while the local player is alive', () => {
-    expect(deriveEndScreen(snapshot(), 'local')).toBe('playing');
+    expect(deriveEndScreen(snapshot(), 'local')).toEqual({
+      state: 'playing',
+      winnerName: null,
+    });
   });
 
   it('shows the dead screen when the local player dies mid-match', () => {
@@ -61,7 +66,10 @@ describe('deriveEndScreen', () => {
       players: [playerAlive('local', false), playerAlive('rival', true)],
     });
 
-    expect(deriveEndScreen(state, 'local')).toBe('dead');
+    expect(deriveEndScreen(state, 'local')).toEqual({
+      state: 'dead',
+      winnerName: null,
+    });
   });
 
   it('does not show the dead screen during COUNTDOWN', () => {
@@ -70,25 +78,50 @@ describe('deriveEndScreen', () => {
       players: [playerAlive('local', false)],
     });
 
-    expect(deriveEndScreen(state, 'local')).toBe('playing');
+    expect(deriveEndScreen(state, 'local')).toEqual({
+      state: 'playing',
+      winnerName: null,
+    });
   });
 
-  it('shows victory when the local player won', () => {
+  it('shows victory without winnerName when the local player won', () => {
     const state = snapshot({
       status: 'FINISHED',
       winnerId: 'local',
     });
 
-    expect(deriveEndScreen(state, 'local')).toBe('victory');
+    expect(deriveEndScreen(state, 'local')).toEqual({
+      state: 'victory',
+      winnerName: null,
+    });
   });
 
-  it('shows defeat when another player won', () => {
+  it('names the winning rival when another player or bot won', () => {
     const state = snapshot({
       status: 'FINISHED',
       winnerId: 'rival',
     });
 
-    expect(deriveEndScreen(state, 'local')).toBe('defeat');
+    expect(deriveEndScreen(state, 'local')).toEqual({
+      state: 'defeat',
+      winnerName: 'Rival',
+    });
+  });
+
+  it('falls back to winnerId when the winning player has no displayName', () => {
+    const state = snapshot({
+      status: 'FINISHED',
+      winnerId: 'bot-1',
+      players: [
+        playerAlive('local', false),
+        { ...playerAlive('bot-1', true), displayName: undefined },
+      ],
+    });
+
+    expect(deriveEndScreen(state, 'local')).toEqual({
+      state: 'defeat',
+      winnerName: 'bot-1',
+    });
   });
 
   it('shows draw when the match finished without a winner', () => {
@@ -97,25 +130,34 @@ describe('deriveEndScreen', () => {
       winnerId: null,
     });
 
-    expect(deriveEndScreen(state, 'local')).toBe('draw');
+    expect(deriveEndScreen(state, 'local')).toEqual({
+      state: 'draw',
+      winnerName: null,
+    });
   });
 
-  it('recognizes a draw even when the local identity is unavailable', () => {
+  it('recognizes a draw even when the local identity is unavailable (spectator)', () => {
     const state = snapshot({
       status: 'FINISHED',
       winnerId: null,
     });
 
-    expect(deriveEndScreen(state, null)).toBe('draw');
+    expect(deriveEndScreen(state, null)).toEqual({
+      state: 'draw',
+      winnerName: null,
+    });
   });
 
-  it('never claims victory without a local identity', () => {
+  it('never claims local victory without a local identity and names the winner', () => {
     const state = snapshot({
       status: 'FINISHED',
       winnerId: 'local',
     });
 
-    expect(deriveEndScreen(state, null)).toBe('defeat');
+    expect(deriveEndScreen(state, null)).toEqual({
+      state: 'defeat',
+      winnerName: 'Local',
+    });
   });
 
   it('ignores the death screen when there is no local identity', () => {
@@ -123,7 +165,10 @@ describe('deriveEndScreen', () => {
       players: [playerAlive('local', false), playerAlive('rival', true)],
     });
 
-    expect(deriveEndScreen(state, null)).toBe('playing');
+    expect(deriveEndScreen(state, null)).toEqual({
+      state: 'playing',
+      winnerName: null,
+    });
   });
 
   it('keeps playing when the local player is missing from the snapshot', () => {
@@ -131,7 +176,10 @@ describe('deriveEndScreen', () => {
       players: [playerAlive('rival', true)],
     });
 
-    expect(deriveEndScreen(state, 'local')).toBe('playing');
+    expect(deriveEndScreen(state, 'local')).toEqual({
+      state: 'playing',
+      winnerName: null,
+    });
   });
 });
 
@@ -172,8 +220,6 @@ describe('deriveDemoEndScreen', () => {
   });
 
   it('names the last rival standing when the local already died', () => {
-    // El local no puede reclamar la victoria: gana el bot en pie
-    // y la pantalla lo nombra.
     const players = [
       playerAlive('bren', false),
       playerAlive('eduardo', true, 'Eduardo'),
@@ -199,8 +245,6 @@ describe('deriveDemoEndScreen', () => {
   });
 
   it('shows a draw when nobody survives', () => {
-    // Los últimos dos cayeron juntos: sin sobreviviente no hay
-    // ganador que nombrar.
     const players = [playerAlive('bren', false), playerAlive('bot1', false)];
 
     expect(deriveDemoEndScreen(players, 'bren')).toEqual({

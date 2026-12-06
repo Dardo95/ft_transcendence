@@ -11,6 +11,7 @@ import { useLanguage } from '../../../locales/useLanguage';
 import { useGuardedLink } from '../../../features/game/store/useGuardedLink';
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
+import logoLineUrl from '@/assets/ui_logo_line.svg';
 
 interface SideDrawerProps {
   isOpen: boolean;
@@ -34,21 +35,24 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
 
       {/* Drawer slide-out panel */}
       <aside className={UI.overlay.drawerPanel}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={onClose}
+          className={UI.chrome.drawerCloseBtn}
+          aria-label={t('app.general.closeMenu') || 'Close navigation menu'}
+        >
+          <XIcon className={UI.icon.md} aria-hidden="true" />
+        </Button>
+
         <div className="flex flex-col gap-6">
-          <div className="border-border flex items-center justify-between border-b pb-4">
-            <h2 className="text-primary text-lg font-bold">
-              {t('app.general.title') || 'ft_bomberman'}
-            </h2>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={onClose}
-              className={UI.nav.iconBtn}
-              aria-label={t('app.general.closeMenu') || 'Close navigation menu'}
-            >
-              <XIcon className={UI.icon.md} aria-hidden="true" />
-            </Button>
+          <div className={UI.chrome.drawerHeader}>
+            <img
+              src={logoLineUrl}
+              alt={t('app.general.logoAlt') || 'ft_bomberman logo'}
+              className={UI.chrome.drawerLogoLine}
+            />
           </div>
 
           {/* Navigation links */}

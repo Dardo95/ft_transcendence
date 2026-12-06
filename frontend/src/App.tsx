@@ -18,6 +18,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './features/auth/store/useAuthStore';
 
 import { DynamicLayout } from './components/layout/DynamicLayout';
+import { RouteErrorBoundary } from './components/ErrorBoundary';
 import { ProtectedRoute } from './components/layout/guards/ProtectedRoute';
 import { PublicOnlyRoute } from './components/layout/guards/PublicOnlyRoute';
 import { Toaster } from './components/ui/sonner';
@@ -98,38 +99,40 @@ export default function App() {
   return (
     <BrowserRouter>
       <Toaster theme="dark" position="top-center" />
-      <Suspense fallback={<div className="bg-background fixed inset-0" />}>
-        <Routes>
-          {/* Group 1: Entrypoint (only accessible if NOT logged in) */}
-          <Route element={<PublicOnlyRoute />}>
-            <Route element={<AppLayoutPublic />}>
-              <Route path="/login" element={<LandingPage />} />
-              <Route path="/" element={<Navigate to="/login" replace />} />
+      <RouteErrorBoundary>
+        <Suspense fallback={<div className="bg-background fixed inset-0" />}>
+          <Routes>
+            {/* Group 1: Entrypoint (only accessible if NOT logged in) */}
+            <Route element={<PublicOnlyRoute />}>
+              <Route element={<AppLayoutPublic />}>
+                <Route path="/login" element={<LandingPage />} />
+                <Route path="/" element={<Navigate to="/login" replace />} />
+              </Route>
             </Route>
-          </Route>
 
-          {/* Group 2: Shared pages (DynamicLayout: uses AppLayout if logged in, or AppLayoutPublic if not logged in) */}
-          <Route element={<DynamicLayout />}>
-            <Route path="/rules" element={<RulesPage />} />
-            <Route path="/about-us" element={<AboutUsPage />} />
-            <Route path="/project" element={<ProjectPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/privacy" element={<PrivacyPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-
-          {/* Group 3: Private pages (Mandatory login; use AppLayout with normal Header and Footer) */}
-          <Route element={<ProtectedRoute />}>
-            <Route element={<AppLayout />}>
-              <Route path="/lobby" element={<LobbyPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/profile/:username" element={<ProfilePage />} />
-              {/* <Route path="/stats" element={<StatsPage />} /> */}
-              <Route path="/game/:id?" element={<GamePage />} />
+            {/* Group 2: Shared pages (DynamicLayout: uses AppLayout if logged in, or AppLayoutPublic if not logged in) */}
+            <Route element={<DynamicLayout />}>
+              <Route path="/rules" element={<RulesPage />} />
+              <Route path="/about-us" element={<AboutUsPage />} />
+              <Route path="/project" element={<ProjectPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
-          </Route>
-        </Routes>
-      </Suspense>
+
+            {/* Group 3: Private pages (Mandatory login; use AppLayout with normal Header and Footer) */}
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AppLayout />}>
+                <Route path="/lobby" element={<LobbyPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/profile/:username" element={<ProfilePage />} />
+                {/* <Route path="/stats" element={<StatsPage />} /> */}
+                <Route path="/game/:id?" element={<GamePage />} />
+              </Route>
+            </Route>
+          </Routes>
+        </Suspense>
+      </RouteErrorBoundary>
     </BrowserRouter>
   );
 }

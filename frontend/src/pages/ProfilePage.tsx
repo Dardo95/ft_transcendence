@@ -86,7 +86,7 @@ function ProfileLoadErrorView({ onRetry }: { onRetry: () => void }) {
           onClick={onRetry}
           className={UI.btn.secondary}
         >
-          {t('profile.retry') || 'Retry'}
+          {t('app.common.retry') || 'Retry'}
         </Button>
       </div>
     </ProfileStateShell>
@@ -114,7 +114,7 @@ function ProfileMissingSessionView() {
         </Button>
         <Button asChild variant="outline">
           <Link to="/lobby" className="gap-2 font-semibold">
-            {t('profile.backToLobby') || 'Back to Lobby'}
+            {t('app.common.backToLobby') || 'Back to lobby'}
           </Link>
         </Button>
       </div>

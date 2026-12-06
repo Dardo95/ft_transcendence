@@ -108,7 +108,7 @@ export function LoginForm() {
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="login-email">
-            {t('auth.login.email') || 'Email'}
+            {t('app.common.email') || 'Email'}
           </FieldLabel>
           <div className="relative">
             <MailIcon className={UI.form.inputIcon} aria-hidden="true" />
@@ -120,7 +120,7 @@ export function LoginForm() {
               value={email}
               onChange={(e) => updateEmail(e.target.value)}
               placeholder={
-                t('auth.login.emailPlaceholder') || 'Enter your email'
+                t('app.common.emailPlaceholder') || 'Enter your email'
               }
               aria-invalid={Boolean(fieldErrors.email) || undefined}
               aria-describedby={
@@ -139,14 +139,14 @@ export function LoginForm() {
 
         <Field>
           <FieldLabel htmlFor="login-password">
-            {t('auth.login.password') || 'Password'}
+            {t('app.common.password') || 'Password'}
           </FieldLabel>
           <PasswordInput
             id="login-password"
             value={password}
             onChange={updatePassword}
             autoComplete="current-password"
-            placeholder={t('auth.login.passwordPlaceholder') || '********'}
+            placeholder="********"
             disabled={isSubmitting}
             invalid={Boolean(fieldErrors.password)}
             describedBy={

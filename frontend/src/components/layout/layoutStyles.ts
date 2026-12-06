@@ -11,12 +11,21 @@ const APP_FRAME =
   'flex min-h-screen flex-col justify-between bg-app-tiles font-sans text-foreground';
 const PUBLIC_FRAME = `relative ${APP_FRAME} overflow-x-hidden`;
 const HEADER_CHROME =
-  'sticky top-0 z-40 flex w-full items-center justify-between border-b border-border bg-background/90 py-3 backdrop-blur-md md:px-4';
+  'sticky top-0 z-40 flex w-full items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-3 backdrop-blur-md md:px-4';
 const HEADER_PUBLIC =
-  'relative z-10 flex w-full items-center justify-end bg-transparent px-4 py-3';
+  'relative z-10 flex w-full items-center justify-between gap-4 bg-transparent px-4 py-3 sm:px-6 md:px-8';
 const HEADER_PUBLIC_FLOATING =
   'pointer-events-none absolute top-0 right-0 left-0 z-20 flex w-full items-center justify-end bg-transparent px-4 py-3 [&>*]:pointer-events-auto';
-const HEADER_PUBLIC_LOGO_WRAP = 'absolute top-5 left-8 flex items-center gap-2';
+const HEADER_PUBLIC_LOGO_WRAP = 'flex min-w-0 items-center';
+const HEADER_LOGO_WRAP =
+  'flex min-w-0 flex-1 items-center justify-center sm:pointer-events-none sm:absolute sm:inset-0 sm:flex-none';
+const HEADER_LOGO_BUTTON =
+  'inline-flex max-w-full cursor-pointer items-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:pointer-events-auto';
+const HEADER_LOGO_LINE =
+  'block h-auto max-h-5 w-auto max-w-full object-contain sm:h-6 sm:max-h-none md:h-7';
+const DRAWER_HEADER =
+  'border-border flex items-center justify-center border-b pt-5 pb-4';
+const DRAWER_LOGO_LINE = 'block h-6 w-auto max-w-full object-contain';
 const PUBLIC_MAIN =
   'flex w-full grow flex-col items-center justify-center p-4 md:p-8';
 const PUBLIC_MAIN_FULL_BLEED =
@@ -31,8 +40,8 @@ const NAV_LINK =
 const NAV_LINK_ACTIVE = 'bg-muted text-foreground';
 const NAV_ICON_BTN =
   'text-muted-foreground hover:bg-muted hover:text-foreground';
+const DRAWER_CLOSE_BTN = `absolute top-3 right-3 ${NAV_ICON_BTN}`;
 const FOOTER_LINK = 'hover:text-foreground transition-colors';
-const LOGO_IMAGE = 'cursor-pointer object-contain';
 
 /* Surfaces */
 const CARD_BASE =
@@ -486,6 +495,8 @@ const LOBBY_SETTINGS_SWATCH_TAKEN_ICON = `text-background ${ICON_XS} stroke-[3]`
 export const UI = {
   shell: {
     page: 'flex w-full justify-center px-4 py-4',
+    centeredPage:
+      'flex min-h-screen w-full items-center justify-center bg-app-tiles px-4 py-8 font-sans text-foreground',
     container: 'w-full max-w-5xl space-y-8',
     containerCompact: 'w-full max-w-4xl space-y-8',
     bootScreen: 'bg-background fixed inset-0',
@@ -503,6 +514,12 @@ export const UI = {
     headerPublic: HEADER_PUBLIC,
     headerPublicFloating: HEADER_PUBLIC_FLOATING,
     headerPublicLogoWrap: HEADER_PUBLIC_LOGO_WRAP,
+    headerLogoWrap: HEADER_LOGO_WRAP,
+    headerLogoButton: HEADER_LOGO_BUTTON,
+    headerLogoLine: HEADER_LOGO_LINE,
+    drawerHeader: DRAWER_HEADER,
+    drawerCloseBtn: DRAWER_CLOSE_BTN,
+    drawerLogoLine: DRAWER_LOGO_LINE,
     publicMain: PUBLIC_MAIN,
     publicMainFullBleed: PUBLIC_MAIN_FULL_BLEED,
     footer: FOOTER_CHROME,
@@ -513,7 +530,6 @@ export const UI = {
       'animate-in fade-in absolute right-0 z-50 mt-2 w-48 rounded-xl border border-border bg-surface-elevated py-1.5 shadow-2xl duration-150',
     dropdownItem:
       'flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-left text-sm text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground',
-    logo: LOGO_IMAGE,
   },
   nav: {
     link: NAV_LINK,

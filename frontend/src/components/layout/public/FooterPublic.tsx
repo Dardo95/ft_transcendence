@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../../locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
+import { APP_COPYRIGHT } from '@/lib/brand';
 
 export function FooterPublic() {
   const { t } = useLanguage();
@@ -10,7 +11,7 @@ export function FooterPublic() {
       {/* Legal and About Links */}
       <nav className={UI.chrome.footerNav}>
         {/* Year and Application Title */}
-        <span>© 2026 {t('app.general.title') || 'ft_bomberman'}</span>
+        <span>{APP_COPYRIGHT}</span>
         <span aria-hidden="true">✦</span>
 
         <Link to="/about-us" className={UI.nav.footerLink}>

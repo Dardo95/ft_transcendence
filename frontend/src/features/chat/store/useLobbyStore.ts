@@ -35,7 +35,6 @@ interface LobbyState {
   noticeData: string | null;
 
   initListeners: () => () => void;
-  createLobby: () => void;
   leaveLobby: () => void;
   inviteFriendToLobby: (username: string) => void;
   acceptLobbyInvitation: (invitationId: string) => void;
@@ -134,7 +133,7 @@ export const useLobbyStore = create<LobbyState>((set) => ({
       const message =
         typeof data?.message === 'string' && data.message.trim()
           ? data.message
-          : 'errorLobbyOperationFailed';
+          : 'lobbyErrorGeneric';
 
       set({ error: message, notice: null, noticeData: null });
 
@@ -174,17 +173,6 @@ export const useLobbyStore = create<LobbyState>((set) => ({
       chatSocket.off('lobby:invitationRejected', handleInvitationRejected);
       chatSocket.off('lobby:error', handleError);
     };
-  },
-
-  createLobby: () => {
-    set({ error: null, notice: null, noticeData: null });
-
-    if (!chatSocket.connected) {
-      set({ error: 'errorNotConnected' });
-      return;
-    }
-
-    chatSocket.emit('lobby:create');
   },
 
   leaveLobby: () => {

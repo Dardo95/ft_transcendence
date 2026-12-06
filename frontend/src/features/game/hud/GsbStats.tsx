@@ -21,17 +21,17 @@ export function GsbStats({ local, flash, gridLayout }: GsbStatsProps) {
   const stats: StatBox[] = [
     {
       key: 'capacity',
-      label: t('app.sidebar.bombs'),
+      label: t('app.common.bombs'),
       value: String(local.availableBombs),
     },
     {
       key: 'blast',
-      label: t('app.sidebar.blast'),
+      label: t('app.common.blast'),
       value: String(local.blastRadius),
     },
     {
       key: 'speed',
-      label: t('app.sidebar.speed'),
+      label: t('app.common.speed'),
       value: String(Math.round(local.speed)),
     },
   ];
