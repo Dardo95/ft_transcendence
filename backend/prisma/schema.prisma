@@ -28,14 +28,13 @@ model User {
 }
 
 // ─── MATCHES ────────────────────────────────────────────────
+// Only finished matches are saved (PRACTICE games are not).
 model Match {
   id          Int         @id @default(autoincrement())
-  status      MatchStatus @default(WAITING)
   gameMode    GameMode
-  maxPlayers  Int         @default(4)
   mapId       String?
   createdAt   DateTime    @default(now())
-  finishedAt  DateTime?
+  finishedAt  DateTime
 
   players          MatchPlayer[]
 
@@ -74,12 +73,6 @@ model Friendship {
 }
 
 // ─── ENUMS ──────────────────────────────────────────────────
-enum MatchStatus {
-  WAITING
-  IN_PROGRESS
-  FINISHED
-}
-
 enum GameMode {
   PUBLIC
   PRIVATE

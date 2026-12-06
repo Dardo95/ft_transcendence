@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { type GameMode, MatchStatus } from '@prisma/client';
+import type { GameMode } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service.js';
 import { MatchHistoryQueryDto } from './dto/match-history-query.dto.js';
 
@@ -31,7 +31,7 @@ export interface MatchHistoryItem {
   gameMode: GameMode;
   mapId: string | null;
   createdAt: Date;
-  finishedAt: Date | null;
+  finishedAt: Date;
   result: MatchPlayerResult;
   score: number;
   kills: number;
@@ -98,10 +98,7 @@ export class StatsService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
 
-    const where = {
-      status: MatchStatus.FINISHED,
-      players: { some: { userId } },
-    };
+    const where = { players: { some: { userId } } };
 
     const [total, matches] = await Promise.all([
       this.prisma.match.count({ where }),
@@ -168,10 +165,7 @@ export class StatsService {
 
   private async buildStats(user: StatsUser): Promise<UserStats> {
     const players = await this.prisma.matchPlayer.findMany({
-      where: {
-        userId: user.id,
-        match: { status: MatchStatus.FINISHED },
-      },
+      where: { userId: user.id },
       select: {
         score: true,
         kills: true,

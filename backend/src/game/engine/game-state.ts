@@ -29,6 +29,8 @@ export interface GamePlayer {
 
   position: WorldPosition;
   alive: boolean;
+  /** Engine time when the player died; set by the victory system. */
+  eliminatedAtMs?: number;
 
   speedTilesPerSecond: number;
   bombCapacity: number;

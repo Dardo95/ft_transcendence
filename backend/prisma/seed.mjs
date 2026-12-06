@@ -265,9 +265,7 @@ async function ensureMatch(match, idByUsername) {
 
   await prisma.match.create({
     data: {
-      status: 'FINISHED',
       gameMode: 'PUBLIC',
-      maxPlayers: 2,
       mapId: match.mapId,
       createdAt: match.finishedAt,
       finishedAt: match.finishedAt,

@@ -1,5 +1,4 @@
 import { NotFoundException } from '@nestjs/common';
-import { MatchStatus } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service.js';
 import { StatsService } from './stats.service.js';
 
@@ -75,10 +74,7 @@ describe('StatsService', () => {
       });
 
       expect(prisma.matchPlayer.findMany).toHaveBeenCalledWith({
-        where: {
-          userId: 1,
-          match: { status: MatchStatus.FINISHED },
-        },
+        where: { userId: 1 },
         select: {
           score: true,
           kills: true,
@@ -195,10 +191,7 @@ describe('StatsService', () => {
 
       expect(prisma.match.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: {
-            status: MatchStatus.FINISHED,
-            players: { some: { userId: 1 } },
-          },
+          where: { players: { some: { userId: 1 } } },
           skip: 5,
           take: 5,
         })
