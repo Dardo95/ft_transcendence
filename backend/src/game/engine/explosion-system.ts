@@ -122,6 +122,13 @@ function applyExplosionDamage(session: GameSession): string[] {
 
       if (hit) {
         player.alive = false;
+        player.movementInput = {
+          up: false,
+          down: false,
+          left: false,
+          right: false,
+        };
+        player.movementPriorities = [];
         killedPlayerIds.push(player.id);
         break;
       }

@@ -258,10 +258,30 @@ describe('GameConnection', () => {
         event: 'game:input',
         payload: {
           action: 'movement',
-          input: { up: true, down: false, left: false, right: false },
+          input: ['up'],
         },
       },
       { event: 'game:input', payload: { action: 'place-bomb' } },
+    ]);
+  });
+
+  it('sends held directions in priority order', () => {
+    connection.join('abc');
+    socket.fire('game:joined', {
+      gameId: 'abc',
+      snapshot: makeSnapshot('abc'),
+    });
+
+    connection.sendMovement(['left', 'up', 'right']);
+
+    expect(socket.emitted('game:input')).toEqual([
+      {
+        event: 'game:input',
+        payload: {
+          action: 'movement',
+          input: ['left', 'up', 'right'],
+        },
+      },
     ]);
   });
 

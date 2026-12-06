@@ -60,21 +60,11 @@ describe('KeyboardController', () => {
     controller.attach();
 
     press('ArrowUp');
-    expect(movement).toHaveBeenLastCalledWith({
-      up: true,
-      down: false,
-      left: false,
-      right: false,
-    });
+    expect(movement).toHaveBeenLastCalledWith(['up']);
     expect(bomb).not.toHaveBeenCalled();
 
     release('ArrowUp');
-    expect(movement).toHaveBeenLastCalledWith({
-      up: false,
-      down: false,
-      left: false,
-      right: false,
-    });
+    expect(movement).toHaveBeenLastCalledWith([]);
 
     controller.destroy();
   });
@@ -106,37 +96,22 @@ describe('KeyboardController', () => {
     controller.destroy();
   });
 
-  it('uses only the most recently pressed direction', () => {
+  it('orders held directions by priority, newest first', () => {
     const { controller, movement } = createController();
     controller.attach();
 
     press('ArrowUp');
     press('ArrowRight');
 
-    expect(movement).toHaveBeenLastCalledWith({
-      up: false,
-      down: false,
-      left: false,
-      right: true,
-    });
+    expect(movement).toHaveBeenLastCalledWith(['right', 'up']);
 
     // Al soltar la última tecla, vuelve a la dirección anterior
     // mientras esa tecla siga físicamente pulsada.
     release('ArrowRight');
-    expect(movement).toHaveBeenLastCalledWith({
-      up: true,
-      down: false,
-      left: false,
-      right: false,
-    });
+    expect(movement).toHaveBeenLastCalledWith(['up']);
 
     release('ArrowUp');
-    expect(movement).toHaveBeenLastCalledWith({
-      up: false,
-      down: false,
-      left: false,
-      right: false,
-    });
+    expect(movement).toHaveBeenLastCalledWith([]);
 
     controller.destroy();
   });
@@ -150,20 +125,10 @@ describe('KeyboardController', () => {
 
     release('w', { code: 'KeyW' });
 
-    expect(movement).toHaveBeenLastCalledWith({
-      up: true,
-      down: false,
-      left: false,
-      right: false,
-    });
+    expect(movement).toHaveBeenLastCalledWith(['up']);
 
     release('ArrowUp', { code: 'ArrowUp' });
-    expect(movement).toHaveBeenLastCalledWith({
-      up: false,
-      down: false,
-      left: false,
-      right: false,
-    });
+    expect(movement).toHaveBeenLastCalledWith([]);
 
     controller.destroy();
   });
@@ -213,12 +178,7 @@ describe('KeyboardController', () => {
     press('ArrowLeft');
     window.dispatchEvent(new Event('blur'));
 
-    expect(movement).toHaveBeenLastCalledWith({
-      up: false,
-      down: false,
-      left: false,
-      right: false,
-    });
+    expect(movement).toHaveBeenLastCalledWith([]);
 
     controller.destroy();
   });

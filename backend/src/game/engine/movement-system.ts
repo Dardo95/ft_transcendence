@@ -1,4 +1,8 @@
-import type { MovementInput } from '@transcendence/shared';
+import type {
+  MovementDirection,
+  MovementInput,
+  MovementPriorityInput,
+} from '@transcendence/shared';
 
 import { getTerrainAt } from './game-board.js';
 import type { GamePlayer, GameSession } from './game-state.js';
@@ -33,10 +37,67 @@ const WORLD_PIXELS_PER_TILE = 64;
 const CORNER_CORRECTION_STEP = 1 / WORLD_PIXELS_PER_TILE;
 const MAX_CORNER_CORRECTION = 4 / WORLD_PIXELS_PER_TILE;
 
+const MOVEMENT_DIRECTIONS: readonly MovementDirection[] = [
+  'up',
+  'down',
+  'left',
+  'right',
+];
+
+const STOPPED_MOVEMENT: MovementInput = {
+  up: false,
+  down: false,
+  left: false,
+  right: false,
+};
+
+function toMovementInput(direction?: MovementDirection): MovementInput {
+  return {
+    up: direction === 'up',
+    down: direction === 'down',
+    left: direction === 'left',
+    right: direction === 'right',
+  };
+}
+
+function normalizeMovementPriorities(
+  input: MovementPriorityInput | MovementInput
+): MovementPriorityInput | null {
+  if (Array.isArray(input)) {
+    if (
+      input.length > MOVEMENT_DIRECTIONS.length ||
+      input.some(
+        (direction) =>
+          !MOVEMENT_DIRECTIONS.includes(direction as MovementDirection)
+      ) ||
+      new Set(input).size !== input.length
+    ) {
+      return null;
+    }
+
+    return [...input];
+  }
+
+  const directions = MOVEMENT_DIRECTIONS.filter(
+    (direction) => input[direction] === true
+  );
+  const hasInvalidValue = MOVEMENT_DIRECTIONS.some(
+    (direction) => typeof input[direction] !== 'boolean'
+  );
+
+  // Compatibilidad con el input anterior: un objeto solo puede
+  // representar una dirección cardinal o ninguna.
+  if (hasInvalidValue || directions.length > 1) {
+    return null;
+  }
+
+  return directions;
+}
+
 export function setPlayerMovementInput(
   session: GameSession,
   playerId: string,
-  input: MovementInput
+  input: MovementPriorityInput | MovementInput
 ): MovementInputResult {
   const player = session.players.get(playerId);
 
@@ -56,22 +117,14 @@ export function setPlayerMovementInput(
     return { success: false, reason: 'GAME_NOT_RUNNING' };
   }
 
-  const activeDirections =
-    Number(input.up) +
-    Number(input.down) +
-    Number(input.left) +
-    Number(input.right);
+  const priorities = normalizeMovementPriorities(input);
 
-  if (activeDirections > 1) {
+  if (!priorities) {
     return { success: false, reason: 'INVALID_MOVEMENT' };
   }
 
-  player.movementInput = {
-    up: input.up,
-    down: input.down,
-    left: input.left,
-    right: input.right,
-  };
+  player.movementPriorities = priorities;
+  player.movementInput = toMovementInput(priorities[0]);
 
   return { success: true };
 }
@@ -187,24 +240,30 @@ function movePlayerStep(
   return false;
 }
 
+function getDirectionVector(
+  direction: MovementDirection
+): { x: number; y: number } {
+  switch (direction) {
+    case 'up':
+      return { x: 0, y: -1 };
+    case 'down':
+      return { x: 0, y: 1 };
+    case 'left':
+      return { x: -1, y: 0 };
+    case 'right':
+      return { x: 1, y: 0 };
+  }
+}
+
 function movePlayerByDelta(
   session: GameSession,
   player: GamePlayer,
   deltaSeconds: number
 ): void {
-  const directionX =
-    Number(player.movementInput.right) - Number(player.movementInput.left);
+  const priorities = player.movementPriorities;
 
-  const directionY =
-    Number(player.movementInput.down) - Number(player.movementInput.up);
-
-  // El servidor solo permite movimiento cardinal. Esta comprobación
-  // también protege el motor si el estado se altera fuera del setter.
-  if (
-    (directionX !== 0 && directionY !== 0) ||
-    (directionX === 0 && directionY === 0) ||
-    player.speedTilesPerSecond <= 0
-  ) {
+  if (priorities.length === 0 || player.speedTilesPerSecond <= 0) {
+    player.movementInput = { ...STOPPED_MOVEMENT };
     return;
   }
 
@@ -213,11 +272,31 @@ function movePlayerByDelta(
   const stepDistance = distance / steps;
 
   for (let i = 0; i < steps; i++) {
-    // Si ni el avance directo ni la pequeña corrección de esquina
-    // son posibles, los subpasos restantes tampoco lo serán.
-    if (
-      !movePlayerStep(session, player, directionX, directionY, stepDistance)
-    ) {
+    let moved = false;
+
+    // Cada subpaso vuelve a probar desde la tecla más reciente.
+    // Si la prioritaria está bloqueada, se usa la siguiente; cuando
+    // vuelve a estar libre recupera el control automáticamente.
+    for (const direction of priorities) {
+      const vector = getDirectionVector(direction);
+
+      if (
+        movePlayerStep(
+          session,
+          player,
+          vector.x,
+          vector.y,
+          stepDistance
+        )
+      ) {
+        player.movementInput = toMovementInput(direction);
+        moved = true;
+        break;
+      }
+    }
+
+    if (!moved) {
+      player.movementInput = { ...STOPPED_MOVEMENT };
       break;
     }
   }

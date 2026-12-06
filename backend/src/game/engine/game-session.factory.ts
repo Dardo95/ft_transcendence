@@ -127,6 +127,7 @@ function createPlayer(
       left: false,
       right: false,
     },
+    movementPriorities: [],
   };
 }
 

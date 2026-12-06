@@ -18,7 +18,9 @@ import {
   tilesPerSecondToSpeedLevel,
   type GameSnapshot,
   type MatchmakingRequest,
+  type MovementDirection,
   type MovementInput,
+  type MovementPriorityInput,
 } from '@transcendence/shared';
 import { randomUUID } from 'node:crypto';
 import type { Namespace, Socket } from 'socket.io';
@@ -48,21 +50,14 @@ type GameSocketData = {
   spectator?: boolean;
 };
 
-type Direction = 'up' | 'down' | 'left' | 'right';
+type Direction = MovementDirection;
 
 type GameInput =
   | { action: 'move'; direction: Direction }
-  | { action: 'movement'; input: MovementInput }
+  | { action: 'movement'; input: MovementPriorityInput }
   | { action: 'stop' }
   | { action: 'place-bomb' }
   | { action: 'place-pot' };
-
-const STOPPED_MOVEMENT: MovementInput = {
-  up: false,
-  down: false,
-  left: false,
-  right: false,
-};
 
 const DEFAULT_DISCONNECT_GRACE_MS = 30_000;
 
@@ -376,19 +371,14 @@ export class GameGateway
     }
 
     // Movimiento continuo.
-    let movement: MovementInput;
+    let movement: MovementPriorityInput;
 
     if (input.action === 'movement') {
       movement = input.input;
     } else if (input.action === 'stop') {
-      movement = STOPPED_MOVEMENT;
+      movement = [];
     } else {
-      movement = {
-        up: input.direction === 'up',
-        down: input.direction === 'down',
-        left: input.direction === 'left',
-        right: input.direction === 'right',
-      };
+      movement = [input.direction];
     }
 
     const result = setPlayerMovementInput(session, player.id, movement);
@@ -738,7 +728,13 @@ export class GameGateway
     const player = this.findHumanPlayer(session, userId);
 
     if (player) {
-      player.movementInput = { ...STOPPED_MOVEMENT };
+      player.movementInput = {
+        up: false,
+        down: false,
+        left: false,
+        right: false,
+      };
+      player.movementPriorities = [];
     }
   }
 
@@ -805,30 +801,52 @@ export class GameGateway
       };
     }
 
-    // Movimiento continuo con las cuatro teclas.
+    // Movimiento continuo: lista de direcciones mantenidas, de la
+    // más prioritaria a la menos prioritaria. Se acepta también el
+    // objeto antiguo para clientes que aún no hayan actualizado.
     if (value.action === 'movement') {
       const movement = value.input;
+      const directions: readonly Direction[] = [
+        'up',
+        'down',
+        'left',
+        'right',
+      ];
 
-      if (
+      if (Array.isArray(movement)) {
+        if (
+          movement.length <= directions.length &&
+          movement.every((direction) =>
+            directions.includes(direction as Direction)
+          ) &&
+          new Set(movement).size === movement.length
+        ) {
+          return {
+            action: 'movement',
+            input: movement as MovementPriorityInput,
+          };
+        }
+      } else if (
         typeof movement === 'object' &&
         movement !== null &&
         !Array.isArray(movement) &&
-        ['up', 'down', 'left', 'right'].every(
-          (key) =>
-            typeof (movement as Record<string, unknown>)[key] === 'boolean'
+        directions.every(
+          (direction) =>
+            typeof (movement as Record<string, unknown>)[direction] ===
+            'boolean'
         )
       ) {
-        const input = movement as Record<string, boolean>;
+        const legacyInput = movement as MovementInput;
+        const activeDirections = directions.filter(
+          (direction) => legacyInput[direction]
+        );
 
-        return {
-          action: 'movement',
-          input: {
-            up: input.up,
-            down: input.down,
-            left: input.left,
-            right: input.right,
-          },
-        };
+        if (activeDirections.length <= 1) {
+          return {
+            action: 'movement',
+            input: activeDirections,
+          };
+        }
       }
     }
 

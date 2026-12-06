@@ -375,7 +375,7 @@ describe('GameGateway E2E', () => {
 
     aliceSocket!.emit('game:input', {
       action: 'movement',
-      input: { up: false, down: false, left: false, right: true },
+      input: ['right'],
     });
 
     const movedSnapshot = await movementUpdatePromise;
@@ -405,7 +405,7 @@ describe('GameGateway E2E', () => {
 
     aliceSocket!.emit('game:input', {
       action: 'movement',
-      input: { up: false, down: false, left: false, right: true },
+      input: ['right'],
     });
     await waitUntil(() => alicePlayer!.movementInput.right);
 
