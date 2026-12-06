@@ -117,6 +117,12 @@ export interface GameEngineOptions {
    */
   server?: boolean;
   /**
+   * En modo demo (`server: false`), arranca con el tablero visible
+   * en pausa (sin bots, sin cuenta atrás ni teclado) hasta llamar a
+   * `startDemo()` (GAME-F-29).
+   */
+  demoPaused?: boolean;
+  /**
    * Forces spectator mode (`?mode=spectator`). When omitted, the
    * URL flag is read for backwards compatibility.
    */
@@ -237,6 +243,7 @@ export class GameEngine {
   private serverWasInCountdown = false;
   private serverCountdownFallbackRemainingMs: number | null = null;
   private goRemainingMs = 0;
+  private demoPaused: boolean;
   private demoCountdownRemainingMs: number;
   private demoElapsedMs = 0;
 
@@ -251,9 +258,9 @@ export class GameEngine {
     // (asignación simple, sin `setMode`, para no sincronizar
     // setState con el effect que nos crea).
     this.currentMode = this.serverMode ? 'connecting' : 'demo';
-    this.demoCountdownRemainingMs = this.serverMode
-      ? 0
-      : GAME_DEFAULTS.countdownMs;
+    this.demoPaused = !this.serverMode && options.demoPaused === true;
+    this.demoCountdownRemainingMs =
+      this.serverMode || this.demoPaused ? 0 : GAME_DEFAULTS.countdownMs;
 
     // Mundo de la demo: copia viva del mapa compartido (`demoMap`)
     // para no mutar la definición entre montajes, compartida por
@@ -370,9 +377,9 @@ export class GameEngine {
    * montado (el shell lo hace dentro de su effect).
    */
   start(): void {
-    // Spectators do not control any player: the keyboard is not
-    // attached (the connection also ignores spectator input).
-    if (!this.spectatorMode) {
+    // Spectators do not control any player and paused demos wait for
+    // explicit user opt-in (`startDemo()`), so keyboard is not attached yet.
+    if (!this.spectatorMode && !this.demoPaused) {
       this.keyboard.attach();
     }
 
@@ -410,6 +417,23 @@ export class GameEngine {
     }
     this.app.renderer.resize(clientWidth, clientHeight);
     this.fitMap();
+  }
+
+  /**
+   * Arranca la demo desde el estado pausado inicial (GAME-F-29):
+   * engancha el teclado e inicia la cuenta atrás 3-2-1-GO!.
+   */
+  startDemo(): void {
+    if (this.destroyed || this.serverMode || !this.demoPaused) {
+      return;
+    }
+
+    this.demoPaused = false;
+    this.demoCountdownRemainingMs = GAME_DEFAULTS.countdownMs;
+    this.setCountdownStep(
+      countdownNumberFromMs(this.demoCountdownRemainingMs) ?? 3
+    );
+    this.keyboard.attach();
   }
 
   /** El jugador ha elegido salir: se notifica como abandono voluntario. */
@@ -817,6 +841,19 @@ export class GameEngine {
       sceneBombs = snapshot.bombs;
       elapsedMs = snapshot.elapsedMs;
       isOvertime = snapshot.status === 'OVERTIME';
+    } else if (this.demoPaused) {
+      this.pilot.syncTime(scene.timeMs);
+
+      for (const bot of this.bots) {
+        bot.pilot.syncTime(scene.timeMs);
+      }
+
+      sceneBombs = [];
+      scenePlayers = this.players;
+      elapsedMs = 0;
+      isOvertime = false;
+      hudLocalId = LOCAL_PLAYER_ID;
+      nextEndScreen = 'playing';
     } else if (this.demoCountdownRemainingMs > 0) {
       this.demoCountdownRemainingMs = Math.max(
         0,

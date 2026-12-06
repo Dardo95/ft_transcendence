@@ -328,6 +328,7 @@ export const appEs = {
     demoTitle: 'Prueba la arena',
     demoDescription:
       'Usa la vista interactiva para probar el movimiento, colocar bombas y escapar de las explosiones.',
+    startDemo: 'Empezar demo',
   },
   notFound: {
     title: 'Página no encontrada',

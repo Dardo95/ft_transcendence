@@ -16,6 +16,7 @@ import { GameEngine, type ViewMode } from '../engine/GameEngine';
 import type { GameJoinFailure } from '../net/gameConnection';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
 import { Button } from '../../../components/ui/button';
+import { DemoStartOverlay } from '../hud/DemoStartOverlay';
 import { EndScreenOverlay } from '../hud/EndScreenOverlay';
 import type { EndScreenState } from '../hud/endScreen';
 import { GameSidebar } from '../hud/GameSidebar';
@@ -93,6 +94,12 @@ export function GameViewport({
   // Fallo del join inicial (GAME-F-13): sin sala o sin
   // servidor. La demo ya no es el fallback de /game.
   const [joinFailure, setJoinFailure] = useState<GameJoinFailure | null>(null);
+  // En RulesPage (`demo`), el tablero empieza visible pero pausado
+  // hasta pulsar "Empezar demo" (GAME-F-29). La ref evita recrear
+  // el motor al iniciar y mantiene arrancada la demo al reiniciar.
+  const [demoStarted, setDemoStarted] = useState(!demo);
+  const demoStartedRef = useRef(!demo);
+
   // Id de montaje del motor: incrementarlo lo recrea entero
   // (botón "Reiniciar" de la demo en Rules).
   const [runId, setRunId] = useState(0);
@@ -182,6 +189,7 @@ export function GameViewport({
       gameIdRef,
       mapIdRef,
       server: !demo,
+      demoPaused: demo && !demoStartedRef.current,
       spectator,
       callbacks: {
         onHud: setHudModel,
@@ -246,9 +254,18 @@ export function GameViewport({
     engine.setFitWholeMap(spectator ? !focusedPlayerId : !isZoomedIn);
   }, [focusedPlayerId, isZoomedIn, localPlayerId, runId, spectator]);
 
+  // Arranque explícito de la demo en RulesPage (GAME-F-29).
+  const handleStartDemo = (): void => {
+    demoStartedRef.current = true;
+    setDemoStarted(true);
+    engineRef.current?.startDemo();
+  };
+
   // Reinicio de la demo: limpia los avisos y recrea el motor
   // (el nuevo empieza con todos los jugadores en pie).
   const restartDemo = (): void => {
+    demoStartedRef.current = true;
+    setDemoStarted(true);
     setEndScreenState('playing');
     setEndWinnerName(null);
     setEndDismissed(false);
@@ -403,6 +420,9 @@ export function GameViewport({
                 </Button>
               </div>
             </div>
+          )}
+          {demo && !demoStarted && (
+            <DemoStartOverlay onStart={handleStartDemo} />
           )}
           {endScreenState !== 'playing' && !endDismissed && (
             <EndScreenOverlay

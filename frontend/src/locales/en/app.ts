@@ -323,6 +323,7 @@ export const appEn = {
     demoTitle: 'Try the arena',
     demoDescription:
       'Use the interactive preview to try moving, placing bombs, and escaping explosions.',
+    startDemo: 'Start demo',
   },
   notFound: {
     title: 'Page Not Found',

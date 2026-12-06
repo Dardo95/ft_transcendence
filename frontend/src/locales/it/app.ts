@@ -326,6 +326,7 @@ export const appIt = {
     demoTitle: 'Prova l’arena',
     demoDescription:
       'Usa l’anteprima interattiva per provare a muoverti, piazzare bombe e sfuggire alle esplosioni.',
+    startDemo: 'Avvia demo',
   },
   notFound: {
     title: 'Pagina non trovata',
