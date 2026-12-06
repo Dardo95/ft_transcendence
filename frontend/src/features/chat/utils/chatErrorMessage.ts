@@ -1,3 +1,4 @@
+import { CHAT_LIMITS } from '@transcendence/shared';
 import type { TranslationKey } from '@/locales/translations';
 
 /**
@@ -20,7 +21,7 @@ interface ChatErrorRule {
  */
 const CHAT_ERROR_RULES: ChatErrorRule[] = [
   {
-    marker: 'between 1 and 500 characters',
+    marker: `between 1 and ${CHAT_LIMITS.maxMessageLength} characters`,
     key: 'app.lobby.chatErrorInvalidMessage',
   },
   {

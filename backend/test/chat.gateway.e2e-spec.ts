@@ -13,6 +13,7 @@ import { JwtService } from '@nestjs/jwt';
 import { io, type Socket } from 'socket.io-client';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 
 import { PrismaService } from '../src/database/prisma.service.js';
 import { GameModule } from '../src/game/game.module.js';
@@ -40,8 +41,6 @@ interface MatchmakingStatusPayload {
   playersInCurrentMatch: number;
   countdownEndsAt?: number;
 }
-
-const PRESENCE_DISCONNECT_GRACE_MS = 1_000;
 
 let app: INestApplication;
 let jwtService: JwtService;
@@ -200,7 +199,7 @@ afterEach(async () => {
   activeSockets.clear();
 
   // Let ChatGateway's one-second presence grace period finish before the next test.
-  await delay(PRESENCE_DISCONNECT_GRACE_MS + 150);
+  await delay(TIMING_DEFAULTS.presenceDisconnectGraceMs + 150);
 });
 
 afterAll(async () => {
@@ -356,7 +355,7 @@ describe('ChatGateway lobby disconnect E2E', () => {
     });
 
     firstMemberTab.disconnect();
-    await delay(PRESENCE_DISCONNECT_GRACE_MS + 150);
+    await delay(TIMING_DEFAULTS.presenceDisconnectGraceMs + 150);
 
     expect(lobbyUpdates).toHaveLength(0);
     expect(lobbyService.getLobbyForUser(member.id)?.members).toHaveLength(2);
@@ -365,7 +364,7 @@ describe('ChatGateway lobby disconnect E2E', () => {
 
     const reconnectedTab = await connectAs(member, 'chat', memberSessionId);
     await syncLobby(reconnectedTab);
-    await delay(PRESENCE_DISCONNECT_GRACE_MS + 150);
+    await delay(TIMING_DEFAULTS.presenceDisconnectGraceMs + 150);
 
     expect(lobbyUpdates).toHaveLength(0);
     expect(lobbyService.getLobbyForUser(member.id)?.members).toHaveLength(2);

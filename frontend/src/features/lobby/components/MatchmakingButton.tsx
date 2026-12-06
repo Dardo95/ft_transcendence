@@ -1,3 +1,4 @@
+import { PLAYER_LIMITS } from '@transcendence/shared';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -54,7 +55,8 @@ export function MatchmakingButton({
   onCancelSearch,
 }: Props) {
   const { t } = useLanguage();
-  const canStartPrivate = isHost && playersCount > 1;
+  const canStartPrivate =
+    isHost && playersCount >= PLAYER_LIMITS.minPlayersPerMatch;
   const isEnabled =
     !disabled &&
     (mode === 'practice' ? true : mode === 'private' ? canStartPrivate : true);
@@ -87,7 +89,7 @@ export function MatchmakingButton({
         <p className={UI.matchmaking.noticeWarning}>
           {isHost
             ? t('app.lobby.needPrivateText') ||
-              'You need at least 2 players in the lobby to start.'
+              `You need at least ${PLAYER_LIMITS.minPlayersPerMatch} players in the lobby to start.`
             : t('app.lobby.hostOnlyStartText') ||
               'Only the host can start the private match.'}
         </p>

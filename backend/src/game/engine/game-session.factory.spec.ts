@@ -1,5 +1,6 @@
 import {
   GAME_DEFAULTS,
+  PLAYER_LIMITS,
   speedLevelToTilesPerSecond,
 } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
@@ -155,7 +156,11 @@ describe('createGameSession', () => {
         map: map(),
         players: [player('alice')],
       })
-    ).toThrow(/between 2 and 4 players/);
+    ).toThrow(
+      new RegExp(
+        `between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`
+      )
+    );
   });
 
   it('rejects practice without exactly one human', () => {

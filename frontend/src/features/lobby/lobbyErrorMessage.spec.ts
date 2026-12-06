@@ -1,3 +1,4 @@
+import { CHAT_LIMITS } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import { resolveLobbyErrorKey, shouldResyncLobby } from './lobbyErrorMessage';
@@ -24,7 +25,7 @@ describe('resolveLobbyErrorKey', () => {
     ['You are already in a lobby', 'app.lobby.lobbyErrorAlreadyInLobby'],
     ['Invitation ID is required', 'app.lobby.lobbyErrorInvitationIdRequired'],
     [
-      'Message must contain between 1 and 500 characters',
+      `Message must contain between 1 and ${CHAT_LIMITS.maxMessageLength} characters`,
       'app.lobby.lobbyErrorMessageLength',
     ],
   ])('maps %s to its own key', (message, expected) => {

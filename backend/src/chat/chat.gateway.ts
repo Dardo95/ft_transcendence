@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { CHAT_LIMITS, TIMING_DEFAULTS } from '@transcendence/shared';
 import { type OnModuleInit, UseFilters } from '@nestjs/common';
 import {
   ConnectedSocket,
@@ -20,8 +21,6 @@ import { WsExceptionsFilter } from '../common/filters/ws-exception.filter.js';
 import { websocketOptions } from '../realtime/websocket-options.js';
 import { SocketRegistryService } from '../realtime/socket-registry.service.js';
 import { ChatRateLimiter } from './chat-rate-limiter.js';
-
-const PRESENCE_DISCONNECT_GRACE_MS = 1000;
 
 @WebSocketGateway({
   namespace: '/chat',
@@ -50,7 +49,7 @@ export class ChatGateway
     ReturnType<typeof setTimeout>
   >();
 
-  // CHAT-B-06: at most 2 global chat messages per second per user.
+  // CHAT-B-06: per-user message rate is configured in @transcendence/shared.
   private readonly chatLimiter = new ChatRateLimiter();
 
   async onModuleInit(): Promise<void> {
@@ -137,7 +136,7 @@ export class ChatGateway
       this.server
         .to(`lobby:${result.lobby.id}`)
         .emit('lobby:updated', result.lobby);
-    }, PRESENCE_DISCONNECT_GRACE_MS);
+    }, TIMING_DEFAULTS.presenceDisconnectGraceMs);
 
     this.pendingDisconnects.set(user.id, timeout);
   }
@@ -504,9 +503,9 @@ export class ChatGateway
 
     // Errors reach the client through WsExceptionsFilter as `exception`
     // (event 'chat:send'), not through lobby:error.
-    if (!text || text.length > 500) {
+    if (!text || text.length > CHAT_LIMITS.maxMessageLength) {
       throw new WsException(
-        'Message must contain between 1 and 500 characters'
+        `Message must contain between 1 and ${CHAT_LIMITS.maxMessageLength} characters`
       );
     }
 

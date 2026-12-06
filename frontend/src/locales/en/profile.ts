@@ -35,14 +35,15 @@ export const profileEn = {
   usernameTaken: 'That username is already taken.',
   emailTaken: 'That email is already registered.',
   usernameHint: '3-20 characters, no spaces.',
-  emailHint: 'Enter a valid email address (254 characters max).',
+  emailHint: 'Enter a valid email address ({emailMax} characters max).',
   passwordChangeHint:
-    'The new password must be 8-128 characters with at least one letter and one number, differ from the current one, and match the confirmation.',
+    'The new password must be {passwordMin}-{passwordMax} characters with at least one letter and one number, differ from the current one, and match the confirmation.',
   invalidUsername: 'Username must be 3-20 characters with no spaces.',
   invalidEmail: 'Enter a valid email address.',
   password: 'Password',
   changePassword: 'Change password',
-  passwordHint: '8-128 characters with at least one letter and one number.',
+  passwordHint:
+    '{passwordMin}-{passwordMax} characters with at least one letter and one number.',
   currentPassword: 'Current password',
   currentPasswordPlaceholder: 'Enter your current password',
   newPassword: 'New password',

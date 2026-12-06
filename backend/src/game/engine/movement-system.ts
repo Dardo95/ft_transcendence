@@ -240,9 +240,10 @@ function movePlayerStep(
   return false;
 }
 
-function getDirectionVector(
-  direction: MovementDirection
-): { x: number; y: number } {
+function getDirectionVector(direction: MovementDirection): {
+  x: number;
+  y: number;
+} {
   switch (direction) {
     case 'up':
       return { x: 0, y: -1 };
@@ -280,15 +281,7 @@ function movePlayerByDelta(
     for (const direction of priorities) {
       const vector = getDirectionVector(direction);
 
-      if (
-        movePlayerStep(
-          session,
-          player,
-          vector.x,
-          vector.y,
-          stepDistance
-        )
-      ) {
+      if (movePlayerStep(session, player, vector.x, vector.y, stepDistance)) {
         player.movementInput = toMovementInput(direction);
         moved = true;
         break;

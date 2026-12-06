@@ -21,6 +21,7 @@ import {
   type MovementDirection,
   type MovementInput,
   type MovementPriorityInput,
+  TIMING_DEFAULTS,
 } from '@transcendence/shared';
 import { randomUUID } from 'node:crypto';
 import type { Namespace, Socket } from 'socket.io';
@@ -59,8 +60,6 @@ type GameInput =
   | { action: 'place-bomb' }
   | { action: 'place-pot' };
 
-const DEFAULT_DISCONNECT_GRACE_MS = 30_000;
-
 @WebSocketGateway({
   namespace: '/game',
   ...websocketOptions,
@@ -95,7 +94,7 @@ export class GameGateway
     this.disconnectGraceMs =
       Number.isSafeInteger(configuredGraceMs) && configuredGraceMs > 0
         ? configuredGraceMs
-        : DEFAULT_DISCONNECT_GRACE_MS;
+        : TIMING_DEFAULTS.disconnectGraceMs;
   }
 
   afterInit(server: Namespace): void {
@@ -806,12 +805,7 @@ export class GameGateway
     // objeto antiguo para clientes que aún no hayan actualizado.
     if (value.action === 'movement') {
       const movement = value.input;
-      const directions: readonly Direction[] = [
-        'up',
-        'down',
-        'left',
-        'right',
-      ];
+      const directions: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
       if (Array.isArray(movement)) {
         if (

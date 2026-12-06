@@ -35,15 +35,16 @@ export const profileEs = {
   usernameTaken: 'Ese nombre de usuario ya está en uso.',
   emailTaken: 'Ese correo ya está registrado.',
   usernameHint: 'Entre 3 y 20 caracteres, sin espacios.',
-  emailHint: 'Introduce un correo válido (máximo 254 caracteres).',
+  emailHint: 'Introduce un correo válido (máximo {emailMax} caracteres).',
   passwordChangeHint:
-    'La nueva contraseña debe tener entre 8 y 128 caracteres con al menos una letra y un número, ser distinta de la actual y coincidir con la confirmación.',
+    'La nueva contraseña debe tener entre {passwordMin} y {passwordMax} caracteres con al menos una letra y un número, ser distinta de la actual y coincidir con la confirmación.',
   invalidUsername:
     'El nombre debe tener entre 3 y 20 caracteres y no contener espacios.',
   invalidEmail: 'Introduce un correo electrónico válido.',
   password: 'Contraseña',
   changePassword: 'Cambiar contraseña',
-  passwordHint: 'Entre 8 y 128 caracteres, con al menos una letra y un número.',
+  passwordHint:
+    'Entre {passwordMin} y {passwordMax} caracteres, con al menos una letra y un número.',
   currentPassword: 'Contraseña actual',
   currentPasswordPlaceholder: 'Introduce tu contraseña actual',
   newPassword: 'Nueva contraseña',

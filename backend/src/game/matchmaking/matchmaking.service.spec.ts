@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PLAYER_COLORS, type MatchmakingRequest } from '@transcendence/shared';
+import {
+  PLAYER_COLORS,
+  TIMING_DEFAULTS,
+  type MatchmakingRequest,
+} from '@transcendence/shared';
 
 import type { WsUser } from '../../auth/ws-jwt-auth.service.js';
 
@@ -20,7 +24,6 @@ import type { GameSession } from '../engine/game-state.js';
 
 import {
   MatchmakingService,
-  PUBLIC_MATCH_COUNTDOWN_MS,
   type PublicMatchmakingStatusEvent,
 } from './matchmaking.service.js';
 
@@ -184,7 +187,7 @@ describe('MatchmakingService', () => {
     service.onModuleDestroy();
   });
 
-  it('starts a fixed 15-second countdown when at least two players are matched', async () => {
+  it('starts the shared lobby countdown when enough players are matched', async () => {
     vi.useFakeTimers();
 
     const { service, createSession, sessions } = createHarness([
@@ -205,9 +208,9 @@ describe('MatchmakingService', () => {
       'countdownEndsAt' in secondResult
         ? secondResult.countdownEndsAt
         : undefined
-    ).toBe(Date.now() + PUBLIC_MATCH_COUNTDOWN_MS);
+    ).toBe(Date.now() + TIMING_DEFAULTS.lobbyCountdownMs);
 
-    await vi.advanceTimersByTimeAsync(PUBLIC_MATCH_COUNTDOWN_MS - 1);
+    await vi.advanceTimersByTimeAsync(TIMING_DEFAULTS.lobbyCountdownMs - 1);
 
     expect(createSession).not.toHaveBeenCalled();
 
@@ -237,7 +240,7 @@ describe('MatchmakingService', () => {
 
     service.requestMatchmaking(user(2), request('PUBLIC'));
 
-    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(TIMING_DEFAULTS.lobbyCountdownMs / 3);
 
     const thirdResult = service.requestMatchmaking(user(3), request('PUBLIC'));
 
@@ -272,7 +275,7 @@ describe('MatchmakingService', () => {
 
     expect(waitingGroupResult.status).toBe('SEARCHING');
 
-    await vi.advanceTimersByTimeAsync(PUBLIC_MATCH_COUNTDOWN_MS);
+    await vi.advanceTimersByTimeAsync(TIMING_DEFAULTS.lobbyCountdownMs);
 
     expect(sessions).toHaveLength(1);
 
@@ -295,7 +298,7 @@ describe('MatchmakingService', () => {
         : undefined
     ).toBe(2);
 
-    await vi.advanceTimersByTimeAsync(PUBLIC_MATCH_COUNTDOWN_MS);
+    await vi.advanceTimersByTimeAsync(TIMING_DEFAULTS.lobbyCountdownMs);
 
     expect(sessions).toHaveLength(2);
 
@@ -469,7 +472,7 @@ describe('MatchmakingService', () => {
     expect(service.cancelMatchmaking(1)).toBe(false);
     expect(service.cancelMatchmaking(2)).toBe(false);
 
-    await vi.advanceTimersByTimeAsync(PUBLIC_MATCH_COUNTDOWN_MS);
+    await vi.advanceTimersByTimeAsync(TIMING_DEFAULTS.lobbyCountdownMs);
 
     expect(createSession).not.toHaveBeenCalled();
 
@@ -559,7 +562,7 @@ describe('MatchmakingService', () => {
     ]);
 
     // Timer was cleared, so advancing time must not create a duplicate session.
-    await vi.advanceTimersByTimeAsync(PUBLIC_MATCH_COUNTDOWN_MS);
+    await vi.advanceTimersByTimeAsync(TIMING_DEFAULTS.lobbyCountdownMs);
     expect(sessions).toHaveLength(1);
 
     service.onModuleDestroy();
