@@ -71,7 +71,7 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    return this.withLivePresence(toUserPublic(user));
+    return toUserPublic(user, this.registry.isOnline('chat', user.id));
   }
 
   async search(dto: SearchUsersDto) {
@@ -91,22 +91,12 @@ export class UsersService {
       }),
     ]);
     return {
-      data: data.map((row) => this.withLivePresence(toUserPublic(row))),
+      data: data.map((row) =>
+        toUserPublic(row, this.registry.isOnline('chat', row.id))
+      ),
       total,
       page,
       limit,
-    };
-  }
-
-  /**
-   * `User.isOnline` se actualiza en la BD al conectar/desconectar, pero puede
-   * quedar obsoleto si el backend se reinicia. Para perfiles públicos usamos
-   * el registro de sockets, que es la fuente autoritativa en caliente.
-   */
-  private withLivePresence(user: UserPublic): UserPublic {
-    return {
-      ...user,
-      isOnline: this.registry.isOnline('chat', user.id),
     };
   }
 

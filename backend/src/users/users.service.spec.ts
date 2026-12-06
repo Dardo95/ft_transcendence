@@ -128,7 +128,6 @@ const PRIVATE_ROW = {
   id: 1,
   username: 'brivera',
   xp: 0,
-  isOnline: false,
   avatarUrl: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   email: 'new@example.com',

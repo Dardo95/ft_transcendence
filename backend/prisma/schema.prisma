@@ -15,7 +15,6 @@ model User {
   password       String?  // null when the user logs in via OAuth
   avatarUrl      String?  // null = default avatar
   xp             Int      @default(0)
-  isOnline       Boolean  @default(false)
   oauthProvider  String?  // "google", "42", etc.
   oauthId        String?
   createdAt      DateTime @default(now())
@@ -32,7 +31,7 @@ model User {
 model Match {
   id          Int         @id @default(autoincrement())
   status      MatchStatus @default(WAITING)
-  gameMode    GameMode    @default(CLASSIC)
+  gameMode    GameMode
   maxPlayers  Int         @default(4)
   mapId       String?
   createdAt   DateTime    @default(now())
@@ -51,9 +50,6 @@ model MatchPlayer {
   kills     Int     @default(0)
   position  Int?
   result    MatchPlayerResult?
-
-  // Inherit field for compatibility
-  isWinner  Boolean @default(false)
 
   match  Match @relation(fields: [matchId], references: [id])
   user   User  @relation(fields: [userId], references: [id])
@@ -85,8 +81,9 @@ enum MatchStatus {
 }
 
 enum GameMode {
-  CLASSIC
-  TOURNAMENT
+  PUBLIC
+  PRIVATE
+  PRACTICE
 }
 
 enum FriendshipStatus {

@@ -249,7 +249,6 @@ async function ensureMatch(match, idByUsername) {
       },
       data: {
         result: 'WIN',
-        isWinner: true,
       },
     });
     await prisma.matchPlayer.updateMany({
@@ -259,7 +258,6 @@ async function ensureMatch(match, idByUsername) {
       },
       data: {
         result: 'LOSS',
-        isWinner: false,
       },
     });
     return;
@@ -268,7 +266,7 @@ async function ensureMatch(match, idByUsername) {
   await prisma.match.create({
     data: {
       status: 'FINISHED',
-      gameMode: 'CLASSIC',
+      gameMode: 'PUBLIC',
       maxPlayers: 2,
       mapId: match.mapId,
       createdAt: match.finishedAt,
@@ -281,7 +279,6 @@ async function ensureMatch(match, idByUsername) {
             kills: match.winnerKills,
             position: 1,
             result: 'WIN',
-            isWinner: true,
           },
           {
             userId: idByUsername.get(match.loser),
@@ -289,7 +286,6 @@ async function ensureMatch(match, idByUsername) {
             kills: match.loserKills,
             position: 2,
             result: 'LOSS',
-            isWinner: false,
           },
         ],
       },

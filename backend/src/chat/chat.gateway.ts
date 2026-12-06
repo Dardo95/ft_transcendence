@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { CHAT_LIMITS, TIMING_DEFAULTS } from '@transcendence/shared';
-import { type OnModuleInit, UseFilters } from '@nestjs/common';
+import { UseFilters } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -28,11 +28,7 @@ import { ChatRateLimiter } from './chat-rate-limiter.js';
 })
 @UseFilters(new WsExceptionsFilter())
 export class ChatGateway
-  implements
-    OnGatewayInit,
-    OnGatewayDisconnect,
-    OnGatewayConnection,
-    OnModuleInit
+  implements OnGatewayInit, OnGatewayDisconnect, OnGatewayConnection
 {
   @WebSocketServer()
   server!: Namespace;
@@ -52,19 +48,6 @@ export class ChatGateway
   // CHAT-B-06: per-user message rate is configured in @transcendence/shared.
   private readonly chatLimiter = new ChatRateLimiter();
 
-  async onModuleInit(): Promise<void> {
-    // Al arrancar no hay nadie conectado: limpiamos la presencia
-    // que pudo quedar colgada si el backend se cerró sin desconectar a nadie.
-    try {
-      await this.prisma.user.updateMany({
-        where: { isOnline: true },
-        data: { isOnline: false },
-      });
-    } catch {
-      // Si la BD falla aquí no impedimos que arranque el backend.
-    }
-  }
-
   async handleConnection(client: Socket): Promise<void> {
     const user = client.data.user as WsUser | undefined;
     if (!user?.id) return;
@@ -80,21 +63,9 @@ export class ChatGateway
     //  Sala personal: invitaciones y avisos llegan a todas sus pestañas.
     await client.join(`user:${user.id}`);
 
-    //  Marca online solo si este socket sigue siendo el activo.
+    // Avisa a los amigos solo si este socket sigue siendo el activo.
+    if (!this.registry.isCurrent('chat', user.id, client.id)) return;
     try {
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data: { isOnline: true },
-      });
-
-      if (!this.registry.isCurrent('chat', user.id, client.id)) {
-        await this.prisma.user.update({
-          where: { id: user.id },
-          data: { isOnline: false },
-        });
-        return;
-      }
-
       await this.notifyFriendsStatus(user.id, true);
     } catch {
       // Si falla la BD no tumbamos el gateway.
@@ -121,10 +92,6 @@ export class ChatGateway
       if (this.registry.isOnline('chat', user.id)) return;
 
       this.chatLimiter.forget(user.id);
-
-      this.prisma.user
-        .update({ where: { id: user.id }, data: { isOnline: false } })
-        .catch(() => undefined);
 
       this.notifyFriendsStatus(user.id, false).catch(() => undefined);
 

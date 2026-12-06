@@ -8,7 +8,6 @@ const ME = {
   id: 1,
   username: 'brivera',
   xp: 0,
-  isOnline: true,
   avatarUrl: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
 };
@@ -18,7 +17,6 @@ function friend(id: number, username: string) {
     id,
     username,
     xp: 0,
-    isOnline: false,
     avatarUrl: null,
     createdAt: new Date('2026-01-02T00:00:00.000Z'),
   };
@@ -166,7 +164,7 @@ describe('FriendshipsService.listBlocked', () => {
         id: other.id,
         username: other.username,
         xp: other.xp,
-        isOnline: other.isOnline,
+        isOnline: false,
         avatarUrl: other.avatarUrl,
         createdAt: other.createdAt.toISOString(),
       },
