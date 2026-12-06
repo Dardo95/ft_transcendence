@@ -354,8 +354,6 @@ export const appEn = {
     spectatorMode: 'Spectator mode',
     liveBadge: 'Live',
     playersScoreboard: 'Live players scoreboard',
-    matchWinner: 'Winner',
-    matchDraw: 'Draw',
     matchUnavailable: 'Match unavailable',
     resultTitle: 'Match result',
     focusPlayer: 'Focus player',

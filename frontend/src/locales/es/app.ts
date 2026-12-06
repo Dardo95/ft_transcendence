@@ -359,8 +359,6 @@ export const appEs = {
     spectatorMode: 'Modo espectador',
     liveBadge: 'En directo',
     playersScoreboard: 'Marcador de jugadores en directo',
-    matchWinner: 'Ganador',
-    matchDraw: 'Empate',
     matchUnavailable: 'Partida no disponible',
     resultTitle: 'Resultado de la partida',
     focusPlayer: 'Enfocar jugador',
@@ -390,7 +388,7 @@ export const appEs = {
   },
   endScreen: {
     deadTitle: 'Has muerto',
-    victoryTitle: 'Ganaste',
+    victoryTitle: '¡Ganaste!',
     winnerTitle: 'Ganó {name}',
     defeatTitle: 'Perdiste',
     drawTitle: 'Empate',

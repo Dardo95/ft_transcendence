@@ -21,7 +21,7 @@ import {
   deriveDemoEndScreen,
   deriveEndScreen,
   type EndScreenState,
-} from '../endScreen';
+} from '../hud/endScreen';
 import {
   COUNTDOWN_GO_MS,
   countdownNumberFromMs,
@@ -759,9 +759,8 @@ export class GameEngine {
     let isOvertime: boolean;
     let hudLocalId: string | null;
     // Fin de partida: la rama servidor lo deriva del snapshot;
-    // la demo, de sus jugadores (último en pie). Ambas ramas lo
-    // asignan antes de usarlo. `nextWinnerName` nombra al bot
-    // que ganó la demo (null en el servidor y en los demás fin).
+    // la demo, de sus jugadores (último en pie). Ambas ramas
+    // comparten `EndScreenResult` (`state` + `winnerName`).
     let nextEndScreen: EndScreenState;
     let nextWinnerName: string | null = null;
 
@@ -805,10 +804,13 @@ export class GameEngine {
           this.mapSize.height = nextMap.length * TILE_SIZE;
           this.fitMap();
         }
-        nextEndScreen = deriveEndScreen(snapshot, hudLocalId);
+        const serverEnd = deriveEndScreen(snapshot, hudLocalId);
+        nextEndScreen = serverEnd.state;
+        nextWinnerName = serverEnd.winnerName;
       } else {
         // Sin snapshot nuevo no hay nada nuevo que derivar.
         nextEndScreen = this.lastEndScreen;
+        nextWinnerName = this.lastWinnerName;
       }
 
       scenePlayers = snapshot.players;

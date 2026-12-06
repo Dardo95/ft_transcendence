@@ -5,7 +5,8 @@ import type { GamePlayerSnapshot, GameSnapshot } from '@transcendence/shared';
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
 import { GameViewport } from '@/features/game';
-import { EndScreenOverlay } from '../../game/components/EndScreenOverlay';
+import { EndScreenOverlay } from '../../game/hud/EndScreenOverlay';
+import { deriveEndScreen } from '../../game/hud/endScreen';
 import { useFullscreen } from '../../game/hooks/useFullscreen';
 import { GameTopBar } from '../../game/hud/GameTopBar';
 import { buildHudModel } from '../../game/hud/hudModel';
@@ -60,13 +61,7 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
       )
     : null;
 
-  const isFinished = snapshot?.status === 'FINISHED';
-  const isDraw = isFinished && snapshot.winnerId === null;
-  const winnerName =
-    isFinished && snapshot.winnerId !== null
-      ? (players.find((player) => player.id === snapshot.winnerId)
-          ?.displayName ?? snapshot.winnerId)
-      : null;
+  const endScreen = snapshot ? deriveEndScreen(snapshot, null) : null;
 
   return (
     <div className={UI.spectator.pageLayout} data-game-id={gameId}>
@@ -101,15 +96,11 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
               onJoinFailure={setJoinFailure}
               focusedPlayerId={focusedPlayerId}
             >
-              {isFinished && (
+              {endScreen && endScreen.state !== 'playing' && (
                 <EndScreenOverlay
-                  state={isDraw ? 'draw' : 'victory'}
+                  state={endScreen.state}
+                  winnerName={endScreen.winnerName}
                   subtitle={t('app.spectator.resultTitle') || 'Match result'}
-                  title={
-                    isDraw
-                      ? t('app.spectator.matchDraw') || 'Draw'
-                      : `${t('app.spectator.matchWinner') || 'Winner'}: ${winnerName}`
-                  }
                   onReturnToLobby={goToLobby}
                 />
               )}

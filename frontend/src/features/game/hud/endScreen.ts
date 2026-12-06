@@ -3,33 +3,57 @@ import type { GamePlayerSnapshot, GameSnapshot } from '@transcendence/shared';
 /**
  * Pantalla que corresponde mostrar según el último snapshot:
  * - `victory`: la partida terminó y ganó el jugador local.
- * - `defeat`: la partida terminó con otro ganador (o sin ganador).
+ * - `defeat`: la partida terminó con otro ganador (jugador, bot o vista espectador).
+ * - `draw`: la partida terminó sin ganador.
  * - `dead`: el local murió y la partida sigue sin él.
- * - `playing`: todo lo demás (demo, cuenta atrás, espectador
- *   sin identidad local).
+ * - `playing`: partida en curso o cuenta atrás.
  */
 export type EndScreenState = 'playing' | 'dead' | 'victory' | 'defeat' | 'draw';
+
+/** Resultado unificado de pantalla final para partida real, demo y espectador. */
+export interface EndScreenResult {
+  state: EndScreenState;
+  /**
+   * Nombre del ganador cuando ganó otro jugador o bot (o en modo espectador).
+   * `null` cuando gana el local, hay empate o la partida sigue.
+   */
+  winnerName: string | null;
+}
+
+function resolveWinnerName(
+  players: readonly GamePlayerSnapshot[],
+  winnerId: string
+): string {
+  const winner = players.find((player) => player.id === winnerId);
+  const displayName = winner?.displayName?.trim();
+
+  return displayName || winnerId;
+}
 
 export function deriveEndScreen(
   snapshot: GameSnapshot,
   localId: string | null
-): EndScreenState {
+): EndScreenResult {
   // El fin de partida manda sobre la muerte: si el local ganó
   // estando "muerto" (o el backend no marcó `alive`), gana el
   // resultado.
   if (snapshot.status === 'FINISHED') {
-    // Una partida terminada sin ganador es un empate.
     if (snapshot.winnerId === null) {
-      return 'draw';
+      return { state: 'draw', winnerName: null };
     }
 
-    return localId !== null && snapshot.winnerId === localId
-      ? 'victory'
-      : 'defeat';
+    if (localId !== null && snapshot.winnerId === localId) {
+      return { state: 'victory', winnerName: null };
+    }
+
+    return {
+      state: 'defeat',
+      winnerName: resolveWinnerName(snapshot.players, snapshot.winnerId),
+    };
   }
 
   if (localId === null || snapshot.status === 'COUNTDOWN') {
-    return 'playing';
+    return { state: 'playing', winnerName: null };
   }
 
   const local = snapshot.players.find((player) => player.id === localId);
@@ -41,36 +65,21 @@ export function deriveEndScreen(
     !local.alive &&
     (snapshot.status === 'RUNNING' || snapshot.status === 'OVERTIME')
   ) {
-    return 'dead';
+    return { state: 'dead', winnerName: null };
   }
 
-  return 'playing';
-}
-
-/** Resultado de la demo: estado actual + quién quedó en pie. */
-export interface DemoEndScreen {
-  /** `playing` mientras queden dos o más jugadores en pie. */
-  state: EndScreenState;
-  /**
-   * Nombre del bot que ganó (último en pie). null cuando gana
-   * el local, hay empate o la partida sigue.
-   */
-  winnerName: string | null;
+  return { state: 'playing', winnerName: null };
 }
 
 /**
  * Resultado de la demo local (GAME-F-13): último en pie.
- * La demo termina cuando queda un solo jugador vivo (o ninguno):
- * el local → victoria; un bot → derrota con su nombre, para que
- * la pantalla diga "Ganó <nombre>" en vez de reclamar la
- * victoria de un jugador que ya murió; nadie → empate.
- * Mientras queden dos o más en pie, la muerte local muestra la
- * pantalla de "seguir viendo".
+ * Comparte el mismo contrato (`EndScreenResult`) que partida real
+ * y espectador.
  */
 export function deriveDemoEndScreen(
   players: readonly GamePlayerSnapshot[],
   localId: string
-): DemoEndScreen {
+): EndScreenResult {
   const opponents = players.filter((player) => player.id !== localId);
   const local = players.find((player) => player.id === localId);
 
@@ -96,7 +105,7 @@ export function deriveDemoEndScreen(
 
     return {
       state: 'defeat',
-      winnerName: survivor.displayName ?? survivor.id,
+      winnerName: survivor.displayName?.trim() || survivor.id,
     };
   }
 

@@ -16,8 +16,8 @@ import { GameEngine, type ViewMode } from '../engine/GameEngine';
 import type { GameJoinFailure } from '../net/gameConnection';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
 import { Button } from '../../../components/ui/button';
-import { EndScreenOverlay } from './EndScreenOverlay';
-import type { EndScreenState } from '../endScreen';
+import { EndScreenOverlay } from '../hud/EndScreenOverlay';
+import type { EndScreenState } from '../hud/endScreen';
 import { GameSidebar } from '../hud/GameSidebar';
 import {
   showFinalSecondsAlert,

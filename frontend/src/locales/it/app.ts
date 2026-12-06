@@ -357,8 +357,6 @@ export const appIt = {
     spectatorMode: 'Modalità spettatore',
     liveBadge: 'In diretta',
     playersScoreboard: 'Classifica giocatori in diretta',
-    matchWinner: 'Vincitore',
-    matchDraw: 'Pareggio',
     matchUnavailable: 'Partita non disponibile',
     resultTitle: 'Risultato della partita',
     focusPlayer: 'Metti a fuoco il giocatore',
@@ -388,7 +386,7 @@ export const appIt = {
   },
   endScreen: {
     deadTitle: 'Sei morto',
-    victoryTitle: 'Hai vinto',
+    victoryTitle: 'Hai vinto!',
     winnerTitle: 'Ha vinto {name}',
     defeatTitle: 'Hai perso',
     drawTitle: 'Pareggio',
