@@ -29,7 +29,7 @@ interface FriendListItemProps {
   friend: FriendUser;
   onInviteToLobby?: (friend: FriendUser) => void;
   onSpectate?: (gameId: string) => void;
-  onRemove?: (username: string) => void;
+  onRemove?: (username: string) => Promise<void> | void;
   variant?: FriendListItemVariant;
 }
 
@@ -53,8 +53,27 @@ export function FriendListItem({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isBlockOpen, setIsBlockOpen] = useState(false);
   const [isBlocking, setIsBlocking] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
   const blockUser = useFriendsStore((state) => state.blockUser);
   const isProfile = variant === 'profile';
+
+  // Handle removing a friend with loading state and localized error feedback
+  const handleRemove = async () => {
+    if (!onRemove || isRemoving) return;
+
+    setIsRemoving(true);
+    try {
+      await onRemove(friend.username);
+    } catch {
+      toast.error(
+        t('app.friends.removeFriendError') ||
+          'Could not remove this friend. Try again.'
+      );
+    } finally {
+      setIsRemoving(false);
+      setIsDeleteOpen(false);
+    }
+  };
 
   // Handle blocking a user
   const handleBlock = async () => {
@@ -198,6 +217,7 @@ export function FriendListItem({
                 type="button"
                 size="sm"
                 variant="ghost"
+                disabled={isRemoving}
                 className={UI.btn.iconDanger}
                 title={t('app.friends.deleteFriendTitle') || 'Delete friend'}
               >
@@ -218,16 +238,16 @@ export function FriendListItem({
                   'from your friend list?'}
               </AlertDialogDescription>
               <AlertDialogFooter className="flex items-center justify-end gap-2">
-                <AlertDialogCancel>
+                <AlertDialogCancel disabled={isRemoving}>
                   {t('app.common.cancel') || 'Cancel'}
                 </AlertDialogCancel>
                 <AlertDialogAction
-                  onClick={() => {
-                    onRemove?.(friend.username);
-                    setIsDeleteOpen(false);
-                  }}
+                  disabled={isRemoving}
+                  onClick={() => void handleRemove()}
                 >
-                  {t('app.friends.removeButton') || 'Remove'}
+                  {isRemoving
+                    ? '...'
+                    : t('app.friends.removeButton') || 'Remove'}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

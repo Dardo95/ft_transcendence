@@ -32,6 +32,20 @@ describe('resolveMatchmakingErrorKey', () => {
     expect(resolveMatchmakingErrorKey('You are not in a lobby')).toBe(
       'app.lobby.matchmakingNotInLobby'
     );
+
+    expect(
+      resolveMatchmakingErrorKey('You must be in a lobby to start this match')
+    ).toBe('app.lobby.matchmakingNotInLobby');
+
+    expect(
+      resolveMatchmakingErrorKey('Player 4 is already reserved for matchmaking')
+    ).toBe('app.lobby.matchmakingAlreadyQueued');
+
+    expect(
+      resolveMatchmakingErrorKey(
+        'Lobby membership changed while matchmaking; cancel and search again'
+      )
+    ).toBe('app.lobby.matchmakingLobbyChanged');
   });
 
   it('recognises the marker inside an object payload', () => {

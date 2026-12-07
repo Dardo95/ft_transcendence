@@ -286,7 +286,8 @@ const GAME_VIEWPORT_COMPACT = `${GAME_VIEWPORT_WINDOWED} h-[70vh] min-h-[320px]`
 const GAME_VIEWPORT_MATCH = `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-0 lg:flex-1`;
 const GAME_VIEWPORT_FULLSCREEN = 'min-h-0 min-w-0 flex-1 rounded-none border-0';
 const GAME_LOADING_OVERLAY =
-  'absolute inset-0 z-10 flex items-center justify-center bg-background/70';
+  'absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/70 px-4 text-center';
+const GAME_LOADING_SPINNER = `${ICON_MD} text-primary motion-safe:animate-spin`;
 const GAME_LOADING_TEXT = 'text-sm text-muted-foreground';
 const GAME_FAILURE_OVERLAY =
   'absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-background/90 px-4 text-center';
@@ -367,6 +368,9 @@ const SPECTATOR_SCOREBOARD_GRID =
   'mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1';
 const SPECTATOR_SCOREBOARD_FOOTER =
   'mt-3 flex items-center justify-between gap-2';
+const SPECTATOR_SCOREBOARD_LOADING =
+  'mt-3 flex items-center gap-2 text-sm text-muted-foreground';
+const SPECTATOR_SCOREBOARD_SPINNER = `${ICON_SM} shrink-0 text-primary motion-safe:animate-spin`;
 const SPECTATOR_LIVE_BADGE =
   'border-destructive/40 bg-destructive/15 text-destructive-foreground';
 const SPECTATOR_LIVE_TEXT = 'font-mono text-[10px] font-bold tracking-wider';
@@ -724,6 +728,7 @@ export const UI = {
     viewportMatch: GAME_VIEWPORT_MATCH,
     viewportFullscreen: GAME_VIEWPORT_FULLSCREEN,
     loadingOverlay: GAME_LOADING_OVERLAY,
+    loadingSpinner: GAME_LOADING_SPINNER,
     loadingText: GAME_LOADING_TEXT,
     failureOverlay: GAME_FAILURE_OVERLAY,
     failureTitle: GAME_FAILURE_TITLE,
@@ -778,6 +783,8 @@ export const UI = {
     scoreboardPanel: SPECTATOR_SCOREBOARD_PANEL,
     scoreboardGrid: SPECTATOR_SCOREBOARD_GRID,
     scoreboardFooter: SPECTATOR_SCOREBOARD_FOOTER,
+    scoreboardLoading: SPECTATOR_SCOREBOARD_LOADING,
+    scoreboardSpinner: SPECTATOR_SCOREBOARD_SPINNER,
     liveBadge: SPECTATOR_LIVE_BADGE,
     liveText: SPECTATOR_LIVE_TEXT,
     errorCard: SPECTATOR_ERROR_CARD,

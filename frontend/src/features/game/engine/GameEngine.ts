@@ -95,6 +95,8 @@ export interface GameEngineCallbacks {
   onJoinFailed: (reason: GameJoinFailure) => void;
   /** Caída temporal de red o socket en una partida activa (GAME-F-11). */
   onReconnecting?: (reconnecting: boolean) => void;
+  /** Fallo al inicializar el renderer WebGL/Pixi (FE-05). */
+  onRendererFailed?: () => void;
   /** Aviso breve del HUD: power-up recogido o bomba rechazada. */
   onHudFlash?: (flash: HudFlash) => void;
   /** Paso actual de la cuenta atrás inicial (`3, 2, 1, GO` o `null`). */
@@ -826,6 +828,9 @@ export class GameEngine {
         '[GameEngine] Failed to initialize Pixi Application:',
         error
       );
+      if (!this.destroyed) {
+        this.callbacks.onRendererFailed?.();
+      }
       this.resolveAppReady();
     }
   };

@@ -132,6 +132,9 @@ export const appEn = {
     lobbyErrorNotInLobby: 'You are not in a lobby right now.',
     lobbyErrorAlreadyInLobby: 'You are already in a lobby.',
     lobbyErrorInvitationIdRequired: 'The invitation is missing its identifier.',
+    lobbyErrorColorTaken:
+      'That color is already taken by another player in the lobby.',
+    lobbyErrorInvalidColor: 'Invalid character color selected.',
     lobbyErrorGeneric:
       'The lobby action could not be completed. Please try again.',
     chatErrorInvalidMessage:
@@ -153,6 +156,10 @@ export const appEn = {
     matchmakingNotInLobby:
       'You are no longer in a lobby. Rejoin a group and try again.',
     matchmakingHostOnly: 'Only the lobby host can start a private match.',
+    matchmakingAlreadyQueued:
+      'A player in your lobby is already queued for another match.',
+    matchmakingLobbyChanged:
+      'The lobby members changed during matchmaking. Cancel and try again.',
     matchmakingTimeout:
       'The match is taking too long to open. Please try again.',
     connectingToMatchHint: 'Hold on while the arena opens.',
@@ -234,6 +241,9 @@ export const appEn = {
     friendSelfRequest: 'You cannot add yourself as a friend',
     friendBlocked: 'You cannot interact with this user',
     sendRequestError: 'Error sending request',
+    acceptRequestError: 'Could not accept the friend request. Try again.',
+    rejectRequestError: 'Could not reject the friend request. Try again.',
+    removeFriendError: 'Could not remove this friend. Try again.',
   },
   aboutUs: {
     title: 'About Us',
@@ -354,6 +364,9 @@ export const appEn = {
       title: 'Reconnecting...',
       subtitle: 'Connection lost. Trying to resume the match...',
     },
+    rendererErrorTitle: 'Could not start the game renderer',
+    rendererErrorSubtitle:
+      'Check that WebGL or hardware acceleration is enabled and try again.',
   },
 
   spectator: {

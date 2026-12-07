@@ -83,4 +83,22 @@ describe('useLobbyStore recoverable lobby errors', () => {
     expect(useLobbyStore.getState().error).toBe('Cannot invite yourself');
     expect(socket.socket.emit).not.toHaveBeenCalled();
   });
+
+  it('reports errorNotConnected when lobby actions run while disconnected', () => {
+    socket.socket.connected = false;
+    socket.socket.emit.mockClear();
+
+    useLobbyStore.getState().leaveLobby();
+    expect(useLobbyStore.getState().error).toBe('errorNotConnected');
+
+    useLobbyStore.getState().clearError();
+    useLobbyStore.getState().acceptLobbyInvitation('inv-1');
+    expect(useLobbyStore.getState().error).toBe('errorNotConnected');
+
+    useLobbyStore.getState().clearError();
+    useLobbyStore.getState().rejectLobbyInvitation('inv-1');
+    expect(useLobbyStore.getState().error).toBe('errorNotConnected');
+
+    expect(socket.socket.emit).not.toHaveBeenCalled();
+  });
 });

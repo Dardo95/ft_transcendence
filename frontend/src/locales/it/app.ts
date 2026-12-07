@@ -136,6 +136,10 @@ export const appIt = {
     lobbyErrorNotInLobby: 'Al momento non sei in un lobby.',
     lobbyErrorAlreadyInLobby: 'Sei già in un lobby.',
     lobbyErrorInvitationIdRequired: "All'invito manca il suo identificatore.",
+    lobbyErrorColorTaken:
+      'Questo colore è già scelto da un altro giocatore nella sala.',
+    lobbyErrorInvalidColor:
+      'Il colore del personaggio selezionato non è valido.',
     lobbyErrorGeneric: "Impossibile completare l'azione del lobby. Riprova.",
     chatErrorInvalidMessage:
       'I messaggi devono contenere tra 1 e {chatMax} caratteri.',
@@ -157,6 +161,10 @@ export const appIt = {
       'Non sei più in un lobby. Unisciti di nuovo a un gruppo e riprova.',
     matchmakingHostOnly:
       "Solo l'host del lobby può avviare una partita privata.",
+    matchmakingAlreadyQueued:
+      "Un giocatore della tua sala è già in coda per un'altra partita.",
+    matchmakingLobbyChanged:
+      'I membri della sala sono cambiati durante la ricerca. Annulla e riprova.',
     matchmakingTimeout:
       'La partita sta impiegando troppo tempo ad aprirsi. Riprova.',
     connectingToMatchHint: "Attendi mentre l'arena si apre.",
@@ -237,6 +245,11 @@ export const appIt = {
     friendSelfRequest: 'Non puoi aggiungere te stesso come amico',
     friendBlocked: 'Non puoi interagire con questo utente',
     sendRequestError: "Errore nell'invio della richiesta",
+    acceptRequestError:
+      'Impossibile accettare la richiesta di amicizia. Riprova.',
+    rejectRequestError:
+      'Impossibile rifiutare la richiesta di amicizia. Riprova.',
+    removeFriendError: 'Impossibile rimuovere questo amico. Riprova.',
   },
   aboutUs: {
     title: 'Informazioni su di noi',
@@ -356,6 +369,9 @@ export const appIt = {
       title: 'Riconnessione in corso...',
       subtitle: 'Connessione persa. Tentativo di riprendere la partita...',
     },
+    rendererErrorTitle: 'Impossibile avviare il motore grafico',
+    rendererErrorSubtitle:
+      "Verifica che WebGL o l'accelerazione hardware siano attivi e riprova.",
   },
 
   spectator: {

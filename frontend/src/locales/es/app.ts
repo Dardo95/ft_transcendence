@@ -137,6 +137,9 @@ export const appEs = {
     lobbyErrorAlreadyInLobby: 'Ya estás en un lobby.',
     lobbyErrorInvitationIdRequired:
       'A la invitación le falta su identificador.',
+    lobbyErrorColorTaken:
+      'Ese color ya está ocupado por otro jugador de la sala.',
+    lobbyErrorInvalidColor: 'El color de personaje seleccionado no es válido.',
     lobbyErrorGeneric:
       'No se pudo completar la acción del lobby. Inténtalo de nuevo.',
     chatErrorInvalidMessage:
@@ -159,6 +162,10 @@ export const appEs = {
       'Ya no estás en un lobby. Vuelve a unirte a un grupo e inténtalo de nuevo.',
     matchmakingHostOnly:
       'Solo el anfitrión del lobby puede iniciar una partida privada.',
+    matchmakingAlreadyQueued:
+      'Un jugador de tu sala ya está buscando otra partida.',
+    matchmakingLobbyChanged:
+      'Los miembros de la sala cambiaron durante la búsqueda. Cancela e inténtalo de nuevo.',
     matchmakingTimeout:
       'La partida está tardando demasiado en abrirse. Inténtalo de nuevo.',
     connectingToMatchHint: 'Espera mientras se abre la arena.',
@@ -239,6 +246,11 @@ export const appEs = {
     friendSelfRequest: 'No puedes añadirte a ti mismo como amigo',
     friendBlocked: 'No puedes interactuar con este usuario',
     sendRequestError: 'Error al enviar solicitud',
+    acceptRequestError:
+      'No se pudo aceptar la solicitud de amistad. Inténtalo de nuevo.',
+    rejectRequestError:
+      'No se pudo rechazar la solicitud de amistad. Inténtalo de nuevo.',
+    removeFriendError: 'No se pudo eliminar a este amigo. Inténtalo de nuevo.',
   },
   aboutUs: {
     title: 'Sobre Nosotros',
@@ -358,6 +370,9 @@ export const appEs = {
       title: 'Reconectando...',
       subtitle: 'Se perdió la conexión. Intentando retomar la partida...',
     },
+    rendererErrorTitle: 'No se pudo iniciar el motor gráfico',
+    rendererErrorSubtitle:
+      'Comprueba que WebGL o la aceleración por hardware estén activados e inténtalo de nuevo.',
   },
 
   spectator: {
