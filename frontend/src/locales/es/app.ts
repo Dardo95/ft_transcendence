@@ -86,6 +86,8 @@ export const appEs = {
     sendButton: 'Enviar',
     acceptButton: 'Aceptar',
 
+    gameModuleLabel: 'Configuración de partida',
+    socialModuleLabel: 'Social',
     modeLabel: 'Modo de Juego',
     modePracticeTitle: 'Práctica',
     modePracticeSub: '1 vs Bot',

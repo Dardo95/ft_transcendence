@@ -92,6 +92,8 @@ export const UI = {
     containerCompact: 'w-full max-w-4xl space-y-8',
     bootScreen: 'bg-background fixed inset-0',
     stack: 'grid min-w-0 content-start gap-4',
+    lobbyGrid:
+      'grid items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(310px,0.8fr)]',
     grid2: 'grid grid-cols-1 gap-6 sm:grid-cols-2',
     grid2Tight: 'grid grid-cols-1 gap-4 sm:grid-cols-2',
     grid3: 'grid grid-cols-1 gap-4 sm:grid-cols-3',
@@ -323,7 +325,8 @@ export const UI = {
     friendItem: 'flex items-center justify-between gap-2',
     friendActions: 'flex shrink-0 items-center gap-1 sm:gap-1.5',
     sectionLabel:
-      'text-primary mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.68rem] font-black tracking-wider',
+      'text-primary mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-black tracking-wider',
+    sectionTitleGroup: 'inline-flex items-center gap-2 uppercase',
     dividerList: TABLE_DIVIDER_LIST,
     friendHeaderLobby:
       'flex items-center justify-between border-b border-border pb-2',

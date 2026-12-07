@@ -81,7 +81,9 @@ export const appEn = {
     acceptButton: 'Accept',
 
     // Mode selector
-    modeLabel: 'Mode of Game',
+    gameModuleLabel: 'Game setup',
+    socialModuleLabel: 'Social',
+    modeLabel: 'Game Mode',
     modePracticeTitle: 'Practice',
     modePracticeSub: '1 vs Bot',
     modePrivateTitle: 'Private Match',

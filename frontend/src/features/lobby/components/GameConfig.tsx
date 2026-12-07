@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { UI } from '@/components/layout/layoutStyles';
+import { useLanguage } from '@/locales/useLanguage';
 import { GameModeSelector } from './GameModeSelector';
 import { GameSettingsCard } from './GameSettingsCard';
 import { LobbyStatusCard } from './LobbyStatusCard';
@@ -47,6 +48,7 @@ export function GameConfig({
   onCancelSearch,
   children,
 }: Props) {
+  const { t } = useLanguage();
   const payload: MatchmakingPayload = {
     mode: selectedMode,
     mapId: selectedMap,
@@ -59,8 +61,13 @@ export function GameConfig({
   const controlsDisabled = disabled || isSearching;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(290px,0.9fr)]">
-      <div className={UI.shell.stack}>
+    <div className={UI.shell.lobbyGrid}>
+      <section
+        aria-label={t('app.lobby.gameModuleLabel') || 'Game setup'}
+        className={UI.shell.stack}
+      >
+        <LobbyStatusCard />
+
         <GameModeSelector
           selectedMode={selectedMode}
           onChange={onModeChange}
@@ -92,10 +99,12 @@ export function GameConfig({
           onStart={onStart}
           onCancelSearch={onCancelSearch}
         />
-      </div>
+      </section>
 
-      <aside className={UI.shell.stack}>
-        <LobbyStatusCard />
+      <aside
+        aria-label={t('app.lobby.socialModuleLabel') || 'Social'}
+        className={UI.shell.stack}
+      >
         {children}
       </aside>
     </div>

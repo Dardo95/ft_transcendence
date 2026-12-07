@@ -85,7 +85,9 @@ export const appIt = {
     sendButton: 'Invia',
     acceptButton: 'Accetta',
 
-    modeLabel: 'Modalità',
+    gameModuleLabel: 'Configurazione partita',
+    socialModuleLabel: 'Sociale',
+    modeLabel: 'Modalità di Gioco',
     modePracticeTitle: 'Pratica',
     modePracticeSub: '1 vs Bot',
     modePrivateTitle: 'Partita Privata',

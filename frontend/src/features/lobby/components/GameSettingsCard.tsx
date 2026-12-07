@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RotateCcw, X } from 'lucide-react';
+import { RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import {
   DEFAULT_GAME_SETTINGS,
   GAME_SETTINGS_LIMITS,
@@ -164,7 +164,10 @@ export function GameSettingsCard({
   return (
     <Card className="min-w-0 p-4">
       <div className={UI.row.sectionLabel}>
-        <span>03 / {t('app.lobby.settingsLabel') || 'SETTINGS'}</span>
+        <span className={UI.row.sectionTitleGroup}>
+          <SlidersHorizontal className={UI.icon.sm} aria-hidden="true" />
+          <span>{t('app.lobby.settingsLabel') || 'Settings'}</span>
+        </span>
         <small className={UI.text.hint}>
           {isPublicMode
             ? t('app.lobby.fixedPublicLabel') || 'Fixed values in public'

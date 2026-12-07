@@ -1,3 +1,4 @@
+import { Map as MapIcon } from 'lucide-react';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
@@ -50,7 +51,10 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
   return (
     <Card className="min-w-0 p-4">
       <div className={UI.row.sectionLabel}>
-        <span>02 / {t('app.lobby.mapLabel') || 'MAP'}</span>
+        <span className={UI.row.sectionTitleGroup}>
+          <MapIcon className={UI.icon.sm} aria-hidden="true" />
+          <span>{t('app.lobby.mapLabel') || 'Selected Map'}</span>
+        </span>
         <small className={UI.text.hint}>
           {t('app.lobby.mapHint') || 'Choose a map'}
         </small>

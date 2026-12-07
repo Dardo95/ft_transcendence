@@ -1,4 +1,4 @@
-import { Bot, Globe, Users, type LucideIcon } from 'lucide-react';
+import { Bot, Gamepad2, Globe, Users, type LucideIcon } from 'lucide-react';
 
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
@@ -46,7 +46,10 @@ export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
   return (
     <Card className="min-w-0 p-4">
       <div className={UI.row.sectionLabel}>
-        <span>01 / {t('app.lobby.modeLabel') || 'GAME MODE'}</span>
+        <span className={UI.row.sectionTitleGroup}>
+          <Gamepad2 className={UI.icon.sm} aria-hidden="true" />
+          <span>{t('app.lobby.modeLabel') || 'Game Mode'}</span>
+        </span>
         <small className={UI.text.hint}>
           {t('app.lobby.modeHint') || 'Choose your challenge'}
         </small>
