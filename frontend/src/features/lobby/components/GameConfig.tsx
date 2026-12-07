@@ -66,7 +66,7 @@ export function GameConfig({
         aria-label={t('app.lobby.gameModuleLabel') || 'Game setup'}
         className={UI.shell.stack}
       >
-        <LobbyStatusCard />
+        <LobbyStatusCard disabled={controlsDisabled} />
 
         <GameModeSelector
           selectedMode={selectedMode}

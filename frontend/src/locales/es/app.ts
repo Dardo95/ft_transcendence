@@ -70,6 +70,9 @@ export const appEs = {
   lobby: {
     lobbyTitle: 'Sala de espera',
     yourLobby: 'Tu sala',
+    clickToInvite: 'Pulsa para invitar',
+    quickInviteTitle: 'Invitar amigo en línea',
+    noOnlineFriendsToInvite: 'No hay amigos en línea disponibles',
     host: 'Anfitrión',
     guest: 'Invitado',
     leaveGroup: 'Abandonar grupo',

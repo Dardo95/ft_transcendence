@@ -1,22 +1,13 @@
-import { useState } from 'react';
-import { RotateCcw, SlidersHorizontal, X } from 'lucide-react';
+import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import {
   DEFAULT_GAME_SETTINGS,
   GAME_SETTINGS_LIMITS,
-  PLAYER_COLORS,
-  type PlayerColor,
 } from '@transcendence/shared';
 
 import { useLanguage } from '@/locales/useLanguage';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
-import { useAuthStore } from '@/features/auth/store/useAuthStore';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
-import {
-  getSavedCharacterColor,
-  PLAYER_COLOR_SWATCH_CLASSES,
-} from '@/features/game/hud/rosterColors';
 
 import { formatDurationSeconds, type GameSettings } from '../types';
 
@@ -143,23 +134,9 @@ export function GameSettingsCard({
   disabled = false,
 }: Props) {
   const { t } = useLanguage();
-  const userId = useAuthStore((state) => state.user?.id ?? null);
-  const lobby = useLobbyStore((state) => state.lobby);
-  const setMemberColor = useLobbyStore((state) => state.setMemberColor);
-  const [savedColor, setSavedColor] = useState<PlayerColor>(
-    getSavedCharacterColor
-  );
 
   const isSlidersDisabled = disabled || isPublicMode || !isHost;
   const isModified = !settingsEqual(settings, DEFAULT_GAME_SETTINGS);
-  const activeColor =
-    lobby?.members.find((m) => m.userId === userId)?.color ?? savedColor;
-
-  const handleSelectColor = (color: PlayerColor) => {
-    localStorage.setItem('character_color', color);
-    setSavedColor(color);
-    if (lobby) setMemberColor(color);
-  };
 
   return (
     <Card className="min-w-0 p-4">
@@ -290,59 +267,6 @@ export function GameSettingsCard({
               onChange({ ...settings, matchDurationSeconds })
             }
           />
-        </div>
-      </div>
-
-      <div
-        className={`${UI.lobbySettings.colorRow} ${
-          disabled ? 'opacity-60 select-none' : ''
-        }`}
-      >
-        <span className={UI.lobbySettings.colorLabel}>
-          {t('app.lobby.characterColorLabel') || 'Character color'}
-        </span>
-
-        <div
-          role="radiogroup"
-          aria-label={t('app.lobby.characterColorLabel') || 'Character color'}
-          className={UI.lobbySettings.colorGroup}
-        >
-          {PLAYER_COLORS.map((color) => {
-            const takenBy = lobby?.members.find(
-              (m) => m.userId !== userId && m.color === color
-            );
-            const isSelected = activeColor === color;
-            const isOptionDisabled = disabled || Boolean(takenBy);
-
-            return (
-              <button
-                key={color}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                aria-label={takenBy ? `${color} (${takenBy.username})` : color}
-                title={takenBy ? `${color} (${takenBy.username})` : color}
-                disabled={isOptionDisabled}
-                onClick={() => handleSelectColor(color)}
-                className={`${UI.lobbySettings.swatch} ${
-                  PLAYER_COLOR_SWATCH_CLASSES[color]
-                } ${
-                  isSelected
-                    ? UI.lobbySettings.swatchSelected
-                    : isOptionDisabled
-                      ? UI.lobbySettings.swatchDisabled
-                      : UI.lobbySettings.swatchIdle
-                }`}
-              >
-                {takenBy && (
-                  <X
-                    className={UI.lobbySettings.swatchTakenIcon}
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            );
-          })}
         </div>
       </div>
     </Card>

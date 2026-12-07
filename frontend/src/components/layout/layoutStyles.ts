@@ -570,22 +570,24 @@ export const UI = {
     noticeHint: 'text-primary text-center text-xs font-medium',
   },
   lobbyStatus: {
-    card: 'p-4 sm:p-5',
-    stack: 'space-y-4',
+    card: 'p-4',
+    stack: 'space-y-3',
     header: 'flex flex-wrap items-center justify-between gap-2',
     titleGroup:
       'text-primary flex items-center gap-2 text-xs font-black tracking-wider uppercase',
     count: 'text-muted-foreground font-mono text-xs font-bold',
-    slotsGrid: 'grid grid-cols-1 gap-2.5 sm:grid-cols-2',
+    slotsGrid: 'grid grid-cols-1 gap-2 sm:grid-cols-2',
     slotOccupied: `${LOBBY_STATUS_SLOT_BASE} ${INNER_BOX} border-b-2`,
     slotEmpty: `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 border border-dashed`,
+    slotEmptyInteractive: `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-primary w-full cursor-pointer border border-dashed text-left transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50`,
     avatarFrame: 'size-10 shrink-0 overflow-hidden rounded-full border-4',
     avatarEmpty:
-      'border-border text-muted-foreground/50 flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed',
+      'border-border text-muted-foreground/60 flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed',
     memberInfo: 'min-w-0 flex-1',
     memberName: 'text-foreground block truncate text-sm font-semibold',
     memberRole: 'text-muted-foreground flex items-center gap-1.5 text-[11px]',
-    emptyLabel: 'text-muted-foreground/60 block truncate text-xs font-medium',
+    emptyLabel: 'text-muted-foreground/75 block truncate text-xs font-semibold',
+    emptyHint: 'text-muted-foreground/60 block truncate text-[10px]',
     charStage:
       'relative flex w-16 shrink-0 items-center justify-center pt-1.5 pb-2.5',
     charGlow:
@@ -596,8 +598,15 @@ export const UI = {
       'relative z-10 size-16 object-contain [filter:var(--lobby-char-shadow)] motion-safe:animate-[lobby-char-hop_2.2s_ease-in-out_infinite]',
     charSpriteEmpty:
       'relative z-10 size-16 object-contain opacity-20 grayscale',
+    quickInviteMenu:
+      'w-56 rounded-xl border border-border bg-surface-elevated p-1.5 shadow-2xl',
+    quickInviteHeader:
+      'text-muted-foreground px-2.5 py-1.5 text-[10px] font-bold tracking-wider uppercase',
+    quickInviteItem:
+      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground',
+    quickInviteEmpty: 'text-muted-foreground px-2.5 py-2 text-center text-xs',
     loading:
-      'flex min-h-56 flex-col items-center justify-center gap-4 text-center',
+      'flex min-h-44 flex-col items-center justify-center gap-3 text-center',
   },
   lobbyMode: {
     option:

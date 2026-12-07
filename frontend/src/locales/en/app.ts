@@ -64,6 +64,9 @@ export const appEn = {
   lobby: {
     lobbyTitle: 'Lobby',
     yourLobby: 'Your lobby',
+    clickToInvite: 'Click to invite',
+    quickInviteTitle: 'Invite online friend',
+    noOnlineFriendsToInvite: 'No online friends available',
     host: 'Host',
     guest: 'Guest',
     leaveGroup: 'Leave group',

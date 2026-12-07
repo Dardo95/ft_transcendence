@@ -69,6 +69,9 @@ export const appIt = {
   lobby: {
     lobbyTitle: 'Sala d’attesa',
     yourLobby: 'La tua sala',
+    clickToInvite: 'Clicca per invitare',
+    quickInviteTitle: 'Invita amico online',
+    noOnlineFriendsToInvite: 'Nessun amico online disponibile',
     host: 'Organizzatore',
     guest: 'Ospite',
     leaveGroup: 'Abbandona gruppo',
