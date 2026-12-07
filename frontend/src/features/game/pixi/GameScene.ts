@@ -158,6 +158,7 @@ export class GameScene extends Container {
     this.nowMs += deltaMs;
 
     this.playerLayer.update(deltaMs);
+    this.powerUpLayer.update(this.nowMs);
     this.bombLayer.update(this.nowMs);
     this.explosionLayer.update(this.nowMs);
   }

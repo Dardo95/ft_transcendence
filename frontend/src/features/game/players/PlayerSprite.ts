@@ -1,6 +1,8 @@
 import type { GamePlayerSnapshot } from '@transcendence/shared';
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 
+import { playerShadowAlpha, playerShadowScale } from '../animation/motion';
+import { createFloorShadow } from '../animation/shadowShape';
 import { TILE_SIZE } from '../map/TileMap';
 import {
   exceedsSnapDistance,
@@ -28,6 +30,7 @@ export class PlayerSprite extends Container {
   readonly playerId: string;
 
   private readonly body: Sprite;
+  private readonly shadow = createFloorShadow();
   private readonly highlightRing = new Graphics();
   private readonly nameGroup = new Container();
   private readonly namePlate = new Graphics();
@@ -93,7 +96,8 @@ export class PlayerSprite extends Container {
       .stroke({ color: PLAYER_COLOR_HEX[color], width: 3, alpha: 0.95 });
     this.highlightRing.visible = false;
 
-    this.addChild(this.highlightRing, this.body, this.nameGroup);
+    // La sombra va primero: queda detrás del cuerpo, bajo los pies.
+    this.addChild(this.shadow, this.highlightRing, this.body, this.nameGroup);
 
     this.layoutNameTag();
     this.setPlayer(player);
@@ -177,6 +181,11 @@ export class PlayerSprite extends Container {
 
     this.position.set(Math.round(this.renderedX), Math.round(this.renderedY));
     this.zIndex = this.renderedY;
+
+    // Sombra con la misma curva que el lobby (`motion.ts`): el
+    // cuerpo no se mueve, solo respira la sombra bajo los pies.
+    this.shadow.scale.x = playerShadowScale(this.sceneMs);
+    this.shadow.alpha = playerShadowAlpha(this.sceneMs);
   }
 
   private currentTexture(): Texture {
