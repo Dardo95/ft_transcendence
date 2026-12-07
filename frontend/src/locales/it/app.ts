@@ -352,6 +352,10 @@ export const appIt = {
       yes: 'Sì',
       no: 'No',
     },
+    reconnecting: {
+      title: 'Riconnessione in corso...',
+      subtitle: 'Connessione persa. Tentativo di riprendere la partita...',
+    },
   },
 
   spectator: {

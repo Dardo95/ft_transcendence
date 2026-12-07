@@ -350,6 +350,10 @@ export const appEn = {
       yes: 'Yes',
       no: 'No',
     },
+    reconnecting: {
+      title: 'Reconnecting...',
+      subtitle: 'Connection lost. Trying to resume the match...',
+    },
   },
 
   spectator: {

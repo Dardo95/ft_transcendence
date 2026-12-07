@@ -354,6 +354,10 @@ export const appEs = {
       yes: 'Sí',
       no: 'No',
     },
+    reconnecting: {
+      title: 'Reconectando...',
+      subtitle: 'Se perdió la conexión. Intentando retomar la partida...',
+    },
   },
 
   spectator: {

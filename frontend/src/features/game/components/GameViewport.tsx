@@ -31,6 +31,7 @@ import { FullscreenHud } from '../hud/FullscreenHud';
 import { CountdownOverlay } from '../hud/CountdownOverlay';
 import type { CountdownStep } from '../hud/countdown';
 import { MatchAlertBanner } from '../hud/MatchAlertBanner';
+import { ReconnectingOverlay } from '../hud/ReconnectingOverlay';
 import { UI } from '../../../components/layout/layoutStyles';
 
 /**
@@ -94,6 +95,8 @@ export function GameViewport({
   // Fallo del join inicial (GAME-F-13): sin sala o sin
   // servidor. La demo ya no es el fallback de /game.
   const [joinFailure, setJoinFailure] = useState<GameJoinFailure | null>(null);
+  // Caída temporal de red o socket durante una partida activa (GAME-F-11).
+  const [isReconnecting, setIsReconnecting] = useState(false);
   // En RulesPage (`demo`), el tablero empieza visible pero pausado
   // hasta pulsar "Empezar demo" (GAME-F-29). La ref evita recrear
   // el motor al iniciar y mantiene arrancada la demo al reiniciar.
@@ -203,9 +206,11 @@ export function GameViewport({
         },
         onFps: setDebugFps,
         onJoinFailed: (reason) => {
+          setIsReconnecting(false);
           setJoinFailure(reason);
           onJoinFailureRef.current?.(reason);
         },
+        onReconnecting: setIsReconnecting,
         onSnapshotUpdate: (snapshot) => {
           onSnapshotUpdateRef.current?.(snapshot);
         },
@@ -270,6 +275,7 @@ export function GameViewport({
     setEndWinnerName(null);
     setEndDismissed(false);
     setJoinFailure(null);
+    setIsReconnecting(false);
     setCountdownStep(null);
     setRunId((id) => id + 1);
   };
@@ -323,6 +329,7 @@ export function GameViewport({
         {isFullscreen && hudModel && (
           <FullscreenHud model={hudModel} showAllStats />
         )}
+        {isReconnecting && !joinFailure && <ReconnectingOverlay />}
         {children}
       </div>
     );
@@ -433,6 +440,11 @@ export function GameViewport({
               onRestart={demo ? restartDemo : undefined}
             />
           )}
+          {isReconnecting &&
+            !joinFailure &&
+            (endScreenState === 'playing' || endDismissed) && (
+              <ReconnectingOverlay />
+            )}
           {debugEnabled && debugFps !== null && (
             <div className={UI.game.debugBadge}>FPS {debugFps}</div>
           )}

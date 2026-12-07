@@ -292,6 +292,17 @@ const GAME_FAILURE_OVERLAY =
   'absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-background/90 px-4 text-center';
 const GAME_FAILURE_TITLE = 'text-foreground text-lg font-black';
 const GAME_FAILURE_DESCRIPTION = 'text-muted-foreground text-sm';
+const GAME_RECONNECTING_OVERLAY =
+  'absolute inset-0 z-20 flex items-center justify-center bg-overlay px-4 backdrop-blur-[2px]';
+const GAME_RECONNECTING_CARD = `${CARD_BASE} flex max-w-sm flex-col items-center gap-3 px-6 py-5 text-center shadow-2xl`;
+const GAME_RECONNECTING_ICON_WRAP =
+  'flex size-11 items-center justify-center rounded-full border border-primary/40 bg-primary/15 text-primary';
+const GAME_RECONNECTING_TITLE_ROW =
+  'inline-flex items-center justify-center gap-2';
+const GAME_RECONNECTING_SPINNER = `${ICON_SM} text-primary motion-safe:animate-spin`;
+const GAME_RECONNECTING_TITLE =
+  'font-heading text-xl font-extrabold text-foreground sm:text-2xl';
+const GAME_RECONNECTING_SUBTITLE = 'text-sm text-muted-foreground';
 const GAME_DEBUG_BADGE =
   'absolute right-2 bottom-2 z-10 rounded border border-border bg-background/80 px-2 py-1 font-mono text-xs text-primary';
 const GAME_COUNTDOWN_OVERLAY =
@@ -717,6 +728,13 @@ export const UI = {
     failureOverlay: GAME_FAILURE_OVERLAY,
     failureTitle: GAME_FAILURE_TITLE,
     failureDescription: GAME_FAILURE_DESCRIPTION,
+    reconnectingOverlay: GAME_RECONNECTING_OVERLAY,
+    reconnectingCard: GAME_RECONNECTING_CARD,
+    reconnectingIconWrap: GAME_RECONNECTING_ICON_WRAP,
+    reconnectingTitleRow: GAME_RECONNECTING_TITLE_ROW,
+    reconnectingSpinner: GAME_RECONNECTING_SPINNER,
+    reconnectingTitle: GAME_RECONNECTING_TITLE,
+    reconnectingSubtitle: GAME_RECONNECTING_SUBTITLE,
     debugBadge: GAME_DEBUG_BADGE,
     countdownOverlay: GAME_COUNTDOWN_OVERLAY,
     countdownBadge: GAME_COUNTDOWN_BADGE,
