@@ -14,6 +14,9 @@ const TILE_KEYS = [
   'tile_wall.png',
   'tile_table.png',
   'crate_wood.png',
+  'the-wall-down.png',
+  'the-wall-left.png',
+  'the-wall-right.png',
 ];
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
