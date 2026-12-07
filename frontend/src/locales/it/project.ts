@@ -19,9 +19,14 @@ export const projectIt = {
   summaryBonus: 'Bonus',
   mandatoryHeading: 'Moduli Obbligatori di Base',
   bonusHeading: 'Moduli Bonus (Max 5 pt)',
-  extraHeading: 'Moduli extra',
+  extraHeading: 'Funzionalità extra',
   extraDesc:
-    'Moduli o funzionalità aggiuntive che non rientrano nei criteri obbligatori o bonus, ma che possono migliorare il progetto.',
+    'Funzionalità selezionate da altri moduli del subject insieme ad aggiunte personalizzate pensate per arricchire il progetto oltre i punti valutati.',
+  extraCountLabel: 'Funzionalità',
+  extraOrigins: {
+    subject: 'Dal subject',
+    custom: 'Propria',
+  },
   pointsLabel: 'Punti Dichiarati',
   pts: 'pt',
   minPoints: 'Min 14 pt',
@@ -71,7 +76,7 @@ export const projectIt = {
       requirements: [
         'Gli utenti possono aggiornare le informazioni del proprio profilo.',
         'Gli utenti possono caricare un avatar (con un avatar predefinito se non fornito).',
-        'Gli utenti possono aggiungere altri utenti come amici e vederne lo stato online.',
+        'Gli utenti possono aggiungere altri utenti come amici e vederne lo stato in linea.',
         'Gli utenti hanno una pagina profilo che mostra le loro informazioni.',
       ],
     },
@@ -121,7 +126,7 @@ export const projectIt = {
     customization: {
       title: 'Opzioni di personalizzazione del gioco',
       requirements: [
-        'Power-up, attacchi o abilità speciali.',
+        'Potenziamenti, attacchi o abilità speciali.',
         'Mappe o temi diversi.',
         'Impostazioni di gioco personalizzabili.',
         'Le opzioni predefinite devono essere disponibili.',
@@ -150,6 +155,73 @@ export const projectIt = {
       requirements: [
         'OAuth 2.0 è un modo sicuro per consentire alle applicazioni di accedere alle tue informazioni su un altro servizio, permettendoti di accedere direttamente con quel servizio invece di fornire la tua password all’applicazione.',
         'È stato scelto di implementare Google OAuth 2.0.',
+      ],
+    },
+  },
+  extraFeatures: {
+    advancedChat: {
+      title: 'Funzionalità avanzate della chat',
+      highlights: [
+        'Possibilità di bloccare gli utenti dall’inviarti messaggi (parziale: blocco sociale dalla lista amici e dai profili pubblici — annulla amicizie/richieste, nasconde lo stato in linea e impedisce inviti alla sala; la chat globale resta pubblica).',
+        'Accesso ai profili utente dall’interfaccia della chat (nomi utente e avatar cliccabili nella chat globale).',
+      ],
+    },
+    gamification: {
+      title:
+        'Un sistema di gamification per premiare gli utenti per le loro azioni',
+      highlights: [
+        'Implementare almeno 3 dei seguenti: obiettivi, badge, classifiche, sistema XP/livelli, sfide giornaliere, ricompense (parziale: sistema XP/livelli).',
+        'Il sistema deve essere persistente (salvato nel database) (XP e livelli salvati in PostgreSQL).',
+        'Riscontro visivo per gli utenti (notifiche, barre di progresso, ecc.) (barra di progresso del livello sui profili privati e pubblici).',
+        'Regole chiare e meccaniche di progressione (XP assegnati al termine delle partite).',
+      ],
+    },
+    gameStats: {
+      title: 'Statistiche di gioco e cronologia delle partite',
+      highlights: [
+        'Tenere traccia delle statistiche di gioco (vittorie, sconfitte, classifica, livello, ecc.) (parziale: vittorie, sconfitte, eliminazioni, partite e livello salvati via API).',
+        'Mostrare la cronologia delle partite (partite 1v1, date, risultati, avversari) (parziale: partite concluse, piazzamenti, risultati ed eliminazioni salvati in PostgreSQL via API).',
+        'Mostrare obiettivi e progressione (parziale: progressione XP e livello visibile nei profili).',
+      ],
+    },
+    themeTokens: {
+      title: 'Tema scuro personalizzato e token di stile',
+      highlights: [
+        'Tema scuro personalizzato basato su variabili CSS semantiche in RGBA in index.css.',
+        'Token Tailwind centralizzati in layoutStyles.ts condivisi tra pagine, finestre modali, livelli sovrapposti e pannello di partita.',
+        'Layout adattabile per desktop, tablet e dispositivi mobili.',
+      ],
+    },
+    artDirection: {
+      title: 'Sprite originali in Illustrator e grafica assistita da IA',
+      highlights: [
+        'Personaggi, caselle, bombe e potenziamenti originali realizzati dalla squadra in Adobe Illustrator.',
+        'Illustrazioni e risorse grafiche generate con IA direttamente a partire dai nostri sprite originali in Illustrator per mantenere coerenza visiva.',
+        'Palco animato dei personaggi nella sala d’attesa con varianti colore per giocatore, ombre e bagliore.',
+      ],
+    },
+    botsAndDemo: {
+      title: 'Bot di pratica e demo interattiva nelle Regole',
+      highlights: [
+        'Bot statici lato server per partite di pratica in solitaria (1 vs bot) senza tempi di attesa.',
+        'Demo locale giocabile con bot basilari integrata direttamente nella pagina Regole.',
+        'Guida interattiva ai tasti per provare movimento, bombe, raggio e potenziamenti prima delle partite dal vivo.',
+      ],
+    },
+    lobbyChatUx: {
+      title: 'Esperienza avanzata di sala e chat globale',
+      highlights: [
+        'Sala d’attesa animata a 4 posti con ruoli organizzatore/ospite e scelta del colore del personaggio in diretta.',
+        'Avviso di recupero partita attiva e opzione "Inizia ora" durante il conto alla rovescia pubblico.',
+        'Notifiche di sistema in tempo reale per ingressi/uscite nella chat globale con limitazione della frequenza lato server.',
+      ],
+    },
+    resilience: {
+      title: 'Resilienza di sessione e partita',
+      highlights: [
+        'Gestione della sessione singola tra schede e browser tramite SessionReplacedDialog.',
+        'Finestra di conferma all’uscita dalla partita con avviso alla chiusura della pagina del browser.',
+        'Finestra di riconnessione di 30 s con avviso di riconnessione in diretta e ErrorBoundary globale per le rotte.',
       ],
     },
   },

@@ -93,6 +93,10 @@ export interface GameEngineCallbacks {
   onFps: (fps: number) => void;
   /** El join inicial falló: sin sala (`rejected`) o sin servidor (`timeout`). */
   onJoinFailed: (reason: GameJoinFailure) => void;
+  /** Caída temporal de red o socket en una partida activa (GAME-F-11). */
+  onReconnecting?: (reconnecting: boolean) => void;
+  /** Fallo al inicializar el renderer WebGL/Pixi (FE-05). */
+  onRendererFailed?: () => void;
   /** Aviso breve del HUD: power-up recogido o bomba rechazada. */
   onHudFlash?: (flash: HudFlash) => void;
   /** Paso actual de la cuenta atrás inicial (`3, 2, 1, GO` o `null`). */
@@ -164,6 +168,10 @@ export class GameEngine {
   // Fase actual (se refleja en el estado de React para el
   // overlay de "Conectando..." vía `onMode`).
   private currentMode: ViewMode = 'connecting';
+  // Caída temporal de socket o red durante una partida activa (GAME-F-11).
+  private socketDisconnected = false;
+  private browserOffline = false;
+  private reconnecting = false;
 
   // Copia local del fixture: el piloto mueve a Bren y no
   // debemos mutar el array compartido de demoPlayers (si no,
@@ -305,6 +313,9 @@ export class GameEngine {
         }
 
         this.latestSnapshot = snapshot;
+        this.socketDisconnected = false;
+        this.browserOffline = false;
+        this.syncReconnecting();
         this.setMode('server');
         this.callbacks.onSnapshotUpdate?.(snapshot);
         void this.ensureScene(
@@ -318,16 +329,42 @@ export class GameEngine {
         }
 
         this.latestSnapshot = snapshot;
+
+        if (snapshot.status === 'FINISHED') {
+          this.socketDisconnected = false;
+          this.browserOffline = false;
+          this.syncReconnecting();
+        } else if (this.browserOffline) {
+          this.browserOffline = false;
+          this.syncReconnecting();
+        }
       },
-      onFailed: (reason) => {
-        // Solo rinde la conexión inicial: si ya se jugaba y se
-        // pierde la sala, se conserva el último estado. Sin
-        // fallback a la demo (GAME-F-13): la vista muestra la
-        // pantalla de "partida no encontrada" o de conexión.
-        if (this.destroyed || this.currentMode !== 'connecting') {
+      onDisconnected: () => {
+        if (
+          this.destroyed ||
+          this.currentMode !== 'server' ||
+          this.latestSnapshot?.status === 'FINISHED'
+        ) {
           return;
         }
 
+        this.socketDisconnected = true;
+        this.syncReconnecting();
+      },
+      onFailed: (reason) => {
+        // Rinde el join inicial o un re-join fallido (p. ej.
+        // ventana de gracia agotada o partida terminada durante
+        // la desconexión). Sin fallback a la demo (GAME-F-13).
+        if (
+          this.destroyed ||
+          (this.currentMode !== 'connecting' && !this.reconnecting)
+        ) {
+          return;
+        }
+
+        this.socketDisconnected = false;
+        this.browserOffline = false;
+        this.syncReconnecting();
         this.connection.destroy();
         this.callbacks.onJoinFailed(reason);
       },
@@ -386,6 +423,8 @@ export class GameEngine {
     void this.init();
 
     if (this.serverMode) {
+      window.addEventListener('offline', this.handleBrowserOffline);
+      window.addEventListener('online', this.handleBrowserOnline);
       // Unirse al servidor. Si el id no existe o el backend no
       // responde, `onFailed` avisa a la vista (GAME-F-13) para
       // que muestre su pantalla — y como ese camino es
@@ -463,6 +502,10 @@ export class GameEngine {
   /** Limpieza total. Segura aunque `app.init` siga en vuelo. */
   destroy(): void {
     this.destroyed = true;
+    if (this.serverMode) {
+      window.removeEventListener('offline', this.handleBrowserOffline);
+      window.removeEventListener('online', this.handleBrowserOnline);
+    }
     this.connection.destroy();
     this.resizeObserver?.disconnect();
 
@@ -506,6 +549,36 @@ export class GameEngine {
       this.callbacks.onMode(next);
     }
   }
+
+  private syncReconnecting(): void {
+    const next = this.socketDisconnected || this.browserOffline;
+
+    if (this.reconnecting !== next) {
+      this.reconnecting = next;
+      this.callbacks.onReconnecting?.(next);
+    }
+  }
+
+  private readonly handleBrowserOffline = (): void => {
+    if (
+      this.destroyed ||
+      this.currentMode !== 'server' ||
+      this.latestSnapshot?.status === 'FINISHED'
+    ) {
+      return;
+    }
+
+    this.browserOffline = true;
+    this.syncReconnecting();
+  };
+
+  private readonly handleBrowserOnline = (): void => {
+    if (this.destroyed || !this.serverMode) {
+      return;
+    }
+
+    this.connection.reconnectIfNeeded();
+  };
 
   private setCountdownStep(next: CountdownStep | null): void {
     if (this.lastCountdownStep !== next) {
@@ -755,6 +828,9 @@ export class GameEngine {
         '[GameEngine] Failed to initialize Pixi Application:',
         error
       );
+      if (!this.destroyed) {
+        this.callbacks.onRendererFailed?.();
+      }
       this.resolveAppReady();
     }
   };

@@ -129,7 +129,7 @@ export function LobbyStatusCard() {
             </div>
 
             {isHost && (
-              <span className={UI.lobbyStatus.hostBadge}>
+              <span className={UI.badge.pill}>
                 {t('app.lobby.host') || 'Host'}
               </span>
             )}
@@ -247,7 +247,12 @@ export function LobbyStatusCard() {
           )}
         </div>
       ) : (
-        <div className={UI.lobbyStatus.loading}>
+        <div
+          className={UI.lobbyStatus.loading}
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+        >
           <div>
             <h2 className="text-primary text-lg font-bold">
               {t('app.lobby.preparingGroup') || 'Preparing your group...'}

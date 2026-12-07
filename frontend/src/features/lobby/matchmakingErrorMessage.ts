@@ -40,6 +40,18 @@ const MATCHMAKING_ERROR_RULES: MatchmakingErrorRule[] = [
     marker: 'not in a lobby',
     key: 'app.lobby.matchmakingNotInLobby',
   },
+  {
+    marker: 'must be in a lobby',
+    key: 'app.lobby.matchmakingNotInLobby',
+  },
+  {
+    marker: 'already reserved for matchmaking',
+    key: 'app.lobby.matchmakingAlreadyQueued',
+  },
+  {
+    marker: 'lobby membership changed while matchmaking',
+    key: 'app.lobby.matchmakingLobbyChanged',
+  },
 ];
 
 function serialize(payload: unknown): string {

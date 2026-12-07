@@ -12,7 +12,7 @@ export const profileEs = {
   myProfile: 'Mi Perfil',
   userNotFound: 'Usuario no encontrado',
   userNotFoundSubtitle:
-    'No se encontró el perfil que buscas. Comprueba la URL o vuelve al lobby.',
+    'No se encontró el perfil que buscas. Comprueba la URL o vuelve a la sala.',
   publicProfile: 'Ver perfil público',
   joined: 'Registrado el',
   addFriend: 'Añadir amigo',

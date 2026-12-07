@@ -176,11 +176,13 @@ export const useLobbyStore = create<LobbyState>((set) => ({
   },
 
   leaveLobby: () => {
-    set({ error: null, notice: null, noticeData: null });
-
-    if (chatSocket.connected) {
-      chatSocket.emit('lobby:leave');
+    if (!chatSocket.connected) {
+      set({ error: 'errorNotConnected', notice: null, noticeData: null });
+      return;
     }
+
+    set({ error: null, notice: null, noticeData: null });
+    chatSocket.emit('lobby:leave');
   },
 
   inviteFriendToLobby: (username: string) => {
@@ -203,19 +205,23 @@ export const useLobbyStore = create<LobbyState>((set) => ({
   },
 
   acceptLobbyInvitation: (invitationId: string) => {
-    set({ error: null, notice: null, noticeData: null });
-
-    if (chatSocket.connected) {
-      chatSocket.emit('lobby:accept', { invitationId });
+    if (!chatSocket.connected) {
+      set({ error: 'errorNotConnected', notice: null, noticeData: null });
+      return;
     }
+
+    set({ error: null, notice: null, noticeData: null });
+    chatSocket.emit('lobby:accept', { invitationId });
   },
 
   rejectLobbyInvitation: (invitationId: string) => {
-    set({ error: null, notice: null, noticeData: null });
-
-    if (chatSocket.connected) {
-      chatSocket.emit('lobby:reject', { invitationId });
+    if (!chatSocket.connected) {
+      set({ error: 'errorNotConnected', notice: null, noticeData: null });
+      return;
     }
+
+    set({ error: null, notice: null, noticeData: null });
+    chatSocket.emit('lobby:reject', { invitationId });
   },
 
   setMemberColor: (color: PlayerColor) => {

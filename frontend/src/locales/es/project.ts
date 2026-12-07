@@ -19,9 +19,14 @@ export const projectEs = {
   summaryBonus: 'Bonus',
   mandatoryHeading: 'Módulos Obligatorios de Base',
   bonusHeading: 'Módulos Bonus (Máx 5 pts)',
-  extraHeading: 'Módulos extra',
+  extraHeading: 'Funcionalidades extra',
   extraDesc:
-    'Módulos o funcionalidades adicionales que no forman parte de los criterios obligatorios ni del bonus, pero que pueden mejorar el proyecto.',
+    'Funcionalidades seleccionadas de otros módulos del subject junto con mejoras propias pensadas para elevar el proyecto más allá de los puntos evaluados.',
+  extraCountLabel: 'Funcionalidades',
+  extraOrigins: {
+    subject: 'Del subject',
+    custom: 'Propia',
+  },
   pointsLabel: 'Puntos Declarados',
   pts: 'pts',
   minPoints: 'Mín 14 pts',
@@ -121,7 +126,7 @@ export const projectEs = {
     customization: {
       title: 'Opciones de personalización del juego',
       requirements: [
-        'Power-ups, ataques o habilidades especiales.',
+        'Potenciadores, ataques o habilidades especiales.',
         'Mapas o temas diferentes.',
         'Ajustes del juego personalizables.',
         'Deben estar disponibles las opciones por defecto.',
@@ -150,6 +155,73 @@ export const projectEs = {
       requirements: [
         'OAuth 2.0 es una forma segura de que las aplicaciones accedan a tu información en otro servicio, permitiéndote iniciar sesión directamente con ese servicio en lugar de darle tu contraseña a la aplicación.',
         'Se ha elegido implementar Google OAuth 2.0.',
+      ],
+    },
+  },
+  extraFeatures: {
+    advancedChat: {
+      title: 'Funcionalidades avanzadas de chat',
+      highlights: [
+        'Capacidad de bloquear usuarios para que no te envíen mensajes (parcial: bloqueo social desde la lista de amigos y perfiles públicos — cancela amistades/solicitudes, oculta el estado en línea e impide invitaciones de sala; el chat global sigue siendo público).',
+        'Acceso a perfiles de usuario desde la interfaz de chat (nombres de usuario y avatares clicables en el chat global).',
+      ],
+    },
+    gamification: {
+      title:
+        'Un sistema de gamificación para recompensar a los usuarios por sus acciones',
+      highlights: [
+        'Implementar al menos 3 de los siguientes: logros, insignias, tablas de clasificación, sistema de XP/niveles, retos diarios, recompensas (parcial: sistema de XP/niveles).',
+        'El sistema debe ser persistente (guardado en base de datos) (XP y niveles guardados en PostgreSQL).',
+        'Respuesta visual para los usuarios (notificaciones, barras de progreso, etc.) (barra de progreso de nivel en perfiles privados y públicos).',
+        'Reglas claras y mecánicas de progresión (XP otorgada al finalizar partidas).',
+      ],
+    },
+    gameStats: {
+      title: 'Estadísticas del juego e historial de partidas',
+      highlights: [
+        'Registrar las estadísticas del usuario (victorias, derrotas, clasificación, nivel, etc.) (parcial: victorias, derrotas, bajas, partidas y nivel persistidos vía API).',
+        'Mostrar el historial de partidas (partidas 1v1, fechas, resultados, rivales) (parcial: partidas finalizadas, posiciones, resultados y bajas guardados en PostgreSQL vía API).',
+        'Mostrar logros y progresión (parcial: progresión de XP y nivel visible en perfiles).',
+      ],
+    },
+    themeTokens: {
+      title: 'Tema oscuro propio y tokens de diseño',
+      highlights: [
+        'Tema oscuro propio basado en variables CSS semánticas en RGBA en index.css.',
+        'Tokens Tailwind centralizados en layoutStyles.ts compartidos entre páginas, modales, capas superpuestas y el panel de partida.',
+        'Diseño adaptable a escritorio, tablet y móvil.',
+      ],
+    },
+    artDirection: {
+      title: 'Sprites originales en Illustrator y arte asistido por IA',
+      highlights: [
+        'Personajes, casillas, bombas y potenciadores originales creados por el equipo en Adobe Illustrator.',
+        'Arte e ilustraciones de interfaz generados con IA directamente a partir de nuestros propios sprites originales de Illustrator para mantener coherencia visual.',
+        'Escenarios animados de personajes en la sala de espera con variantes de color por jugador, sombras y brillo.',
+      ],
+    },
+    botsAndDemo: {
+      title: 'Bots de práctica y demo interactiva en Reglas',
+      highlights: [
+        'Bots estáticos en servidor para partidas individuales de práctica (1 vs bots) sin espera de emparejamiento.',
+        'Demo local jugable con bots básicos integrada directamente en la página de Reglas.',
+        'Guía interactiva de teclas para probar movimiento, bombas, alcance y potenciadores antes de jugar en vivo.',
+      ],
+    },
+    lobbyChatUx: {
+      title: 'Experiencia mejorada de sala y chat global',
+      highlights: [
+        'Sala de espera animada de 4 plazas con roles de anfitrión/invitado y selector de color en vivo.',
+        'Aviso de recuperación de partida activa y botón "Empezar ya" durante la cuenta atrás pública.',
+        'Avisos de sistema en tiempo real al entrar/salir en el chat global con limitación de frecuencia en el servidor.',
+      ],
+    },
+    resilience: {
+      title: 'Resiliencia de sesión y partida',
+      highlights: [
+        'Control de sesión única entre pestañas y navegadores mediante SessionReplacedDialog.',
+        'Diálogo de confirmación al abandonar partida con aviso al cerrar la página del navegador.',
+        'Ventana de reconexión de 30 s con aviso de reconexión en directo y un ErrorBoundary global de rutas.',
       ],
     },
   },

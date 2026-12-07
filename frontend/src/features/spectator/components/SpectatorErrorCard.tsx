@@ -22,13 +22,13 @@ export function SpectatorErrorCard({
 
   return (
     <div className={UI.spectator.errorCard} role="alert">
-      <p className={UI.game.failureTitle}>
+      <p className={UI.game.overlayTitle}>
         {rejected
           ? t('app.spectator.matchUnavailable') || 'Match unavailable'
           : t('app.common.connectionLostTitle') ||
             'Could not connect to the server'}
       </p>
-      <p className={UI.game.failureDescription}>
+      <p className={UI.game.overlayDescription}>
         {rejected
           ? t('app.common.matchUnavailableSubtitle') ||
             'This match does not exist or has already ended.'

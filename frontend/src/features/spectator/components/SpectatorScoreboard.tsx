@@ -1,4 +1,4 @@
-import { UsersIcon } from 'lucide-react';
+import { Loader2Icon, UsersIcon } from 'lucide-react';
 import type { BombSnapshot, GamePlayerSnapshot } from '@transcendence/shared';
 
 import { UI } from '../../../components/layout/layoutStyles';
@@ -10,6 +10,7 @@ interface SpectatorScoreboardProps {
   players: readonly GamePlayerSnapshot[];
   bombs: readonly BombSnapshot[];
   hasSnapshot: boolean;
+  hasError?: boolean;
   focusedPlayerId: string | null;
   onFocusPlayer: (playerId: string | null) => void;
 }
@@ -22,6 +23,7 @@ export function SpectatorScoreboard({
   players,
   bombs,
   hasSnapshot,
+  hasError = false,
   focusedPlayerId,
   onFocusPlayer,
 }: SpectatorScoreboardProps) {
@@ -57,9 +59,26 @@ export function SpectatorScoreboard({
       </div>
 
       {!hasSnapshot ? (
-        <p className={`${UI.text.muted} mt-2`}>
-          {t('app.common.connectingToMatch') || 'Connecting to match...'}
-        </p>
+        hasError ? (
+          <p className={`${UI.text.muted} mt-2`}>
+            {t('app.spectator.matchUnavailable') || 'Match unavailable'}
+          </p>
+        ) : (
+          <div
+            className={UI.spectator.scoreboardLoading}
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <Loader2Icon
+              className={UI.spectator.scoreboardSpinner}
+              aria-hidden="true"
+            />
+            <span>
+              {t('app.common.connectingToMatch') || 'Connecting to match...'}
+            </span>
+          </div>
+        )
       ) : (
         <>
           <ul className={UI.spectator.scoreboardGrid}>

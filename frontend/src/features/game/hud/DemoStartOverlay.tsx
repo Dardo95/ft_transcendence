@@ -1,5 +1,6 @@
 import { PlayIcon } from 'lucide-react';
 
+import { UI } from '@/components/layout/layoutStyles';
 import { Button } from '../../../components/ui/button';
 import { useLanguage } from '../../../locales/useLanguage';
 
@@ -16,9 +17,9 @@ export function DemoStartOverlay({ onStart }: DemoStartOverlayProps) {
   const { t } = useLanguage();
 
   return (
-    <div className="bg-overlay/75 absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 backdrop-blur-[2px]">
+    <div className={UI.game.overlayBackdrop}>
       <Button type="button" size="lg" onClick={onStart} className="font-black">
-        <PlayIcon className="size-4" aria-hidden="true" />
+        <PlayIcon className={UI.icon.sm} aria-hidden="true" />
         <span>{t('app.aboutGame.startDemo') || 'Start demo'}</span>
       </Button>
     </div>

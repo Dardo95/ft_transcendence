@@ -191,9 +191,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
         text:
           err instanceof TypeError
             ? t('app.common.networkError') || 'Could not connect to the server.'
-            : err instanceof Error && err.message
-              ? err.message
-              : t('app.friends.sendRequestError') || 'Error sending request',
+            : t('app.friends.sendRequestError') || 'Error sending request',
         isError: true,
       });
     } finally {

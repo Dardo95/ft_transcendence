@@ -25,6 +25,12 @@ describe('resolveLobbyErrorKey', () => {
     ['You are already in a lobby', 'app.lobby.lobbyErrorAlreadyInLobby'],
     ['Invitation ID is required', 'app.lobby.lobbyErrorInvitationIdRequired'],
     [
+      'Leave your current lobby before accepting this invitation',
+      'app.lobby.leaveBeforeAccept',
+    ],
+    ['Color is already taken', 'app.lobby.lobbyErrorColorTaken'],
+    ['Invalid character color', 'app.lobby.lobbyErrorInvalidColor'],
+    [
       `Message must contain between 1 and ${CHAT_LIMITS.maxMessageLength} characters`,
       'app.lobby.chatErrorInvalidMessage',
     ],
@@ -47,6 +53,7 @@ describe('shouldResyncLobby', () => {
     expect(shouldResyncLobby('Lobby no longer exists')).toBe(true);
     expect(shouldResyncLobby('Lobby is full')).toBe(true);
     expect(shouldResyncLobby('Invitation not found')).toBe(true);
+    expect(shouldResyncLobby('Color is already taken')).toBe(true);
   });
 
   it('keeps the current snapshot for unrelated failures', () => {

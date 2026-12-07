@@ -5,7 +5,7 @@
  * Responsible for:
  * - Tailwind CSS v4 configuration and imports.
  * - Global CSS design tokens (@theme inline).
- * - Dark Industrial Bistro theme variables in RGBA.
+ * - Custom Dark Theme variables in RGBA.
  * - Base resets, accessibility outlines, and custom scrollbars.
  *
  * Component-specific styles must remain within their respective component files.
@@ -91,7 +91,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Dark Industrial Bistro theme tokens (RGBA) */
+/* Custom Dark Theme tokens (RGBA) */
 :root,
 .dark {
   /* General canvas: Deep charcoal (Zinc 950) */

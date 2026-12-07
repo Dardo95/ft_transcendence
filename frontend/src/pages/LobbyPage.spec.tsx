@@ -214,7 +214,7 @@ describe('LobbyPage connecting-to-match transition', () => {
     expect(start?.disabled).toBe(false);
   });
 
-  it('resets the connecting state when the game socket disconnects', () => {
+  it('resets the connecting state and shows an error when the game socket disconnects', () => {
     const container = renderLobby();
 
     const start = container.querySelector<HTMLButtonElement>(
@@ -228,6 +228,9 @@ describe('LobbyPage connecting-to-match transition', () => {
 
     expect(container.textContent).not.toContain('Connecting to match...');
     expect(start?.disabled).toBe(false);
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+      'You are not connected to the server.'
+    );
   });
 
   it('switches to connecting when the server creates the match', () => {

@@ -75,12 +75,15 @@ export function LobbyPage() {
   const [matchmaking, setMatchmaking] = useState<MatchmakingState | null>(null);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [gameError, setGameError] = useState<string | null>(null);
-  const [canRetryGameError, setCanRetryGameError] = useState(false);
+  const [retryAction, setRetryAction] = useState<
+    'matchmaking' | 'activeMatch' | null
+  >(null);
   const [isConnectingRequested, setIsConnectingRequested] = useState(false);
   const [activeGameId, setActiveGameId] = useState<string | null>(null);
   const navigatedGameId = useRef<string | null>(null);
   const requestedMap = useRef<MapId>('map1');
   const lastMatchmakingPayload = useRef<MatchmakingPayload | null>(null);
+  const activeTransitionRef = useRef(false);
 
   // Game settings state
   const [selectedMode, setSelectedMode] = useState<GameMode>('practice');
@@ -99,7 +102,7 @@ export function LobbyPage() {
 
   const dismissGameError = useCallback(() => {
     setGameError(null);
-    setCanRetryGameError(false);
+    setRetryAction(null);
   }, []);
 
   useEffect(() => {
@@ -119,6 +122,7 @@ export function LobbyPage() {
   }, [lobby, setMemberColor, user?.id]);
 
   const reportActiveGameCheckFailure = useCallback(() => {
+    setRetryAction('activeMatch');
     setGameError(
       t('app.lobby.activeMatchCheckFailed') ||
         'Could not check whether you have an active match. Refresh the lobby and try again.'
@@ -129,6 +133,7 @@ export function LobbyPage() {
     try {
       const gameId = await fetchActiveGameId();
       setActiveGameId(gameId);
+      setRetryAction((current) => (current === 'activeMatch' ? null : current));
     } catch {
       reportActiveGameCheckFailure();
     }
@@ -156,12 +161,18 @@ export function LobbyPage() {
     };
   }, [lobbyListeners, friendsListeners]);
 
+  // Track whether the player is actively searching or launching a match so a
+  // socket drop can surface a translated error without re-subscribing listeners.
+  useEffect(() => {
+    activeTransitionRef.current = isSearching || isConnectingRequested;
+  }, [isSearching, isConnectingRequested]);
+
   // Keep the game namespace ready while the player configures a match.
   useEffect(() => {
     const handleConnect = () => {
       setIsGameConnected(true);
       setGameError(null);
-      setCanRetryGameError(false);
+      setRetryAction(null);
       void refreshActiveGame();
     };
 
@@ -170,6 +181,13 @@ export function LobbyPage() {
       setMatchmaking(null);
       // Never leave the player on an infinite connecting screen.
       setIsConnectingRequested(false);
+      if (activeTransitionRef.current) {
+        setRetryAction(null);
+        setGameError(
+          t('app.lobby.errorNotConnected') ||
+            'You are not connected to the server.'
+        );
+      }
     };
 
     gameSocket.on('connect', handleConnect);
@@ -188,7 +206,7 @@ export function LobbyPage() {
         gameSocket.disconnect();
       }
     };
-  }, [refreshActiveGame]);
+  }, [refreshActiveGame, t]);
 
   // Recover an already running match after mounting or reloading the lobby.
   useEffect(() => {
@@ -298,7 +316,7 @@ export function LobbyPage() {
 
     const handleException = (payload: unknown) => {
       setGameError(t(resolveMatchmakingErrorKey(payload)));
-      setCanRetryGameError(Boolean(lastMatchmakingPayload.current));
+      setRetryAction(lastMatchmakingPayload.current ? 'matchmaking' : null);
       setMatchmaking(null);
       // Recoverable: release the transition state so the player can retry.
       setIsConnectingRequested(false);
@@ -349,7 +367,7 @@ export function LobbyPage() {
     const timer = window.setTimeout(() => {
       setIsConnectingRequested(false);
       setMatchmaking(null);
-      setCanRetryGameError(Boolean(lastMatchmakingPayload.current));
+      setRetryAction(lastMatchmakingPayload.current ? 'matchmaking' : null);
       setGameError(
         t('app.lobby.matchmakingTimeout') ||
           'The match is taking too long to open. Please try again.'
@@ -375,6 +393,7 @@ export function LobbyPage() {
     }
 
     if (!gameSocket.connected) {
+      setRetryAction(null);
       setGameError(
         t('app.lobby.errorNotConnected') ||
           'You are not connected to the server.'
@@ -388,7 +407,7 @@ export function LobbyPage() {
 
     lastMatchmakingPayload.current = payload;
     setGameError(null);
-    setCanRetryGameError(false);
+    setRetryAction(null);
     navigatedGameId.current = null;
     requestedMap.current = payload.mapId;
     setMatchmaking({
@@ -415,7 +434,14 @@ export function LobbyPage() {
     gameSocket.emit('game:startMatchmakingNow');
   };
 
-  const handleRetryMatchmaking = () => {
+  const handleRetryGameError = () => {
+    if (retryAction === 'activeMatch') {
+      setGameError(null);
+      setRetryAction(null);
+      void refreshActiveGame();
+      return;
+    }
+
     const payload = lastMatchmakingPayload.current;
 
     if (payload) {
@@ -435,9 +461,7 @@ export function LobbyPage() {
         onDismissError={clearError}
         onDismissGameError={dismissGameError}
         onDismissNotice={clearNotice}
-        onRetryGameError={
-          canRetryGameError ? handleRetryMatchmaking : undefined
-        }
+        onRetryGameError={retryAction ? handleRetryGameError : undefined}
       />
 
       {isConnectingToMatch ? (

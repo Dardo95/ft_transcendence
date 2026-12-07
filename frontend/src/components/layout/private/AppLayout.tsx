@@ -21,7 +21,7 @@ import { Outlet } from 'react-router-dom';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { SideDrawer } from './SideDrawer';
-import { SessionReplacedOverlay } from './SessionReplacedOverlay';
+import { SessionReplacedDialog } from './SessionReplacedDialog';
 import { LeaveMatchDialog } from '@/features/game/components/LeaveMatchDialog';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useChatStore } from '@/features/chat/store/useChatStore';
@@ -49,8 +49,8 @@ export function AppLayout() {
 
   return (
     <div className={UI.chrome.appFrame}>
-      {/* Overlay for session replacement */}
-      <SessionReplacedOverlay />
+      {/* Modal for session replacement */}
+      <SessionReplacedDialog />
 
       {/* Confirmación de salida (GAME-F-17) */}
       <LeaveMatchDialog />

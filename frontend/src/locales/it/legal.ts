@@ -23,7 +23,7 @@ export const legalIt = {
       account: {
         title: '3. Registrazione e Sicurezza dell’Account',
         content:
-          'Per accedere alla lobby, alla chat e alle partite multigiocatore è necessario creare un account tramite email e password oppure autenticazione OAuth 2.0 (Google). L’utente si impegna a fornire dati veritieri, a custodire le proprie credenziali e a rispondere di ogni attività svolta con il proprio account. Se sospetti un accesso non autorizzato, cambia la password e contatta il team. Possiamo sospendere o eliminare gli account che violano questi termini.',
+          'Per accedere alla sala d’attesa, alla chat e alle partite multigiocatore è necessario creare un account tramite email e password oppure autenticazione OAuth 2.0 (Google). L’utente si impegna a fornire dati veritieri, a custodire le proprie credenziali e a rispondere di ogni attività svolta con il proprio account. Se sospetti un accesso non autorizzato, cambia la password e contatta la squadra. Possiamo sospendere o eliminare gli account che violano questi termini.',
       },
       conduct: {
         title: '4. Uso Accettabile e Regole di Condotta',
@@ -55,17 +55,17 @@ export const legalIt = {
       ip: {
         title: '7. Proprietà Intellettuale e Licenza',
         content:
-          'Il codice sorgente di questa applicazione è stato sviluppato dal team autore ed è pubblicato a scopo di revisione accademica e dimostrazione di portfolio. Salvo che il repository includa un file di licenza separato, tutti i diritti restano agli autori. Il nome 42 e qualsiasi marchio, sprite o riferimento visivo di terzi appartengono ai rispettivi proprietari e sono usati qui solo a fini dimostrativi ed educativi.',
+          'Il codice sorgente di questa applicazione è stato sviluppato dalla squadra autrice ed è pubblicato a scopo di revisione accademica e dimostrazione di portfolio. Salvo che il repository includa un file di licenza separato, tutti i diritti restano agli autori. Il nome 42 e qualsiasi marchio, sprite o riferimento visivo di terzi appartengono ai rispettivi proprietari e sono usati qui solo a fini dimostrativi ed educativi.',
       },
       availability: {
         title: '8. Disponibilità, Modifiche e Chiusura',
         content:
-          'Questa piattaforma è un prototipo accademico fornito "così com’è" (as is). Possiamo modificare, interrompere o disattivare funzionalità, partite o l’intero servizio per manutenzione, valutazione o al termine del progetto, senza preavviso e senza responsabilità. Possiamo sospendere o chiudere gli account che violano questi termini, e tu puoi smettere di usare il servizio e richiedere la cancellazione in qualsiasi momento.',
+          'Questa piattaforma è un prototipo accademico fornito "così com’è". Possiamo modificare, interrompere o disattivare funzionalità, partite o l’intero servizio per manutenzione, valutazione o al termine del progetto, senza preavviso e senza responsabilità. Possiamo sospendere o chiudere gli account che violano questi termini, e tu puoi smettere di usare il servizio e richiedere la cancellazione in qualsiasi momento.',
       },
       liability: {
         title: '9. Esclusione di Garanzie e Limitazione di Responsabilità',
         content:
-          'Nella misura massima consentita dalla legge, il team non risponde di danni indiretti o consequenziali, perdita di dati o interruzioni derivanti dall’uso di questo prototipo. Nessuna clausola esclude la responsabilità che la legge non consente di escludere né i diritti riconosciuti dalla normativa a tutela dei consumatori.',
+          'Nella misura massima consentita dalla legge, la squadra non risponde di danni indiretti o consequenziali, perdita di dati o interruzioni derivanti dall’uso di questo prototipo. Nessuna clausola esclude la responsabilità che la legge non consente di escludere né i diritti riconosciuti dalla normativa a tutela dei consumatori.',
       },
       law: {
         title: '10. Legge Applicabile e Controversie',
@@ -80,7 +80,7 @@ export const legalIt = {
       contact: {
         title: '12. Contatti',
         content:
-          'Le domande su questi termini possono essere inviate al team tramite la sezione issues del repository ufficiale di ft_transcendence, oppure poste durante la sessione di valutazione tra pari.',
+          'Le domande su questi termini possono essere inviate alla squadra tramite la sezione segnalazioni del repository ufficiale di ft_transcendence, oppure poste durante la sessione di valutazione tra pari.',
       },
     },
   },
@@ -104,7 +104,7 @@ export const legalIt = {
       controller: {
         title: '1. Titolare e Finalità del Trattamento',
         content:
-          'Il titolare del trattamento è il team di sviluppo di ft_transcendence (ozamora-, brivera, enogueir e raperez-), nell’ambito del curriculum di 42 Madrid. È un progetto studentesco senza scopo di lucro: non è gestito, approvato né affiliato a 42 o a qualsiasi altra istituzione. I dati personali sono trattati esclusivamente per fornire autenticazione, matchmaking multigiocatore in tempo reale, chat, amicizie e statistiche delle partite.',
+          'Il titolare del trattamento è la squadra di sviluppo di ft_transcendence (ozamora-, brivera, enogueir e raperez-), nell’ambito del curriculum di 42 Madrid. È un progetto studentesco senza scopo di lucro: non è gestito, approvato né affiliato a 42 o a qualsiasi altra istituzione. I dati personali sono trattati esclusivamente per fornire autenticazione, abbinamento multigiocatore in tempo reale, chat, amicizie e statistiche delle partite.',
       },
       dataCollected: {
         title: '2. Dati Raccolti',
@@ -132,7 +132,7 @@ export const legalIt = {
       security: {
         title: '5. Misure di Sicurezza',
         content:
-          'Le password sono protette con Argon2id e non vengono mai salvate né registrate in chiaro. La sessione usa un JWT firmato in un cookie HttpOnly e SameSite, e tutte le comunicazioni tra client e server, incluso il WebSocket, sono cifrate con HTTPS e WSS. L’accesso al database e alla configurazione dei container è riservato al team, e le credenziali sono conservate in un file .env ignorato da Git che non viene mai pubblicato nel repository.',
+          'Le password sono protette con Argon2id e non vengono mai salvate né registrate in chiaro. La sessione usa un JWT firmato in un cookie HttpOnly e SameSite, e tutte le comunicazioni tra client e server, incluso il WebSocket, sono cifrate con HTTPS e WSS. L’accesso al database e alla configurazione dei container è riservato alla squadra, e le credenziali sono conservate in un file .env ignorato da Git che non viene mai pubblicato nel repository.',
       },
       retention: {
         title: '6. Conservazione dei Dati',
@@ -142,12 +142,12 @@ export const legalIt = {
       sharing: {
         title: '7. Condivisione dei Dati e Terze Parti',
         content:
-          'Non vendiamo, affittiamo né condividiamo dati personali con inserzionisti o intermediari di dati, e l’applicazione non include analytics di terze parti. I dati vengono scambiati solo con Google quando scegli esplicitamente di accedere con OAuth 2.0, e con il provider di infrastruttura che ospita il deployment in container, esclusivamente per erogare il servizio. Per progettazione, il tuo profilo pubblico, lo stato online e i messaggi nei canali pubblici sono visibili agli altri utenti connessi.',
+          'Non vendiamo, affittiamo né condividiamo dati personali con inserzionisti o intermediari di dati, e l’applicazione non include strumenti di analisi di terze parti. I dati vengono scambiati solo con Google quando scegli esplicitamente di accedere con OAuth 2.0, e con il fornitore di infrastruttura che ospita la distribuzione in container, esclusivamente per erogare il servizio. Per progettazione, il tuo profilo pubblico, lo stato in linea e i messaggi nei canali pubblici sono visibili agli altri utenti connessi.',
       },
       rights: {
         title: '8. I Tuoi Diritti',
         content:
-          'Ai sensi del GDPR puoi esercitare i seguenti diritti, gratuitamente, contattando il team tramite il repository ufficiale del progetto. Rispondiamo alle richieste entro un mese:',
+          'Ai sensi del GDPR puoi esercitare i seguenti diritti, gratuitamente, contattando la squadra tramite il repository ufficiale del progetto. Rispondiamo alle richieste entro un mese:',
         bullet1:
           'Accesso: ottenere una copia dei dati personali che conserviamo su di te.',
         bullet2:
@@ -174,7 +174,7 @@ export const legalIt = {
       contact: {
         title: '11. Contatti',
         content:
-          'Per qualsiasi domanda sulla privacy, richiesta sui dati o segnalazione di sicurezza, contatta il team tramite la sezione issues del repository ufficiale di ft_transcendence o segnalalo durante la sessione di valutazione tra pari. Non pubblicare dati personali sensibili nelle issue pubbliche.',
+          'Per qualsiasi domanda sulla privacy, richiesta sui dati o segnalazione di sicurezza, contatta la squadra tramite la sezione segnalazioni del repository ufficiale di ft_transcendence o segnalalo durante la sessione di valutazione tra pari. Non pubblicare dati personali sensibili nelle segnalazioni pubbliche.',
       },
     },
   },

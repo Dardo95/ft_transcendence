@@ -34,11 +34,7 @@ function AlertDialogOverlay({
   return (
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
-      className={cn(
-        UI.ui.dialogOverlay,
-        'data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 duration-100',
-        className
-      )}
+      className={cn(UI.ui.dialogOverlay, className)}
       {...props}
     />
   );
@@ -57,11 +53,7 @@ function AlertDialogContent({
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         data-size={size}
-        className={cn(
-          UI.ui.dialogContent,
-          'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 duration-100',
-          className
-        )}
+        className={cn(UI.ui.dialogContent, className)}
         {...props}
       />
     </AlertDialogPortal>
@@ -88,11 +80,7 @@ function AlertDialogFooter({
   return (
     <div
       data-slot="alert-dialog-footer"
-      className={cn(
-        UI.ui.dialogFooter,
-        'border-border bg-muted/50 -mx-5 -mb-5 rounded-b-2xl border-t p-4',
-        className
-      )}
+      className={cn(UI.ui.dialogFooter, className)}
       {...props}
     />
   );
@@ -176,6 +164,89 @@ function AlertDialogCancel({
   );
 }
 
+interface ConfirmDialogProps {
+  open: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  confirmLabel: React.ReactNode;
+  cancelLabel: React.ReactNode;
+  confirmVariant?: React.ComponentProps<typeof Button>['variant'];
+  pending?: boolean;
+  preventDismiss?: boolean;
+  onConfirm: () => void;
+  onCancel?: () => void;
+}
+
+/**
+ * Simplified Style A confirmation modal wrapping the Radix AlertDialog
+ * primitives so every modal shares one header, shaded footer, and responsive
+ * action layout without boilerplate.
+ */
+function ConfirmDialog({
+  open,
+  onOpenChange,
+  trigger,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel,
+  confirmVariant = 'default',
+  pending = false,
+  preventDismiss = false,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={preventDismiss ? undefined : onOpenChange}
+    >
+      {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
+      <AlertDialogContent
+        {...(description ? {} : { 'aria-describedby': undefined })}
+        onEscapeKeyDown={
+          preventDismiss ? (event) => event.preventDefault() : undefined
+        }
+      >
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          {description && (
+            <AlertDialogDescription>{description}</AlertDialogDescription>
+          )}
+        </AlertDialogHeader>
+
+        <AlertDialogFooter>
+          <AlertDialogCancel
+            disabled={pending}
+            onClick={(event) => {
+              if (preventDismiss) {
+                event.preventDefault();
+              }
+              onCancel?.();
+            }}
+          >
+            {cancelLabel}
+          </AlertDialogCancel>
+          <AlertDialogAction
+            variant={confirmVariant}
+            disabled={pending}
+            onClick={(event) => {
+              if (preventDismiss) {
+                event.preventDefault();
+              }
+              onConfirm();
+            }}
+          >
+            {confirmLabel}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 export {
   AlertDialog,
   AlertDialogAction,
@@ -189,4 +260,5 @@ export {
   AlertDialogPortal,
   AlertDialogTitle,
   AlertDialogTrigger,
+  ConfirmDialog,
 };
