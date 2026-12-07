@@ -265,6 +265,9 @@
   background-size: var(--app-tile-size);
 }
 
+/* Los criterios de estos keyframes viven también en
+   frontend/src/features/game/animation/motion.ts; motion.spec.ts
+   falla si las dos versiones se divergen. */
 @keyframes lobby-char-hop {
   0%,
   28%,
