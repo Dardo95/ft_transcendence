@@ -12,7 +12,7 @@ export const profileIt = {
   myProfile: 'Il mio profilo',
   userNotFound: 'Utente non trovato',
   userNotFoundSubtitle:
-    "Il profilo che stai cercando non è stato trovato. Controlla l'URL o torna alla lobby.",
+    "Il profilo che stai cercando non è stato trovato. Controlla l'URL o torna alla sala.",
   publicProfile: 'Vedi profilo pubblico',
   joined: 'Registrato il',
   addFriend: 'Aggiungi amico',

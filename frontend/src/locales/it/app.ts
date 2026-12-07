@@ -14,10 +14,10 @@ export const appIt = {
   common: {
     retry: 'Riprova',
     cancel: 'Annulla',
-    backToLobby: 'Torna alla lobby',
+    backToLobby: 'Torna alla sala',
     dismissNotification: 'Chiudi notifica',
-    online: 'Online',
-    offline: 'Offline',
+    online: 'In linea',
+    offline: 'Disconnesso',
     connecting: 'Connessione in corso...',
     connectingToMatch: 'Connessione alla partita...',
     bombs: 'Bombe',
@@ -44,7 +44,7 @@ export const appIt = {
     aboutGame: 'Informazioni sul gioco',
     aboutProject: 'Informazioni sul progetto',
     stats: 'Statistiche del gioco',
-    profile: 'Profilo dello utente',
+    profile: 'Profilo utente',
     logout: 'Disconnetti',
     login: 'Accedi',
     connected: 'Connesso al server',
@@ -67,14 +67,14 @@ export const appIt = {
     date: 'Data',
   },
   lobby: {
-    lobbyTitle: 'Lobby',
-    yourLobby: 'Il tuo lobby',
-    host: 'Host',
+    lobbyTitle: 'Sala d’attesa',
+    yourLobby: 'La tua sala',
+    host: 'Organizzatore',
     guest: 'Ospite',
     leaveGroup: 'Abbandona gruppo',
     preparingGroup: 'Preparando il tuo gruppo...',
-    syncingLobby: 'Stiamo sincronizzando il tuo lobby con il server.',
-    invitesYou: 'ti invita al suo lobby.',
+    syncingLobby: 'Stiamo sincronizzando la tua sala con il server.',
+    invitesYou: 'ti invita nella sua sala.',
     leaveBeforeAccept:
       'Abbandona il tuo gruppo attuale prima di accettare un altro invito.',
     globalChat: 'Chat Globale',
@@ -91,7 +91,7 @@ export const appIt = {
     modePrivateTitle: 'Partita Privata',
     modePrivateSub: 'Solo membri della sala',
     modePublicTitle: 'Partita Pubblica',
-    modePublicSub: 'Matchmaking aperto',
+    modePublicSub: 'Abbinamento aperto',
 
     mapLabel: 'Mappa Selezionata',
     activeLabel: 'Attivo',
@@ -101,20 +101,20 @@ export const appIt = {
     initialSpeedLabel: 'Velocità base',
     fuseTimeLabel: 'Miccia',
     fixedPublicLabel: 'Valori fissi in pubblico',
-    hostOnlyLabel: 'Solo host',
+    hostOnlyLabel: 'Solo organizzatore',
     characterColorLabel: 'Colore personaggio',
 
     matchmakingPracticeText: 'Inizia Pratica',
     matchmakingPrivateHostText: 'Inizia Partita Privata',
-    matchmakingPrivateGuestText: "In attesa dell'host...",
+    matchmakingPrivateGuestText: "In attesa dell'organizzatore...",
     matchmakingPublicText: 'Cerca giocatori per iniziare la partita',
     searchingText: 'Ricerca giocatori...',
 
     // Notices
-    noticeLobbyCreated: 'Lobby creato correttamente',
-    noticeJoinedLobby: 'Ti sei unito al lobby',
-    noticeLeftLobby: 'Hai lasciato il lobby',
-    noticeInvitationSent: 'Invitazione inviata a',
+    noticeLobbyCreated: 'Sala creata correttamente',
+    noticeJoinedLobby: 'Ti sei unito alla sala',
+    noticeLeftLobby: 'Hai lasciato la sala',
+    noticeInvitationSent: 'Invito inviato a',
 
     // Error texts
     errorNotConnected: 'Non sei connesso al server',
@@ -125,22 +125,22 @@ export const appIt = {
     lobbyErrorNotFriends:
       'Puoi invitare solo i giocatori della tua lista amici.',
     lobbyErrorOnlyHostCanInvite:
-      "Solo l'host del lobby può invitare i giocatori.",
+      "Solo l'organizzatore della sala può invitare i giocatori.",
     lobbyErrorCannotInviteSelf: 'Non puoi invitare te stesso.',
-    lobbyErrorInviteeInGroup: 'Quel giocatore è già in un altro lobby.',
-    lobbyErrorLobbyFull: 'Questo lobby è pieno.',
+    lobbyErrorInviteeInGroup: "Quel giocatore è già in un'altra sala.",
+    lobbyErrorLobbyFull: 'Questa sala è piena.',
     lobbyErrorInvitationExists: 'Hai già invitato quel giocatore.',
-    lobbyErrorInvitationNotFound: 'Quel invito non è più disponibile.',
+    lobbyErrorInvitationNotFound: "Quell'invito non è più disponibile.",
     lobbyErrorLobbyGone:
-      'Questo lobby non esiste più. Abbiamo aggiornato il tuo lobby.',
-    lobbyErrorNotInLobby: 'Al momento non sei in un lobby.',
-    lobbyErrorAlreadyInLobby: 'Sei già in un lobby.',
+      'Questa sala non esiste più. Abbiamo aggiornato la tua sala.',
+    lobbyErrorNotInLobby: 'Al momento non sei in una sala.',
+    lobbyErrorAlreadyInLobby: 'Sei già in una sala.',
     lobbyErrorInvitationIdRequired: "All'invito manca il suo identificatore.",
     lobbyErrorColorTaken:
       'Questo colore è già scelto da un altro giocatore nella sala.',
     lobbyErrorInvalidColor:
       'Il colore del personaggio selezionato non è valido.',
-    lobbyErrorGeneric: "Impossibile completare l'azione del lobby. Riprova.",
+    lobbyErrorGeneric: "Impossibile completare l'azione della sala. Riprova.",
     chatErrorInvalidMessage:
       'I messaggi devono contenere tra 1 e {chatMax} caratteri.',
     chatErrorRateLimit:
@@ -156,11 +156,11 @@ export const appIt = {
     matchmakingPrivatePlayers:
       'Una partita privata richiede tra {playerMin} e {playerMax} giocatori.',
     matchmakingDifferentMap:
-      'Il tuo lobby sta già cercando su un’altra mappa. Annulla quella ricerca prima di sceglierne un’altra.',
+      'La tua sala sta già cercando su un’altra mappa. Annulla quella ricerca prima di sceglierne un’altra.',
     matchmakingNotInLobby:
-      'Non sei più in un lobby. Unisciti di nuovo a un gruppo e riprova.',
+      'Non sei più in una sala. Unisciti di nuovo a un gruppo e riprova.',
     matchmakingHostOnly:
-      "Solo l'host del lobby può avviare una partita privata.",
+      "Solo l'organizzatore della sala può avviare una partita privata.",
     matchmakingAlreadyQueued:
       "Un giocatore della tua sala è già in coda per un'altra partita.",
     matchmakingLobbyChanged:
@@ -173,10 +173,10 @@ export const appIt = {
       'Hai già una partita in corso. Torna a giocarla per continuare.',
     returnToActiveMatch: 'Torna alla partita in corso',
     activeMatchCheckFailed:
-      'Impossibile verificare se hai una partita in corso. Aggiorna la lobby e riprova.',
-    socketOnline: 'SOCKET ONLINE',
-    socketOffline: 'SOCKET OFFLINE',
-    enterLobbyPrefix: 'Benvenuto nella Lobby, ',
+      'Impossibile verificare se hai una partita in corso. Aggiorna la sala e riprova.',
+    socketOnline: 'SOCKET CONNESSO',
+    socketOffline: 'SOCKET DISCONNESSO',
+    enterLobbyPrefix: 'Benvenuto nella sala, ',
     bannerDescription:
       'Configura la tua partita. Il server gestisce movimento, bombe, esplosioni, potenziamenti e vittoria.',
 
@@ -187,7 +187,7 @@ export const appIt = {
     confirmedPlayers: 'giocatori confermati',
     connectingEngine: 'Connessione al motore di gioco...',
     creatingMatch: 'Creazione partita...',
-    hostOnlyStartText: "Solo l'host può avviare la partita privata.",
+    hostOnlyStartText: "Solo l'organizzatore può avviare la partita privata.",
     mapHint: 'Scegli una mappa',
     mapSizeSmall: 'Piccola',
     mapSizeMedium: 'Media',
@@ -212,9 +212,9 @@ export const appIt = {
     addFriendPlaceholder: 'Aggiungi amico: Inserisci il nome utente esatto',
     addFriendButton: 'Invia',
     friendRequestText: 'ti ha inviato una richiesta di amicizia.',
-    inviteLobbyTitle: 'Invita amico al lobby',
+    inviteLobbyTitle: 'Invita amico nella sala',
     inviteLobbyButton: 'Invita',
-    lobbyFull: 'Il lobby è pieno.',
+    lobbyFull: 'La sala è piena.',
     inviteOnlyFriends: "Puoi invitare solo amici con un'amicizia accettata.",
     noFriendsYet: 'Non hai ancora amici aggiunti.',
     deleteFriendTitle: 'Elimina amico',
@@ -223,7 +223,7 @@ export const appIt = {
     rejectButton: 'Rifiuta',
     removeButton: 'Rimuovi',
     spectateTitle: 'Guarda la partita',
-    inviteToLobby: 'Invita al lobby',
+    inviteToLobby: 'Invita nella sala',
     inGameStatus: 'In partita',
     add: '+ Aggiungi',
     sent: 'Inviata',
@@ -253,19 +253,21 @@ export const appIt = {
   },
   aboutUs: {
     title: 'Informazioni su di noi',
-    teamBadge: 'Team di 42 Madrid',
+    teamBadge: 'Squadra di 42 Madrid',
     subtitle:
-      "Quattro sviluppatori di 42 Madrid che costruiscono un'esperienza arcade multiplayer in tempo reale guidata da un'architettura software moderna.",
+      "Quattro sviluppatori di 42 Madrid che costruiscono un'esperienza arcade multigiocatore in tempo reale guidata da un'architettura software moderna.",
     contributionsLabel: 'Lavoro Assegnato e Punti Salienti',
     githubProfileAria: '{name} su GitHub',
     linkedinProfileAria: '{name} su LinkedIn',
     bombermanAccountAria: 'Account Bomberman di {name}',
     school42ProfileAria: 'Profilo 42 School di {name}',
     roles: {
-      frontendLead: 'Project Manager QA & Frontend Lead Developer',
-      frontendArchitect: 'Product Owner & Frontend Architect/Designer',
-      backendLead: 'Backend Lead Developer & Real-time/Game Engine',
-      devopsLead: 'Technical Architect & DevOps Engineer',
+      frontendLead:
+        'Responsabile di Progetto, Qualità (QA) e Sviluppo Frontend',
+      frontendArchitect:
+        'Responsabile di Prodotto e Architettura/Design Frontend',
+      backendLead: 'Responsabile Backend e Motore in Tempo Reale',
+      devopsLead: 'Architetto Tecnico e Ingegnere DevOps',
     },
     contributions: {
       member1:
@@ -273,16 +275,16 @@ export const appIt = {
       member2:
         'Architettura frontend, creazione di illustrazioni, sviluppo delle pagine, motore multilingua (i18n) e progettazione del frontend di gioco.',
       member3:
-        "Autenticazione utente (inclusa l'integrazione con Google e JWT), implementazione di WebSocket, funzionalità di chat, matchmaking in tempo reale e motore di gioco.",
+        "Autenticazione utente (inclusa l'integrazione con Google e JWT), implementazione di WebSocket, funzionalità di chat, abbinamento in tempo reale e motore di gioco.",
       member4:
-        'Orchestrazione del deployment tramite Docker Compose, reverse proxy Nginx, utilizzo di Prisma ORM con seed, gestione delle relazioni di amicizia, autenticazione utente e gestione degli avatar.',
+        'Orchestrazione della distribuzione tramite Docker Compose, reverse proxy Nginx, utilizzo di Prisma ORM con dati iniziali, gestione delle relazioni di amicizia, autenticazione utente e gestione degli avatar.',
     },
   },
   aboutGame: {
     badge: `Guida al gioco ${APP_NAME}`,
     title: 'Informazioni sul gioco',
     subtitle:
-      'Attraversa labirinti con blocchi distruttibili, piazza bombe, raccogli potenziamenti e sopravvivi agli avversari in questa arena multiplayer online.',
+      'Attraversa labirinti con blocchi distruttibili, piazza bombe, raccogli potenziamenti e sopravvivi agli avversari in questa arena multigiocatore in rete.',
     controlsTitle: 'Comandi',
     controlsSpace: 'SPAZIO',
     movementTitle: 'Movimento',
@@ -308,14 +310,14 @@ export const appIt = {
           'Piazza bombe per distruggere i blocchi e intrappolare gli avversari nell’esplosione. Controlla la miccia e allontanati prima della detonazione.',
       },
       powerUps: {
-        label: 'Power-up',
+        label: 'Potenziamenti',
         description:
           'Distruggi i blocchi per trovare potenziamenti per il raggio delle esplosioni, il numero di bombe piazzabili e la velocità di movimento.',
       },
       multiplayer: {
         label: 'Multigiocatore',
         description:
-          'Sfida amici o altri giocatori online. Scegli una partita di pratica in solitaria, una partita privata nella lobby o il matchmaking aperto.',
+          'Sfida amici o altri giocatori in rete. Scegli una partita di pratica in solitaria, una partita privata nella sala o l’abbinamento aperto.',
       },
     },
     matchModesTitle: 'Scegli una modalità di gioco',
@@ -328,10 +330,10 @@ export const appIt = {
       private: {
         label: 'Partita privata',
         description:
-          'Gioca con {playerMin}–{playerMax} partecipanti della lobby attuale in una partita privata.',
+          'Gioca con {playerMin}–{playerMax} partecipanti della sala attuale in una partita privata.',
       },
       public: {
-        label: 'Matchmaking pubblico',
+        label: 'Abbinamento pubblico',
         description:
           'Entra nella coda aperta. La partita inizia con almeno {playerMin} giocatori e può ospitarne fino a {playerMax}.',
       },
@@ -346,10 +348,10 @@ export const appIt = {
     subtitle:
       'La pagina che cerchi non esiste, è stata spostata o l’URL non è corretto.',
     requestedPath: 'Percorso richiesto',
-    backHome: 'Vai al login',
+    backHome: 'Vai all’accesso',
     quickLinks: 'Navigazione rapida',
     quickLinksHint:
-      'Scopri le regole, la suddivisione del progetto o conosci il team.',
+      'Scopri le regole, la suddivisione del progetto o conosci la squadra.',
   },
   errorBoundary: {
     badge: 'ERRORE IMPREVISTO',

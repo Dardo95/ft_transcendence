@@ -126,7 +126,7 @@ export const projectEs = {
     customization: {
       title: 'Opciones de personalización del juego',
       requirements: [
-        'Power-ups, ataques o habilidades especiales.',
+        'Potenciadores, ataques o habilidades especiales.',
         'Mapas o temas diferentes.',
         'Ajustes del juego personalizables.',
         'Deben estar disponibles las opciones por defecto.',
@@ -162,7 +162,7 @@ export const projectEs = {
     advancedChat: {
       title: 'Funcionalidades avanzadas de chat',
       highlights: [
-        'Capacidad de bloquear usuarios para que no te envíen mensajes (parcial: bloqueo social desde la lista de amigos y perfiles públicos — cancela amistades/solicitudes, oculta el estado en línea e impide invitaciones de lobby; el chat global sigue siendo público).',
+        'Capacidad de bloquear usuarios para que no te envíen mensajes (parcial: bloqueo social desde la lista de amigos y perfiles públicos — cancela amistades/solicitudes, oculta el estado en línea e impide invitaciones de sala; el chat global sigue siendo público).',
         'Acceso a perfiles de usuario desde la interfaz de chat (nombres de usuario y avatares clicables en el chat global).',
       ],
     },
@@ -172,7 +172,7 @@ export const projectEs = {
       highlights: [
         'Implementar al menos 3 de los siguientes: logros, insignias, tablas de clasificación, sistema de XP/niveles, retos diarios, recompensas (parcial: sistema de XP/niveles).',
         'El sistema debe ser persistente (guardado en base de datos) (XP y niveles guardados en PostgreSQL).',
-        'Feedback visual para los usuarios (notificaciones, barras de progreso, etc.) (barra de progreso de nivel en perfiles privados y públicos).',
+        'Respuesta visual para los usuarios (notificaciones, barras de progreso, etc.) (barra de progreso de nivel en perfiles privados y públicos).',
         'Reglas claras y mecánicas de progresión (XP otorgada al finalizar partidas).',
       ],
     },
@@ -188,31 +188,31 @@ export const projectEs = {
       title: 'Tema oscuro propio y tokens de diseño',
       highlights: [
         'Tema oscuro propio basado en variables CSS semánticas en RGBA en index.css.',
-        'Tokens Tailwind centralizados en layoutStyles.ts compartidos entre páginas, modales, overlays y el HUD de partida.',
-        'Diseño responsive adaptado a escritorio, tablet y móvil.',
+        'Tokens Tailwind centralizados en layoutStyles.ts compartidos entre páginas, modales, capas superpuestas y el panel de partida.',
+        'Diseño adaptable a escritorio, tablet y móvil.',
       ],
     },
     artDirection: {
       title: 'Sprites originales en Illustrator y arte asistido por IA',
       highlights: [
-        'Personajes, casillas, bombas y power-ups originales creados por el equipo en Adobe Illustrator.',
+        'Personajes, casillas, bombas y potenciadores originales creados por el equipo en Adobe Illustrator.',
         'Arte e ilustraciones de interfaz generados con IA directamente a partir de nuestros propios sprites originales de Illustrator para mantener coherencia visual.',
-        'Escenarios animados de personajes en el lobby con variantes de color por jugador, sombras y brillo.',
+        'Escenarios animados de personajes en la sala de espera con variantes de color por jugador, sombras y brillo.',
       ],
     },
     botsAndDemo: {
       title: 'Bots de práctica y demo interactiva en Reglas',
       highlights: [
-        'Bots estáticos en servidor para partidas individuales de práctica (1 vs bots) sin espera de matchmaking.',
+        'Bots estáticos en servidor para partidas individuales de práctica (1 vs bots) sin espera de emparejamiento.',
         'Demo local jugable con bots básicos integrada directamente en la página de Reglas.',
-        'Guía interactiva de teclas para probar movimiento, bombas, alcance y power-ups antes de jugar en vivo.',
+        'Guía interactiva de teclas para probar movimiento, bombas, alcance y potenciadores antes de jugar en vivo.',
       ],
     },
     lobbyChatUx: {
-      title: 'Experiencia mejorada de lobby y chat global',
+      title: 'Experiencia mejorada de sala y chat global',
       highlights: [
-        'Lobby animado de 4 plazas con roles de anfitrión/invitado y selector de color en vivo.',
-        'Banner de recuperación de partida activa y botón "Empezar ya" durante la cuenta atrás pública.',
+        'Sala de espera animada de 4 plazas con roles de anfitrión/invitado y selector de color en vivo.',
+        'Aviso de recuperación de partida activa y botón "Empezar ya" durante la cuenta atrás pública.',
         'Avisos de sistema en tiempo real al entrar/salir en el chat global con limitación de frecuencia en el servidor.',
       ],
     },
@@ -220,8 +220,8 @@ export const projectEs = {
       title: 'Resiliencia de sesión y partida',
       highlights: [
         'Control de sesión única entre pestañas y navegadores mediante SessionReplacedDialog.',
-        'Diálogo de confirmación al abandonar partida con aviso beforeunload del navegador.',
-        'Ventana de reconexión de 30 s con ReconnectingOverlay en vivo y un ErrorBoundary global de rutas.',
+        'Diálogo de confirmación al abandonar partida con aviso al cerrar la página del navegador.',
+        'Ventana de reconexión de 30 s con aviso de reconexión en directo y un ErrorBoundary global de rutas.',
       ],
     },
   },
