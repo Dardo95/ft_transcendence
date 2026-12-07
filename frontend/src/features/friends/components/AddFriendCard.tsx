@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 
 type FeedbackState = {
   text: string;
@@ -44,6 +45,8 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
   const [sendingUser, setSendingUser] = useState<string | null>(null);
   const [sentMap, setSentMap] = useState<Record<string, boolean>>({});
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
+
+  useAutoDismiss(feedback, () => setFeedback(null));
 
   // Reference used to cancel an in-flight search request
   const abortControllerRef = useRef<AbortController | null>(null);

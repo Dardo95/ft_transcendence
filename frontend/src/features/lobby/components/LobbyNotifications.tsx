@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
 import { TIMING_DEFAULTS } from '@transcendence/shared';
 
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { resolveLobbyErrorKey } from '@/features/lobby/lobbyErrorMessage';
 
 interface Props {
@@ -15,20 +15,6 @@ interface Props {
   onDismissGameError: () => void;
   onDismissNotice: () => void;
   onRetryGameError?: () => void;
-}
-
-function useAutoDismiss(
-  message: string | null,
-  onDismiss: () => void,
-  delay = TIMING_DEFAULTS.lobbyNotificationAutoDismissMs
-): void {
-  useEffect(() => {
-    if (!message) return;
-
-    const timer = window.setTimeout(onDismiss, delay);
-
-    return () => window.clearTimeout(timer);
-  }, [message, onDismiss, delay]);
 }
 
 function localizeLobbyError(error: string, t: (key: string) => string): string {
@@ -47,9 +33,21 @@ export function LobbyNotifications({
 }: Props) {
   const { t } = useLanguage();
 
-  useAutoDismiss(error, onDismissError);
-  useAutoDismiss(gameError, onDismissGameError);
-  useAutoDismiss(notice, onDismissNotice);
+  useAutoDismiss(
+    error,
+    onDismissError,
+    TIMING_DEFAULTS.lobbyNotificationAutoDismissMs
+  );
+  useAutoDismiss(
+    gameError,
+    onDismissGameError,
+    TIMING_DEFAULTS.lobbyNotificationAutoDismissMs
+  );
+  useAutoDismiss(
+    notice,
+    onDismissNotice,
+    TIMING_DEFAULTS.lobbyNotificationAutoDismissMs
+  );
 
   const dismissLabel = t('app.common.dismissNotification') || 'Dismiss';
   const retryLabel = t('app.common.retry') || 'Retry';

@@ -12,6 +12,7 @@ import type {
 } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { Check, CheckCircle2, Pencil, UserRound, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
@@ -71,6 +72,9 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  useAutoDismiss(error, () => setError(null));
+  useAutoDismiss(success, () => setSuccess(null));
 
   const onAvatarUpload = async (blob: Blob) => {
     await updateMyAvatar(blob);
