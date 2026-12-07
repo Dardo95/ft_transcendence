@@ -1,4 +1,11 @@
-import { Bot, Gamepad2, Globe, Users, type LucideIcon } from 'lucide-react';
+import {
+  Bot,
+  Check,
+  Gamepad2,
+  Globe,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
@@ -47,7 +54,10 @@ export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
     <Card className="min-w-0 p-4">
       <div className={UI.row.sectionLabel}>
         <span className={UI.row.sectionTitleGroup}>
-          <Gamepad2 className={UI.icon.sm} aria-hidden="true" />
+          <Gamepad2
+            className={`${UI.icon.sm} text-primary`}
+            aria-hidden="true"
+          />
           <span>{t('app.lobby.modeLabel') || 'Game Mode'}</span>
         </span>
         <small className={UI.text.hint}>
@@ -77,8 +87,8 @@ export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
               }`}
             >
               {isSelected && (
-                <span className={UI.lobbyMode.activeBadge}>
-                  {t('app.lobby.activeLabel') || 'ACTIVE'}
+                <span className={UI.lobbyMode.activeBadge} aria-hidden="true">
+                  <Check className="size-2.5 stroke-[3]" />
                 </span>
               )}
 

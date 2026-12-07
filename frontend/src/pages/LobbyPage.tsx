@@ -24,12 +24,9 @@ import {
 import { resolveMatchmakingErrorKey } from '@/features/lobby/matchmakingErrorMessage';
 import { toServerMatchmakingRequest } from '@/features/lobby/matchmakingRequest';
 
-import { ActiveMatchBanner } from '@/features/lobby/components/ActiveMatchBanner';
-import { ConnectingToMatchBanner } from '@/features/lobby/components/ConnectingToMatchBanner';
-import { LobbyWorkspace } from '@/features/lobby/components/LobbyWorkspace';
-import { LobbyNotifications } from '@/features/lobby/components/LobbyNotifications';
+import { LobbyNotificationBoard } from '@/features/lobby/components/LobbyNotificationBoard';
 import { LobbyTopBanner } from '@/features/lobby/components/LobbyTopBanner';
-import { MatchmakingStatusBanner } from '@/features/lobby/components/MatchmakingStatusBanner';
+import { LobbyWorkspace } from '@/features/lobby/components/LobbyWorkspace';
 
 import { getSavedCharacterColor } from '../features/game/hud/rosterColors';
 import {
@@ -453,34 +450,6 @@ export function LobbyPage() {
     <div className="text-foreground mx-auto w-full max-w-[1440px]">
       <LobbyTopBanner isGameConnected={isGameConnected} />
 
-      <LobbyNotifications
-        error={error}
-        gameError={gameError}
-        notice={notice}
-        noticeData={noticeData}
-        onDismissError={clearError}
-        onDismissGameError={dismissGameError}
-        onDismissNotice={clearNotice}
-        onRetryGameError={retryAction ? handleRetryGameError : undefined}
-      />
-
-      {isConnectingToMatch ? (
-        <ConnectingToMatchBanner />
-      ) : (
-        matchmaking && (
-          <MatchmakingStatusBanner
-            matchmaking={matchmaking}
-            countdown={countdown}
-            onCancel={handleCancelSearch}
-            onStartNow={handleStartNow}
-          />
-        )
-      )}
-
-      {!isConnectingToMatch && activeGameId && (
-        <ActiveMatchBanner gameId={activeGameId} />
-      )}
-
       <LobbyWorkspace
         selectedMode={selectedMode}
         onModeChange={handleModeChange}
@@ -496,6 +465,23 @@ export function LobbyPage() {
         onStart={handleStartMatchmaking}
         onCancelSearch={handleCancelSearch}
       >
+        <LobbyNotificationBoard
+          error={error}
+          gameError={gameError}
+          notice={notice}
+          noticeData={noticeData}
+          onDismissError={clearError}
+          onDismissGameError={dismissGameError}
+          onDismissNotice={clearNotice}
+          onRetryGameError={retryAction ? handleRetryGameError : undefined}
+          isConnectingToMatch={isConnectingToMatch}
+          matchmaking={matchmaking}
+          countdown={countdown}
+          onCancelSearch={handleCancelSearch}
+          onStartNow={handleStartNow}
+          activeGameId={activeGameId}
+        />
+
         <FriendList
           onSpectate={(gameId) => {
             navigate(`/game/${gameId}?mode=spectator`);

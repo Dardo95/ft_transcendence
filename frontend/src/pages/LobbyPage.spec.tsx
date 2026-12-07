@@ -6,7 +6,7 @@ import {
   type GameSettings,
 } from '@transcendence/shared';
 
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -71,8 +71,21 @@ vi.mock('@/features/lobby/activeMatch', () => ({
 
 vi.mock('@/features/friends/store/useFriendsStore', () => ({
   useFriendsStore: (
-    selector: (state: { initListeners: () => () => void }) => unknown
-  ) => selector({ initListeners: () => () => undefined }),
+    selector?: (state: {
+      initListeners: () => () => void;
+      incomingFriendRequests: unknown[];
+      acceptFriendRequest: () => Promise<void>;
+      rejectFriendRequest: () => Promise<void>;
+    }) => unknown
+  ) => {
+    const state = {
+      initListeners: () => () => undefined,
+      incomingFriendRequests: [],
+      acceptFriendRequest: async () => undefined,
+      rejectFriendRequest: async () => undefined,
+    };
+    return selector ? selector(state) : state;
+  },
 }));
 
 vi.mock('@/features/friends/components/FriendListCard', () => ({
@@ -90,26 +103,30 @@ vi.mock('@/locales/useLanguage', () => ({
 vi.mock('@/features/lobby/components/LobbyWorkspace', () => ({
   LobbyWorkspace: (props: {
     disabled?: boolean;
+    children?: ReactNode;
     onStart: (payload: {
       mode: 'practice';
       mapId: 'map1';
       settings: GameSettings;
     }) => void;
   }) => (
-    <button
-      type="button"
-      data-testid="start-practice"
-      disabled={props.disabled}
-      onClick={() =>
-        props.onStart({
-          mode: 'practice',
-          mapId: 'map1',
-          settings: DEFAULT_GAME_SETTINGS,
-        })
-      }
-    >
-      Start practice
-    </button>
+    <>
+      {props.children}
+      <button
+        type="button"
+        data-testid="start-practice"
+        disabled={props.disabled}
+        onClick={() =>
+          props.onStart({
+            mode: 'practice',
+            mapId: 'map1',
+            settings: DEFAULT_GAME_SETTINGS,
+          })
+        }
+      >
+        Start practice
+      </button>
+    </>
   ),
 }));
 

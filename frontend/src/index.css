@@ -56,6 +56,9 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
 
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -130,6 +133,8 @@
   --success-foreground: rgba(167, 243, 208, 1); /* Emerald 200 */
   --warning: rgba(245, 158, 11, 1); /* Amber 500 */
   --warning-foreground: rgba(9, 9, 11, 1);
+  --info: rgba(56, 189, 248, 1); /* Electric Cyan (Sky 400) */
+  --info-foreground: rgba(9, 9, 11, 1); /* Crisp dark text on cyan */
 
   /* Elevated floating surfaces and modal backdrops */
   --surface-elevated: rgba(24, 24, 27, 1);
@@ -166,7 +171,7 @@
     transparent 78%
   );
   --lobby-mode-active-shadow:
-    inset 0 0 0 1px var(--primary), 0 6px 18px rgba(249, 115, 22, 0.16);
+    inset 0 0 0 1px rgba(250, 250, 250, 0.16), 0 8px 20px rgba(0, 0, 0, 0.35);
   --status-dot-glow: 0 0 10px currentColor;
   --countdown-number-glow: 0 4px 24px rgba(249, 115, 22, 0.55);
   --countdown-go-glow: 0 4px 24px rgba(16, 185, 129, 0.55);

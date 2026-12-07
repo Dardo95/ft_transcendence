@@ -1,4 +1,4 @@
-import { Map as MapIcon } from 'lucide-react';
+import { Check, Map as MapIcon } from 'lucide-react';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
@@ -52,7 +52,10 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
     <Card className="min-w-0 p-4">
       <div className={UI.row.sectionLabel}>
         <span className={UI.row.sectionTitleGroup}>
-          <MapIcon className={UI.icon.sm} aria-hidden="true" />
+          <MapIcon
+            className={`${UI.icon.sm} text-primary`}
+            aria-hidden="true"
+          />
           <span>{t('app.lobby.mapLabel') || 'Selected Map'}</span>
         </span>
         <small className={UI.text.hint}>
@@ -60,7 +63,11 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
         </small>
       </div>
 
-      <div className={UI.shell.grid3Tight}>
+      <div
+        role="radiogroup"
+        aria-label={t('app.lobby.mapLabel') || 'Selected Map'}
+        className={UI.shell.grid3Tight}
+      >
         {maps.map((map) => {
           const isSelected = selectedMap === map.id;
 
@@ -68,15 +75,22 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
             <button
               key={map.id}
               type="button"
+              role="radio"
+              aria-checked={isSelected}
               disabled={disabled}
               onClick={() => onChange(map.id)}
               className={`${UI.lobbyMap.option} ${
-                isSelected ? UI.btn.optionActive : UI.card.inner
+                isSelected
+                  ? UI.btn.optionActive
+                  : `${UI.card.inner} opacity-65 hover:opacity-100`
               }`}
             >
               {isSelected && (
-                <span className={`${UI.lobbyMode.activeBadge} z-10`}>
-                  {t('app.lobby.activeLabel') || 'ACTIVE'}
+                <span
+                  className={`${UI.lobbyMode.activeBadge} z-10`}
+                  aria-hidden="true"
+                >
+                  <Check className="size-2.5 stroke-[3]" />
                 </span>
               )}
               <span className={UI.lobbyMap.artFrame}>

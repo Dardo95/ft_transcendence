@@ -99,7 +99,6 @@ export const appIt = {
     modePublicSub: 'Abbinamento aperto',
 
     mapLabel: 'Mappa Selezionata',
-    activeLabel: 'Attivo',
 
     settingsLabel: 'Impostazioni',
     initialBombsLabel: 'Bombe iniziali',
@@ -124,6 +123,8 @@ export const appIt = {
     searchingText: 'Ricerca giocatori...',
 
     // Notices
+    notificationBoardTitle: 'Notifiche',
+    noNotifications: 'Nessuna notifica in sospeso.',
     noticeLobbyCreated: 'Gruppo creato correttamente',
     noticeJoinedLobby: 'Ti sei unito al gruppo',
     noticeLeftLobby: 'Hai lasciato il gruppo',

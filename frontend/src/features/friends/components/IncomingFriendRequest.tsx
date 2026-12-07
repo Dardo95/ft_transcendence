@@ -24,7 +24,7 @@ export function IncomingFriendRequest({
   if (incomingFriendRequests.length === 0) return null;
 
   const cardClass =
-    variant === 'profile' ? UI.card.incomingProfile : UI.card.incoming;
+    variant === 'profile' ? UI.card.incomingProfile : UI.card.incomingInfo;
 
   const handleAction = async (
     requestId: number,

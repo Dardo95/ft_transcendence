@@ -100,7 +100,6 @@ export const appEs = {
     modePublicSub: 'Emparejamiento abierto',
 
     mapLabel: 'Mapa Seleccionado',
-    activeLabel: 'Activo',
 
     settingsLabel: 'Ajustes',
     initialBombsLabel: 'Bombas iniciales',
@@ -125,6 +124,8 @@ export const appEs = {
     searchingText: 'Buscando jugadores...',
 
     // Notices
+    notificationBoardTitle: 'Notificaciones',
+    noNotifications: 'Sin notificaciones pendientes.',
     noticeLobbyCreated: 'Grupo creado correctamente',
     noticeJoinedLobby: 'Te has unido al grupo',
     noticeLeftLobby: 'Has salido del grupo',

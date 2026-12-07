@@ -142,7 +142,10 @@ export function GameSettingsCard({
     <Card className="min-w-0 p-4">
       <div className={UI.row.sectionLabel}>
         <span className={UI.row.sectionTitleGroup}>
-          <SlidersHorizontal className={UI.icon.sm} aria-hidden="true" />
+          <SlidersHorizontal
+            className={`${UI.icon.sm} text-primary`}
+            aria-hidden="true"
+          />
           <span>{t('app.lobby.settingsLabel') || 'Settings'}</span>
         </span>
         <small className={UI.text.hint}>

@@ -80,7 +80,9 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
       <div className={HEADER_STYLES[variant]}>
         <h4 className={TITLE_STYLES[variant]}>
           <UsersIcon
-            className={variant === 'profile' ? UI.icon.md : UI.icon.sm}
+            className={
+              variant === 'profile' ? UI.icon.md : `${UI.icon.sm} text-info`
+            }
             aria-hidden="true"
           />
           <span>{t('app.friends.friendList') || 'Friend List'}</span>
@@ -91,7 +93,9 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
               {t('app.friends.loadingFriends') || 'Loading friends...'}
             </span>
           )}
-          <span className={UI.badge.pill}>
+          <span
+            className={variant === 'lobby' ? UI.badge.pillInfo : UI.badge.pill}
+          >
             <UsersIcon className={UI.icon.xs} aria-hidden="true" />
             {friends.length}
           </span>
@@ -130,8 +134,8 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
         </div>
       )}
 
-      {/* Incoming lobby invitations and friend requests */}
-      <IncomingRequests variant={variant} />
+      {/* Incoming group invitations and friend requests (in Lobby they live in LobbyNotificationBoard) */}
+      {variant === 'profile' && <IncomingRequests variant={variant} />}
 
       {/* Add friend search */}
       <AddFriendCard variant={variant} />
@@ -151,7 +155,11 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
             className="flex min-h-24 flex-col items-center justify-center gap-2 py-6 text-center"
           >
             <span
-              className={`${UI.icon.spinner} border-primary/30 border-t-primary size-6 shrink-0 rounded-full border-2`}
+              className={`${UI.icon.spinner} ${
+                variant === 'lobby'
+                  ? 'border-info/30 border-t-info'
+                  : 'border-primary/30 border-t-primary'
+              } size-6 shrink-0 rounded-full border-2`}
               aria-hidden="true"
             />
             <p className={UI.text.small}>

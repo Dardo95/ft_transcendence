@@ -35,6 +35,10 @@ const SECTION_TITLE = 'mb-2.5 font-heading text-lg font-bold text-foreground';
 const SECTION_SUBLABEL =
   'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase';
 const SUBLABEL_ROW = `flex items-center gap-2 ${SECTION_SUBLABEL}`;
+const LOBBY_CARD_TITLE =
+  'text-foreground inline-flex items-center gap-2 text-xs font-black tracking-wider uppercase';
+const NOTIF_ITEM_BASE =
+  'rounded-lg border border-border/80 border-l-[3px] bg-background/70 px-3 py-2.5 text-xs';
 const FORM_LABEL = `block ${SECTION_SUBLABEL}`;
 const HINT_TEXT =
   'text-muted-foreground text-[0.68rem] font-medium tracking-normal';
@@ -51,7 +55,7 @@ const AVATAR_BASE =
 
 const BTN_PRIMARY = 'bg-primary text-primary-foreground hover:bg-primary/80';
 const BTN_OPTION =
-  'text-foreground hover:border-primary/50 min-w-0 cursor-pointer rounded-xl border text-left transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0';
+  'text-foreground hover:border-foreground/45 min-w-0 cursor-pointer rounded-xl border text-left transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0';
 const LINK_HOVER = 'transition-opacity hover:opacity-80';
 
 const ICON_XS = 'size-3.5';
@@ -173,8 +177,8 @@ export const UI = {
     interactive: `${CARD_BASE} transition-colors hover:border-input hover:bg-card`,
     profileRow: `${INNER_BOX} p-3.5`,
     lobbyRow: 'rounded-xl border border-input bg-background/40 p-2.5',
-    incoming:
-      'space-y-2 rounded-lg border border-input bg-background/40 p-3 text-foreground shadow-xl',
+    incoming: `${NOTIF_ITEM_BASE} border-l-primary space-y-2 text-foreground`,
+    incomingInfo: `${NOTIF_ITEM_BASE} border-l-info space-y-2 text-foreground`,
     incomingProfile: `space-y-2 p-3.5 text-foreground ${INNER_BOX}`,
     friendLobby: 'flex flex-col gap-3 p-4 sm:p-5',
     friendProfile: 'flex flex-col gap-4 p-4 sm:p-6 md:p-8',
@@ -182,6 +186,8 @@ export const UI = {
   },
   badge: {
     pill: PILL_BADGE,
+    pillInfo:
+      'inline-flex w-fit items-center gap-2 rounded-full border border-info/35 bg-info/10 px-3 py-1 text-xs font-semibold tracking-wider text-info uppercase',
     header: `mb-2 self-center ${PILL_BADGE}`,
     metaRow: 'mt-5 flex flex-wrap items-center justify-center gap-3 text-xs',
     metaPill: META_PILL,
@@ -221,7 +227,7 @@ export const UI = {
     muted: MUTED_TEXT,
     small: 'text-muted-foreground text-xs',
     value: 'mt-1 text-sm font-semibold break-all',
-    friendTitleLobby: SUBLABEL_ROW,
+    friendTitleLobby: LOBBY_CARD_TITLE,
     friendTitleProfile: `flex items-center gap-2 ${SECTION_TITLE}`,
     friendName: 'text-foreground truncate font-semibold',
     friendMeta: 'text-muted-foreground truncate',
@@ -325,8 +331,8 @@ export const UI = {
     friendItem: 'flex items-center justify-between gap-2',
     friendActions: 'flex shrink-0 items-center gap-1 sm:gap-1.5',
     sectionLabel:
-      'text-primary mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-black tracking-wider',
-    sectionTitleGroup: 'inline-flex items-center gap-2 uppercase',
+      'mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
+    sectionTitleGroup: LOBBY_CARD_TITLE,
     dividerList: TABLE_DIVIDER_LIST,
     friendHeaderLobby:
       'flex items-center justify-between border-b border-border pb-2',
@@ -335,12 +341,14 @@ export const UI = {
   },
   btn: {
     primary: BTN_PRIMARY,
+    info: 'bg-info text-info-foreground hover:bg-info/85',
     secondary: 'bg-muted text-muted-foreground',
     ghost: 'text-muted-foreground hover:text-foreground',
     danger: 'text-destructive hover:bg-destructive/10 hover:text-destructive',
     success: 'bg-success text-success-foreground hover:bg-success/80',
     chip: 'h-7 shrink-0 px-3 text-[11px] font-semibold transition-colors',
     chipActive: BTN_PRIMARY,
+    chipInfo: 'bg-info text-info-foreground hover:bg-info/85',
     submit: 'h-10 w-full cursor-pointer',
     oauth: 'h-10 w-full gap-2.5 text-sm font-semibold',
     link: 'h-auto p-0 font-semibold',
@@ -352,6 +360,7 @@ export const UI = {
     smSave: 'gap-1.5 text-xs font-semibold',
     smGhost: 'gap-1.5 text-xs',
     iconGhost: 'text-muted-foreground hover:text-primary',
+    iconGhostInfo: 'text-muted-foreground hover:text-info',
     iconDanger:
       'text-muted-foreground hover:text-destructive h-7 w-7 cursor-pointer p-0 text-xs',
     block:
@@ -359,7 +368,7 @@ export const UI = {
     unblock: 'shrink-0 gap-2 text-xs font-semibold',
     option: BTN_OPTION,
     optionActive:
-      'border-primary bg-primary/10 shadow-[inset_0_0_0_1px_var(--primary)]',
+      'border-foreground/45 bg-secondary/85 opacity-100 shadow-[var(--lobby-mode-active-shadow)]',
     social:
       'flex min-w-0 items-center gap-2 rounded-lg border border-input bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-muted hover:text-foreground',
   },
@@ -573,13 +582,12 @@ export const UI = {
     card: 'p-4',
     stack: 'space-y-3',
     header: 'flex flex-wrap items-center justify-between gap-2',
-    titleGroup:
-      'text-primary flex items-center gap-2 text-xs font-black tracking-wider uppercase',
+    titleGroup: LOBBY_CARD_TITLE,
     count: 'text-muted-foreground font-mono text-xs font-bold',
     slotsGrid: 'grid grid-cols-1 gap-2 sm:grid-cols-2',
     slotOccupied: `${LOBBY_STATUS_SLOT_BASE} ${INNER_BOX} border-b-2`,
     slotEmpty: `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 border border-dashed`,
-    slotEmptyInteractive: `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-primary w-full cursor-pointer border border-dashed text-left transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50`,
+    slotEmptyInteractive: `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 hover:border-foreground/45 hover:bg-foreground/[0.04] focus-visible:ring-foreground/50 w-full cursor-pointer border border-dashed text-left transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50`,
     avatarFrame: 'size-10 shrink-0 overflow-hidden rounded-full border-4',
     avatarEmpty:
       'border-border text-muted-foreground/60 flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed',
@@ -612,13 +620,13 @@ export const UI = {
     option:
       'group text-foreground relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-b-2 px-3 py-4 text-center transition-all disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0',
     optionActive:
-      'border-primary bg-primary/10 -translate-y-0.5 shadow-[var(--lobby-mode-active-shadow)]',
-    optionIdle: `${INNER_BOX} hover:border-primary/45 hover:bg-background/80 hover:-translate-y-0.5`,
+      'border-foreground/45 bg-secondary/85 -translate-y-0.5 opacity-100 shadow-[var(--lobby-mode-active-shadow)]',
+    optionIdle: `${INNER_BOX} opacity-65 hover:border-foreground/30 hover:bg-background/80 hover:opacity-100 hover:-translate-y-0.5`,
     activeBadge:
-      'bg-primary/90 text-primary-foreground absolute top-2 right-2 rounded px-1.5 py-0.5 text-[0.52rem] font-black tracking-wider uppercase',
+      'bg-foreground/90 text-background absolute top-2 right-2 flex size-4 items-center justify-center rounded-full shadow-sm',
     iconPill:
       'mb-2.5 flex size-10 items-center justify-center rounded-xl border transition-colors',
-    iconPillActive: 'border-primary/40 bg-primary/20 text-primary',
+    iconPillActive: 'border-foreground/30 bg-background/80 text-foreground',
     iconPillIdle:
       'border-border/80 bg-secondary/80 text-muted-foreground group-hover:text-foreground',
     title: 'block text-xs font-black tracking-wider uppercase',
@@ -637,12 +645,34 @@ export const UI = {
     subtitle:
       'text-muted-foreground mt-1 block text-[0.66rem] leading-snug sm:min-h-[2.1rem]',
   },
+  lobbyNotifications: {
+    boardCard: 'flex h-52 flex-col p-4 transition-colors',
+    boardActive: 'border-info/45',
+    boardHeader:
+      'border-border mb-2 flex shrink-0 items-center justify-between gap-2 border-b pb-2',
+    boardTitle: LOBBY_CARD_TITLE,
+    boardCountActive:
+      'border-info/40 bg-info/15 text-info inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
+    boardCountIdle:
+      'border-border bg-secondary/40 text-muted-foreground inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
+    boardViewport: 'min-h-0 flex-1 overflow-y-auto pr-1',
+    boardStack: 'flex flex-col gap-2',
+    boardEmpty:
+      'flex h-full flex-col items-center justify-center gap-1.5 text-center',
+    itemInfo: `${NOTIF_ITEM_BASE} border-l-info`,
+    itemPrimary: `${NOTIF_ITEM_BASE} border-l-primary`,
+    itemError: `${NOTIF_ITEM_BASE} border-l-destructive text-destructive-foreground`,
+    itemSuccess: `${NOTIF_ITEM_BASE} border-l-success text-success-foreground`,
+    countdownPill:
+      'bg-info/15 text-info shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold',
+  },
   lobbySettings: {
     presetsRow: 'mb-2.5 flex flex-wrap items-center justify-between gap-2',
     presetsGroup: 'flex flex-wrap items-center gap-1.5',
     presetButton:
-      'border-border bg-secondary/40 text-secondary-foreground hover:border-primary/40 hover:text-foreground focus-visible:ring-primary cursor-pointer rounded-md border px-2.5 py-1 text-[0.68rem] font-bold tracking-wider transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-    presetButtonActive: 'border-primary/60 bg-primary/15 text-primary',
+      'border-border bg-background/50 text-muted-foreground hover:border-foreground/30 hover:text-foreground focus-visible:ring-foreground/50 cursor-pointer rounded-md border px-2.5 py-1 text-[0.68rem] font-bold tracking-wider transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+    presetButtonActive:
+      'border-foreground/45 bg-secondary text-foreground shadow-sm',
     slidersGrid: 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3',
     sliderCard: `block px-3 py-2.5 ${INNER_BOX}`,
     colorRow: `mt-2.5 flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 ${INNER_BOX}`,
@@ -668,6 +698,7 @@ export const UI = {
     card: `group/card flex flex-col overflow-hidden ${CARD_BASE} text-sm`,
     input:
       'h-9 w-full min-w-0 rounded-lg border border-input bg-background/60 px-2.5 py-1 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+    inputInfo: 'focus-visible:border-info focus-visible:ring-info/40',
     textarea:
       'flex min-h-16 w-full field-sizing-content rounded-lg border border-input bg-background/60 px-2.5 py-2 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
     bubble:

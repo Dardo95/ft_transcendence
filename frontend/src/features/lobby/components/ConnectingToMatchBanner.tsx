@@ -2,30 +2,31 @@ import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '@/locales/useLanguage';
 
+interface Props {
+  embedded?: boolean;
+}
+
 /**
  * Transition state shown after the player launches a match and before the
  * game route finishes loading. The parent clears it on socket errors,
  * disconnects or a timeout so the lobby never stays frozen here.
  */
-export function ConnectingToMatchBanner() {
+export function ConnectingToMatchBanner({ embedded = false }: Props) {
   const { t } = useLanguage();
 
-  return (
-    <Card
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-      className="border-primary/30 bg-primary/10 my-4 flex items-center gap-4 p-4"
-    >
+  const body = (
+    <>
       <span
-        className={`${UI.icon.spinner} border-primary/25 border-t-primary h-8 w-8 shrink-0 rounded-full border-[3px]`}
+        className={`${UI.icon.spinner} border-primary/25 border-t-primary shrink-0 rounded-full border-[3px] ${
+          embedded ? 'h-6 w-6' : 'h-8 w-8'
+        }`}
         aria-hidden="true"
       />
       <div className="min-w-0 flex-1">
         <span className={UI.text.eyebrow}>
           {t('app.lobby.connectingMatchEyebrow') || 'MATCH READY'}
         </span>
-        <strong className="text-foreground mt-1 block text-[0.95rem]">
+        <strong className="text-foreground mt-0.5 block text-sm">
           {t('app.common.connectingToMatch') || 'Connecting to match...'}
         </strong>
         <span className="text-muted-foreground mt-0.5 block text-[0.7rem]">
@@ -33,6 +34,44 @@ export function ConnectingToMatchBanner() {
             'Hold on while the arena opens.'}
         </span>
       </div>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div
+        role="status"
+        aria-busy="true"
+        className={`${UI.lobbyNotifications.itemInfo} flex items-center gap-2.5`}
+      >
+        <span
+          className={`${UI.icon.spinner} border-info/25 border-t-info size-4 shrink-0 rounded-full border-2`}
+          aria-hidden="true"
+        />
+        <div className="min-w-0 flex-1">
+          <span className="text-info text-[0.62rem] font-extrabold tracking-wider uppercase">
+            {t('app.lobby.connectingMatchEyebrow') || 'MATCH READY'}
+          </span>
+          <strong className="text-foreground mt-0.5 block text-xs font-bold">
+            {t('app.common.connectingToMatch') || 'Connecting to match...'}
+          </strong>
+          <span className="text-muted-foreground block text-[11px]">
+            {t('app.lobby.connectingToMatchHint') ||
+              'Hold on while the arena opens.'}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Card
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className="border-info/30 bg-info/10 my-4 flex items-center gap-4 p-4"
+    >
+      {body}
     </Card>
   );
 }

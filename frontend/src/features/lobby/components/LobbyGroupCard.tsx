@@ -168,7 +168,10 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
         <div className={UI.lobbyStatus.stack}>
           <div className={UI.lobbyStatus.header}>
             <div className={UI.lobbyStatus.titleGroup}>
-              <Users className={UI.icon.sm} aria-hidden="true" />
+              <Users
+                className={`${UI.icon.sm} text-primary`}
+                aria-hidden="true"
+              />
               <span>{t('app.lobby.yourLobby') || 'Your group'}</span>
               <span className={UI.lobbyStatus.count}>
                 ({lobby.members.length}/{PLAYER_LIMITS.maxPlayersPerMatch})

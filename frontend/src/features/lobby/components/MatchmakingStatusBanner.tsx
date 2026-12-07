@@ -11,6 +11,7 @@ interface Props {
   countdown: number | null;
   onCancel: () => void;
   onStartNow?: () => void;
+  embedded?: boolean;
 }
 
 function modeLabel(mode: string, t: (key: string) => string): string {
@@ -29,6 +30,7 @@ export function MatchmakingStatusBanner({
   countdown,
   onCancel,
   onStartNow,
+  embedded = false,
 }: Props) {
   const { t } = useLanguage();
 
@@ -66,11 +68,72 @@ export function MatchmakingStatusBanner({
     (matchmaking.playersInCurrentMatch ?? 0) >=
       PLAYER_LIMITS.minPlayersPerMatch;
 
+  if (embedded) {
+    return (
+      <div className={`${UI.lobbyNotifications.itemInfo} space-y-2`}>
+        <div className="flex items-start gap-2.5">
+          <span
+            className="border-info/25 border-t-info mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2"
+            aria-hidden="true"
+          />
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-info text-[0.62rem] font-extrabold tracking-wider uppercase">
+                {t('app.lobby.searchingMatch') || 'SEARCHING FOR A MATCH'} ·{' '}
+                {modeLabel(matchmaking.mode, t)}
+              </span>
+
+              {matchmaking.status === 'COUNTDOWN' && countdown !== null && (
+                <span className={UI.lobbyNotifications.countdownPill}>
+                  {countdown}s
+                </span>
+              )}
+            </div>
+
+            <strong className="text-foreground mt-0.5 block text-xs font-bold">
+              {title}
+            </strong>
+            <span className="text-muted-foreground block text-[11px]">
+              {detail}
+            </span>
+          </div>
+        </div>
+
+        {(canStartNow || canCancel) && (
+          <div className={UI.row.actions}>
+            {canStartNow && (
+              <Button
+                type="button"
+                size="xs"
+                className={`${UI.btn.chip} flex-1`}
+                onClick={onStartNow}
+              >
+                {t('app.lobby.startNow') || 'Start now'}
+              </Button>
+            )}
+            {canCancel && (
+              <Button
+                type="button"
+                size="xs"
+                variant="secondary"
+                className={`${UI.btn.chip} flex-1`}
+                onClick={onCancel}
+              >
+                {t('app.lobby.cancelSearch') || 'Cancel search'}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <Card className="border-primary/25 bg-primary/5 my-4 flex flex-wrap items-center gap-4 p-4">
-      <div className="border-primary/20 border-t-primary h-8 w-8 shrink-0 animate-spin rounded-full border-[3px]" />
+    <Card className="border-info/30 bg-info/5 my-4 flex flex-wrap items-center gap-4 p-4">
+      <div className="border-info/25 border-t-info h-8 w-8 shrink-0 animate-spin rounded-full border-[3px]" />
       <div className="min-w-0 flex-1">
-        <span className={UI.text.eyebrow}>
+        <span className="text-info text-[0.65rem] font-extrabold tracking-widest uppercase">
           {t('app.lobby.searchingMatch') || 'SEARCHING FOR A MATCH'} ·{' '}
           {modeLabel(matchmaking.mode, t)}
         </span>

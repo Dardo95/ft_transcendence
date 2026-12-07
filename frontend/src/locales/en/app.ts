@@ -96,7 +96,6 @@ export const appEn = {
 
     // Map selector
     mapLabel: 'Selected Map',
-    activeLabel: 'Active',
 
     // Settings card
     settingsLabel: 'Settings',
@@ -123,6 +122,8 @@ export const appEn = {
     searchingText: 'Searching players...',
 
     // Notices
+    notificationBoardTitle: 'Notifications',
+    noNotifications: 'No pending notifications.',
     noticeLobbyCreated: 'Group created successfully',
     noticeJoinedLobby: 'You joined the group',
     noticeLeftLobby: 'You left the group',
