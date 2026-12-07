@@ -172,12 +172,3 @@ export function itemPhase(index: number): number {
 
   return (fraction - Math.floor(fraction)) * HOP_DURATION_MS;
 }
-
-/** Sombra del jugador: la misma curva del lobby, sin fase. */
-export function playerShadowScale(elapsedMs: number): number {
-  return sampleHop(0, elapsedMs, CHANNEL_SCALE_X);
-}
-
-export function playerShadowAlpha(elapsedMs: number): number {
-  return sampleHop(0, elapsedMs, CHANNEL_ALPHA);
-}

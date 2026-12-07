@@ -10,8 +10,6 @@ import {
   hopShadowAlpha,
   hopShadowScale,
   itemPhase,
-  playerShadowAlpha,
-  playerShadowScale,
 } from './motion';
 
 // El lobby (CSS y sus clases) es la otra cara de estos criterios:
@@ -172,13 +170,6 @@ describe('motion', () => {
 
     expect(phases[0]).toBe(0);
     expect(new Set(phases).size).toBe(phases.length);
-  });
-
-  it('drives the player shadow with the lobby curve', () => {
-    for (const elapsedMs of [0, 308, 1000, 2100]) {
-      expect(playerShadowScale(elapsedMs)).toBe(hopShadowScale(0, elapsedMs));
-      expect(playerShadowAlpha(elapsedMs)).toBe(hopShadowAlpha(0, elapsedMs));
-    }
   });
 });
 
