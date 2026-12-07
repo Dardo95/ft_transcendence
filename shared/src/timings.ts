@@ -16,7 +16,9 @@ export const TIMING_DEFAULTS = {
   chatCooldownMs: 500,
   lobbyNotificationAutoDismissMs: 5_000,
   chatErrorAutoDismissMs: 5_000,
+  feedbackAutoDismissMs: 5_000,
   toastDurationMs: 4_000,
+  notificationToastDurationMs: 15_000,
 
   // Búsqueda y avisos breves
   friendSearchDebounceMs: 300,

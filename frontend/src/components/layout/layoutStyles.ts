@@ -261,6 +261,13 @@ export const UI = {
     inlineError: INLINE_ERROR,
     inlineSuccess:
       'text-success-foreground inline-flex items-center gap-1 text-xs font-medium',
+    toastBase: 'border-border bg-card text-foreground shadow-2xl',
+    toastHighlight:
+      '!border-primary/70 !bg-card !text-foreground !shadow-2xl ring-1 ring-primary/35',
+    toastAction:
+      '!bg-primary !text-primary-foreground hover:!bg-primary/90 !font-bold',
+    toastClose:
+      '!border-border !bg-secondary !text-muted-foreground hover:!bg-muted hover:!text-foreground',
   },
   table: {
     wrapper: 'overflow-x-auto',

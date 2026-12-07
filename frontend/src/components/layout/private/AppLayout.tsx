@@ -22,6 +22,7 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { SideDrawer } from './SideDrawer';
 import { SessionReplacedDialog } from './SessionReplacedDialog';
+import { useGlobalNotifications } from './useGlobalNotifications';
 import { LeaveMatchDialog } from '@/features/game/components/LeaveMatchDialog';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useChatStore } from '@/features/chat/store/useChatStore';
@@ -34,6 +35,8 @@ export function AppLayout() {
   const connect = useSocketStore((state) => state.connect);
   const disconnect = useSocketStore((state) => state.disconnect);
   const initChatListeners = useChatStore((state) => state.initChatListeners);
+
+  useGlobalNotifications(isAuthenticated);
 
   useEffect(() => {
     if (!isAuthenticated) return;

@@ -434,4 +434,8 @@ export const appEs = {
     powerUpRange: '+1 Alcance',
     powerUpBomb: '+1 Bomba',
   },
+  notifications: {
+    newFriendRequest: 'Has recibido una nueva solicitud de amistad.',
+    viewInLobby: 'Ver en la sala',
+  },
 } as const;

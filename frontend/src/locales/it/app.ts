@@ -433,4 +433,8 @@ export const appIt = {
     powerUpRange: '+1 Raggio',
     powerUpBomb: '+1 Bomba',
   },
+  notifications: {
+    newFriendRequest: 'Hai ricevuto una nuova richiesta di amicizia.',
+    viewInLobby: 'Vedi in sala',
+  },
 } as const;

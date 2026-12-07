@@ -426,4 +426,8 @@ export const appEn = {
     powerUpRange: '+1 Range',
     powerUpBomb: '+1 Bomb',
   },
+  notifications: {
+    newFriendRequest: 'You received a new friend request.',
+    viewInLobby: 'View in lobby',
+  },
 } as const;

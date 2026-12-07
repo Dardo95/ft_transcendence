@@ -98,7 +98,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Toaster theme="dark" position="top-center" />
+      <Toaster theme="dark" position="bottom-right" closeButton />
       <RouteErrorBoundary>
         <Suspense fallback={<div className="bg-background fixed inset-0" />}>
           <Routes>
