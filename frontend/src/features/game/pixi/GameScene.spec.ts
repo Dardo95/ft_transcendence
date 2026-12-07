@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment happy-dom
+ */
 import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
