@@ -12,8 +12,12 @@ const RULES = [
   { test: (f) => f.startsWith('on-the-table-'), dest: 'decor' },
 ];
 
-// tile_* y crate_* NO se copian: van empaquetados en atlas/tileset.png
-const ATLAS_ONLY = (f) => f.startsWith('tile_') || f.startsWith('crate_');
+// tile_* , crate_* y the-wall-* NO se copian: van empaquetados
+// en atlas/tileset.png
+const ATLAS_ONLY = (f) =>
+  f.startsWith('tile_') ||
+  f.startsWith('crate_') ||
+  f.startsWith('the-wall-');
 
 if (!fs.existsSync(SRC_DIR)) {
   console.error(`Source dir not found: ${SRC_DIR}`);

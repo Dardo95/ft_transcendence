@@ -11,7 +11,7 @@ import { ExplosionLayer } from '../bombs/ExplosionLayer';
 import { PowerUpLayer } from '../bombs/PowerUpLayer';
 import { loadFxTextures } from '../bombs/textures';
 import { sameBoard } from '../map/boardConversion';
-import { getTileTexture, TILE_SIZE } from '../map/TileMap';
+import { getTileTexture, getWallTexture, TILE_SIZE } from '../map/TileMap';
 import { pickTableDecorIndex, TABLE_DECOR_URLS } from '../map/tableDecor';
 import { TileType } from '../map/types';
 import { PlayerLayer } from '../players/PlayerLayer';
@@ -327,7 +327,12 @@ export class GameScene extends Container {
   }
 
   private createTileSprite(tile: number, x: number, y: number): Sprite | null {
-    const textureName = getTileTexture(tile);
+    // Los muros eligen su pieza según la cara que dan al piso
+    // (banda de unión); el resto de las casillas es fijo.
+    const textureName =
+      tile === TileType.WALL
+        ? getWallTexture(this.map, x, y)
+        : getTileTexture(tile);
 
     if (!textureName) {
       return null;
