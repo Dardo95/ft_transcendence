@@ -36,7 +36,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     defaultRole: 'Project Manager QA & Frontend Lead Developer',
     contributionsKey: 'app.aboutUs.contributions.member1',
     defaultContributions:
-      'Frontend implementation, client-side routing and page development, i18n multi-language engine, User/friendship management interface and Chat',
+      'Frontend architecture & design system, client-side routing and responsive views, lobby/matchmaking & spectator UX, multi-language i18n engine, social/chat interface, and frontend QA.',
     githubUrl: 'https://github.com/OliverKingz',
     githubName: 'OliverKingz',
     linkedinUrl: 'https://linkedin.com/in/oliver-king-zamora',
@@ -53,7 +53,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     defaultRole: 'Product Owner & Frontend Architect/Designer',
     contributionsKey: 'app.aboutUs.contributions.member2',
     defaultContributions:
-      'Frontend architecture, illustration creation, page development, and game frontend design.',
+      'Product vision & frontend architecture, original sprites and illustrations (Adobe Illustrator), PixiJS game canvas & HUD, interactive Rules demo, i18n support, and visual design.',
     githubUrl: 'https://github.com/briveraarg',
     githubName: 'briveraarg',
     linkedinUrl: 'https://linkedin.com/in/brenrivera',
@@ -70,7 +70,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     defaultRole: 'Backend Lead Developer & Real-time/Game Engine',
     contributionsKey: 'app.aboutUs.contributions.member3',
     defaultContributions:
-      'User authentication + JWT and Google, WebSocket implementation, chat functionality, live matchmaking and game engine',
+      'User authentication (JWT & Google OAuth 2.0), WebSocket real-time gateways, authoritative multiplayer game engine, live matchmaking & lobby system, global chat, and shared architecture.',
     githubUrl: 'https://github.com/RaulPerezDEV',
     githubName: 'RaulPerezDEV',
     linkedinUrl: 'https://linkedin.com/in/raúl-pérez-5b530114a',
@@ -87,7 +87,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     defaultRole: 'Technical Architect & DevOps Engineer',
     contributionsKey: 'app.aboutUs.contributions.member4',
     defaultContributions:
-      'Docker Compose deployment orchestration, Nginx reverse proxy, prisma ORM with seed, user authentification, friend relationship management, and avatar management.',
+      'Docker Compose orchestration & Nginx security (HTTPS/WSS), Prisma ORM & PostgreSQL schema/seeding, user authentication & session security, friendship/blocking & avatar APIs, and match stats persistence.',
     githubUrl: 'https://github.com/Dardo95',
     githubName: 'Dardo95',
     linkedinUrl:
@@ -104,14 +104,14 @@ export function AboutUsPage() {
 
   return (
     <div className={UI.shell.page}>
-      <div className={UI.shell.container}>
+      <div className={UI.shell.containerTight}>
         {/* Header Section */}
-        <Card className={UI.card.header}>
+        <Card className={UI.card.headerCompact}>
           <div className={UI.badge.header}>
             <span>{t('app.aboutUs.teamBadge') || '42 Madrid Team'}</span>
           </div>
 
-          <h1 className={UI.text.pageTitle}>
+          <h1 className="font-heading text-foreground mb-1.5 text-2xl font-extrabold md:text-3xl">
             {t('app.aboutUs.title') || 'About Us'}
           </h1>
           <p className={UI.text.pageSubtitle}>
@@ -121,16 +121,16 @@ export function AboutUsPage() {
         </Card>
 
         {/* Team Members Grid */}
-        <section className={UI.shell.grid2}>
+        <section className={UI.shell.grid2Tight}>
           {TEAM_MEMBERS.map((member) => (
             <Card
               key={member.id}
-              className={`${UI.card.section} ${UI.row.interactive} flex flex-col justify-between`}
+              className={`${UI.card.sectionCompact} ${UI.row.interactive} flex flex-col justify-between`}
             >
               {/* Member Top Area: Avatar & Name */}
-              <div className="flex items-start gap-4">
+              <div className="flex items-start gap-3.5">
                 {/* Circular Avatar */}
-                <div className="border-primary/40 bg-secondary relative size-16 shrink-0 overflow-hidden rounded-full border-2 p-0.5">
+                <div className="border-primary/40 bg-secondary relative size-13 shrink-0 overflow-hidden rounded-full border-2 p-0.5">
                   <img
                     src={member.avatarUrl || defaultAvatar}
                     alt={member.name}
@@ -139,7 +139,7 @@ export function AboutUsPage() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-foreground truncate text-lg font-bold">
+                  <h2 className="text-foreground truncate text-base font-bold sm:text-lg">
                     {member.name}
                   </h2>
                   <span className="border-input bg-secondary text-primary inline-block rounded-md border px-2 py-0.5 text-xs font-medium">
@@ -149,7 +149,7 @@ export function AboutUsPage() {
               </div>
 
               {/* Contributions & Assigned Work */}
-              <div className="my-4 flex-1">
+              <div className="my-2.5 flex-1">
                 <h3 className={`mb-1 ${UI.text.sublabel}`}>
                   {t('app.aboutUs.contributionsLabel') ||
                     'Work & Contributions'}

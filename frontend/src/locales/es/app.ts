@@ -272,13 +272,13 @@ export const appEs = {
     },
     contributions: {
       member1:
-        'Implementación de diseño frontend, enrutamiento del lado del cliente y desarrollo de páginas, motor i18n multilenguaje, interfaz de gestión de usuarios/amistades y chat.',
+        'Arquitectura frontend y sistema de diseño, enrutamiento y vistas adaptables, experiencia de sala, emparejamiento y espectador, motor i18n multilenguaje, interfaz social/chat y calidad frontend.',
       member2:
-        'Arquitectura frontend, creación de ilustraciones, desarrollo de páginas, motor i18n multilenguaje y diseño frontend del juego.',
+        'Visión de producto y arquitectura frontend, sprites e ilustraciones originales (Adobe Illustrator), lienzo de juego PixiJS y panel de partida, demo interactiva de Reglas, soporte i18n y diseño visual.',
       member3:
-        'Autenticación de usuarios + JWT y Google, implementación de WebSocket, funcionalidad de chat, emparejamiento en vivo y motor del juego.',
+        'Autenticación de usuarios (JWT y Google OAuth 2.0), pasarelas WebSocket en tiempo real, motor multijugador autoritativo, emparejamiento y grupos de sala, chat global y arquitectura compartida.',
       member4:
-        'Despliegue y orquestación de contenedores Docker, Nginx, Prisma ORM con datos iniciales, gestión de relaciones de amistad, autenticación de usuarios y gestión de avatares.',
+        'Orquestación con Docker Compose y seguridad Nginx (HTTPS/WSS), esquema y datos iniciales con Prisma ORM y PostgreSQL, autenticación y seguridad de sesión, APIs de amistades/bloqueos y avatares, y persistencia de estadísticas.',
     },
   },
   aboutGame: {
