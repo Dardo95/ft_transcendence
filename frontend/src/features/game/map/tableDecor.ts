@@ -8,6 +8,8 @@ export const TABLE_DECOR_URLS = [
   '/game/decor/on-the-table-op-2.png',
   '/game/decor/on-the-table-op-3.png',
   '/game/decor/on-the-table-op-4.png',
+  '/game/decor/on-the-table-op-5.png',
+  '/game/decor/on-the-table-op-6.png',
 ] as const;
 
 /**
