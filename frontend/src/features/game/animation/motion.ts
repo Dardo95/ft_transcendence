@@ -43,10 +43,17 @@ export const HOP_KEYFRAMES: readonly HopKeyframe[] = [
 export const SHADOW_OFFSET_Y_RATIO = 0.5625;
 export const SHADOW_RX_RATIO = 0.40625;
 export const SHADOW_RY_RATIO = 0.09375;
-export const SHADOW_COLOR = 0x000000;
+export const SHADOW_COLOR = 0x1c53ca;
 /** Aproximación del radial-gradient del lobby (radio y alfa). */
 export const SHADOW_RING_RADII: readonly number[] = [1, 0.7, 0.45];
 export const SHADOW_RING_ALPHAS: readonly number[] = [0.25, 0.5, 0.85];
+
+/**
+ * Opacidad de las sombras de los power-ups contra la curva del
+ * lobby: 1 = idéntica al CSS, 0.5 = media. Un solo número para
+ * bajar o subir todas las sombras de golpe.
+ */
+export const SHADOW_ALPHA_SCALE = 0.25;
 
 const CHANNEL_OFFSET = 0;
 const CHANNEL_SCALE_X = 1;
@@ -161,6 +168,11 @@ export function hopShadowScale(phaseMs: number, elapsedMs: number): number {
 /** Alfa de la sombra, síncrona con el salto. */
 export function hopShadowAlpha(phaseMs: number, elapsedMs: number): number {
   return sampleHop(phaseMs, elapsedMs, CHANNEL_ALPHA);
+}
+
+/** Alfa de la sombra de un power-up: curva del lobby × opacidad. */
+export function powerUpShadowAlpha(phaseMs: number, elapsedMs: number): number {
+  return hopShadowAlpha(phaseMs, elapsedMs) * SHADOW_ALPHA_SCALE;
 }
 
 /**

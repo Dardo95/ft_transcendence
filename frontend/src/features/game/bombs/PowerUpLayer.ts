@@ -3,9 +3,9 @@ import { Container, Sprite, type Graphics } from 'pixi.js';
 
 import {
   hopOffset,
-  hopShadowAlpha,
   hopShadowScale,
   itemPhase,
+  powerUpShadowAlpha,
 } from '../animation/motion';
 import { createFloorShadow } from '../animation/shadowShape';
 import { TILE_SIZE } from '../map/TileMap';
@@ -93,7 +93,7 @@ export class PowerUpLayer extends Container {
     for (const view of this.views.values()) {
       view.sprite.y = hopOffset(view.phase, nowMs);
       view.shadow.scale.x = hopShadowScale(view.phase, nowMs);
-      view.shadow.alpha = hopShadowAlpha(view.phase, nowMs);
+      view.shadow.alpha = powerUpShadowAlpha(view.phase, nowMs);
     }
   }
 }

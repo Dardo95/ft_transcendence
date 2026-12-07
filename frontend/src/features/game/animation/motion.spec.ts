@@ -6,10 +6,12 @@ import { describe, expect, it } from 'vitest';
 import {
   HOP_DURATION_MS,
   HOP_KEYFRAMES,
+  SHADOW_ALPHA_SCALE,
   hopOffset,
   hopShadowAlpha,
   hopShadowScale,
   itemPhase,
+  powerUpShadowAlpha,
 } from './motion';
 
 // El lobby (CSS y sus clases) es la otra cara de estos criterios:
@@ -170,6 +172,16 @@ describe('motion', () => {
 
     expect(phases[0]).toBe(0);
     expect(new Set(phases).size).toBe(phases.length);
+  });
+
+  it('dims the power-up shadow by SHADOW_ALPHA_SCALE', () => {
+    for (let elapsedMs = 0; elapsedMs <= HOP_DURATION_MS; elapsedMs += 7) {
+      const lobby = hopShadowAlpha(0, elapsedMs);
+      const scaled = powerUpShadowAlpha(0, elapsedMs);
+
+      expect(scaled).toBeCloseTo(lobby * SHADOW_ALPHA_SCALE, 10);
+      expect(scaled).toBeLessThanOrEqual(lobby);
+    }
   });
 });
 
