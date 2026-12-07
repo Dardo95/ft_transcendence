@@ -303,36 +303,33 @@ const GAME_VIEWPORT_WINDOWED =
 const GAME_VIEWPORT_COMPACT = `${GAME_VIEWPORT_WINDOWED} h-[70vh] min-h-[320px]`;
 const GAME_VIEWPORT_MATCH = `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-0 lg:flex-1`;
 const GAME_VIEWPORT_FULLSCREEN = 'min-h-0 min-w-0 flex-1 rounded-none border-0';
-const GAME_LOADING_OVERLAY =
-  'absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/70 px-4 text-center';
-const GAME_LOADING_SPINNER = `${ICON_MD} text-primary motion-safe:animate-spin`;
-const GAME_LOADING_TEXT = 'text-sm text-muted-foreground';
-const GAME_FAILURE_OVERLAY =
-  'absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-background/90 px-4 text-center';
-const GAME_FAILURE_TITLE = 'text-foreground text-lg font-black';
-const GAME_FAILURE_DESCRIPTION = 'text-muted-foreground text-sm';
+const GAME_OVERLAY_BACKDROP =
+  'absolute inset-0 z-20 flex flex-col items-center justify-center bg-overlay px-4 text-center backdrop-blur-[2px]';
+const GAME_OVERLAY_CARD = `${CARD_BASE} flex w-full max-w-sm flex-col items-center gap-3.5 px-6 py-5 text-center shadow-2xl`;
+const GAME_OVERLAY_CARD_WIDE = `${CARD_BASE} flex w-full max-w-md flex-col items-center gap-5 px-6 py-6 text-center shadow-2xl`;
+const GAME_OVERLAY_ICON_WRAP =
+  'flex size-11 items-center justify-center rounded-full border border-primary/40 bg-primary/15 text-primary';
+const GAME_OVERLAY_TITLE_ROW =
+  'inline-flex items-center justify-center gap-2.5 leading-none';
+const GAME_OVERLAY_TITLE =
+  'font-heading text-xl font-extrabold text-foreground sm:text-2xl';
+const GAME_OVERLAY_HERO_TITLE =
+  'font-heading text-2xl font-extrabold leading-none text-foreground sm:text-3xl md:text-4xl';
+const GAME_OVERLAY_EYEBROW =
+  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase';
+const GAME_OVERLAY_DESCRIPTION = 'text-sm text-muted-foreground';
+const GAME_OVERLAY_SPINNER = `${ICON_MD} text-primary motion-safe:animate-spin`;
+const GAME_OVERLAY_SPINNER_SM = `${ICON_SM} text-primary motion-safe:animate-spin`;
 const GAME_OVERLAY_ACTIONS = 'flex flex-wrap justify-center gap-3';
-const GAME_END_OVERLAY =
-  'bg-overlay absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 px-4';
 const GAME_MATCH_ALERT_OVERLAY =
   'pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-4';
-const GAME_RECONNECTING_OVERLAY =
-  'absolute inset-0 z-20 flex items-center justify-center bg-overlay px-4 backdrop-blur-[2px]';
-const GAME_RECONNECTING_CARD = `${CARD_BASE} flex max-w-sm flex-col items-center gap-3 px-6 py-5 text-center shadow-2xl`;
-const GAME_RECONNECTING_ICON_WRAP =
-  'flex size-11 items-center justify-center rounded-full border border-primary/40 bg-primary/15 text-primary';
-const GAME_RECONNECTING_TITLE_ROW =
-  'inline-flex items-center justify-center gap-2';
-const GAME_RECONNECTING_SPINNER = `${ICON_SM} text-primary motion-safe:animate-spin`;
-const GAME_RECONNECTING_TITLE =
-  'font-heading text-xl font-extrabold text-foreground sm:text-2xl';
-const GAME_RECONNECTING_SUBTITLE = 'text-sm text-muted-foreground';
+const GAME_ALERT_BANNER_CARD = `${CARD_BASE} flex max-w-full flex-col items-center gap-1.5 px-5 py-3 text-center shadow-2xl sm:px-8 sm:py-4`;
+const GAME_ALERT_BANNER_ICON = 'size-7 shrink-0 text-primary';
 const GAME_DEBUG_BADGE =
   'absolute right-2 bottom-2 z-10 rounded border border-border bg-background/80 px-2 py-1 font-mono text-xs text-primary';
 const GAME_COUNTDOWN_OVERLAY =
   'pointer-events-none absolute inset-0 z-10 flex items-center justify-center';
-const GAME_COUNTDOWN_BADGE =
-  'flex min-w-32 items-center justify-center rounded-2xl border border-border/80 bg-overlay px-8 py-5 shadow-2xl backdrop-blur-xs motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-75 motion-safe:duration-200';
+const GAME_COUNTDOWN_BADGE = `${CARD_BASE} flex min-w-32 items-center justify-center px-8 py-5 shadow-2xl motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-75 motion-safe:duration-200`;
 const GAME_COUNTDOWN_TEXT_BASE =
   'font-heading font-black tracking-wider uppercase select-none';
 const GAME_COUNTDOWN_NUMBER = `${GAME_COUNTDOWN_TEXT_BASE} text-7xl text-primary [text-shadow:var(--countdown-number-glow)] sm:text-8xl`;
@@ -772,22 +769,21 @@ export const UI = {
     viewportCompact: GAME_VIEWPORT_COMPACT,
     viewportMatch: GAME_VIEWPORT_MATCH,
     viewportFullscreen: GAME_VIEWPORT_FULLSCREEN,
-    loadingOverlay: GAME_LOADING_OVERLAY,
-    loadingSpinner: GAME_LOADING_SPINNER,
-    loadingText: GAME_LOADING_TEXT,
-    failureOverlay: GAME_FAILURE_OVERLAY,
-    failureTitle: GAME_FAILURE_TITLE,
-    failureDescription: GAME_FAILURE_DESCRIPTION,
+    overlayBackdrop: GAME_OVERLAY_BACKDROP,
+    overlayCard: GAME_OVERLAY_CARD,
+    overlayCardWide: GAME_OVERLAY_CARD_WIDE,
+    overlayIconWrap: GAME_OVERLAY_ICON_WRAP,
+    overlayTitleRow: GAME_OVERLAY_TITLE_ROW,
+    overlayTitle: GAME_OVERLAY_TITLE,
+    overlayHeroTitle: GAME_OVERLAY_HERO_TITLE,
+    overlayEyebrow: GAME_OVERLAY_EYEBROW,
+    overlayDescription: GAME_OVERLAY_DESCRIPTION,
+    overlaySpinner: GAME_OVERLAY_SPINNER,
+    overlaySpinnerSm: GAME_OVERLAY_SPINNER_SM,
     overlayActions: GAME_OVERLAY_ACTIONS,
-    endOverlay: GAME_END_OVERLAY,
     matchAlertOverlay: GAME_MATCH_ALERT_OVERLAY,
-    reconnectingOverlay: GAME_RECONNECTING_OVERLAY,
-    reconnectingCard: GAME_RECONNECTING_CARD,
-    reconnectingIconWrap: GAME_RECONNECTING_ICON_WRAP,
-    reconnectingTitleRow: GAME_RECONNECTING_TITLE_ROW,
-    reconnectingSpinner: GAME_RECONNECTING_SPINNER,
-    reconnectingTitle: GAME_RECONNECTING_TITLE,
-    reconnectingSubtitle: GAME_RECONNECTING_SUBTITLE,
+    alertBannerCard: GAME_ALERT_BANNER_CARD,
+    alertBannerIcon: GAME_ALERT_BANNER_ICON,
     debugBadge: GAME_DEBUG_BADGE,
     countdownOverlay: GAME_COUNTDOWN_OVERLAY,
     countdownBadge: GAME_COUNTDOWN_BADGE,

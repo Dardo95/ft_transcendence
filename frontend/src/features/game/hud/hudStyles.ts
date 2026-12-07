@@ -31,8 +31,6 @@ export const HUD = {
     /** Fluid variant for grid layouts (spectator scoreboard). */
     playerCardFluid: `w-full min-w-0 ${PLAYER_CARD_BASE}`,
     timerBox: `px-4 py-1.5 text-center sm:px-6 sm:py-2 ${PANEL}`,
-    alert:
-      'flex max-w-full flex-col items-center rounded-xl bg-zinc-950/90 px-5 py-3 text-center shadow-xl sm:px-8 sm:py-4',
     statBoxTight: `min-w-0 px-1 py-1 text-center ${ROW}`,
     statGridTight: 'mt-2 grid grid-cols-3 gap-1.5',
     divider:
@@ -46,11 +44,6 @@ export const HUD = {
   text: {
     eyebrow:
       'text-[11px] font-semibold tracking-normal text-zinc-400 uppercase',
-    /* End-screen heading: same scale as page titles without the
-       bottom margin that broke icon/text vertical alignment. */
-    alertTitleRow: 'inline-flex items-center justify-center gap-2 leading-none',
-    alertTitle:
-      'font-heading text-2xl font-extrabold leading-none text-foreground sm:text-3xl md:text-4xl',
     statLabelIcon: `flex items-center gap-1.5 ${STAT_LABEL}`,
     // Etiqueta compacta de la tarjeta fullscreen: sin tracking
     // extra para que "VELOCIDAD" quepa en su columna.
@@ -63,7 +56,6 @@ export const HUD = {
     metaAccent: 'text-orange-500',
   },
   icon: {
-    alert: 'h-7 w-7 shrink-0 text-orange-500',
     xs: 'h-3.5 w-3.5',
     topbarAccent: 'h-4 w-4 text-orange-500',
     topbarActive: 'h-4 w-4 text-white',

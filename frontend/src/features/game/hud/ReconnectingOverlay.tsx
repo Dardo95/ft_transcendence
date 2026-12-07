@@ -13,24 +13,24 @@ export function ReconnectingOverlay() {
 
   return (
     <div
-      className={UI.game.reconnectingOverlay}
+      className={UI.game.overlayBackdrop}
       role="status"
       aria-live="assertive"
     >
-      <div className={UI.game.reconnectingCard}>
-        <div className={UI.game.reconnectingIconWrap} aria-hidden="true">
+      <div className={UI.game.overlayCard}>
+        <div className={UI.game.overlayIconWrap} aria-hidden="true">
           <WifiOffIcon className={UI.icon.md} />
         </div>
-        <div className={UI.game.reconnectingTitleRow}>
+        <div className={UI.game.overlayTitleRow}>
           <Loader2Icon
-            className={UI.game.reconnectingSpinner}
+            className={UI.game.overlaySpinnerSm}
             aria-hidden="true"
           />
-          <p className={UI.game.reconnectingTitle}>
+          <p className={UI.game.overlayTitle}>
             {t('app.game.reconnecting.title') || 'Reconnecting...'}
           </p>
         </div>
-        <p className={UI.game.reconnectingSubtitle}>
+        <p className={UI.game.overlayDescription}>
           {t('app.game.reconnecting.subtitle') ||
             'Connection lost. Trying to resume the match...'}
         </p>

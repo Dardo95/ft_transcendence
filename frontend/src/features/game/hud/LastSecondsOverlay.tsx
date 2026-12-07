@@ -3,15 +3,13 @@ import { SkullIcon, TimerIcon, type LucideIcon } from 'lucide-react';
 import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '@/locales/useLanguage';
 
-import { HUD } from './hudStyles';
+export type LastSecondsKind = 'finalSeconds' | 'suddenDeath';
 
-export type MatchAlertKind = 'finalSeconds' | 'suddenDeath';
-
-interface MatchAlertBannerProps {
-  kind: MatchAlertKind;
+interface LastSecondsOverlayProps {
+  kind: LastSecondsKind;
 }
 
-const ICONS: Record<MatchAlertKind, LucideIcon> = {
+const ICONS: Record<LastSecondsKind, LucideIcon> = {
   finalSeconds: TimerIcon,
   suddenDeath: SkullIcon,
 };
@@ -19,13 +17,13 @@ const ICONS: Record<MatchAlertKind, LucideIcon> = {
 /**
  * Aviso temporal centrado sobre el canvas: cuenta atrás de
  * los últimos segundos del reloj regular y anuncio de muerte
- * súbita al llegar a 0. Usa la tipografía principal de las
- * páginas (`UI.text.pageTitle`) sobre un panel del HUD.
+ * súbita al llegar a 0. Usa los tokens semánticos del tema
+ * (`UI.game.alertBannerCard`).
  *
  * Sin eventos (pointer-events-none, z-10) para no tapar el
- * juego ni interferir con EndScreenOverlay (z-20).
+ * juego ni interferir con los overlays bloqueantes (z-20).
  */
-export function MatchAlertBanner({ kind }: MatchAlertBannerProps) {
+export function LastSecondsOverlay({ kind }: LastSecondsOverlayProps) {
   const { t } = useLanguage();
   const isSuddenDeath = kind === 'suddenDeath';
   const Icon = ICONS[kind];
@@ -33,21 +31,21 @@ export function MatchAlertBanner({ kind }: MatchAlertBannerProps) {
   return (
     <div className={UI.game.matchAlertOverlay}>
       <div
-        className={`${HUD.surface.alert} ${
+        className={`${UI.game.alertBannerCard} ${
           isSuddenDeath ? 'motion-safe:animate-pulse' : ''
         }`}
         role="status"
       >
-        <div className={HUD.text.alertTitleRow}>
-          <Icon className={HUD.icon.alert} aria-hidden="true" />
-          <p className={HUD.text.alertTitle}>
+        <div className={UI.game.overlayTitleRow}>
+          <Icon className={UI.game.alertBannerIcon} aria-hidden="true" />
+          <p className={UI.game.overlayHeroTitle}>
             {isSuddenDeath
               ? t('app.hud.suddenDeath')
               : t('app.hud.finalSeconds')}
           </p>
         </div>
         {isSuddenDeath && (
-          <p className={`${UI.text.pageSubtitle} mt-2`}>
+          <p className={UI.game.overlayDescription}>
             {t('app.hud.suddenDeathSub')}
           </p>
         )}
