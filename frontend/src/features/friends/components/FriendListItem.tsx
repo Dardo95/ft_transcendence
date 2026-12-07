@@ -151,7 +151,7 @@ export function FriendListItem({
             variant="outline"
             className="border-input bg-card text-secondary-foreground hover:bg-primary hover:text-primary-foreground h-7 w-7 cursor-pointer p-0 text-xs font-bold"
             onClick={() => onInviteToLobby(friend)}
-            title={t('app.friends.inviteToLobby') || 'Invite to lobby'}
+            title={t('app.friends.inviteToLobby') || 'Invite to your group'}
           >
             +
           </Button>

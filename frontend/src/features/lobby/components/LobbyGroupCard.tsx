@@ -40,7 +40,7 @@ interface AvatarRequest {
   username: string;
 }
 
-interface LobbyStatusCardProps {
+interface LobbyGroupCardProps {
   disabled?: boolean;
 }
 
@@ -51,7 +51,7 @@ const CHARACTER_SPRITES: Record<PlayerColor, string> = {
   yellow: charYellowUrl,
 };
 
-export function LobbyStatusCard({ disabled = false }: LobbyStatusCardProps) {
+export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
   const { t } = useLanguage();
   const user = useAuthStore((state) => state.user);
   const lobby = useLobbyStore((state) => state.lobby);
@@ -94,7 +94,7 @@ export function LobbyStatusCard({ disabled = false }: LobbyStatusCardProps) {
             .catch((error: unknown) => {
               if (!(error instanceof ApiError && error.status === 404)) {
                 console.warn(
-                  `[LobbyStatusCard] Could not load avatar for ${username}.`,
+                  `[LobbyGroupCard] Could not load avatar for ${username}.`,
                   error
                 );
               }
@@ -169,7 +169,7 @@ export function LobbyStatusCard({ disabled = false }: LobbyStatusCardProps) {
           <div className={UI.lobbyStatus.header}>
             <div className={UI.lobbyStatus.titleGroup}>
               <Users className={UI.icon.sm} aria-hidden="true" />
-              <span>{t('app.lobby.yourLobby') || 'Your lobby'}</span>
+              <span>{t('app.lobby.yourLobby') || 'Your group'}</span>
               <span className={UI.lobbyStatus.count}>
                 ({lobby.members.length}/{PLAYER_LIMITS.maxPlayersPerMatch})
               </span>
@@ -434,7 +434,7 @@ export function LobbyStatusCard({ disabled = false }: LobbyStatusCardProps) {
 
             <p className="text-muted-foreground mt-2 text-sm">
               {t('app.lobby.syncingLobby') ||
-                'We are syncing your lobby with the server.'}
+                'We are syncing your group with the server.'}
             </p>
           </div>
 

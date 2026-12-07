@@ -1,4 +1,4 @@
-import { IncomingLobbyRequest } from './IncomingLobbyRequest';
+import { IncomingGroupRequest } from './IncomingGroupRequest';
 import { IncomingFriendRequest } from './IncomingFriendRequest';
 
 import { UI } from '@/components/layout/layoutStyles';
@@ -31,7 +31,7 @@ export function IncomingRequests({ variant = 'lobby' }: IncomingRequestsProps) {
     <>
       {hasLobbyInvitations && (
         <div className="mb-1">
-          <IncomingLobbyRequest variant={variant} />
+          <IncomingGroupRequest variant={variant} />
         </div>
       )}
 

@@ -87,8 +87,8 @@ vi.mock('@/locales/useLanguage', () => ({
   useLanguage: () => ({ t: () => '' }),
 }));
 
-vi.mock('@/features/lobby/components/GameConfig', () => ({
-  GameConfig: (props: {
+vi.mock('@/features/lobby/components/LobbyWorkspace', () => ({
+  LobbyWorkspace: (props: {
     disabled?: boolean;
     onStart: (payload: {
       mode: 'practice';

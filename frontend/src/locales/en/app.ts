@@ -63,7 +63,7 @@ export const appEn = {
   },
   lobby: {
     lobbyTitle: 'Lobby',
-    yourLobby: 'Your lobby',
+    yourLobby: 'Your group',
     clickToInvite: 'Click to invite',
     quickInviteTitle: 'Invite online friend',
     noOnlineFriendsToInvite: 'No online friends available',
@@ -71,8 +71,8 @@ export const appEn = {
     guest: 'Guest',
     leaveGroup: 'Leave group',
     preparingGroup: 'Preparing your group...',
-    syncingLobby: 'We are syncing your lobby with the server.',
-    invitesYou: 'invites you to their lobby.',
+    syncingLobby: 'We are syncing your group with the server.',
+    invitesYou: 'invites you to their group.',
     leaveBeforeAccept:
       'Leave your current group before accepting another invitation.',
     globalChat: 'Global Chat',
@@ -90,7 +90,7 @@ export const appEn = {
     modePracticeTitle: 'Practice',
     modePracticeSub: '1 vs Bot',
     modePrivateTitle: 'Private Match',
-    modePrivateSub: 'Room members only',
+    modePrivateSub: 'Group members only',
     modePublicTitle: 'Public Match',
     modePublicSub: 'Open matchmaking',
 
@@ -123,9 +123,9 @@ export const appEn = {
     searchingText: 'Searching players...',
 
     // Notices
-    noticeLobbyCreated: 'Lobby created successfully',
-    noticeJoinedLobby: 'You joined the lobby',
-    noticeLeftLobby: 'You left the lobby',
+    noticeLobbyCreated: 'Group created successfully',
+    noticeJoinedLobby: 'You joined the group',
+    noticeLeftLobby: 'You left the group',
     noticeInvitationSent: 'Invitation sent to',
 
     // Error texts
@@ -134,22 +134,22 @@ export const appEn = {
     lobbyErrorUsernameRequired: 'Enter a username to send an invitation.',
     lobbyErrorUserNotFound: 'We could not find that player.',
     lobbyErrorNotFriends: 'You can only invite players on your friends list.',
-    lobbyErrorOnlyHostCanInvite: 'Only the lobby host can invite players.',
+    lobbyErrorOnlyHostCanInvite: 'Only the group host can invite players.',
     lobbyErrorCannotInviteSelf: 'You cannot invite yourself.',
-    lobbyErrorInviteeInGroup: 'That player is already in another lobby.',
-    lobbyErrorLobbyFull: 'This lobby is full.',
+    lobbyErrorInviteeInGroup: 'That player is already in another group.',
+    lobbyErrorLobbyFull: 'This group is full.',
     lobbyErrorInvitationExists: 'You already invited that player.',
     lobbyErrorInvitationNotFound: 'That invitation is no longer available.',
     lobbyErrorLobbyGone:
-      'This lobby no longer exists. We refreshed your lobby.',
-    lobbyErrorNotInLobby: 'You are not in a lobby right now.',
-    lobbyErrorAlreadyInLobby: 'You are already in a lobby.',
+      'This group no longer exists. We refreshed your group.',
+    lobbyErrorNotInLobby: 'You are not in a group right now.',
+    lobbyErrorAlreadyInLobby: 'You are already in a group.',
     lobbyErrorInvitationIdRequired: 'The invitation is missing its identifier.',
     lobbyErrorColorTaken:
-      'That color is already taken by another player in the lobby.',
+      'That color is already taken by another player in the group.',
     lobbyErrorInvalidColor: 'Invalid character color selected.',
     lobbyErrorGeneric:
-      'The lobby action could not be completed. Please try again.',
+      'The group action could not be completed. Please try again.',
     chatErrorInvalidMessage:
       'Messages must contain between 1 and {chatMax} characters.',
     chatErrorRateLimit:
@@ -158,21 +158,21 @@ export const appEn = {
 
     // Info texts
     needPrivateText:
-      'At least {playerMin} players are needed in the room to start a private match.',
+      'At least {playerMin} players are needed in the group to start a private match.',
     matchmakingFailed: 'The match could not be started. Try again.',
     matchmakingActiveGame:
       'You already have a match in progress. Finish it before starting another one.',
     matchmakingPrivatePlayers:
       'A private match needs between {playerMin} and {playerMax} players.',
     matchmakingDifferentMap:
-      'Your lobby is already searching on another map. Cancel that search before choosing a new one.',
+      'Your group is already searching on another map. Cancel that search before choosing a new one.',
     matchmakingNotInLobby:
-      'You are no longer in a lobby. Rejoin a group and try again.',
-    matchmakingHostOnly: 'Only the lobby host can start a private match.',
+      'You are no longer in a group. Rejoin a group and try again.',
+    matchmakingHostOnly: 'Only the group host can start a private match.',
     matchmakingAlreadyQueued:
-      'A player in your lobby is already queued for another match.',
+      'A player in your group is already queued for another match.',
     matchmakingLobbyChanged:
-      'The lobby members changed during matchmaking. Cancel and try again.',
+      'The group members changed during matchmaking. Cancel and try again.',
     matchmakingTimeout:
       'The match is taking too long to open. Please try again.',
     connectingToMatchHint: 'Hold on while the arena opens.',
@@ -220,11 +220,6 @@ export const appEn = {
     addFriendPlaceholder: 'Add friend: enter the username',
     addFriendButton: 'Send',
     friendRequestText: 'sent you a friend request.',
-    inviteLobbyTitle: 'Invite friend to lobby',
-    inviteLobbyButton: 'Invite',
-    lobbyFull: 'The lobby is full.',
-    inviteOnlyFriends:
-      'You can only invite friends with an accepted friendship.',
     noFriendsYet: 'You have no friends added yet.',
     deleteFriendTitle: 'Delete friend',
     deleteFriendConfirm: 'Are you sure you want to remove',
@@ -232,7 +227,7 @@ export const appEn = {
     rejectButton: 'Reject',
     removeButton: 'Remove',
     spectateTitle: 'Spectate game',
-    inviteToLobby: 'Invite to lobby',
+    inviteToLobby: 'Invite to your group',
     inGameStatus: 'In game',
     sent: 'Sent',
     add: '+ Add',
@@ -322,7 +317,7 @@ export const appEn = {
       multiplayer: {
         label: 'Multiplayer',
         description:
-          'Compete online with friends or other players. Choose a solo practice match, a private lobby match, or open matchmaking.',
+          'Compete online with friends or other players. Choose a solo practice match, a private group match, or open matchmaking.',
       },
     },
     matchModesTitle: 'Choose a game mode',
@@ -335,7 +330,7 @@ export const appEn = {
       private: {
         label: 'Private match',
         description:
-          'Play with {playerMin}–{playerMax} players from your current lobby in a private match.',
+          'Play with {playerMin}–{playerMax} players from your current group in a private match.',
       },
       public: {
         label: 'Public matchmaking',

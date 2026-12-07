@@ -162,7 +162,7 @@ export const projectIt = {
     advancedChat: {
       title: 'Funzionalità avanzate della chat',
       highlights: [
-        'Possibilità di bloccare gli utenti dall’inviarti messaggi (parziale: blocco sociale dalla lista amici e dai profili pubblici — annulla amicizie/richieste, nasconde lo stato in linea e impedisce inviti alla sala; la chat globale resta pubblica).',
+        'Possibilità di bloccare gli utenti dall’inviarti messaggi (parziale: blocco sociale dalla lista amici e dai profili pubblici — annulla amicizie/richieste, nasconde lo stato in linea e impedisce inviti al gruppo; la chat globale resta pubblica).',
         'Accesso ai profili utente dall’interfaccia della chat (nomi utente e avatar cliccabili nella chat globale).',
       ],
     },
@@ -211,7 +211,7 @@ export const projectIt = {
     lobbyChatUx: {
       title: 'Esperienza avanzata di sala e chat globale',
       highlights: [
-        'Sala d’attesa animata a 4 posti con ruoli organizzatore/ospite e scelta del colore del personaggio in diretta.',
+        'Scheda gruppo animata a 4 posti con ruoli organizzatore/ospite e scelta del colore del personaggio in diretta.',
         'Avviso di recupero partita attiva e opzione "Inizia ora" durante il conto alla rovescia pubblico.',
         'Notifiche di sistema in tempo reale per ingressi/uscite nella chat globale con limitazione della frequenza lato server.',
       ],

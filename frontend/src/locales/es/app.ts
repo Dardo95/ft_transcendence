@@ -69,7 +69,7 @@ export const appEs = {
   },
   lobby: {
     lobbyTitle: 'Sala de espera',
-    yourLobby: 'Tu sala',
+    yourLobby: 'Tu grupo',
     clickToInvite: 'Pulsa para invitar',
     quickInviteTitle: 'Invitar amigo en línea',
     noOnlineFriendsToInvite: 'No hay amigos en línea disponibles',
@@ -77,8 +77,8 @@ export const appEs = {
     guest: 'Invitado',
     leaveGroup: 'Abandonar grupo',
     preparingGroup: 'Preparando tu grupo...',
-    syncingLobby: 'Estamos sincronizando tu sala con el servidor.',
-    invitesYou: 'te invita a su sala.',
+    syncingLobby: 'Estamos sincronizando tu grupo con el servidor.',
+    invitesYou: 'te invita a su grupo.',
     leaveBeforeAccept:
       'Abandona tu grupo actual antes de aceptar otra invitación.',
     globalChat: 'Chat Global',
@@ -95,7 +95,7 @@ export const appEs = {
     modePracticeTitle: 'Práctica',
     modePracticeSub: '1 vs Bot',
     modePrivateTitle: 'Partida Privada',
-    modePrivateSub: 'Solo miembros de la sala',
+    modePrivateSub: 'Solo miembros del grupo',
     modePublicTitle: 'Partida Pública',
     modePublicSub: 'Emparejamiento abierto',
 
@@ -125,9 +125,9 @@ export const appEs = {
     searchingText: 'Buscando jugadores...',
 
     // Notices
-    noticeLobbyCreated: 'Sala creada correctamente',
-    noticeJoinedLobby: 'Te has unido a la sala',
-    noticeLeftLobby: 'Has salido de la sala',
+    noticeLobbyCreated: 'Grupo creado correctamente',
+    noticeJoinedLobby: 'Te has unido al grupo',
+    noticeLeftLobby: 'Has salido del grupo',
     noticeInvitationSent: 'Invitación enviada a',
 
     // Error texts
@@ -139,22 +139,22 @@ export const appEs = {
     lobbyErrorNotFriends:
       'Solo puedes invitar a jugadores de tu lista de amigos.',
     lobbyErrorOnlyHostCanInvite:
-      'Solo el anfitrión de la sala puede invitar jugadores.',
+      'Solo el anfitrión del grupo puede invitar jugadores.',
     lobbyErrorCannotInviteSelf: 'No puedes invitarte a ti mismo.',
-    lobbyErrorInviteeInGroup: 'Ese jugador ya está en otra sala.',
-    lobbyErrorLobbyFull: 'Esta sala está llena.',
+    lobbyErrorInviteeInGroup: 'Ese jugador ya está en otro grupo.',
+    lobbyErrorLobbyFull: 'Este grupo está lleno.',
     lobbyErrorInvitationExists: 'Ya has invitado a ese jugador.',
     lobbyErrorInvitationNotFound: 'Esa invitación ya no está disponible.',
-    lobbyErrorLobbyGone: 'Esta sala ya no existe. Hemos actualizado tu sala.',
-    lobbyErrorNotInLobby: 'Ahora mismo no estás en una sala.',
-    lobbyErrorAlreadyInLobby: 'Ya estás en una sala.',
+    lobbyErrorLobbyGone: 'Este grupo ya no existe. Hemos actualizado tu grupo.',
+    lobbyErrorNotInLobby: 'Ahora mismo no estás en un grupo.',
+    lobbyErrorAlreadyInLobby: 'Ya estás en un grupo.',
     lobbyErrorInvitationIdRequired:
       'A la invitación le falta su identificador.',
     lobbyErrorColorTaken:
-      'Ese color ya está ocupado por otro jugador de la sala.',
+      'Ese color ya está ocupado por otro jugador del grupo.',
     lobbyErrorInvalidColor: 'El color de personaje seleccionado no es válido.',
     lobbyErrorGeneric:
-      'No se pudo completar la acción de la sala. Inténtalo de nuevo.',
+      'No se pudo completar la acción del grupo. Inténtalo de nuevo.',
     chatErrorInvalidMessage:
       'Los mensajes deben tener entre 1 y {chatMax} caracteres.',
     chatErrorRateLimit:
@@ -163,22 +163,22 @@ export const appEs = {
 
     // Info texts
     needPrivateText:
-      'Se necesita al menos {playerMin} jugadores en la sala para empezar en modo privado.',
+      'Se necesitan al menos {playerMin} jugadores en el grupo para empezar en modo privado.',
     matchmakingFailed: 'No se pudo iniciar la partida. Inténtalo de nuevo.',
     matchmakingActiveGame:
       'Ya tienes una partida en curso. Termínala antes de empezar otra.',
     matchmakingPrivatePlayers:
       'Una partida privada necesita entre {playerMin} y {playerMax} jugadores.',
     matchmakingDifferentMap:
-      'Tu sala ya está buscando en otro mapa. Cancela esa búsqueda antes de elegir otro.',
+      'Tu grupo ya está buscando en otro mapa. Cancela esa búsqueda antes de elegir otro.',
     matchmakingNotInLobby:
-      'Ya no estás en una sala. Vuelve a unirte a un grupo e inténtalo de nuevo.',
+      'Ya no estás en un grupo. Vuelve a unirte a un grupo e inténtalo de nuevo.',
     matchmakingHostOnly:
-      'Solo el anfitrión de la sala puede iniciar una partida privada.',
+      'Solo el anfitrión del grupo puede iniciar una partida privada.',
     matchmakingAlreadyQueued:
-      'Un jugador de tu sala ya está buscando otra partida.',
+      'Un jugador de tu grupo ya está buscando otra partida.',
     matchmakingLobbyChanged:
-      'Los miembros de la sala cambiaron durante la búsqueda. Cancela e inténtalo de nuevo.',
+      'Los miembros del grupo cambiaron durante la búsqueda. Cancela e inténtalo de nuevo.',
     matchmakingTimeout:
       'La partida está tardando demasiado en abrirse. Inténtalo de nuevo.',
     connectingToMatchHint: 'Espera mientras se abre la arena.',
@@ -226,10 +226,6 @@ export const appEs = {
     addFriendPlaceholder: 'Añadir amigo: introducir nombre de usuario',
     addFriendButton: 'Enviar',
     friendRequestText: 'te envió una solicitud de amistad.',
-    inviteLobbyTitle: 'Invitar amigo a la sala',
-    inviteLobbyButton: 'Invitar',
-    lobbyFull: 'La sala está completa.',
-    inviteOnlyFriends: 'Solo puedes invitar a amigos con una amistad aceptada.',
     noFriendsYet: 'No tienes amigos añadidos aún.',
     deleteFriendTitle: 'Eliminar amigo',
     deleteFriendConfirm: '¿Estás seguro de que deseas eliminar a',
@@ -237,7 +233,7 @@ export const appEs = {
     rejectButton: 'Rechazar',
     removeButton: 'Eliminar',
     spectateTitle: 'Espectar partida',
-    inviteToLobby: 'Invitar a la sala',
+    inviteToLobby: 'Invitar a tu grupo',
     inGameStatus: 'En partida',
     add: '+ Añadir',
     sent: 'Enviada',
@@ -331,7 +327,7 @@ export const appEs = {
       multiplayer: {
         label: 'Multijugador',
         description:
-          'Compite en línea con amigos u otros jugadores. Elige práctica individual, una partida privada en tu sala o emparejamiento abierto.',
+          'Compite en línea con amigos u otros jugadores. Elige práctica individual, una partida privada en tu grupo o emparejamiento abierto.',
       },
     },
     matchModesTitle: 'Elige un modo de juego',
@@ -344,7 +340,7 @@ export const appEs = {
       private: {
         label: 'Partida privada',
         description:
-          'Juega con entre {playerMin} y {playerMax} participantes de tu sala actual en una partida privada.',
+          'Juega con entre {playerMin} y {playerMax} participantes de tu grupo actual en una partida privada.',
       },
       public: {
         label: 'Emparejamiento público',

@@ -89,7 +89,7 @@ export function MatchmakingButton({
         <p className={UI.matchmaking.noticeWarning}>
           {isHost
             ? t('app.lobby.needPrivateText') ||
-              `You need at least ${PLAYER_LIMITS.minPlayersPerMatch} players in the lobby to start.`
+              `You need at least ${PLAYER_LIMITS.minPlayersPerMatch} players in the group to start.`
             : t('app.lobby.hostOnlyStartText') ||
               'Only the host can start the private match.'}
         </p>

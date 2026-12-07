@@ -4,7 +4,7 @@ import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '@/locales/useLanguage';
 import { GameModeSelector } from './GameModeSelector';
 import { GameSettingsCard } from './GameSettingsCard';
-import { LobbyStatusCard } from './LobbyStatusCard';
+import { LobbyGroupCard } from './LobbyGroupCard';
 import { MapSelector } from './MapSelector';
 import { MatchmakingButton } from './MatchmakingButton';
 
@@ -32,7 +32,7 @@ interface Props {
   children?: ReactNode;
 }
 
-export function GameConfig({
+export function LobbyWorkspace({
   selectedMode,
   onModeChange,
   selectedMap,
@@ -66,7 +66,7 @@ export function GameConfig({
         aria-label={t('app.lobby.gameModuleLabel') || 'Game setup'}
         className={UI.shell.stack}
       >
-        <LobbyStatusCard disabled={controlsDisabled} />
+        <LobbyGroupCard disabled={controlsDisabled} />
 
         <GameModeSelector
           selectedMode={selectedMode}

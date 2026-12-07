@@ -162,7 +162,7 @@ export const projectEn = {
     advancedChat: {
       title: 'Advanced chat features',
       highlights: [
-        'Ability to block users from messaging you (partial: social blocking from friend list and public profiles — cancels friendships/requests, hides online status, and prevents lobby invitations; global chat stays public).',
+        'Ability to block users from messaging you (partial: social blocking from friend list and public profiles — cancels friendships/requests, hides online status, and prevents group invitations; global chat stays public).',
         'Access to user profiles from chat interface (clickable usernames and avatars in Global Chat).',
       ],
     },
@@ -210,7 +210,7 @@ export const projectEn = {
     lobbyChatUx: {
       title: 'Enhanced Lobby & Global Chat Experience',
       highlights: [
-        '4-slot animated lobby with host/guest roles and live character color selection.',
+        '4-slot animated group card with host/guest roles and live character color selection.',
         'Active-match recovery banner and an instant "Start now" override during public matchmaking countdowns.',
         'Live join/leave system notices in Global Chat paired with server-side message rate limiting.',
       ],

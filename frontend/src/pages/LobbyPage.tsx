@@ -26,7 +26,7 @@ import { toServerMatchmakingRequest } from '@/features/lobby/matchmakingRequest'
 
 import { ActiveMatchBanner } from '@/features/lobby/components/ActiveMatchBanner';
 import { ConnectingToMatchBanner } from '@/features/lobby/components/ConnectingToMatchBanner';
-import { GameConfig } from '@/features/lobby/components/GameConfig';
+import { LobbyWorkspace } from '@/features/lobby/components/LobbyWorkspace';
 import { LobbyNotifications } from '@/features/lobby/components/LobbyNotifications';
 import { LobbyTopBanner } from '@/features/lobby/components/LobbyTopBanner';
 import { MatchmakingStatusBanner } from '@/features/lobby/components/MatchmakingStatusBanner';
@@ -481,7 +481,7 @@ export function LobbyPage() {
         <ActiveMatchBanner gameId={activeGameId} />
       )}
 
-      <GameConfig
+      <LobbyWorkspace
         selectedMode={selectedMode}
         onModeChange={handleModeChange}
         selectedMap={selectedMap}
@@ -503,7 +503,7 @@ export function LobbyPage() {
         />
 
         <GlobalChat />
-      </GameConfig>
+      </LobbyWorkspace>
     </div>
   );
 }
