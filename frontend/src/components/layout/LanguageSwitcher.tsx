@@ -4,6 +4,7 @@ import type { SupportedLanguage } from '../../locales/translations';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 import { Button } from '../ui/button';
@@ -32,16 +33,16 @@ export function LanguageSwitcher() {
           const isSelected = language === lang;
 
           return (
-            <Button
+            <DropdownMenuItem
               key={lang}
-              type="button"
-              size="sm"
-              variant={isSelected ? 'default' : 'ghost'}
-              onClick={() => setLanguage(lang)}
-              className={UI.chrome.langOption}
+              onSelect={() => setLanguage(lang)}
+              aria-current={isSelected ? 'true' : undefined}
+              className={
+                isSelected ? UI.chrome.langOptionActive : UI.chrome.langOption
+              }
             >
               {lang}
-            </Button>
+            </DropdownMenuItem>
           );
         })}
       </DropdownMenuContent>

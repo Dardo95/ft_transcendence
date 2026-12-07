@@ -56,7 +56,10 @@ export function AppLayout() {
       <LeaveMatchDialog />
 
       {/* Top navigation bar */}
-      <Header onOpenDrawer={() => setIsDrawerOpen(true)} />
+      <Header
+        onOpenDrawer={() => setIsDrawerOpen(true)}
+        isDrawerOpen={isDrawerOpen}
+      />
 
       {/* Collapsible left navigation drawer */}
       <SideDrawer

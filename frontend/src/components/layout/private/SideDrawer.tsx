@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BookOpenIcon,
@@ -13,6 +14,9 @@ import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
 import logoLineUrl from '@/assets/ui_logo_line.svg';
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 interface SideDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -21,6 +25,56 @@ interface SideDrawerProps {
 export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
   const { t } = useLanguage();
   const guardLink = useGuardedLink();
+  const panelRef = useRef<HTMLElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    closeBtnRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !panelRef.current) return;
+
+      const focusables = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      );
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey) {
+        if (active === first || !panelRef.current.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !panelRef.current.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused && previouslyFocused.isConnected) {
+        previouslyFocused.focus();
+      }
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -34,8 +88,16 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
       />
 
       {/* Drawer slide-out panel */}
-      <aside className={UI.overlay.drawerPanel}>
+      <aside
+        id="app-side-drawer"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('app.general.openMenu') || 'Navigation menu'}
+        className={UI.overlay.drawerPanel}
+      >
         <Button
+          ref={closeBtnRef}
           type="button"
           variant="ghost"
           size="icon-sm"

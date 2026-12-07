@@ -128,15 +128,20 @@ export const UI = {
     drawer: DRAWER_PANEL,
     navLink: NAV_LINK,
     dropdown:
-      'animate-in fade-in absolute right-0 z-50 mt-2 w-48 rounded-xl border border-border bg-surface-elevated py-1.5 shadow-2xl duration-150',
+      'w-48 rounded-xl border border-border bg-surface-elevated p-0 py-1.5 shadow-2xl',
     dropdownItem:
-      'flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-left text-sm text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground',
+      'flex w-full cursor-pointer items-center gap-2 rounded-none px-4 py-2 text-left text-sm text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground',
+    dropdownDangerItem:
+      'flex w-full cursor-pointer items-center gap-2 rounded-none px-4 py-2 text-left text-sm font-bold text-destructive transition-colors hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive',
     langTrigger:
       'border-border bg-card text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground data-[state=open]:border-primary data-[state=open]:bg-primary data-[state=open]:text-primary-foreground gap-1.5 px-2.5 font-black sm:gap-2 sm:px-4',
     langIcon: `text-primary group-data-[state=open]/button:text-primary-foreground ${ICON_SM}`,
     langMenu:
       'border-border bg-card flex min-w-0 flex-row items-center gap-1 px-1',
-    langOption: 'px-3 tracking-widest uppercase',
+    langOption:
+      'cursor-pointer justify-center rounded-md px-3 py-1.5 text-xs font-bold tracking-widest uppercase transition-colors focus:bg-muted focus:text-foreground',
+    langOptionActive:
+      'cursor-pointer justify-center rounded-md bg-primary px-3 py-1.5 text-xs font-bold tracking-widest text-primary-foreground uppercase transition-colors hover:bg-primary/90 focus:bg-primary/90 focus:text-primary-foreground',
   },
   nav: {
     link: NAV_LINK,

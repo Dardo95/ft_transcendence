@@ -12,7 +12,6 @@
  * - Perform API requests directly.
  */
 
-import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogOutIcon, MenuIcon, UserIcon } from 'lucide-react';
 import { useAuthStore } from '../../../features/auth/store/useAuthStore';
@@ -20,6 +19,12 @@ import { useMatchGuardStore } from '../../../features/game/store/useMatchGuardSt
 import { useGuardedLink } from '../../../features/game/store/useGuardedLink';
 import { useLanguage } from '../../../locales/useLanguage';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { UI } from '@/components/layout/layoutStyles';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 
@@ -28,12 +33,10 @@ import defaultAvatar from '@/assets/default.jpg';
 
 interface HeaderProps {
   onOpenDrawer: () => void;
+  isDrawerOpen?: boolean;
 }
 
-export function Header({ onOpenDrawer }: HeaderProps) {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
+export function Header({ onOpenDrawer, isDrawerOpen = false }: HeaderProps) {
   const { t } = useLanguage();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
@@ -42,27 +45,12 @@ export function Header({ onOpenDrawer }: HeaderProps) {
   const guardLink = useGuardedLink();
   const navigate = useNavigate();
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsDropdownOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   async function doLogout() {
     await logout();
     navigate('/login', { replace: true });
   }
 
   function handleLogout() {
-    setIsDropdownOpen(false);
     // el modal elige entre abandonar (derrota)
     // o cancelar y seguir jugando (GAME-F-17)
     requestGuard({
@@ -82,6 +70,8 @@ export function Header({ onOpenDrawer }: HeaderProps) {
         size="icon-lg"
         onClick={onOpenDrawer}
         className={UI.nav.iconBtn}
+        aria-expanded={isDrawerOpen}
+        aria-controls="app-side-drawer"
         aria-label={t('app.general.openMenu') || 'Open navigation menu'}
       >
         <MenuIcon className={UI.icon.md} aria-hidden="true" />
@@ -109,62 +99,60 @@ export function Header({ onOpenDrawer }: HeaderProps) {
         <LanguageSwitcher />
 
         {/* User avatar menu */}
-        <div className="relative" ref={dropdownRef}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-lg"
-            onClick={() => setIsDropdownOpen((prev) => !prev)}
-            className="hover:ring-primary/60 rounded-full p-0.5 hover:ring-2"
-            aria-label={t('app.general.userMenu') || 'User menu'}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              className="hover:ring-primary/60 rounded-full p-0.5 hover:ring-2"
+              aria-label={t('app.general.userMenu') || 'User menu'}
+            >
+              <img
+                src={user?.avatarUrl || defaultAvatar}
+                alt={user?.username || t('app.general.avatarAlt') || 'Avatar'}
+                className="border-input bg-secondary h-full w-full cursor-pointer rounded-full border object-cover"
+                onError={(e) => {
+                  // Fallback icon if image fails to load (lucide chef-hat)
+                  (e.target as HTMLImageElement).src =
+                    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="%23a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg>';
+                }}
+              />
+            </Button>
+          </DropdownMenuTrigger>
+
+          <DropdownMenuContent
+            align="end"
+            sideOffset={8}
+            className={UI.chrome.dropdown}
           >
-            <img
-              src={user?.avatarUrl || defaultAvatar}
-              alt={user?.username || t('app.general.avatarAlt') || 'Avatar'}
-              className="border-input bg-secondary h-full w-full cursor-pointer rounded-full border object-cover"
-              onError={(e) => {
-                // Fallback icon if image fails to load (lucide chef-hat)
-                (e.target as HTMLImageElement).src =
-                  'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="%23a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg>';
-              }}
-            />
-          </Button>
+            <div className="border-border border-b px-4 py-2">
+              <p className={`${UI.text.small} font-semibold`}>
+                {t('app.general.connectedAs') || 'Logged in as'}
+              </p>
+              <p className="text-foreground m-2 truncate text-center text-sm font-bold">
+                {user?.username || t('app.general.userLabel') || 'User'}
+              </p>
+            </div>
 
-          {/* Contextual dropdown panel */}
-          {isDropdownOpen && (
-            <div className={UI.chrome.dropdown}>
-              <div className="border-border border-b px-4 py-2">
-                <p className={`${UI.text.small} font-semibold`}>
-                  {t('app.general.connectedAs') || 'Logged in as'}
-                </p>
-                <p className="text-foreground m-2 truncate text-center text-sm font-bold">
-                  {user?.username || t('app.general.userLabel') || 'User'}
-                </p>
-              </div>
-
-              {/* Profile navigation link */}
-              <Link
-                to="/profile"
-                onClick={guardLink('/profile', () => setIsDropdownOpen(false))}
-                className={UI.chrome.dropdownItem}
-              >
+            {/* Profile navigation link */}
+            <DropdownMenuItem asChild className={UI.chrome.dropdownItem}>
+              <Link to="/profile" onClick={guardLink('/profile')}>
                 <UserIcon className={UI.icon.sm} aria-hidden="true" />
                 <span>{t('app.general.profile') || 'Profile'}</span>
               </Link>
+            </DropdownMenuItem>
 
-              {/* Logout action */}
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleLogout}
-                className={`${UI.btn.danger} w-full justify-start rounded-none px-4 py-2 text-left`}
-              >
-                <LogOutIcon className={UI.icon.sm} aria-hidden="true" />
-                <span>{t('app.general.logout') || 'Logout'}</span>
-              </Button>
-            </div>
-          )}
-        </div>
+            {/* Logout action */}
+            <DropdownMenuItem
+              onSelect={handleLogout}
+              className={UI.chrome.dropdownDangerItem}
+            >
+              <LogOutIcon className={UI.icon.sm} aria-hidden="true" />
+              <span>{t('app.general.logout') || 'Logout'}</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );
