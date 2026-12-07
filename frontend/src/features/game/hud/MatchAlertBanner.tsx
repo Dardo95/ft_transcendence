@@ -31,23 +31,25 @@ export function MatchAlertBanner({ kind }: MatchAlertBannerProps) {
   const Icon = ICONS[kind];
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-4">
+    <div className={UI.game.matchAlertOverlay}>
       <div
         className={`${HUD.surface.alert} ${
           isSuddenDeath ? 'motion-safe:animate-pulse' : ''
         }`}
         role="status"
       >
-        <div className="flex items-center gap-3">
+        <div className={HUD.text.alertTitleRow}>
           <Icon className={HUD.icon.alert} aria-hidden="true" />
-          <p className={UI.text.pageTitle}>
+          <p className={HUD.text.alertTitle}>
             {isSuddenDeath
               ? t('app.hud.suddenDeath')
               : t('app.hud.finalSeconds')}
           </p>
         </div>
         {isSuddenDeath && (
-          <p className={UI.text.pageSubtitle}>{t('app.hud.suddenDeathSub')}</p>
+          <p className={`${UI.text.pageSubtitle} mt-2`}>
+            {t('app.hud.suddenDeathSub')}
+          </p>
         )}
       </div>
     </div>

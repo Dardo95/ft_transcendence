@@ -160,7 +160,7 @@ export function AboutUsPage() {
               </div>
 
               {/* Social Links (GitHub, LinkedIn, School42, Bomberman Account) */}
-              <div className="border-border/80 grid grid-cols-2 gap-3 border-t pt-4">
+              <div className={UI.list.socialGrid}>
                 <a
                   href={member.githubUrl}
                   target="_blank"

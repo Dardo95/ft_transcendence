@@ -87,7 +87,7 @@ export function GameTopBar({
   return (
     <header className={HUD.surface.topbar}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <p className={HUD.text.eyebrow}>
             {t('app.topbar.practiceMatch') || 'Practice match'}
           </p>

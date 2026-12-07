@@ -8,7 +8,7 @@
 
 /* Application chrome */
 const APP_FRAME =
-  'flex min-h-screen flex-col justify-between bg-app-tiles font-sans text-foreground';
+  'flex min-h-screen flex-col justify-between overflow-x-clip bg-app-tiles font-sans text-foreground';
 const PUBLIC_FRAME = `relative ${APP_FRAME} overflow-x-hidden`;
 const HEADER_CHROME =
   'sticky top-0 z-40 flex w-full items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-3 backdrop-blur-md md:px-4';
@@ -31,8 +31,9 @@ const PUBLIC_MAIN =
 const PUBLIC_MAIN_FULL_BLEED =
   'relative flex w-full grow flex-col items-center justify-center';
 const FOOTER_CHROME =
-  'z-10 w-full border-t border-border bg-background/80 py-4 text-center text-sm text-muted-foreground backdrop-blur-sm';
-const FOOTER_NAV = 'flex flex-wrap items-center justify-center gap-6 gap-y-2';
+  'z-10 w-full border-t border-border bg-background/80 px-4 py-4 text-center text-sm text-muted-foreground backdrop-blur-sm';
+const FOOTER_NAV =
+  'flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6';
 const DRAWER_PANEL =
   'relative z-10 flex w-72 max-w-[80vw] flex-col justify-between border-r border-border bg-background p-6 shadow-2xl';
 const NAV_LINK =
@@ -46,9 +47,11 @@ const FOOTER_LINK = 'hover:text-foreground transition-colors';
 /* Surfaces */
 const CARD_BASE =
   'rounded-2xl border border-border bg-card/90 text-card-foreground shadow-lg backdrop-blur-sm';
-const HEADER_CARD = `${CARD_BASE} p-6 text-center shadow-xl sm:p-8`;
-const SECTION_CARD = `${CARD_BASE} p-6 transition-colors hover:border-input`;
-const SECTION_CARD_LARGE = `${SECTION_CARD} sm:p-8`;
+const HEADER_CARD = `relative ${CARD_BASE} p-5 text-center shadow-xl sm:p-8`;
+const HEADER_CORNER_ACTION =
+  'mt-3 gap-2 self-center sm:absolute sm:right-4 sm:bottom-4 sm:mt-0';
+const SECTION_CARD = `${CARD_BASE} p-4 transition-colors hover:border-input sm:p-6`;
+const SECTION_CARD_LARGE = `${SECTION_CARD} md:p-8`;
 const HIGHLIGHT_CARD = `${CARD_BASE} p-5`;
 const INNER_BOX = 'rounded-xl border border-border/80 bg-background/60';
 const INNER_BOX_PADDED = `${INNER_BOX} p-3.5`;
@@ -67,6 +70,7 @@ const META_ROW =
   'mt-5 flex flex-wrap items-center justify-center gap-3 text-xs';
 const META_PILL =
   'rounded-lg border border-input bg-secondary/80 px-3 py-1.5 font-medium text-secondary-foreground';
+const META_PILL_MONO = `${META_PILL} max-w-full font-mono break-all`;
 const META_LINK =
   'inline-flex items-center gap-1.5 rounded-lg border border-input bg-secondary/80 px-3 py-1.5 font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-secondary';
 const TAG_CHIP =
@@ -116,6 +120,10 @@ const PROFILE_LIST_EMPTY = 'text-muted-foreground py-4 text-center text-xs';
 const SUBLABEL_ROW = `flex items-center gap-2 ${SECTION_SUBLABEL}`;
 const FRIEND_TITLE_LOBBY = SUBLABEL_ROW;
 const FRIEND_TITLE_PROFILE = `flex items-center gap-2 ${SECTION_TITLE}`;
+const FRIEND_NAME = 'text-foreground truncate font-semibold';
+const FRIEND_META = 'text-muted-foreground truncate';
+const SOCIAL_GRID =
+  'border-border/80 grid grid-cols-1 gap-2.5 border-t pt-4 sm:grid-cols-2 sm:gap-3';
 
 /* Feedback */
 const ALERT_ERROR =
@@ -131,9 +139,9 @@ const STATUS_DOT = 'inline-block size-2 shrink-0 rounded-full';
 
 /* Avatar upload */
 const AVATAR_UPLOADER = 'flex flex-col items-center gap-2';
-const AVATAR_UPLOAD_FRAME = 'group relative size-58 shrink-0';
+const AVATAR_UPLOAD_FRAME = 'group relative size-44 shrink-0 sm:size-58';
 const AVATAR_UPLOAD_IMAGE =
-  'border-primary/50 bg-secondary size-58 overflow-hidden rounded-2xl border-2 shadow-lg';
+  'border-primary/50 bg-secondary size-44 overflow-hidden rounded-2xl border-2 shadow-lg sm:size-58';
 const AVATAR_UPLOAD_BUTTON =
   'absolute right-0 bottom-0 shadow-md active:scale-95';
 const AVATAR_UPLOAD_ERROR = `max-w-55 text-center ${INLINE_ERROR}`;
@@ -169,8 +177,10 @@ const ROW_INTERACTIVE = 'transition-colors hover:bg-muted/40';
 const ROW_HEADER =
   'flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between';
 const ROW_ACTIONS = 'flex gap-2';
+const ROW_FRIEND_ITEM = 'flex items-center justify-between gap-2';
+const ROW_FRIEND_ACTIONS = 'flex shrink-0 items-center gap-1 sm:gap-1.5';
 const ROW_SECTION_LABEL =
-  'text-primary mb-3 flex items-center justify-between gap-4 text-[0.68rem] font-black tracking-wider';
+  'text-primary mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.68rem] font-black tracking-wider';
 const STACK = 'grid min-w-0 content-start gap-4';
 const GRID_THREE_TIGHT = 'grid grid-cols-1 gap-2.5 sm:grid-cols-3';
 const DETAIL_GRID = 'mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3';
@@ -200,18 +210,18 @@ const BTN_ICON_GHOST = 'text-muted-foreground hover:text-primary';
 const BTN_ICON_DANGER =
   'text-muted-foreground hover:text-destructive h-7 w-7 cursor-pointer p-0 text-xs';
 const BTN_BLOCK =
-  'gap-2 text-xs font-semibold text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive';
-const BTN_UNBLOCK = 'gap-2 text-xs font-semibold';
+  'shrink-0 gap-2 text-xs font-semibold text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive';
+const BTN_UNBLOCK = 'shrink-0 gap-2 text-xs font-semibold';
 const BTN_OPTION =
   'text-foreground hover:border-primary/50 min-w-0 cursor-pointer rounded-xl border text-left transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0';
 const BTN_OPTION_ACTIVE =
   'border-primary bg-primary/10 shadow-[inset_0_0_0_1px_var(--primary)]';
 const SOCIAL_LINK =
-  'flex items-center gap-2 rounded-lg border border-input bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-muted hover:text-foreground';
+  'flex min-w-0 items-center gap-2 rounded-lg border border-input bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-muted hover:text-foreground';
 
 /* Content links (profile navigation) */
 const LINK_HOVER = 'transition-opacity hover:opacity-80';
-const LINK_PROFILE_ROW = `flex min-w-0 items-center gap-2.5 rounded-lg ${LINK_HOVER}`;
+const LINK_PROFILE_ROW = `flex min-w-0 flex-1 items-center gap-2.5 rounded-lg ${LINK_HOVER}`;
 const LINK_PROFILE_NAME = 'truncate font-semibold hover:underline';
 const LINK_CHAT_NAME = `font-semibold underline-offset-2 hover:underline ${LINK_HOVER}`;
 const LINK_CHAT_AVATAR = `block shrink-0 rounded-full ${LINK_HOVER}`;
@@ -226,7 +236,7 @@ const INPUT_WITH_ICONS = 'h-10 pr-10 pl-9';
 const FORM_DIVIDER = 'relative my-5 flex items-center';
 const FORM_DIVIDER_LINE = 'border-border grow border-t';
 const FORM_DIVIDER_LABEL =
-  'text-muted-foreground mx-3 shrink text-sm uppercase';
+  'text-muted-foreground mx-3 shrink text-center text-xs uppercase sm:text-sm';
 const FORM_LABEL = `block ${SECTION_SUBLABEL}`;
 
 /* Icon sizing */
@@ -235,6 +245,14 @@ const ICON_SM = 'size-4';
 const ICON_MD = 'size-5';
 const ICON_LG = 'size-8';
 const ICON_SPINNER = 'animate-spin';
+
+/* Language switcher */
+const LANG_TRIGGER =
+  'border-border bg-card text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground data-[state=open]:border-primary data-[state=open]:bg-primary data-[state=open]:text-primary-foreground gap-1.5 px-2.5 font-black sm:gap-2 sm:px-4';
+const LANG_ICON = `text-primary group-data-[state=open]/button:text-primary-foreground ${ICON_SM}`;
+const LANG_MENU =
+  'border-border bg-card flex min-w-0 flex-row items-center gap-1 px-1';
+const LANG_OPTION = 'px-3 tracking-widest uppercase';
 
 /* components/ui primitives */
 const UI_CARD = `group/card flex flex-col overflow-hidden ${CARD_BASE} text-sm`;
@@ -251,7 +269,7 @@ const UI_MESSAGE_META =
 const UI_BUBBLE_CONTENT = 'leading-relaxed';
 const UI_DIALOG_OVERLAY = `${OVERLAY_BACKDROP} z-50`;
 const UI_DIALOG_CONTENT =
-  'fixed top-1/2 left-1/2 z-50 grid w-full max-w-sm -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl outline-none';
+  'fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl outline-none';
 const UI_DIALOG_HEADER = 'flex flex-col gap-1.5 text-center sm:text-left';
 const UI_DIALOG_TITLE = 'font-heading text-lg font-semibold text-foreground';
 const UI_DIALOG_DESCRIPTION = 'text-sm text-muted-foreground';
@@ -269,7 +287,7 @@ const KEYCAP_ACCENT = 'border-primary/50 bg-primary/15 text-primary';
 
 /* Game viewport & sidebar */
 const GAME_VIEWPORT_COMPACT_LAYOUT = 'flex w-full flex-col gap-3';
-const GAME_VIEWPORT_LAYOUT = `${GAME_VIEWPORT_COMPACT_LAYOUT} p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:overflow-hidden`;
+const GAME_VIEWPORT_LAYOUT = `${GAME_VIEWPORT_COMPACT_LAYOUT} p-0 sm:p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:overflow-hidden`;
 const GAME_VIEWPORT_COLUMN = 'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0';
 const GAME_VIEWPORT_COMPACT_SIDEBAR = 'w-full shrink-0';
 const GAME_VIEWPORT_SIDEBAR = `${GAME_VIEWPORT_COMPACT_SIDEBAR} lg:h-full lg:w-72 lg:overflow-y-auto`;
@@ -293,6 +311,11 @@ const GAME_FAILURE_OVERLAY =
   'absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-background/90 px-4 text-center';
 const GAME_FAILURE_TITLE = 'text-foreground text-lg font-black';
 const GAME_FAILURE_DESCRIPTION = 'text-muted-foreground text-sm';
+const GAME_OVERLAY_ACTIONS = 'flex flex-wrap justify-center gap-3';
+const GAME_END_OVERLAY =
+  'bg-overlay absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 px-4';
+const GAME_MATCH_ALERT_OVERLAY =
+  'pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-4';
 const GAME_RECONNECTING_OVERLAY =
   'absolute inset-0 z-20 flex items-center justify-center bg-overlay px-4 backdrop-blur-[2px]';
 const GAME_RECONNECTING_CARD = `${CARD_BASE} flex max-w-sm flex-col items-center gap-3 px-6 py-5 text-center shadow-2xl`;
@@ -356,14 +379,14 @@ const GAME_SIDEBAR_GRID_LEGEND_ICON =
 
 /* Spectator mode */
 const SPECTATOR_PAGE_LAYOUT =
-  'flex w-full flex-col gap-3 p-3 lg:min-h-0 lg:flex-1';
+  'flex w-full flex-col gap-3 p-0 sm:p-3 lg:min-h-0 lg:flex-1';
 const SPECTATOR_HEADER_CARD =
   'flex-row flex-wrap items-center justify-between gap-3 px-4 py-3';
 const SPECTATOR_HEADER_TITLE =
   'flex items-center gap-2 font-heading text-base font-bold text-foreground sm:text-lg';
 const SPECTATOR_BODY_LAYOUT = 'flex min-h-0 flex-1 flex-col gap-3 lg:flex-row';
 const SPECTATOR_ARENA_COLUMN = 'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0';
-const SPECTATOR_SCOREBOARD_PANEL = `${CARD_BASE} w-full shrink-0 p-3 lg:w-[28rem] lg:overflow-y-auto`;
+const SPECTATOR_SCOREBOARD_PANEL = `${CARD_BASE} w-full shrink-0 p-3 lg:w-80 lg:overflow-y-auto xl:w-[28rem]`;
 const SPECTATOR_SCOREBOARD_GRID =
   'mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1';
 const SPECTATOR_SCOREBOARD_FOOTER =
@@ -392,28 +415,30 @@ const LANDING_BRAND_COL =
 const LANDING_LOGO_WRAP =
   'relative mb-4 flex w-full items-center justify-center lg:justify-start';
 const LANDING_LOGO =
-  'h-30 w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-38 lg:h-46';
+  'h-28 max-w-full w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-38 lg:h-46';
 const LANDING_BADGE =
-  'border-primary/45 bg-background/70 text-primary mb-3 inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wider uppercase shadow-md backdrop-blur-sm';
+  'border-primary/45 bg-background/70 text-primary mb-3 inline-flex w-fit max-w-full items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wider uppercase shadow-md backdrop-blur-sm';
 const LANDING_SUBTITLE =
   'text-foreground/95 max-w-md text-sm leading-relaxed [text-shadow:var(--landing-text-shadow)] sm:text-base';
-const LANDING_AUTH_COL = 'w-full lg:col-span-6';
-const LANDING_AUTH_CARD = 'mx-auto w-full max-w-[26rem] p-6 sm:p-7';
+const LANDING_AUTH_COL = 'w-full min-w-0 lg:col-span-6';
+const LANDING_AUTH_CARD = 'mx-auto w-full max-w-[26rem] p-5 sm:p-7';
 const LANDING_TAB_LIST = 'mb-6 flex pb-1';
 const LANDING_SWITCH_ROW = 'text-muted-foreground mt-5 text-center text-sm';
 
 /* Lobby top banner */
 const LOBBY_BANNER_CARD =
-  'relative my-6 grid min-h-[250px] items-center gap-6 p-[clamp(1.3rem,4vw,2.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.9fr)]';
+  'relative my-4 grid min-h-[220px] items-center gap-5 p-[clamp(1.1rem,4vw,2.5rem)] sm:my-6 sm:min-h-[250px] sm:gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.9fr)]';
 const LOBBY_BANNER_BACKDROP =
   'pointer-events-none absolute inset-0 [background:var(--banner-bg)]';
-const LOBBY_BANNER_STATUS_WRAP = 'absolute top-6 right-6 z-20';
+const LOBBY_BANNER_STATUS_WRAP =
+  'relative z-20 flex justify-end sm:absolute sm:top-6 sm:right-6';
 const LOBBY_BANNER_STATUS_PILL = `${INNER_BOX} text-secondary-foreground inline-flex items-center gap-2 px-3 py-2 text-[0.65rem] font-extrabold tracking-wider backdrop-blur-sm`;
 const LOBBY_BANNER_STATUS_DOT = `${STATUS_DOT} h-[0.48rem] w-[0.48rem] shadow-[var(--status-dot-glow)]`;
 const LOBBY_BANNER_STATUS_ONLINE = 'bg-success text-success';
 const LOBBY_BANNER_STATUS_OFFLINE = 'bg-destructive text-destructive';
-const LOBBY_BANNER_CONTENT = 'relative z-10';
-const LOBBY_BANNER_HEADING = 'mt-2 mb-3 text-5xl leading-10 tracking-normal';
+const LOBBY_BANNER_CONTENT = 'relative z-10 min-w-0';
+const LOBBY_BANNER_HEADING =
+  'mt-2 mb-3 text-3xl leading-tight tracking-normal break-words sm:text-4xl lg:text-5xl lg:leading-[1.08]';
 const LOBBY_BANNER_USERNAME = 'text-primary not-italic';
 const LOBBY_BANNER_DESCRIPTION = `${MUTED_TEXT} max-w-[520px] leading-relaxed`;
 const LOBBY_BANNER_ART_WRAP =
@@ -425,7 +450,7 @@ const LOBBY_BANNER_ART_IMAGE =
 
 /* Matchmaking CTA card (Keycap style) */
 const MATCHMAKING_CARD = 'flex flex-col items-center gap-2.5 p-4';
-const MATCHMAKING_BUTTON = `${KEYCAP_BASE} h-12 w-full px-5 text-sm font-black uppercase tracking-wider disabled:active:translate-y-0 disabled:active:border-b-4`;
+const MATCHMAKING_BUTTON = `${KEYCAP_BASE} h-auto min-h-12 w-full px-4 py-3 text-center text-xs font-black tracking-wider whitespace-normal uppercase sm:px-5 sm:text-sm disabled:active:translate-y-0 disabled:active:border-b-4`;
 const MATCHMAKING_BUTTON_READY =
   'border-primary-keycap-edge bg-primary text-primary-foreground hover:bg-primary/90';
 const MATCHMAKING_BUTTON_SEARCHING =
@@ -437,9 +462,9 @@ const MATCHMAKING_NOTICE_WARNING =
 const MATCHMAKING_NOTICE_HINT = 'text-primary text-center text-xs font-medium';
 
 /* Lobby status card (4 fixed player slots) */
-const LOBBY_STATUS_CARD = 'p-5';
+const LOBBY_STATUS_CARD = 'p-4 sm:p-5';
 const LOBBY_STATUS_STACK = 'space-y-4';
-const LOBBY_STATUS_HEADER = 'flex items-center justify-between gap-2';
+const LOBBY_STATUS_HEADER = 'flex flex-wrap items-center justify-between gap-2';
 const LOBBY_STATUS_TITLE_GROUP =
   'text-primary flex items-center gap-2 text-xs font-black tracking-wider uppercase';
 const LOBBY_STATUS_COUNT = 'text-muted-foreground font-mono text-xs font-bold';
@@ -447,7 +472,7 @@ const LOBBY_STATUS_HOST_BADGE =
   'bg-primary/15 text-primary rounded-full px-3 py-1 text-xs font-semibold';
 const LOBBY_STATUS_SLOTS_GRID = 'grid grid-cols-1 gap-2.5 sm:grid-cols-2';
 const LOBBY_STATUS_SLOT_BASE =
-  'flex min-h-24 items-center gap-2.5 rounded-xl px-3 py-2';
+  'flex min-h-24 min-w-0 items-center gap-2.5 rounded-xl px-3 py-2';
 const LOBBY_STATUS_SLOT_OCCUPIED = `${LOBBY_STATUS_SLOT_BASE} ${INNER_BOX} border-b-2`;
 const LOBBY_STATUS_SLOT_EMPTY = `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 border border-dashed`;
 const LOBBY_STATUS_AVATAR_FRAME =
@@ -491,7 +516,19 @@ const LOBBY_MODE_ICON_PILL_IDLE =
 const LOBBY_MODE_TITLE = 'block text-xs font-black tracking-wider uppercase';
 const LOBBY_MODE_SUBTITLE =
   'text-muted-foreground mt-1 block text-[0.68rem] leading-snug';
-const LOBBY_SETTINGS_COLOR_ROW = `mt-2.5 flex items-center justify-between gap-3 px-3 py-2.5 ${INNER_BOX}`;
+const LOBBY_MAP_OPTION = `relative flex items-center gap-3 p-2.5 sm:block ${BTN_OPTION}`;
+const LOBBY_MAP_ART_FRAME =
+  'bg-secondary relative h-16 w-24 shrink-0 overflow-hidden rounded-[0.4rem] sm:mb-2 sm:block sm:aspect-[1.5] sm:h-auto sm:w-full';
+const LOBBY_MAP_ART_IMAGE = 'absolute inset-0 h-full w-full object-cover';
+const LOBBY_MAP_ART_SCRIM =
+  'from-background/55 via-background/5 absolute inset-0 bg-gradient-to-t to-transparent';
+const LOBBY_MAP_INFO = 'min-w-0 flex-1';
+const LOBBY_MAP_TITLE =
+  'block truncate pr-14 text-[0.72rem] font-black tracking-wider sm:pr-0 sm:whitespace-normal';
+const LOBBY_MAP_SUBTITLE =
+  'text-muted-foreground mt-1 block text-[0.66rem] leading-snug sm:min-h-[2.1rem]';
+
+const LOBBY_SETTINGS_COLOR_ROW = `mt-2.5 flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 ${INNER_BOX}`;
 const LOBBY_SETTINGS_COLOR_LABEL =
   'text-secondary-foreground text-[0.68rem] font-bold tracking-wider';
 const LOBBY_SETTINGS_COLOR_GROUP = 'flex items-center gap-2.5';
@@ -509,7 +546,7 @@ const LOBBY_SETTINGS_SWATCH_TAKEN_ICON = `text-background ${ICON_XS} stroke-[3]`
  */
 export const UI = {
   shell: {
-    page: 'flex w-full justify-center px-4 py-4',
+    page: 'flex w-full justify-center py-2 sm:px-4 sm:py-4',
     centeredPage:
       'flex min-h-screen w-full items-center justify-center bg-app-tiles px-4 py-8 font-sans text-foreground',
     container: 'w-full max-w-5xl space-y-8',
@@ -545,6 +582,10 @@ export const UI = {
       'animate-in fade-in absolute right-0 z-50 mt-2 w-48 rounded-xl border border-border bg-surface-elevated py-1.5 shadow-2xl duration-150',
     dropdownItem:
       'flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-left text-sm text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground',
+    langTrigger: LANG_TRIGGER,
+    langIcon: LANG_ICON,
+    langMenu: LANG_MENU,
+    langOption: LANG_OPTION,
   },
   nav: {
     link: NAV_LINK,
@@ -561,6 +602,7 @@ export const UI = {
   card: {
     base: CARD_BASE,
     header: HEADER_CARD,
+    headerCornerAction: HEADER_CORNER_ACTION,
     section: SECTION_CARD,
     sectionLarge: SECTION_CARD_LARGE,
     highlight: HIGHLIGHT_CARD,
@@ -571,14 +613,15 @@ export const UI = {
     lobbyRow: LOBBY_ROW,
     incoming: INCOMING_CARD,
     incomingProfile: INCOMING_CARD_PROFILE,
-    friendLobby: 'flex flex-col gap-3 p-5',
-    friendProfile: 'flex flex-col gap-4 p-6 sm:p-8',
+    friendLobby: 'flex flex-col gap-3 p-4 sm:p-5',
+    friendProfile: 'flex flex-col gap-4 p-4 sm:p-6 md:p-8',
   },
   badge: {
     pill: PILL_BADGE,
     header: HEADER_BADGE,
     metaRow: META_ROW,
     metaPill: META_PILL,
+    metaPillMono: META_PILL_MONO,
     metaLink: META_LINK,
     tag: TAG_CHIP,
     type: TYPE_BADGE,
@@ -606,6 +649,8 @@ export const UI = {
     value: VALUE_TEXT,
     friendTitleLobby: FRIEND_TITLE_LOBBY,
     friendTitleProfile: FRIEND_TITLE_PROFILE,
+    friendName: FRIEND_NAME,
+    friendMeta: FRIEND_META,
     sublabelRow: SUBLABEL_ROW,
   },
   list: {
@@ -618,6 +663,7 @@ export const UI = {
     profileEmpty: PROFILE_LIST_EMPTY,
     friendsScrollShort: 'max-h-64',
     friendsScrollTall: 'max-h-96',
+    socialGrid: SOCIAL_GRID,
   },
   form: {
     stack: 'space-y-3',
@@ -669,6 +715,8 @@ export const UI = {
     interactive: ROW_INTERACTIVE,
     header: ROW_HEADER,
     actions: ROW_ACTIONS,
+    friendItem: ROW_FRIEND_ITEM,
+    friendActions: ROW_FRIEND_ACTIONS,
     sectionLabel: ROW_SECTION_LABEL,
     dividerList: TABLE_DIVIDER_LIST,
     friendHeaderLobby:
@@ -733,6 +781,9 @@ export const UI = {
     failureOverlay: GAME_FAILURE_OVERLAY,
     failureTitle: GAME_FAILURE_TITLE,
     failureDescription: GAME_FAILURE_DESCRIPTION,
+    overlayActions: GAME_OVERLAY_ACTIONS,
+    endOverlay: GAME_END_OVERLAY,
+    matchAlertOverlay: GAME_MATCH_ALERT_OVERLAY,
     reconnectingOverlay: GAME_RECONNECTING_OVERLAY,
     reconnectingCard: GAME_RECONNECTING_CARD,
     reconnectingIconWrap: GAME_RECONNECTING_ICON_WRAP,
@@ -864,6 +915,15 @@ export const UI = {
     iconPillIdle: LOBBY_MODE_ICON_PILL_IDLE,
     title: LOBBY_MODE_TITLE,
     subtitle: LOBBY_MODE_SUBTITLE,
+  },
+  lobbyMap: {
+    option: LOBBY_MAP_OPTION,
+    artFrame: LOBBY_MAP_ART_FRAME,
+    artImage: LOBBY_MAP_ART_IMAGE,
+    artScrim: LOBBY_MAP_ART_SCRIM,
+    info: LOBBY_MAP_INFO,
+    title: LOBBY_MAP_TITLE,
+    subtitle: LOBBY_MAP_SUBTITLE,
   },
   lobbySettings: {
     colorRow: LOBBY_SETTINGS_COLOR_ROW,

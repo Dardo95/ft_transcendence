@@ -323,7 +323,7 @@ export function GameViewport({
         {t('app.game.rendererErrorSubtitle') ||
           'Check that WebGL or hardware acceleration is enabled and try again.'}
       </p>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className={UI.game.overlayActions}>
         <Button type="button" size="lg" onClick={retryEngine}>
           {t('app.common.retry') || 'Retry'}
         </Button>
@@ -466,7 +466,7 @@ export function GameViewport({
                   ? t('app.common.matchUnavailableSubtitle')
                   : t('app.common.connectionLostSubtitle')}
               </p>
-              <div className="flex flex-wrap justify-center gap-3">
+              <div className={UI.game.overlayActions}>
                 {joinFailure === 'timeout' && (
                   <Button type="button" size="lg" onClick={retryEngine}>
                     {t('app.common.retry')}

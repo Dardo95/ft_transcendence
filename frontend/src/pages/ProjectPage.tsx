@@ -274,7 +274,7 @@ export function ProjectPage() {
           </p>
 
           {/* Quick Score Counter */}
-          <div className="mt-4 mb-6 flex w-full flex-wrap justify-center gap-4 text-xs font-semibold">
+          <div className={`${UI.badge.metaRow} mb-2 font-semibold sm:mb-6`}>
             <div className={UI.badge.metaPill}>
               <span className="text-muted-foreground">
                 {t('project.summaryMandatory') || 'Mandatory'}:{' '}
@@ -303,7 +303,7 @@ export function ProjectPage() {
           <Button
             variant="outline"
             size="sm"
-            className="absolute right-4 bottom-4 mt-10 gap-2"
+            className={UI.card.headerCornerAction}
             asChild
           >
             <a

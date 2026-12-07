@@ -67,9 +67,7 @@ export function NotFoundPage() {
             <span className={UI.text.small}>
               {t('app.notFound.requestedPath') || 'Requested path'}
             </span>
-            <span className={`${UI.badge.metaPill} font-mono`}>
-              {location.pathname}
-            </span>
+            <span className={UI.badge.metaPillMono}>{location.pathname}</span>
           </div>
 
           {/* Primary & secondary navigation actions */}

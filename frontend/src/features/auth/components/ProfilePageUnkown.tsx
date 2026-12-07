@@ -31,9 +31,7 @@ export function ProfilePageUnkown() {
             <span className={UI.text.small}>
               {t('app.notFound.requestedPath') || 'Requested path'}
             </span>
-            <span className={`${UI.badge.metaPill} font-mono`}>
-              {location.pathname}
-            </span>
+            <span className={UI.badge.metaPillMono}>{location.pathname}</span>
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

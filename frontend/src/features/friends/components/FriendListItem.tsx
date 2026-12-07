@@ -95,7 +95,7 @@ export function FriendListItem({
 
   return (
     <div
-      className={`flex items-center justify-between ${UI.row.interactive} ${
+      className={`${UI.row.friendItem} ${UI.row.interactive} ${
         isProfile ? UI.card.profileRow : UI.card.lobbyRow
       }`}
     >
@@ -104,7 +104,7 @@ export function FriendListItem({
         title={t('profile.publicProfile')}
         className={UI.link.profileRow}
       >
-        <div className="relative">
+        <div className="relative shrink-0">
           <img
             src={friend.avatarUrl || defaultAvatar}
             alt={friend.username}
@@ -120,16 +120,16 @@ export function FriendListItem({
             }`}
           />
         </div>
-        <div>
+        <div className="min-w-0 flex-1">
           <p
-            className={`text-foreground font-semibold ${
+            className={`${UI.text.friendName} ${
               isProfile ? 'text-sm' : 'text-xs'
             }`}
           >
             {friend.username}
           </p>
           <p
-            className={`text-muted-foreground ${
+            className={`${UI.text.friendMeta} ${
               isProfile ? 'text-[11px]' : 'text-[10px]'
             }`}
           >
@@ -138,7 +138,7 @@ export function FriendListItem({
         </div>
       </Link>
 
-      <div className="flex items-center gap-1.5">
+      <div className={UI.row.friendActions}>
         {/* Spectate button */}
         {isPlaying && friend.currentGameId && (
           <Button

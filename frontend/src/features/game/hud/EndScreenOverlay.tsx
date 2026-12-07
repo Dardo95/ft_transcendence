@@ -1,5 +1,6 @@
 import { CrownIcon, ScaleIcon, SkullIcon, type LucideIcon } from 'lucide-react';
 
+import { UI } from '@/components/layout/layoutStyles';
 import { Button } from '../../../components/ui/button';
 import { useLanguage } from '../../../locales/useLanguage';
 import type { EndScreenState } from './endScreen';
@@ -64,7 +65,7 @@ export function EndScreenOverlay({
   const Icon = winnerName ? CrownIcon : ICONS[state];
 
   return (
-    <div className="bg-overlay absolute inset-0 z-20 flex flex-col items-center justify-center gap-5">
+    <div className={UI.game.endOverlay}>
       <div className={HUD.surface.alert} role="status">
         {resolvedSubtitle && (
           <p className={HUD.text.eyebrow}>{resolvedSubtitle}</p>
@@ -75,7 +76,7 @@ export function EndScreenOverlay({
         </div>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className={UI.game.overlayActions}>
         <Button
           type="button"
           size="lg"

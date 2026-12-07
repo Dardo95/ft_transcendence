@@ -66,27 +66,27 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
               type="button"
               disabled={disabled}
               onClick={() => onChange(map.id)}
-              className={`${UI.btn.option} p-2.5 ${
+              className={`${UI.lobbyMap.option} ${
                 isSelected ? UI.btn.optionActive : UI.card.inner
               }`}
             >
-              <span className="bg-secondary relative mb-2 block aspect-[1.5] overflow-hidden rounded-[0.4rem]">
+              {isSelected && (
+                <span className={`${UI.lobbyMode.activeBadge} z-10`}>
+                  {t('app.lobby.activeLabel') || 'ACTIVE'}
+                </span>
+              )}
+              <span className={UI.lobbyMap.artFrame}>
                 <img
                   src={map.art}
                   alt={map.name}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className={UI.lobbyMap.artImage}
                 />
-                <span className="from-background/55 via-background/5 absolute inset-0 bg-gradient-to-t to-transparent" />
-                {isSelected && (
-                  <span className="bg-primary/90 text-primary-foreground absolute top-1.5 right-1.5 rounded px-1.5 py-0.5 text-[0.52rem] font-black tracking-wider">
-                    {t('app.lobby.activeLabel') || 'ACTIVE'}
-                  </span>
-                )}
+                <span className={UI.lobbyMap.artScrim} aria-hidden="true" />
               </span>
-              <strong className="block text-[0.72rem] font-black tracking-wider">
-                {map.name}
-              </strong>
-              <small className={UI.text.optionHint}>{map.subtitle}</small>
+              <span className={UI.lobbyMap.info}>
+                <strong className={UI.lobbyMap.title}>{map.name}</strong>
+                <small className={UI.lobbyMap.subtitle}>{map.subtitle}</small>
+              </span>
             </button>
           );
         })}
