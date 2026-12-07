@@ -30,6 +30,7 @@ import { LobbyWorkspace } from '@/features/lobby/components/LobbyWorkspace';
 
 import { getSavedCharacterColor } from '../features/game/hud/rosterColors';
 import {
+  QUICK_GAME_SETTINGS,
   type GameMode,
   type GameSettings,
   type MapId,
@@ -78,13 +79,13 @@ export function LobbyPage() {
   const [isConnectingRequested, setIsConnectingRequested] = useState(false);
   const [activeGameId, setActiveGameId] = useState<string | null>(null);
   const navigatedGameId = useRef<string | null>(null);
-  const requestedMap = useRef<MapId>('map1');
+  const requestedMap = useRef<MapId>('map3');
   const lastMatchmakingPayload = useRef<MatchmakingPayload | null>(null);
   const activeTransitionRef = useRef(false);
 
   // Game settings state
-  const [selectedMode, setSelectedMode] = useState<GameMode>('practice');
-  const [selectedMap, setSelectedMap] = useState<MapId>('map1');
+  const [selectedMode, setSelectedMode] = useState<GameMode>('public');
+  const [selectedMap, setSelectedMap] = useState<MapId>('map3');
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_GAME_SETTINGS);
 
   // Host and player count in lobby
@@ -377,10 +378,13 @@ export function LobbyPage() {
   const handleModeChange = (mode: GameMode) => {
     setSelectedMode(mode);
 
-    // Public matches always use the server-fixed values. Keep the UI in sync
-    // with what the backend will actually apply.
+    // Public matches always use the server-fixed values. Switching from public
+    // to practice/private loads the Quick preset while preserving user edits
+    // when toggling between practice and private.
     if (mode === 'public') {
       setSettings({ ...DEFAULT_GAME_SETTINGS });
+    } else if (selectedMode === 'public') {
+      setSettings({ ...QUICK_GAME_SETTINGS });
     }
   };
 
@@ -447,7 +451,7 @@ export function LobbyPage() {
   };
 
   return (
-    <div className="text-foreground mx-auto w-full max-w-[1440px]">
+    <div className="text-foreground mx-auto mb-auto w-full max-w-[1440px]">
       <LobbyTopBanner isGameConnected={isGameConnected} />
 
       <LobbyWorkspace

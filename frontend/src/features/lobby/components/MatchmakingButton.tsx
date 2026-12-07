@@ -61,6 +61,35 @@ export function MatchmakingButton({
     !disabled &&
     (mode === 'practice' ? true : mode === 'private' ? canStartPrivate : true);
 
+  let statusClass: string = UI.matchmaking.noticeMuted;
+  let statusText: string;
+
+  if (isSearching) {
+    statusClass = UI.matchmaking.noticeHint;
+    statusText =
+      t('app.lobby.cancelSearchHint') ||
+      'You can cancel the search at any time.';
+  } else if (mode === 'private' && !canStartPrivate) {
+    statusClass = UI.matchmaking.noticeWarning;
+    statusText = isHost
+      ? t('app.lobby.needPrivateText') ||
+        `You need at least ${PLAYER_LIMITS.minPlayersPerMatch} players in the group to start.`
+      : t('app.lobby.hostOnlyStartText') ||
+        'Only the host can start the private match.';
+  } else if (mode === 'private') {
+    statusText =
+      t('app.lobby.matchmakingPrivateReadyHint') ||
+      'Private match with your group members and custom settings.';
+  } else if (mode === 'practice') {
+    statusText =
+      t('app.lobby.matchmakingPracticeHint') ||
+      'Solo match against a bot using your current settings.';
+  } else {
+    statusText =
+      t('app.lobby.matchmakingPublicHint') ||
+      'Fixed classic server rules with open matchmaking.';
+  }
+
   return (
     <Card className={UI.matchmaking.card}>
       <Button
@@ -85,22 +114,7 @@ export function MatchmakingButton({
         )}
       </Button>
 
-      {mode === 'private' && !canStartPrivate && (
-        <p className={UI.matchmaking.noticeWarning}>
-          {isHost
-            ? t('app.lobby.needPrivateText') ||
-              `You need at least ${PLAYER_LIMITS.minPlayersPerMatch} players in the group to start.`
-            : t('app.lobby.hostOnlyStartText') ||
-              'Only the host can start the private match.'}
-        </p>
-      )}
-
-      {isSearching && (
-        <p className={UI.matchmaking.noticeHint}>
-          {t('app.lobby.cancelSearchHint') ||
-            'You can cancel the search at any time.'}
-        </p>
-      )}
+      <p className={statusClass}>{statusText}</p>
     </Card>
   );
 }

@@ -119,6 +119,11 @@ export const appEn = {
     matchmakingPrivateHostText: 'Start Private Match',
     matchmakingPrivateGuestText: 'Waiting for host...',
     matchmakingPublicText: 'Search Players for Match Start',
+    matchmakingPublicHint: 'Fixed classic server rules with open matchmaking.',
+    matchmakingPracticeHint:
+      'Solo match against a bot using your current settings.',
+    matchmakingPrivateReadyHint:
+      'Private match with your group members and custom settings.',
     searchingText: 'Searching players...',
 
     // Notices
@@ -215,6 +220,14 @@ export const appEn = {
     searchingPlayers: 'Searching for players...',
     startNow: 'Start now',
     settingsHint: 'Customize the match',
+    expandSection: 'Expand section',
+    collapseSection: 'Collapse section',
+    layoutPresetGroupLabel: 'Lobby layout',
+    layoutCompact: 'Compact',
+    layoutBalanced: 'Balanced',
+    layoutExpanded: 'Expanded',
+    unreadMessages: '{count} new',
+    onlineCount: '{count} online',
   },
   friends: {
     friendList: 'Friend List',

@@ -121,6 +121,12 @@ export const appEs = {
     matchmakingPrivateHostText: 'Empezar Partida Privada',
     matchmakingPrivateGuestText: 'Esperando al anfitrión...',
     matchmakingPublicText: 'Buscar jugadores para empezar partida',
+    matchmakingPublicHint:
+      'Reglas clásicas fijas del servidor con emparejamiento abierto.',
+    matchmakingPracticeHint:
+      'Partida individual contra un bot con tus ajustes actuales.',
+    matchmakingPrivateReadyHint:
+      'Partida privada con los miembros de tu grupo y ajustes personalizados.',
     searchingText: 'Buscando jugadores...',
 
     // Notices
@@ -221,6 +227,14 @@ export const appEs = {
     searchingPlayers: 'Buscando jugadores...',
     startNow: 'Empezar ya',
     settingsHint: 'Personaliza la partida',
+    expandSection: 'Desplegar sección',
+    collapseSection: 'Minimizar sección',
+    layoutPresetGroupLabel: 'Vista del lobby',
+    layoutCompact: 'Compacto',
+    layoutBalanced: 'Equilibrado',
+    layoutExpanded: 'Expandido',
+    unreadMessages: '{count} nuevos',
+    onlineCount: '{count} en línea',
   },
   friends: {
     friendList: 'Lista de Amigos',

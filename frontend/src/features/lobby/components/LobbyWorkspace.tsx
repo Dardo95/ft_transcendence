@@ -103,9 +103,9 @@ export function LobbyWorkspace({
 
       <aside
         aria-label={t('app.lobby.socialModuleLabel') || 'Social'}
-        className={UI.shell.stack}
+        className={UI.shell.lobbySocialColumn}
       >
-        {children}
+        <div className={UI.shell.lobbySocialInner}>{children}</div>
       </aside>
     </div>
   );

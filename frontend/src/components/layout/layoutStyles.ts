@@ -75,7 +75,7 @@ const GAME_COUNTDOWN_TEXT_BASE =
 const GAME_SIDEBAR_GRID =
   'grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4';
 const LOBBY_STATUS_SLOT_BASE =
-  'flex min-h-24 min-w-0 items-center gap-2.5 rounded-xl px-3 py-2';
+  'flex min-h-20 min-w-0 items-center gap-2.5 rounded-xl px-3 py-1.5';
 
 const HUD_PANEL = 'rounded-lg border border-border bg-card/90 shadow-lg';
 const HUD_PLAYER_CARD_BASE = `px-3 py-2 text-foreground ${HUD_PANEL}`;
@@ -95,9 +95,11 @@ export const UI = {
     containerTight: 'w-full max-w-5xl space-y-4 sm:space-y-5',
     containerCompact: 'w-full max-w-4xl space-y-8',
     bootScreen: 'bg-background fixed inset-0',
-    stack: 'grid min-w-0 content-start gap-4',
+    stack: 'grid min-w-0 content-start gap-3',
     lobbyGrid:
-      'grid items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(310px,0.8fr)]',
+      'grid items-start gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(310px,0.8fr)] lg:items-stretch',
+    lobbySocialColumn: 'relative flex min-w-0 flex-col gap-3 lg:min-h-[540px]',
+    lobbySocialInner: 'flex min-w-0 flex-col gap-3 lg:absolute lg:inset-0',
     grid2: 'grid grid-cols-1 gap-6 sm:grid-cols-2',
     grid2Tight: 'grid grid-cols-1 gap-4 sm:grid-cols-2',
     grid3: 'grid grid-cols-1 gap-4 sm:grid-cols-3',
@@ -109,7 +111,7 @@ export const UI = {
     appFrame: APP_FRAME,
     publicFrame: `relative ${APP_FRAME} overflow-x-hidden`,
     header:
-      'sticky top-0 z-40 flex w-full items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-3 backdrop-blur-md md:px-4',
+      'sticky top-0 z-40 flex w-full items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-2 backdrop-blur-md md:px-4',
     headerPublic:
       'relative z-10 flex w-full items-center justify-between gap-4 bg-transparent px-4 py-3 sm:px-6 md:px-8',
     headerPublicFloating:
@@ -130,7 +132,7 @@ export const UI = {
     publicMainFullBleed:
       'relative flex w-full grow flex-col items-center justify-center',
     footer:
-      'z-10 w-full border-t border-border bg-background/80 px-4 py-4 text-center text-sm text-muted-foreground backdrop-blur-sm',
+      'z-10 w-full border-t border-border bg-background/80 px-4 py-2.5 text-center text-sm text-muted-foreground backdrop-blur-sm',
     footerNav:
       'flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6',
     drawer: DRAWER_PANEL,
@@ -180,7 +182,7 @@ export const UI = {
     incoming: `${NOTIF_ITEM_BASE} border-l-primary space-y-2 text-foreground`,
     incomingInfo: `${NOTIF_ITEM_BASE} border-l-info space-y-2 text-foreground`,
     incomingProfile: `space-y-2 p-3.5 text-foreground ${INNER_BOX}`,
-    friendLobby: 'flex flex-col gap-3 p-4 sm:p-5',
+    friendLobby: 'flex flex-col gap-2.5 p-3',
     friendProfile: 'flex flex-col gap-4 p-4 sm:p-6 md:p-8',
     feature: `${INNER_BOX} flex flex-col gap-2 p-3.5 sm:p-4`,
   },
@@ -242,7 +244,7 @@ export const UI = {
       'text-xs font-bold tracking-wider text-foreground uppercase',
     friendsScroll: 'flex flex-col gap-2 overflow-y-auto pr-1',
     profileEmpty: 'text-muted-foreground py-4 text-center text-xs',
-    friendsScrollShort: 'max-h-64',
+    friendsScrollShort: 'max-h-48 lg:min-h-0 lg:flex-1 lg:max-h-none',
     friendsScrollTall: 'max-h-96',
     socialGrid:
       'border-border/80 grid grid-cols-1 gap-2 border-t pt-3 sm:grid-cols-2',
@@ -546,41 +548,62 @@ export const UI = {
     switchRow: 'text-muted-foreground mt-5 text-center text-sm',
   },
   lobbyBanner: {
-    card: 'relative my-4 grid min-h-[220px] items-center gap-5 p-[clamp(1.1rem,4vw,2.5rem)] sm:my-6 sm:min-h-[250px] sm:gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.9fr)]',
+    cardBase: 'relative mt-0 mb-3 px-5 py-3.5 sm:px-7 sm:py-4',
+    cardOpen: 'sm:mb-4',
+    cardCollapsed: 'border-primary/25',
     backdrop:
       'pointer-events-none absolute inset-0 [background:var(--banner-bg)]',
-    statusWrap:
-      'relative z-20 flex justify-end sm:absolute sm:top-6 sm:right-6',
-    statusPill: `${INNER_BOX} text-secondary-foreground inline-flex items-center gap-2 px-3 py-2 text-[0.65rem] font-extrabold tracking-wider backdrop-blur-sm`,
+    topRightControls:
+      'absolute top-3.5 right-5 z-30 flex h-7 items-center gap-2 sm:top-4 sm:right-7',
+    openBody:
+      'relative z-10 grid items-stretch gap-4 pt-9 lg:grid-cols-[minmax(0,1.08fr)_minmax(280px,0.92fr)] lg:gap-6 lg:pt-0',
+    rightCol:
+      'relative z-20 flex flex-col items-end justify-between gap-2.5 lg:pt-9',
+    collapsedBody:
+      'relative z-10 grid grid-cols-1 items-center gap-y-2.5 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-3',
+    presetGroup: `${INNER_BOX} inline-flex h-7 items-center gap-0.5 px-0.5 backdrop-blur-sm`,
+    presetBtn:
+      'text-muted-foreground hover:text-foreground focus-visible:ring-foreground/50 inline-flex h-5.5 cursor-pointer items-center rounded-lg px-2.5 text-[0.65rem] leading-none font-bold tracking-wider uppercase transition-colors focus-visible:ring-2 focus-visible:outline-none',
+    presetBtnActive:
+      'bg-secondary text-foreground border border-foreground/35 shadow-sm',
+    statusPill: `${INNER_BOX} text-secondary-foreground inline-flex h-7 items-center gap-2 px-2.5 text-[0.65rem] font-extrabold tracking-wider whitespace-nowrap backdrop-blur-sm`,
+    toggleBtn: `${INNER_BOX} text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-foreground/50 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center backdrop-blur-sm transition-colors focus-visible:ring-2 focus-visible:outline-none`,
     statusDot: `${STATUS_DOT} h-[0.48rem] w-[0.48rem] shadow-[var(--status-dot-glow)]`,
     statusOnline: 'bg-success text-success',
     statusOffline: 'bg-destructive text-destructive',
-    content: 'relative z-10 min-w-0',
+    content: 'relative z-10 flex min-w-0 flex-col justify-center',
     heading:
-      'mt-2 mb-3 text-3xl leading-tight tracking-normal break-words sm:text-4xl lg:text-5xl lg:leading-[1.08]',
+      'mb-2.5 text-3xl leading-tight tracking-normal break-words sm:text-4xl lg:text-[2.65rem] lg:leading-[1.08]',
+    headingCompactWrap:
+      'flex h-7 min-w-0 items-center justify-self-start pr-44 lg:pr-0',
+    headingCompact:
+      'min-w-0 truncate text-sm font-extrabold tracking-normal sm:text-base',
+    collapsedPresets: 'justify-self-center',
     username: 'text-primary not-italic',
-    description: `${MUTED_TEXT} max-w-[520px] leading-relaxed`,
-    artWrap: 'relative w-[min(100%,370px)] justify-self-center select-none',
+    description: `${MUTED_TEXT} max-w-[500px] leading-relaxed`,
+    artWrap: 'relative w-[min(100%,300px)] self-center select-none',
     artGlow:
-      'bg-banner-art-glow pointer-events-none absolute inset-[12%] rounded-full blur-[100px]',
+      'bg-banner-art-glow pointer-events-none absolute inset-[12%] rounded-full blur-[90px]',
     artImage:
-      'relative h-auto w-full object-contain [filter:var(--banner-art-shadow)]',
+      'relative h-auto max-h-40 w-full object-contain [filter:var(--banner-art-shadow)]',
   },
   matchmaking: {
-    card: 'flex flex-col items-center gap-2.5 p-4',
-    button: `${KEYCAP_BASE} h-auto min-h-12 w-full px-4 py-3 text-center text-xs font-black tracking-wider whitespace-normal uppercase sm:px-5 sm:text-sm disabled:active:translate-y-0 disabled:active:border-b-4`,
+    card: 'flex flex-col items-center gap-2 p-3',
+    button: `${KEYCAP_BASE} h-auto min-h-11 w-full px-4 py-2.5 text-center text-xs font-black tracking-wider whitespace-normal uppercase sm:px-5 sm:text-sm disabled:active:translate-y-0 disabled:active:border-b-4`,
     buttonReady:
       'border-primary-keycap-edge bg-primary text-primary-foreground hover:bg-primary/90',
     buttonSearching:
       'border-destructive-keycap-edge bg-destructive text-primary-foreground hover:bg-destructive/90',
     spinner:
       'border-primary-foreground/35 border-t-primary-foreground mr-2 inline-block size-3.5 animate-spin rounded-full border-2 align-middle',
-    noticeWarning: 'text-warning text-center text-xs font-medium',
-    noticeHint: 'text-primary text-center text-xs font-medium',
+    noticeWarning: 'text-warning min-h-4 text-center text-xs font-medium',
+    noticeHint: 'text-primary min-h-4 text-center text-xs font-medium',
+    noticeMuted:
+      'text-muted-foreground min-h-4 text-center text-xs font-medium',
   },
   lobbyStatus: {
-    card: 'p-4',
-    stack: 'space-y-3',
+    card: 'p-3',
+    stack: 'space-y-2.5',
     header: 'flex flex-wrap items-center justify-between gap-2',
     titleGroup: LOBBY_CARD_TITLE,
     count: 'text-muted-foreground font-mono text-xs font-bold',
@@ -618,14 +641,14 @@ export const UI = {
   },
   lobbyMode: {
     option:
-      'group text-foreground relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-b-2 px-3 py-4 text-center transition-all disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0',
+      'group text-foreground relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-b-2 px-2.5 py-2.5 text-center transition-all disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0',
     optionActive:
       'border-foreground/45 bg-secondary/85 -translate-y-0.5 opacity-100 shadow-[var(--lobby-mode-active-shadow)]',
     optionIdle: `${INNER_BOX} opacity-65 hover:border-foreground/30 hover:bg-background/80 hover:opacity-100 hover:-translate-y-0.5`,
     activeBadge:
       'bg-foreground/90 text-background absolute top-2 right-2 flex size-4 items-center justify-center rounded-full shadow-sm',
     iconPill:
-      'mb-2.5 flex size-10 items-center justify-center rounded-xl border transition-colors',
+      'mb-1.5 flex size-8 items-center justify-center rounded-lg border transition-colors',
     iconPillActive: 'border-foreground/30 bg-background/80 text-foreground',
     iconPillIdle:
       'border-border/80 bg-secondary/80 text-muted-foreground group-hover:text-foreground',
@@ -633,23 +656,25 @@ export const UI = {
     subtitle: 'text-muted-foreground mt-1 block text-[0.68rem] leading-snug',
   },
   lobbyMap: {
-    option: `relative flex items-center gap-3 p-2.5 sm:block ${BTN_OPTION}`,
+    option: `relative flex h-full items-center gap-3 p-2.5 sm:flex-col sm:items-stretch sm:gap-0 ${BTN_OPTION}`,
     artFrame:
-      'bg-secondary relative h-16 w-24 shrink-0 overflow-hidden rounded-[0.4rem] sm:mb-2 sm:block sm:aspect-[1.5] sm:h-auto sm:w-full',
-    artImage: 'absolute inset-0 h-full w-full object-cover',
+      'bg-secondary relative aspect-[3/2] h-16 w-24 shrink-0 overflow-hidden rounded-[0.4rem] sm:mb-2 sm:block sm:h-auto sm:w-full',
+    artImage: 'absolute inset-0 block h-full w-full object-cover object-center',
     artScrim:
       'from-background/55 via-background/5 absolute inset-0 bg-gradient-to-t to-transparent',
     info: 'min-w-0 flex-1',
     title:
-      'block truncate pr-14 text-[0.72rem] font-black tracking-wider sm:pr-0 sm:whitespace-normal',
+      'block truncate pr-6 text-[0.72rem] font-black tracking-wider sm:pr-0',
     subtitle:
-      'text-muted-foreground mt-1 block text-[0.66rem] leading-snug sm:min-h-[2.1rem]',
+      'text-muted-foreground mt-0.5 block truncate text-[0.66rem] leading-snug',
   },
   lobbyNotifications: {
-    boardCard: 'flex h-52 flex-col p-4 transition-colors',
+    boardCard: 'flex h-48 shrink-0 flex-col p-3 transition-colors',
+    boardCardCollapsed: 'flex shrink-0 flex-col p-3 transition-colors',
     boardActive: 'border-info/45',
     boardHeader:
       'border-border mb-2 flex shrink-0 items-center justify-between gap-2 border-b pb-2',
+    boardHeaderCollapsed: 'flex shrink-0 items-center justify-between gap-2',
     boardTitle: LOBBY_CARD_TITLE,
     boardCountActive:
       'border-info/40 bg-info/15 text-info inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
@@ -668,6 +693,10 @@ export const UI = {
   },
   lobbySettings: {
     presetsRow: 'mb-2.5 flex flex-wrap items-center justify-between gap-2',
+    summaryChip:
+      'border-border/80 bg-background/60 text-secondary-foreground inline-flex flex-wrap items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] font-semibold',
+    collapseToggle:
+      'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-foreground/50 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none',
     presetsGroup: 'flex flex-wrap items-center gap-1.5',
     presetButton:
       'border-border bg-background/50 text-muted-foreground hover:border-foreground/30 hover:text-foreground focus-visible:ring-foreground/50 cursor-pointer rounded-md border px-2.5 py-1 text-[0.68rem] font-bold tracking-wider transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
@@ -675,7 +704,7 @@ export const UI = {
       'border-foreground/45 bg-secondary text-foreground shadow-sm',
     slidersGrid: 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3',
     sliderCard: `block px-3 py-2.5 ${INNER_BOX}`,
-    colorRow: `mt-2.5 flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 ${INNER_BOX}`,
+    colorRow: `mt-2.5 flex flex-wrap items-center justify-between gap-3 px-3 py-2 ${INNER_BOX}`,
     colorLabel:
       'text-secondary-foreground text-[0.68rem] font-bold tracking-wider',
     colorGroup: 'flex items-center gap-2.5',

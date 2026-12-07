@@ -120,6 +120,12 @@ export const appIt = {
     matchmakingPrivateHostText: 'Inizia Partita Privata',
     matchmakingPrivateGuestText: "In attesa dell'organizzatore...",
     matchmakingPublicText: 'Cerca giocatori per iniziare la partita',
+    matchmakingPublicHint:
+      'Regole classiche fisse del server con abbinamento aperto.',
+    matchmakingPracticeHint:
+      'Partita singola contro un bot con le tue impostazioni attuali.',
+    matchmakingPrivateReadyHint:
+      'Partita privata con i membri del tuo gruppo e impostazioni personalizzate.',
     searchingText: 'Ricerca giocatori...',
 
     // Notices
@@ -220,6 +226,14 @@ export const appIt = {
     searchingPlayers: 'Ricerca giocatori...',
     startNow: 'Inizia ora',
     settingsHint: 'Personalizza la partita',
+    expandSection: 'Espandi sezione',
+    collapseSection: 'Comprimi sezione',
+    layoutPresetGroupLabel: 'Vista della lobby',
+    layoutCompact: 'Compatto',
+    layoutBalanced: 'Bilanciato',
+    layoutExpanded: 'Espanso',
+    unreadMessages: '{count} nuovi',
+    onlineCount: '{count} in linea',
   },
   friends: {
     friendList: 'Lista amici',
