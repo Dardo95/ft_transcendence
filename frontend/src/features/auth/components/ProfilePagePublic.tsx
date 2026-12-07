@@ -5,6 +5,7 @@ import { useFriendsStore } from '../../friends/store/useFriendsStore';
 import type { UserPublic } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { LevelProgress } from './LevelProgress';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
@@ -48,6 +49,8 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
   const [isBlockOpen, setIsBlockOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useAutoDismiss(actionError, () => setActionError(null));
 
   useEffect(() => {
     void fetchBlockedUsers();

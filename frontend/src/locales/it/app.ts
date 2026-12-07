@@ -271,13 +271,13 @@ export const appIt = {
     },
     contributions: {
       member1:
-        'Implementazione frontend, routing lato client e sviluppo delle pagine, motore multilingua (i18n), interfaccia per la gestione degli utenti e delle amicizie, chat.',
+        'Architettura frontend e sistema di stile, routing lato client e viste adattabili, esperienza di sala, abbinamento e spettatore, motore multilingua (i18n), interfaccia sociale/chat e qualità frontend.',
       member2:
-        'Architettura frontend, creazione di illustrazioni, sviluppo delle pagine, motore multilingua (i18n) e progettazione del frontend di gioco.',
+        'Visione di prodotto e architettura frontend, sprite e illustrazioni originali (Adobe Illustrator), area di gioco PixiJS e pannello di partita, demo interattiva delle Regole, supporto i18n e design visivo.',
       member3:
-        "Autenticazione utente (inclusa l'integrazione con Google e JWT), implementazione di WebSocket, funzionalità di chat, abbinamento in tempo reale e motore di gioco.",
+        'Autenticazione utente (JWT e Google OAuth 2.0), gateway WebSocket in tempo reale, motore multigiocatore autoritativo, abbinamento e gruppi di sala, chat globale e architettura condivisa.',
       member4:
-        'Orchestrazione della distribuzione tramite Docker Compose, reverse proxy Nginx, utilizzo di Prisma ORM con dati iniziali, gestione delle relazioni di amicizia, autenticazione utente e gestione degli avatar.',
+        'Orchestrazione Docker Compose e sicurezza Nginx (HTTPS/WSS), schema e dati iniziali con Prisma ORM e PostgreSQL, autenticazione e sicurezza della sessione, API amicizie/blocchi e avatar, e persistenza delle statistiche.',
     },
   },
   aboutGame: {
@@ -432,5 +432,9 @@ export const appIt = {
     powerUpSpeed: '+1 Velocità',
     powerUpRange: '+1 Raggio',
     powerUpBomb: '+1 Bomba',
+  },
+  notifications: {
+    newFriendRequest: 'Hai ricevuto una nuova richiesta di amicizia.',
+    viewInLobby: 'Vedi in sala',
   },
 } as const;

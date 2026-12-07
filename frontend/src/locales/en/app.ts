@@ -263,13 +263,13 @@ export const appEn = {
     },
     contributions: {
       member1:
-        'Frontend implementation, client-side routing and page development, i18n multi-language engine, User/friendship management interface and Chat',
+        'Frontend architecture & design system, client-side routing and responsive views, lobby/matchmaking & spectator UX, multi-language i18n engine, social/chat interface, and frontend QA.',
       member2:
-        'Frontend architecture, illustration creation, page development, i18n multi-language engine and game frontend design.',
+        'Product vision & frontend architecture, original sprites and illustrations (Adobe Illustrator), PixiJS game canvas & HUD, interactive Rules demo, i18n support, and visual design.',
       member3:
-        'User authentication + JWT and Google, WebSocket implementation, chat functionality, live matchmaking and game engine',
+        'User authentication (JWT & Google OAuth 2.0), WebSocket real-time gateways, authoritative multiplayer game engine, live matchmaking & lobby system, global chat, and shared architecture.',
       member4:
-        'Docker Compose deployment orchestration, Nginx reverse proxy, prisma ORM with seed, user authentification, friend relationship management, and avatar management.',
+        'Docker Compose orchestration & Nginx security (HTTPS/WSS), Prisma ORM & PostgreSQL schema/seeding, user authentication & session security, friendship/blocking & avatar APIs, and match stats persistence.',
     },
   },
   aboutGame: {
@@ -425,5 +425,9 @@ export const appEn = {
     powerUpSpeed: '+1 Speed',
     powerUpRange: '+1 Range',
     powerUpBomb: '+1 Bomb',
+  },
+  notifications: {
+    newFriendRequest: 'You received a new friend request.',
+    viewInLobby: 'View in lobby',
   },
 } as const;

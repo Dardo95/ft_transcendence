@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { UsersIcon } from 'lucide-react';
 import { useFriendsStore } from '../store/useFriendsStore';
+import type { FriendUser } from '../service/friendsService';
 import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
 import { useLanguage } from '@/locales/useLanguage';
 
@@ -34,6 +35,20 @@ const TITLE_STYLES: Record<FriendListVariant, string> = {
   profile: UI.text.friendTitleProfile,
 };
 
+const STATUS_PRIORITY: Record<string, number> = {
+  online: 0,
+  in_game: 1,
+};
+
+function compareFriends(a: FriendUser, b: FriendUser): number {
+  const rankA = STATUS_PRIORITY[a.status?.toLowerCase() ?? ''] ?? 2;
+  const rankB = STATUS_PRIORITY[b.status?.toLowerCase() ?? ''] ?? 2;
+  if (rankA !== rankB) return rankA - rankB;
+  return a.username.localeCompare(b.username, undefined, {
+    sensitivity: 'base',
+  });
+}
+
 export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
   const { t } = useLanguage();
   const inviteFriend = useLobbyStore((state) => state.inviteFriendToLobby);
@@ -49,6 +64,11 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
   useEffect(() => {
     loadFriendsData();
   }, [loadFriendsData]);
+
+  const sortedFriends = useMemo(
+    () => [...friends].sort(compareFriends),
+    [friends]
+  );
 
   const isInitialLoading = isLoading && friends.length === 0;
   const retryLabel = t('app.common.retry') || 'Retry';
@@ -143,7 +163,7 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
             {t('app.friends.noFriendsYet') || 'You have no friends added yet.'}
           </p>
         ) : (
-          friends.map((friend) => (
+          sortedFriends.map((friend) => (
             <FriendListItem
               key={friend.id}
               friend={friend}

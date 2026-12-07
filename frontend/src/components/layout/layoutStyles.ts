@@ -88,10 +88,12 @@ export const UI = {
     centeredPage:
       'flex min-h-screen w-full items-center justify-center bg-app-tiles px-4 py-8 font-sans text-foreground',
     container: 'w-full max-w-5xl space-y-8',
+    containerTight: 'w-full max-w-5xl space-y-4 sm:space-y-5',
     containerCompact: 'w-full max-w-4xl space-y-8',
     bootScreen: 'bg-background fixed inset-0',
     stack: 'grid min-w-0 content-start gap-4',
     grid2: 'grid grid-cols-1 gap-6 sm:grid-cols-2',
+    grid2Tight: 'grid grid-cols-1 gap-4 sm:grid-cols-2',
     grid3: 'grid grid-cols-1 gap-4 sm:grid-cols-3',
     grid3Tight: 'grid grid-cols-1 gap-2.5 sm:grid-cols-3',
     detailGrid: 'mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3',
@@ -128,15 +130,20 @@ export const UI = {
     drawer: DRAWER_PANEL,
     navLink: NAV_LINK,
     dropdown:
-      'animate-in fade-in absolute right-0 z-50 mt-2 w-48 rounded-xl border border-border bg-surface-elevated py-1.5 shadow-2xl duration-150',
+      'w-48 rounded-xl border border-border bg-surface-elevated p-0 py-1.5 shadow-2xl',
     dropdownItem:
-      'flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-left text-sm text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground',
+      'flex w-full cursor-pointer items-center gap-2 rounded-none px-4 py-2 text-left text-sm text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground',
+    dropdownDangerItem:
+      'flex w-full cursor-pointer items-center gap-2 rounded-none px-4 py-2 text-left text-sm font-bold text-destructive transition-colors hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive',
     langTrigger:
       'border-border bg-card text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground data-[state=open]:border-primary data-[state=open]:bg-primary data-[state=open]:text-primary-foreground gap-1.5 px-2.5 font-black sm:gap-2 sm:px-4',
     langIcon: `text-primary group-data-[state=open]/button:text-primary-foreground ${ICON_SM}`,
     langMenu:
       'border-border bg-card flex min-w-0 flex-row items-center gap-1 px-1',
-    langOption: 'px-3 tracking-widest uppercase',
+    langOption:
+      'cursor-pointer justify-center rounded-md px-3 py-1.5 text-xs font-bold tracking-widest uppercase transition-colors focus:bg-muted focus:text-foreground',
+    langOptionActive:
+      'cursor-pointer justify-center rounded-md bg-primary px-3 py-1.5 text-xs font-bold tracking-widest text-primary-foreground uppercase transition-colors hover:bg-primary/90 focus:bg-primary/90 focus:text-primary-foreground',
   },
   nav: {
     link: NAV_LINK,
@@ -152,9 +159,11 @@ export const UI = {
   card: {
     base: CARD_BASE,
     header: `relative ${CARD_BASE} p-5 text-center shadow-xl sm:p-8`,
+    headerCompact: `relative ${CARD_BASE} px-5 py-4 text-center shadow-xl sm:px-6 sm:py-5`,
     headerCornerAction:
       'mt-3 gap-2 self-center sm:absolute sm:right-4 sm:bottom-4 sm:mt-0',
     section: SECTION_CARD,
+    sectionCompact: `${CARD_BASE} p-4 transition-colors hover:border-input`,
     sectionLarge: `${SECTION_CARD} md:p-8`,
     highlight: `${CARD_BASE} p-5`,
     inner: INNER_BOX,
@@ -228,7 +237,7 @@ export const UI = {
     friendsScrollShort: 'max-h-64',
     friendsScrollTall: 'max-h-96',
     socialGrid:
-      'border-border/80 grid grid-cols-1 gap-2.5 border-t pt-4 sm:grid-cols-2 sm:gap-3',
+      'border-border/80 grid grid-cols-1 gap-2 border-t pt-3 sm:grid-cols-2',
     compactDisc:
       'mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground',
   },
@@ -256,6 +265,13 @@ export const UI = {
     inlineError: INLINE_ERROR,
     inlineSuccess:
       'text-success-foreground inline-flex items-center gap-1 text-xs font-medium',
+    toastBase: 'border-border bg-card text-foreground shadow-2xl',
+    toastHighlight:
+      '!border-primary/70 !bg-card !text-foreground !shadow-2xl ring-1 ring-primary/35',
+    toastAction:
+      '!bg-primary !text-primary-foreground hover:!bg-primary/90 !font-bold',
+    toastClose:
+      '!border-border !bg-secondary !text-muted-foreground hover:!bg-muted hover:!text-foreground',
   },
   table: {
     wrapper: 'overflow-x-auto',

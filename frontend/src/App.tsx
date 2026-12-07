@@ -15,7 +15,11 @@
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+
 import { useAuthStore } from './features/auth/store/useAuthStore';
+import { useChatStore } from './features/chat/store/useChatStore';
+import { useSocketStore } from './stores/useSocketStore';
+import { useGlobalNotifications } from './components/layout/private/useGlobalNotifications';
 
 import { DynamicLayout } from './components/layout/DynamicLayout';
 import { RouteErrorBoundary } from './components/ErrorBoundary';
@@ -84,6 +88,34 @@ const NotFoundPage = lazy(() =>
   }))
 );
 
+/**
+ * Keeps the authenticated WebSocket connection, chat listeners, and global
+ * notification toasts mounted once across all route groups so navigating
+ * between private and shared layouts never drops and reconnects the sockets.
+ */
+function AuthenticatedSessionBridge() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const connect = useSocketStore((state) => state.connect);
+  const disconnect = useSocketStore((state) => state.disconnect);
+  const initChatListeners = useChatStore((state) => state.initChatListeners);
+
+  useGlobalNotifications(isAuthenticated);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const cleanupChatListeners = initChatListeners();
+    connect();
+
+    return () => {
+      disconnect();
+      cleanupChatListeners();
+    };
+  }, [isAuthenticated, connect, disconnect, initChatListeners]);
+
+  return null;
+}
+
 export default function App() {
   const checkAuth = useAuthStore((state) => state.checkAuth);
   const [ready, setReady] = useState(false);
@@ -98,7 +130,8 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Toaster theme="dark" position="top-center" />
+      <AuthenticatedSessionBridge />
+      <Toaster theme="dark" position="bottom-right" closeButton />
       <RouteErrorBoundary>
         <Suspense fallback={<div className="bg-background fixed inset-0" />}>
           <Routes>

@@ -8,6 +8,7 @@ import {
   MessageScrollerContent,
   MessageScrollerItem,
   MessageScrollerButton,
+  useMessageScroller,
 } from '@/components/ui/message-scroller';
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
 import {
@@ -30,12 +31,33 @@ import { useLanguage } from '@/locales/useLanguage';
 import { cn } from '@/lib/utils';
 
 export function GlobalChat() {
+  return (
+    <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+      <GlobalChatInner />
+    </MessageScrollerProvider>
+  );
+}
+
+function GlobalChatInner() {
   const { user } = useAuthStore();
   const { isConnected } = useSocketStore();
   const { messages, errorKey, errorId, sendMessage, clearError } =
     useChatStore();
+  const { scrollToEnd } = useMessageScroller();
   const [inputValue, setInputValue] = React.useState('');
+  const pendingScrollToEndRef = React.useRef(false);
   const { t } = useLanguage();
+
+  React.useEffect(() => {
+    if (!pendingScrollToEndRef.current) return;
+    pendingScrollToEndRef.current = false;
+
+    const frame = window.requestAnimationFrame(() => {
+      scrollToEnd({ behavior: 'smooth' });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [messages.length, scrollToEnd]);
 
   React.useEffect(() => {
     if (!errorKey) return;
@@ -63,8 +85,10 @@ export function GlobalChat() {
       return;
     }
 
+    pendingScrollToEndRef.current = true;
     sendMessage(cleanText);
     setInputValue('');
+    scrollToEnd({ behavior: 'smooth' });
   };
 
   return (
@@ -92,142 +116,138 @@ export function GlobalChat() {
 
       {/* Message scroller */}
       <div className="min-h-0 flex-1">
-        <MessageScrollerProvider autoScroll>
-          <MessageScroller>
-            <MessageScrollerViewport>
-              <MessageScrollerContent className="flex flex-col gap-2 p-1">
-                {messages.map((msg) => {
-                  const isMe = msg.senderId === user?.id;
-                  const isSystem = msg.sender === 'System';
-                  const profileLink = `/profile/${encodeURIComponent(
-                    msg.sender
-                  )}`;
-                  const hasSender = Boolean(msg.sender);
-                  const systemPhrase =
-                    msg.systemEvent === 'user_joined'
-                      ? t('app.lobby.userConnected') || 'has connected'
-                      : msg.systemEvent === 'user_left'
-                        ? t('app.lobby.userDisconnected') || 'has disconnected'
-                        : null;
+        <MessageScroller>
+          <MessageScrollerViewport>
+            <MessageScrollerContent className="flex flex-col gap-2 p-1">
+              {messages.map((msg) => {
+                const isMe = msg.senderId === user?.id;
+                const isSystem = msg.sender === 'System';
+                const profileLink = `/profile/${encodeURIComponent(
+                  msg.sender
+                )}`;
+                const hasSender = Boolean(msg.sender);
+                const systemPhrase =
+                  msg.systemEvent === 'user_joined'
+                    ? t('app.lobby.userConnected') || 'has connected'
+                    : msg.systemEvent === 'user_left'
+                      ? t('app.lobby.userDisconnected') || 'has disconnected'
+                      : null;
 
-                  return (
-                    <MessageScrollerItem key={msg.id} messageId={msg.id}>
-                      <div className="w-full min-w-0">
-                        {/* User info and time span the whole row, including the avatar */}
-                        <div
-                          className={cn(
-                            'text-muted-foreground mb-1 flex items-center gap-1.5 text-[10px]',
-                            isSystem
-                              ? 'justify-center text-center'
-                              : isMe
-                                ? 'justify-end text-right'
-                                : 'justify-start text-left'
-                          )}
-                        >
-                          {isSystem ? (
-                            <span className="text-secondary-foreground font-semibold">
-                              {t('app.lobby.systemLabel') || 'System'}
-                            </span>
-                          ) : hasSender ? (
+                return (
+                  <MessageScrollerItem key={msg.id} messageId={msg.id}>
+                    <div className="w-full min-w-0">
+                      {/* User info and time span the whole row, including the avatar */}
+                      <div
+                        className={cn(
+                          'text-muted-foreground mb-1 flex items-center gap-1.5 text-[10px]',
+                          isSystem
+                            ? 'justify-center text-center'
+                            : isMe
+                              ? 'justify-end text-right'
+                              : 'justify-start text-left'
+                        )}
+                      >
+                        {isSystem ? (
+                          <span className="text-secondary-foreground font-semibold">
+                            {t('app.lobby.systemLabel') || 'System'}
+                          </span>
+                        ) : hasSender ? (
+                          <Link
+                            to={profileLink}
+                            title={t('profile.publicProfile')}
+                            className={cn(
+                              UI.link.chatName,
+                              isMe
+                                ? 'text-primary'
+                                : 'text-secondary-foreground'
+                            )}
+                          >
+                            {msg.sender}
+                          </Link>
+                        ) : null}
+
+                        <span>•</span>
+
+                        <span>
+                          {new Date(msg.timestamp).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+
+                      <Message align={isMe ? 'end' : 'start'}>
+                        {!isSystem && hasSender && (
+                          <MessageAvatar className="size-8">
                             <Link
                               to={profileLink}
                               title={t('profile.publicProfile')}
-                              className={cn(
-                                UI.link.chatName,
-                                isMe
-                                  ? 'text-primary'
-                                  : 'text-secondary-foreground'
-                              )}
+                              className={UI.link.chatAvatar}
                             >
-                              {msg.sender}
+                              <img
+                                src={msg.avatarUrl || defaultAvatar}
+                                alt={msg.sender}
+                                className={UI.avatar.chat}
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src =
+                                    defaultAvatar;
+                                }}
+                              />
                             </Link>
-                          ) : null}
+                          </MessageAvatar>
+                        )}
 
-                          <span>•</span>
-
-                          <span>
-                            {new Date(msg.timestamp).toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
-                          </span>
-                        </div>
-
-                        <Message align={isMe ? 'end' : 'start'}>
-                          {!isSystem && hasSender && (
-                            <MessageAvatar className="size-8">
-                              <Link
-                                to={profileLink}
-                                title={t('profile.publicProfile')}
-                                className={UI.link.chatAvatar}
-                              >
-                                <img
-                                  src={msg.avatarUrl || defaultAvatar}
-                                  alt={msg.sender}
-                                  className={UI.avatar.chat}
-                                  onError={(e) => {
-                                    (e.target as HTMLImageElement).src =
-                                      defaultAvatar;
-                                  }}
-                                />
-                              </Link>
-                            </MessageAvatar>
-                          )}
-
-                          <MessageContent
-                            className={
+                        <MessageContent
+                          className={
+                            isSystem
+                              ? 'items-center'
+                              : isMe
+                                ? 'items-end'
+                                : 'items-start'
+                          }
+                        >
+                          <Bubble
+                            align={isSystem ? 'center' : isMe ? 'end' : 'start'}
+                            variant={
                               isSystem
-                                ? 'items-center'
+                                ? 'system'
                                 : isMe
-                                  ? 'items-end'
-                                  : 'items-start'
+                                  ? 'primary'
+                                  : 'secondary'
                             }
                           >
-                            <Bubble
-                              align={
-                                isSystem ? 'center' : isMe ? 'end' : 'start'
-                              }
-                              variant={
-                                isSystem
-                                  ? 'system'
-                                  : isMe
-                                    ? 'primary'
-                                    : 'secondary'
-                              }
-                            >
-                              <BubbleContent>
-                                {isSystem &&
-                                msg.targetUsername &&
-                                systemPhrase ? (
-                                  <>
-                                    <Link
-                                      to={`/profile/${encodeURIComponent(
-                                        msg.targetUsername
-                                      )}`}
-                                      title={t('profile.publicProfile')}
-                                      className={UI.link.inline}
-                                    >
-                                      {msg.targetUsername}
-                                    </Link>{' '}
-                                    {systemPhrase}
-                                  </>
-                                ) : (
-                                  msg.text
-                                )}
-                              </BubbleContent>
-                            </Bubble>
-                          </MessageContent>
-                        </Message>
-                      </div>
-                    </MessageScrollerItem>
-                  );
-                })}
-              </MessageScrollerContent>
-            </MessageScrollerViewport>
+                            <BubbleContent>
+                              {isSystem &&
+                              msg.targetUsername &&
+                              systemPhrase ? (
+                                <>
+                                  <Link
+                                    to={`/profile/${encodeURIComponent(
+                                      msg.targetUsername
+                                    )}`}
+                                    title={t('profile.publicProfile')}
+                                    className={UI.link.inline}
+                                  >
+                                    {msg.targetUsername}
+                                  </Link>{' '}
+                                  {systemPhrase}
+                                </>
+                              ) : (
+                                msg.text
+                              )}
+                            </BubbleContent>
+                          </Bubble>
+                        </MessageContent>
+                      </Message>
+                    </div>
+                  </MessageScrollerItem>
+                );
+              })}
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
 
-            <MessageScrollerButton />
-          </MessageScroller>
-        </MessageScrollerProvider>
+          <MessageScrollerButton />
+        </MessageScroller>
       </div>
 
       {/* Chat error notice */}

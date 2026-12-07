@@ -4,6 +4,7 @@ import { cropImageToSquare } from '../../../lib/imageCrop';
 import { useLanguage } from '../../../locales/useLanguage';
 import { Button } from '../../../components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import type { TranslationKey } from '../../../locales/translations';
 import { validateAvatarFile } from '../utils/validation';
 import defaultAvatar from '../../../assets/default.jpg';
@@ -23,6 +24,8 @@ export function AvatarUpload({
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<TranslationKey | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+
+  useAutoDismiss(error, () => setError(null));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const previewUrlRef = useRef<string | null>(null);
 
