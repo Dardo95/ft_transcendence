@@ -310,7 +310,7 @@ describe('SpectatorPage', () => {
 
     expect(overlayStatus).not.toBeNull();
     expect(overlayStatus?.textContent).toContain('Match result');
-    expect(overlayStatus?.textContent).toContain('Winner: Alice');
+    expect(overlayStatus?.textContent).toContain('Alice wins');
 
     const backButtons = Array.from(container.querySelectorAll('button')).filter(
       (button) => button.textContent?.includes('Back to lobby')

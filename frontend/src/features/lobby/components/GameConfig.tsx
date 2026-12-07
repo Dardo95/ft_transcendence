@@ -78,7 +78,7 @@ export function GameConfig({
           onChange={onSettingsChange}
           isHost={canEditSettings}
           isPublicMode={selectedMode === 'public'}
-          disabled={disabled}
+          disabled={controlsDisabled}
         />
 
         <MatchmakingButton

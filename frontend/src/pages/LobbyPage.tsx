@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  DEFAULT_GAME_SETTINGS,
+  PLAYER_LIMITS,
+  TIMING_DEFAULTS,
+} from '@transcendence/shared';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
@@ -26,8 +31,8 @@ import { LobbyNotifications } from '@/features/lobby/components/LobbyNotificatio
 import { LobbyTopBanner } from '@/features/lobby/components/LobbyTopBanner';
 import { MatchmakingStatusBanner } from '@/features/lobby/components/MatchmakingStatusBanner';
 
+import { getSavedCharacterColor } from '../features/game/hud/rosterColors';
 import {
-  DEFAULT_GAME_SETTINGS,
   type GameMode,
   type GameSettings,
   type MapId,
@@ -48,8 +53,6 @@ interface MatchmakingStatusPayload {
  * Safety net for the transition state: if navigation never completes after
  * the server accepted the match, the lobby must not stay blocked forever.
  */
-const CONNECTING_TIMEOUT_MS = 15_000;
-
 export function LobbyPage() {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -63,7 +66,9 @@ export function LobbyPage() {
   const clearNotice = useLobbyStore((state) => state.clearNotice);
 
   const lobbyListeners = useLobbyStore((state) => state.initListeners);
+  const setMemberColor = useLobbyStore((state) => state.setMemberColor);
   const friendsListeners = useFriendsStore((state) => state.initListeners);
+  const syncedColorLobbyIdRef = useRef<string | null>(null);
 
   // Matchmaking state
   const [isGameConnected, setIsGameConnected] = useState(gameSocket.connected);
@@ -89,12 +94,29 @@ export function LobbyPage() {
   const playersCount = lobby?.members?.length ?? 1;
 
   const isSearching = matchmaking !== null;
-  const canStartPrivate = isHost && playersCount > 1;
+  const canStartPrivate =
+    isHost && playersCount >= PLAYER_LIMITS.minPlayersPerMatch;
 
   const dismissGameError = useCallback(() => {
     setGameError(null);
     setCanRetryGameError(false);
   }, []);
+
+  useEffect(() => {
+    if (!lobby || !user?.id) {
+      syncedColorLobbyIdRef.current = null;
+      return;
+    }
+    if (syncedColorLobbyIdRef.current === lobby.id) return;
+    syncedColorLobbyIdRef.current = lobby.id;
+
+    const preferred = getSavedCharacterColor();
+    const self = lobby.members.find((m) => m.userId === user.id);
+    const taken = lobby.members.some(
+      (m) => m.userId !== user.id && m.color === preferred
+    );
+    if (self && self.color !== preferred && !taken) setMemberColor(preferred);
+  }, [lobby, setMemberColor, user?.id]);
 
   const reportActiveGameCheckFailure = useCallback(() => {
     setGameError(
@@ -227,7 +249,8 @@ export function LobbyPage() {
   // game:found is emitted for the whole lobby.
   useEffect(() => {
     const handleMatchmakingStatus = (payload: unknown) => {
-      const update = readMatchmakingStatus(payload);
+      const nowMs = Date.now();
+      const update = readMatchmakingStatus(payload, nowMs);
 
       if (!update) {
         return;
@@ -247,11 +270,9 @@ export function LobbyPage() {
       }
 
       const statusPayload = payload as MatchmakingStatusPayload;
+      setIsConnectingRequested(false);
       if (update.type === 'countdown') {
-        setClockNow(Date.now());
-      } else {
-        // A fresh search is no longer a terminal connection transition.
-        setIsConnectingRequested(false);
+        setClockNow(nowMs);
       }
 
       setMatchmaking({
@@ -333,7 +354,7 @@ export function LobbyPage() {
         t('app.lobby.matchmakingTimeout') ||
           'The match is taking too long to open. Please try again.'
       );
-    }, CONNECTING_TIMEOUT_MS);
+    }, TIMING_DEFAULTS.lobbyConnectingTimeoutMs);
 
     return () => window.clearTimeout(timer);
   }, [isConnectingToMatch, t]);
@@ -389,6 +410,11 @@ export function LobbyPage() {
     gameSocket.emit('game:cancelMatchmaking');
   };
 
+  const handleStartNow = () => {
+    setIsConnectingRequested(true);
+    gameSocket.emit('game:startMatchmakingNow');
+  };
+
   const handleRetryMatchmaking = () => {
     const payload = lastMatchmakingPayload.current;
 
@@ -422,6 +448,7 @@ export function LobbyPage() {
             matchmaking={matchmaking}
             countdown={countdown}
             onCancel={handleCancelSearch}
+            onStartNow={handleStartNow}
           />
         )
       )}

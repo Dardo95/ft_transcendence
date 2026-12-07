@@ -1,6 +1,9 @@
-import type { MovementInput } from '@transcendence/shared';
+import type {
+  MovementDirection,
+  MovementPriorityInput,
+} from '@transcendence/shared';
 
-export type DirectionKey = 'up' | 'down' | 'left' | 'right';
+export type DirectionKey = MovementDirection;
 
 const KEY_TO_DIRECTION: Record<string, DirectionKey> = {
   ArrowUp: 'up',
@@ -24,15 +27,11 @@ const PREVENT_DEFAULT_KEYS = new Set([
   'Spacebar',
 ]);
 
-const STOPPED: MovementInput = {
-  up: false,
-  down: false,
-  left: false,
-  right: false,
-};
+const STOPPED: MovementPriorityInput = [];
 
 export interface KeyboardHandlers {
-  onMovement: (movement: MovementInput) => void;
+  /** Direcciones mantenidas, de mayor a menor prioridad. */
+  onMovement: (movement: MovementPriorityInput) => void;
   onPlaceBomb: () => void;
 }
 
@@ -67,8 +66,10 @@ function isEditableTarget(target: EventTarget | null): boolean {
  *
  * - `preventDefault` en flechas y espacio: la página no hace scroll.
  * - Ignora `event.repeat`: mantener la tecla no dispara eventos nuevos.
- * - Si hay varias direcciones pulsadas, gana la última.
- * - Al soltar la última, recupera la anterior si sigue pulsada.
+ * - Mantiene las direcciones pulsadas por orden de prioridad: la última
+ *   tecla pulsada va primero y las anteriores quedan como fallback.
+ * - Al soltar una tecla, desaparece de la lista y las demás conservan
+ *   su orden relativo.
  * - No roba teclas si el foco está en un campo de texto.
  * - Al perder foco (`blur`) se limpia el estado para que el jugador
  *   no quede "atorado" moviéndose.
@@ -161,23 +162,17 @@ export class KeyboardController {
   };
 
   private emitMovement(): void {
-    let activeDirection: DirectionKey | undefined;
+    const priorities: DirectionKey[] = [];
+    const seen = new Set<DirectionKey>();
+    const pressedDirections = [...this.pressedKeys.values()].reverse();
 
-    // La última entrada insertada representa la última tecla pulsada.
-    for (const direction of this.pressedKeys.values()) {
-      activeDirection = direction;
+    for (const direction of pressedDirections) {
+      if (!seen.has(direction)) {
+        seen.add(direction);
+        priorities.push(direction);
+      }
     }
 
-    if (!activeDirection) {
-      this.handlers.onMovement(STOPPED);
-      return;
-    }
-
-    this.handlers.onMovement({
-      up: activeDirection === 'up',
-      down: activeDirection === 'down',
-      left: activeDirection === 'left',
-      right: activeDirection === 'right',
-    });
+    this.handlers.onMovement(priorities);
   }
 }

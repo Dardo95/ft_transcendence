@@ -2,6 +2,7 @@ import { useLanguage } from '@/locales/useLanguage';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
+import bannerArt from '@/assets/ui_lobby_banner.png';
 
 interface Props {
   isGameConnected: boolean;
@@ -12,18 +13,18 @@ export function LobbyTopBanner({ isGameConnected }: Props) {
   const user = useAuthStore((state) => state.user);
 
   return (
-    <Card className="relative my-6 grid min-h-[250px] items-center gap-6 p-[clamp(1.3rem,4vw,2.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.9fr)]">
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,var(--banner-glow),transparent_30%),linear-gradient(115deg,var(--banner-sheen-start),var(--banner-sheen-end))]"
-        aria-hidden="true"
-      />
-      <div className="absolute top-6 right-6 z-20">
-        <div
-          className={`text-secondary-foreground inline-flex items-center gap-2 px-3 py-2 text-[0.65rem] font-extrabold tracking-wider backdrop-blur-sm ${UI.card.inner}`}
-        >
+    <Card className={UI.lobbyBanner.card}>
+      {/* Banner Background */}
+      <div className={UI.lobbyBanner.backdrop} aria-hidden="true" />
+
+      {/* Status Indicator */}
+      <div className={UI.lobbyBanner.statusWrap}>
+        <div className={UI.lobbyBanner.statusPill}>
           <span
-            className={`${UI.feedback.dot} h-[0.48rem] w-[0.48rem] shadow-[0_0_10px_currentColor] ${
-              isGameConnected ? 'bg-success' : 'bg-destructive'
+            className={`${UI.lobbyBanner.statusDot} ${
+              isGameConnected
+                ? UI.lobbyBanner.statusOnline
+                : UI.lobbyBanner.statusOffline
             }`}
           />
           {isGameConnected
@@ -32,48 +33,32 @@ export function LobbyTopBanner({ isGameConnected }: Props) {
         </div>
       </div>
 
-      <div className="relative z-10">
-        <h2 className="mt-2 mb-3 text-5xl leading-10 tracking-normal">
+      {/* Main Content */}
+      <div className={UI.lobbyBanner.content}>
+        <h2 className={UI.lobbyBanner.heading}>
           {t('app.lobby.enterLobbyPrefix') || 'Welcome to the Lobby, '}
-          <em className="text-primary not-italic">
+          <em className={UI.lobbyBanner.username}>
             <br />
             {user?.username || t('app.lobby.playerFallback') || 'Player'}
           </em>
         </h2>
-        <p className="text-muted-foreground max-w-[520px] text-sm leading-relaxed">
+        <p className={UI.lobbyBanner.description}>
           {t('app.lobby.bannerDescription') ||
             'Configure your match. The server controls movement, bombs, explosions, power-ups, and victory.'}
         </p>
       </div>
 
-      <div
-        className="relative w-[min(100%,370px)] justify-self-center"
-        aria-hidden="true"
-      >
-        <span className="bg-primary/20 absolute inset-[15%] rounded-full blur-[45px]" />
-        <div className="border-primary/25 bg-background/80 relative grid grid-cols-5 gap-1.5 rounded-xl border p-2 shadow-[var(--banner-panel-shadow)]">
-          {Array.from({ length: 15 }, (_, index) => (
-            <span
-              key={index}
-              className={`border-border grid aspect-square place-items-center rounded-[0.3rem] border text-[clamp(1rem,3vw,2rem)] [text-shadow:0_0_12px_currentColor] ${
-                (index + 1) % 3 === 0
-                  ? 'text-accent bg-[linear-gradient(145deg,var(--tile-warm-from),var(--tile-warm-to))]'
-                  : index === 6 || index === 8 || index === 12
-                    ? 'text-primary'
-                    : 'text-muted-foreground bg-[linear-gradient(145deg,var(--tile-cool-from),var(--tile-cool-to))]'
-              }`}
-            >
-              {index === 6 || index === 8 || index === 12
-                ? '●'
-                : (index + 1) % 3 === 0
-                  ? '✹'
-                  : '▦'}
-            </span>
-          ))}
-        </div>
-        <div className="text-muted-foreground relative mt-2.5 text-right text-[0.58rem] font-black tracking-[0.23em]">
-          {t('app.lobby.bombsReady') || 'BOMBS READY / PLAYER MODE'}
-        </div>
+      {/* Banner Asset Decoration */}
+      <div className={UI.lobbyBanner.artWrap} aria-hidden="true">
+        <span className={UI.lobbyBanner.artGlow} />
+        <img
+          src={bannerArt}
+          alt=""
+          width={1412}
+          height={751}
+          decoding="async"
+          className={UI.lobbyBanner.artImage}
+        />
       </div>
     </Card>
   );

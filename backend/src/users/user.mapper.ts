@@ -6,7 +6,6 @@ export const userPublicSelect = {
   id: true,
   username: true,
   xp: true,
-  isOnline: true,
   avatarUrl: true,
   createdAt: true,
 } as const;
@@ -26,7 +25,6 @@ type UserPublicRow = {
   id: number;
   username: string;
   xp: number;
-  isOnline: boolean;
   avatarUrl: string | null;
   createdAt: Date;
 };
@@ -38,21 +36,27 @@ type UserPrivateRow = UserPublicRow & {
 };
 
 // Converts a Prisma row to the public user contract.
-export function toUserPublic(row: UserPublicRow): UserPublic {
+// Presence is not stored in the database: callers pass it from the live
+// socket registry (`SocketRegistryService.isOnline`).
+export function toUserPublic(
+  row: UserPublicRow,
+  isOnline: boolean
+): UserPublic {
   return {
     id: row.id,
     username: row.username,
     xp: row.xp,
-    isOnline: row.isOnline,
+    isOnline,
     avatarUrl: row.avatarUrl,
     createdAt: row.createdAt.toISOString(),
   };
 }
 
 // Converts a Prisma row to the private user contract.
+// Only the owner reads it, and they are the one making the request.
 export function toUserPrivate(row: UserPrivateRow): UserPrivate {
   return {
-    ...toUserPublic(row),
+    ...toUserPublic(row, true),
     email: row.email,
     oauthProvider: row.oauthProvider,
     hasPassword: row.password !== null,

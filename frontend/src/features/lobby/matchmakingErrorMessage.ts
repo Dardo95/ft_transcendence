@@ -1,3 +1,4 @@
+import { PLAYER_LIMITS } from '@transcendence/shared';
 import type { TranslationKey } from '@/locales/translations';
 
 /**
@@ -24,7 +25,7 @@ const MATCHMAKING_ERROR_RULES: MatchmakingErrorRule[] = [
     key: 'app.lobby.matchmakingActiveGame',
   },
   {
-    marker: 'between 2 and 4 players',
+    marker: `between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`,
     key: 'app.lobby.matchmakingPrivatePlayers',
   },
   {

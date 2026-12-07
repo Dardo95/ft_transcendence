@@ -1,3 +1,4 @@
+import { PLAYER_LIMITS } from '@transcendence/shared';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ interface Props {
   matchmaking: MatchmakingState;
   countdown: number | null;
   onCancel: () => void;
+  onStartNow?: () => void;
 }
 
 function modeLabel(mode: string, t: (key: string) => string): string {
@@ -26,6 +28,7 @@ export function MatchmakingStatusBanner({
   matchmaking,
   countdown,
   onCancel,
+  onStartNow,
 }: Props) {
   const { t } = useLanguage();
 
@@ -44,7 +47,7 @@ export function MatchmakingStatusBanner({
     matchmaking.status === 'COUNTDOWN'
       ? `${matchmaking.playersInCurrentMatch ?? 0} ${
           t('app.lobby.confirmedPlayers') || 'players confirmed'
-        } · ${t('app.lobby.maxPlayers') || 'max. 4'}`
+        } · ${t('app.lobby.maxPlayers') || `max. ${PLAYER_LIMITS.maxPlayersPerMatch}`}`
       : matchmaking.status === 'SEARCHING'
         ? `${matchmaking.playerCount ?? 1} ${
             t('app.lobby.playersInGroup') || 'player(s) in your group'
@@ -55,6 +58,13 @@ export function MatchmakingStatusBanner({
     matchmaking.status === 'SEARCHING' ||
     matchmaking.status === 'COUNTDOWN' ||
     matchmaking.status === 'REQUESTING';
+
+  const canStartNow =
+    Boolean(onStartNow) &&
+    matchmaking.mode.toUpperCase() === 'PUBLIC' &&
+    matchmaking.status === 'COUNTDOWN' &&
+    (matchmaking.playersInCurrentMatch ?? 0) >=
+      PLAYER_LIMITS.minPlayersPerMatch;
 
   return (
     <Card className="border-primary/25 bg-primary/5 my-4 flex flex-wrap items-center gap-4 p-4">
@@ -72,15 +82,28 @@ export function MatchmakingStatusBanner({
         </span>
       </div>
 
-      {canCancel && (
-        <Button
-          type="button"
-          variant="destructive"
-          className={UI.btn.action}
-          onClick={onCancel}
-        >
-          {t('app.lobby.cancelSearch') || 'Cancel search'}
-        </Button>
+      {(canStartNow || canCancel) && (
+        <div className={UI.row.actions}>
+          {canStartNow && (
+            <Button
+              type="button"
+              className={UI.btn.action}
+              onClick={onStartNow}
+            >
+              {t('app.lobby.startNow') || 'Start now'}
+            </Button>
+          )}
+          {canCancel && (
+            <Button
+              type="button"
+              variant="secondary"
+              className={UI.btn.action}
+              onClick={onCancel}
+            >
+              {t('app.lobby.cancelSearch') || 'Cancel search'}
+            </Button>
+          )}
+        </div>
       )}
     </Card>
   );

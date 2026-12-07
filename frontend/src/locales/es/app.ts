@@ -8,9 +8,31 @@
  * Translation resources must not contain application logic.
  */
 
+import { APP_NAME } from '@/lib/brand';
+
 export const appEs = {
+  common: {
+    retry: 'Reintentar',
+    cancel: 'Cancelar',
+    backToLobby: 'Volver al lobby',
+    dismissNotification: 'Descartar notificación',
+    online: 'En línea',
+    offline: 'Desconectado',
+    connecting: 'Conectando...',
+    connectingToMatch: 'Conectando a la partida...',
+    bombs: 'Bombas',
+    blast: 'Alcance',
+    speed: 'Velocidad',
+    email: 'Correo electrónico',
+    emailPlaceholder: 'Introduce tu correo electrónico',
+    password: 'Contraseña',
+    username: 'Nombre de usuario',
+    networkError: 'No se pudo conectar con el servidor.',
+    connectionLostTitle: 'No se pudo conectar al servidor',
+    connectionLostSubtitle: 'El servidor no respondió a tiempo.',
+    matchUnavailableSubtitle: 'Esta partida no existe o ya terminó.',
+  },
   general: {
-    title: 'ft_bomberman',
     battlefield: 'ENTRA EN LA ARENA',
     subTitle:
       'Regístrate o inicia sesión para jugar partidas multijugador, competir con otros jugadores y conectar con tus amigos.',
@@ -23,21 +45,16 @@ export const appEs = {
     aboutProject: 'Acerca del Proyecto',
     stats: 'Estadísticas del Juego',
     profile: 'Perfil de Usuario',
-    game: 'Bomberman',
-    notFound: '404 No Encontrado',
     logout: 'Cerrar sesión',
     login: 'Iniciar sesión',
-    register: 'Registrarse',
     connected: 'Conectado al servidor',
-    connecting: 'Conectando...',
-    connectingStatus: 'Conectando...',
     disconnected: 'Desconectado',
     openSession: 'Sesión abierta en otro navegador',
     sessionReplaced:
       'Esta cuenta se ha iniciado en otro navegador o dispositivo. Este navegador ha quedado desconectado.',
     reloadSession: 'Recuperar sesión',
     underConstruction: 'En construcción.',
-    logoAlt: 'Logotipo de ft_bomberman',
+    logoAlt: `Logotipo de ${APP_NAME}`,
     avatarAlt: 'Avatar',
     openMenu: 'Abrir menú de navegación',
     closeMenu: 'Cerrar menú de navegación',
@@ -53,13 +70,11 @@ export const appEs = {
   lobby: {
     lobbyTitle: 'Lobby',
     yourLobby: 'Tu lobby',
-    players: 'Jugadores',
     host: 'Anfitrión',
     guest: 'Invitado',
     leaveGroup: 'Abandonar grupo',
     preparingGroup: 'Preparando tu grupo...',
     syncingLobby: 'Estamos sincronizando tu lobby con el servidor.',
-    lobbyInvitations: 'Invitaciones a Lobby',
     invitesYou: 'te invita a su lobby.',
     leaveBeforeAccept:
       'Abandona tu grupo actual antes de aceptar otra invitación.',
@@ -80,9 +95,6 @@ export const appEs = {
     modePublicSub: 'Matchmaking abierto',
 
     mapLabel: 'Mapa Seleccionado',
-    map1Name: 'Classic Arena',
-    map2Name: 'Maze Arena',
-    map3Name: 'Four Sections Arena',
     activeLabel: 'Activo',
 
     settingsLabel: 'Ajustes',
@@ -91,13 +103,13 @@ export const appEs = {
     fuseTimeLabel: 'Mecha',
     fixedPublicLabel: 'Valores fijos en público',
     hostOnlyLabel: 'Solo anfitrión',
+    characterColorLabel: 'Color del personaje',
 
     matchmakingPracticeText: 'Empezar Práctica',
     matchmakingPrivateHostText: 'Empezar Partida Privada',
     matchmakingPrivateGuestText: 'Esperando al anfitrión...',
     matchmakingPublicText: 'Buscar jugadores para empezar partida',
     searchingText: 'Buscando jugadores...',
-    cancelText: 'Cancelar',
 
     // Notices
     noticeLobbyCreated: 'Lobby creado correctamente',
@@ -108,10 +120,6 @@ export const appEs = {
     // Error texts
     errorNotConnected: 'No estás conectado al servidor',
     errorEnterUsername: 'Introduce un nombre de usuario',
-    errorLobbyOperationFailed:
-      'No se pudo completar la acción del lobby. Inténtalo de nuevo.',
-    dismissNotification: 'Descartar notificación',
-    retry: 'Reintentar',
     lobbyErrorUsernameRequired:
       'Introduce un nombre de usuario para enviar la invitación.',
     lobbyErrorUserNotFound: 'No hemos encontrado a ese jugador.',
@@ -129,30 +137,22 @@ export const appEs = {
     lobbyErrorAlreadyInLobby: 'Ya estás en un lobby.',
     lobbyErrorInvitationIdRequired:
       'A la invitación le falta su identificador.',
-    lobbyErrorMessageLength:
-      'Los mensajes deben tener entre 1 y 500 caracteres.',
     lobbyErrorGeneric:
       'No se pudo completar la acción del lobby. Inténtalo de nuevo.',
     chatErrorInvalidMessage:
-      'Los mensajes deben tener entre 1 y 500 caracteres.',
+      'Los mensajes deben tener entre 1 y {chatMax} caracteres.',
     chatErrorRateLimit:
       'Estás enviando mensajes demasiado rápido. Espera un momento.',
     chatErrorGeneric: 'No se pudo enviar el mensaje. Inténtalo de nuevo.',
 
     // Info texts
-    searchInfoText:
-      'Esperando jugadores públicos (arranque automático con 4 jugadores o al agotar el tiempo si hay al menos 2 jugadores).',
     needPrivateText:
-      'Se necesita al menos 2 jugadores en la sala para empezar en modo privado.',
-    needPublicText:
-      'Se necesita al menos 2 jugadores en la sala para empezar en modo público.',
-    practiceInfoText:
-      'Se puede empezar la práctica en cualquier momento, ya que es un modo de juego individual contra un bot.',
+      'Se necesita al menos {playerMin} jugadores en la sala para empezar en modo privado.',
     matchmakingFailed: 'No se pudo iniciar la partida. Inténtalo de nuevo.',
     matchmakingActiveGame:
       'Ya tienes una partida en curso. Termínala antes de empezar otra.',
     matchmakingPrivatePlayers:
-      'Una partida privada necesita entre 2 y 4 jugadores.',
+      'Una partida privada necesita entre {playerMin} y {playerMax} jugadores.',
     matchmakingDifferentMap:
       'Tu lobby ya está buscando en otro mapa. Cancela esa búsqueda antes de elegir otro.',
     matchmakingNotInLobby:
@@ -161,7 +161,6 @@ export const appEs = {
       'Solo el anfitrión del lobby puede iniciar una partida privada.',
     matchmakingTimeout:
       'La partida está tardando demasiado en abrirse. Inténtalo de nuevo.',
-    connectingToMatch: 'Conectando a la partida...',
     connectingToMatchHint: 'Espera mientras se abre la arena.',
     connectingMatchEyebrow: 'PARTIDA LISTA',
     activeMatchNotice:
@@ -174,7 +173,6 @@ export const appEs = {
     enterLobbyPrefix: 'Bienvenido al Lobby, ',
     bannerDescription:
       'Configura tu partida. El servidor controla movimiento, bombas, explosiones, mejoras y victoria.',
-    bombsReady: 'BOMBAS LISTAS / MODO JUGADOR',
 
     // Additional UI labels
     playerFallback: 'Jugador',
@@ -182,40 +180,33 @@ export const appEs = {
     cancelSearchHint: 'Puedes cancelar la búsqueda en cualquier momento.',
     confirmedPlayers: 'jugadores confirmados',
     connectingEngine: 'Conectando con el motor del servidor...',
-    controlsLabel: 'Controles: WASD / flechas · ESPACIO para colocar una bomba',
     creatingMatch: 'Creando partida...',
     hostOnlyStartText: 'Solo el anfitrión puede iniciar la partida privada.',
     mapHint: 'Elige un mapa',
-    map1Hint: '13 × 11 · Pequeño',
-    map2Hint: '17 × 13 · Mediano',
-    map3Hint: '25 × 17 · Grande',
+    mapSizeSmall: 'Pequeño',
+    mapSizeMedium: 'Mediano',
+    mapSizeLarge: 'Grande',
     matchStartingIn: 'La partida comienza en',
-    maxPlayers: 'máx. 4',
+    maxPlayers: 'máx. {playerMax}',
     modeHint: 'Elige tu desafío',
-    modePracticeBadge: 'Ideal para probar',
-    modePrivateBadge: 'Sin desconocidos',
-    modePublicBadge: 'Emparejamiento abierto',
     modePracticeShort: 'PRÁCTICA',
     modePrivateShort: 'PRIVADA',
     modePublicShort: 'PÚBLICA',
     playersInGroup: 'jugador(es) en tu grupo',
+    openSlot: 'Hueco libre',
     preparingSearch: 'Preparando la búsqueda...',
-    readyLabel: 'LISTO PARA JUGAR',
     searchDoesNotExpire: 'la búsqueda no caduca',
     searchingMatch: 'BUSCANDO PARTIDA',
     searchingPlayers: 'Buscando jugadores...',
+    startNow: 'Empezar ya',
     settingsHint: 'Personaliza la partida',
   },
   friends: {
     friendList: 'Lista de Amigos',
     addFriendPlaceholder: 'Añadir amigo: introducir nombre de usuario',
     addFriendButton: 'Enviar',
-    friendRequestSent: 'Solicitud enviada a',
-    requestSendError: 'Error al enviar solicitud',
-    friendRequestsTitle: 'Solicitudes de amistad',
     friendRequestText: 'te envió una solicitud de amistad.',
     inviteLobbyTitle: 'Invitar amigo a lobby',
-    inviteLobbyPlaceholder: 'Nombre de usuario',
     inviteLobbyButton: 'Invitar',
     lobbyFull: 'El lobby está completo.',
     inviteOnlyFriends: 'Solo puedes invitar a amigos con una amistad aceptada.',
@@ -223,20 +214,14 @@ export const appEs = {
     deleteFriendTitle: 'Eliminar amigo',
     deleteFriendConfirm: '¿Estás seguro de que deseas eliminar a',
     deleteFriendConfirm2: 'de tu lista de amigos?',
-    cancelButton: 'Cancelar',
     rejectButton: 'Rechazar',
     removeButton: 'Eliminar',
     spectateTitle: 'Espectar partida',
     inviteToLobby: 'Invitar a lobby',
-    youLabel: ' (Tú)',
-    onlineStatus: 'En línea',
     inGameStatus: 'En partida',
-    offlineStatus: 'Desconectado',
     add: '+ Añadir',
     sent: 'Enviada',
     noResults: 'No se encontraron usuarios.',
-    retry: 'Reintentar',
-    dismissNotification: 'Descartar notificación',
     loadingFriends: 'Cargando amigos...',
     loadingBlockedUsers: 'Cargando usuarios bloqueados...',
     noIncomingRequests: 'No hay solicitudes pendientes.',
@@ -248,7 +233,6 @@ export const appEs = {
 
     // Info texts
     friendSearchError: 'Error buscando usuarios',
-    networkError: 'No se pudo conectar con el servidor.',
     friendRequestSentTo: 'Solicitud enviada a {username}',
     friendAlreadySent: 'Solicitud ya enviada a {username}',
     friendNotFound: 'Usuario {username} no encontrado',
@@ -284,7 +268,7 @@ export const appEs = {
     },
   },
   aboutGame: {
-    badge: 'Guia para jugar ft_bomberman',
+    badge: `Guía para jugar a ${APP_NAME}`,
     title: 'Sobre el Juego',
     subtitle:
       'Recorre laberintos con bloques destructibles, coloca bombas, recoge mejoras y sobrevive a tus rivales en esta arena multijugador online.',
@@ -293,7 +277,6 @@ export const appEs = {
     movementTitle: 'Movimiento',
     movementDescription:
       'Muévete usando cualquiera de los dos grupos de teclas. No se permite el movimiento diagonal.',
-    wasdLabel: 'WASD',
     arrowKeysLabel: 'Flechas',
     or: 'o',
     moveUp: 'Mover hacia arriba',
@@ -334,30 +317,34 @@ export const appEs = {
       private: {
         label: 'Partida privada',
         description:
-          'Juega con entre 2 y 4 participantes de tu lobby actual en una partida privada.',
+          'Juega con entre {playerMin} y {playerMax} participantes de tu lobby actual en una partida privada.',
       },
       public: {
         label: 'Emparejamiento público',
         description:
-          'Únete a la cola abierta. La partida empieza cuando hay al menos 2 jugadores y admite hasta 4.',
+          'Únete a la cola abierta. La partida empieza cuando hay al menos {playerMin} jugadores y admite hasta {playerMax}.',
       },
     },
     demoTitle: 'Prueba la arena',
     demoDescription:
       'Usa la vista interactiva para probar el movimiento, colocar bombas y escapar de las explosiones.',
+    startDemo: 'Empezar demo',
   },
   notFound: {
-    badge: 'ERROR 404',
     title: 'Página no encontrada',
     subtitle:
       'La página que buscas no existe, se ha movido o la URL no es correcta.',
     requestedPath: 'Ruta solicitada',
-    backLobby: 'Volver al Lobby',
     backHome: 'Ir al inicio de sesión',
-    goBack: 'Volver',
     quickLinks: 'Navegación rápida',
     quickLinksHint:
       'Descubre las reglas, el desglose del proyecto o conoce al equipo.',
+  },
+  errorBoundary: {
+    badge: 'ERROR INESPERADO',
+    title: 'Algo salió mal',
+    subtitle:
+      'Se ha producido un error inesperado al mostrar esta página. Puedes reintentar o volver a una pantalla segura.',
   },
   game: {
     viewportLabel: 'Área de juego',
@@ -372,40 +359,14 @@ export const appEs = {
   spectator: {
     spectatorMode: 'Modo espectador',
     liveBadge: 'En directo',
-    backToLobby: 'Volver al lobby',
-    fullscreen: 'Pantalla completa',
-    exitFullscreen: 'Salir de pantalla completa',
     playersScoreboard: 'Marcador de jugadores en directo',
-    alive: 'En pie',
-    eliminated: 'Eliminado',
-    bot: 'Bot',
-    bombs: 'Bombas',
-    blast: 'Alcance',
-    speed: 'Velocidad',
-    clock: 'Reloj',
-    overtime: 'Tiempo extra',
-    map: 'Mapa',
-    matchWinner: 'Ganador',
-    matchDraw: 'Empate',
     matchUnavailable: 'Partida no disponible',
-    matchUnavailableSubtitle: 'Esta partida no existe o ya terminó.',
-    connectionLost: 'No se pudo conectar al servidor',
-    connectionLostSubtitle: 'El servidor no respondió a tiempo.',
-    retry: 'Reintentar',
-    loading: 'Conectando a la partida...',
     resultTitle: 'Resultado de la partida',
     focusPlayer: 'Enfocar jugador',
     focusHint: 'Selecciona un jugador para seguir su vista.',
   },
 
   hud: {
-    health: 'Vidas',
-    bombs: 'Bombas',
-    blast: 'Alcance',
-    speed: 'Velocidad',
-    time: 'Tiempo',
-    rivals: 'Rivales',
-    remaining: 'Restantes',
     alive: 'En pie',
     down: 'Fuera',
     finalSeconds: '¡Últimos 20 segundos!',
@@ -428,34 +389,28 @@ export const appEs = {
   },
   endScreen: {
     deadTitle: 'Has muerto',
-    victoryTitle: 'Ganaste',
+    victoryTitle: '¡Ganaste!',
     winnerTitle: 'Ganó {name}',
     defeatTitle: 'Perdiste',
     drawTitle: 'Empate',
-    returnLobby: 'Volver al lobby',
     keepWatching: 'Seguir viendo',
     restart: 'Reiniciar',
   },
   joinFailure: {
     notFoundTitle: 'Partida no encontrada',
-    notFoundSubtitle: 'Esta partida no existe o ya terminó.',
-    connectionLostTitle: 'No se pudo conectar al servidor',
-    connectionLostSubtitle: 'El servidor no respondió a tiempo.',
-    retry: 'Reintentar',
   },
   sidebar: {
     players: 'Jugadores',
     yourStats: 'Tus estadísticas',
     you: 'Tú',
-    bombs: 'Bombas',
-    blast: 'Alcance',
-    speed: 'Velocidad',
   },
   legend: {
     title: 'Información',
     wall: 'Muro indestructible',
     crate: 'Muro destructible',
     bomb: 'Bomba',
-    powerUp: 'Power-up',
+    powerUpSpeed: '+1 Velocidad',
+    powerUpRange: '+1 Alcance',
+    powerUpBomb: '+1 Bomba',
   },
 } as const;

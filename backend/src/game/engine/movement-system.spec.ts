@@ -172,6 +172,47 @@ describe('continuous movement', () => {
     expect(alice.position.y).toBeCloseTo(1.8);
   });
 
+  it('falls back to older directions and restores the priority when clear', () => {
+    const map = parseMapText(
+      'priority-map',
+      ['#######', '#1....#', '##....#', '#..2..#', '#3...4#', '#######'].join(
+        '\n'
+      )
+    );
+    const session = createGameSession({
+      id: 'priority-test',
+      mode: 'PRIVATE',
+      map,
+      players: [
+        { id: 'alice', displayName: 'Alice' },
+        { id: 'bob', displayName: 'Bob' },
+      ],
+    });
+    session.status = 'RUNNING';
+
+    const alice = session.players.get('alice')!;
+    alice.position = { x: 2.31, y: 2.5 };
+
+    expect(setPlayerMovementInput(session, 'alice', ['left', 'up'])).toEqual({
+      success: true,
+    });
+
+    // La izquierda está bloqueada por la pared; se utiliza ↑ como fallback.
+    updatePlayerMovement(session, 0.1);
+
+    expect(alice.position.x).toBeCloseTo(2.31, 5);
+    expect(alice.position.y).toBeLessThan(2.5);
+    expect(alice.movementInput.up).toBe(true);
+
+    // Al superar la esquina, ← vuelve a estar libre y recupera prioridad
+    // sin necesidad de soltar ni volver a pulsar ninguna tecla.
+    updatePlayerMovement(session, 0.35);
+
+    expect(alice.position.x).toBeLessThan(2.31);
+    expect(alice.movementInput.left).toBe(true);
+    expect(alice.movementPriorities).toEqual(['left', 'up']);
+  });
+
   it('rejects diagonal input without changing the accepted movement', () => {
     const session = createRunningSession();
     const alice = session.players.get('alice')!;

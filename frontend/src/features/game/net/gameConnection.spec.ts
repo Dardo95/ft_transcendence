@@ -7,11 +7,10 @@ import {
   vi,
   type Mock,
 } from 'vitest';
-import type { GameSnapshot } from '@transcendence/shared';
+import { TIMING_DEFAULTS, type GameSnapshot } from '@transcendence/shared';
 
 import {
   GameConnection,
-  JOIN_TIMEOUT_MS,
   type GameInputRejected,
   type GameJoinFailure,
   type GameSocketLike,
@@ -142,7 +141,7 @@ describe('GameConnection', () => {
       snapshot: makeSnapshot('abc'),
     });
 
-    vi.advanceTimersByTime(JOIN_TIMEOUT_MS);
+    vi.advanceTimersByTime(TIMING_DEFAULTS.gameJoinTimeoutMs);
 
     expect(onFailed).not.toHaveBeenCalled();
   });
@@ -150,7 +149,7 @@ describe('GameConnection', () => {
   it('fails when the server never answers', () => {
     connection.join('abc');
 
-    vi.advanceTimersByTime(JOIN_TIMEOUT_MS);
+    vi.advanceTimersByTime(TIMING_DEFAULTS.gameJoinTimeoutMs);
 
     expect(onFailed).toHaveBeenCalledWith('timeout');
     expect(onJoined).not.toHaveBeenCalled();
@@ -258,10 +257,30 @@ describe('GameConnection', () => {
         event: 'game:input',
         payload: {
           action: 'movement',
-          input: { up: true, down: false, left: false, right: false },
+          input: ['up'],
         },
       },
       { event: 'game:input', payload: { action: 'place-bomb' } },
+    ]);
+  });
+
+  it('sends held directions in priority order', () => {
+    connection.join('abc');
+    socket.fire('game:joined', {
+      gameId: 'abc',
+      snapshot: makeSnapshot('abc'),
+    });
+
+    connection.sendMovement(['left', 'up', 'right']);
+
+    expect(socket.emitted('game:input')).toEqual([
+      {
+        event: 'game:input',
+        payload: {
+          action: 'movement',
+          input: ['left', 'up', 'right'],
+        },
+      },
     ]);
   });
 

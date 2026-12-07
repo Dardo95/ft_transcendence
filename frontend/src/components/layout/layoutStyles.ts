@@ -8,10 +8,28 @@
 
 /* Application chrome */
 const APP_FRAME =
-  'flex min-h-screen flex-col justify-between bg-background font-sans text-foreground';
+  'flex min-h-screen flex-col justify-between bg-app-tiles font-sans text-foreground';
 const PUBLIC_FRAME = `relative ${APP_FRAME} overflow-x-hidden`;
 const HEADER_CHROME =
-  'sticky top-0 z-40 flex w-full items-center justify-between border-b border-border bg-background/90 py-3 backdrop-blur-md md:px-4';
+  'sticky top-0 z-40 flex w-full items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-3 backdrop-blur-md md:px-4';
+const HEADER_PUBLIC =
+  'relative z-10 flex w-full items-center justify-between gap-4 bg-transparent px-4 py-3 sm:px-6 md:px-8';
+const HEADER_PUBLIC_FLOATING =
+  'pointer-events-none absolute top-0 right-0 left-0 z-20 flex w-full items-center justify-end bg-transparent px-4 py-3 [&>*]:pointer-events-auto';
+const HEADER_PUBLIC_LOGO_WRAP = 'flex min-w-0 items-center';
+const HEADER_LOGO_WRAP =
+  'flex min-w-0 flex-1 items-center justify-center sm:pointer-events-none sm:absolute sm:inset-0 sm:flex-none';
+const HEADER_LOGO_BUTTON =
+  'inline-flex max-w-full cursor-pointer items-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:pointer-events-auto';
+const HEADER_LOGO_LINE =
+  'block h-auto max-h-5 w-auto max-w-full object-contain sm:h-6 sm:max-h-none md:h-7';
+const DRAWER_HEADER =
+  'border-border flex items-center justify-center border-b pt-5 pb-4';
+const DRAWER_LOGO_LINE = 'block h-6 w-auto max-w-full object-contain';
+const PUBLIC_MAIN =
+  'flex w-full grow flex-col items-center justify-center p-4 md:p-8';
+const PUBLIC_MAIN_FULL_BLEED =
+  'relative flex w-full grow flex-col items-center justify-center';
 const FOOTER_CHROME =
   'z-10 w-full border-t border-border bg-background/80 py-4 text-center text-sm text-muted-foreground backdrop-blur-sm';
 const FOOTER_NAV = 'flex flex-wrap items-center justify-center gap-6 gap-y-2';
@@ -22,8 +40,8 @@ const NAV_LINK =
 const NAV_LINK_ACTIVE = 'bg-muted text-foreground';
 const NAV_ICON_BTN =
   'text-muted-foreground hover:bg-muted hover:text-foreground';
+const DRAWER_CLOSE_BTN = `absolute top-3 right-3 ${NAV_ICON_BTN}`;
 const FOOTER_LINK = 'hover:text-foreground transition-colors';
-const LOGO_IMAGE = 'cursor-pointer object-contain';
 
 /* Surfaces */
 const CARD_BASE =
@@ -261,9 +279,10 @@ const GAME_VIEWPORT_FULLSCREEN_COLUMN =
   'flex min-h-0 min-w-0 flex-1 flex-col gap-3';
 const GAME_VIEWPORT_FULLSCREEN_SIDEBAR =
   'w-full shrink-0 lg:w-72 lg:overflow-y-auto';
-const GAME_VIEWPORT_FRAME =
-  'relative overflow-hidden rounded-lg border border-border bg-background';
-const GAME_VIEWPORT_COMPACT = 'h-[70vh] min-h-[320px]';
+const GAME_VIEWPORT_FRAME = 'relative overflow-hidden bg-background';
+const GAME_VIEWPORT_WINDOWED =
+  'rounded-xl border-2 border-primary/50 shadow-[var(--game-viewport-shadow)]';
+const GAME_VIEWPORT_COMPACT = `${GAME_VIEWPORT_WINDOWED} h-[70vh] min-h-[320px]`;
 const GAME_VIEWPORT_MATCH = `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-0 lg:flex-1`;
 const GAME_VIEWPORT_FULLSCREEN = 'min-h-0 min-w-0 flex-1 rounded-none border-0';
 const GAME_LOADING_OVERLAY =
@@ -343,12 +362,141 @@ const SPECTATOR_LIVE_TEXT = 'font-mono text-[10px] font-bold tracking-wider';
 const SPECTATOR_ERROR_CARD = `${CARD_BASE} flex flex-col items-center gap-4 p-6 text-center`;
 const SPECTATOR_ERROR_ACTIONS = 'flex flex-wrap justify-center gap-3';
 
+/* Landing page */
+const LANDING_BACKDROP =
+  'pointer-events-none absolute inset-0 z-0 overflow-hidden select-none';
+const LANDING_BACKDROP_IMAGE = 'h-full w-full object-cover object-center';
+const LANDING_SCRIM_OVERLAY =
+  'absolute inset-0 [background:var(--landing-scrim-overlay)]';
+const LANDING_CONTENT =
+  'relative z-10 flex w-full flex-1 items-center justify-center px-4 pt-16 pb-8 md:px-8 md:py-8';
+const LANDING_GRID =
+  'grid w-full max-w-4xl grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8';
+const LANDING_BRAND_COL =
+  'flex flex-col items-center text-center select-none lg:col-span-6 lg:items-start lg:text-left';
+const LANDING_LOGO_WRAP =
+  'relative mb-4 flex w-full items-center justify-center lg:justify-start';
+const LANDING_LOGO =
+  'h-30 w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-38 lg:h-46';
+const LANDING_BADGE =
+  'border-primary/45 bg-background/70 text-primary mb-3 inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wider uppercase shadow-md backdrop-blur-sm';
+const LANDING_SUBTITLE =
+  'text-foreground/95 max-w-md text-sm leading-relaxed [text-shadow:var(--landing-text-shadow)] sm:text-base';
+const LANDING_AUTH_COL = 'w-full lg:col-span-6';
+const LANDING_AUTH_CARD = 'mx-auto w-full max-w-[26rem] p-6 sm:p-7';
+const LANDING_TAB_LIST = 'mb-6 flex pb-1';
+const LANDING_SWITCH_ROW = 'text-muted-foreground mt-5 text-center text-sm';
+
+/* Lobby top banner */
+const LOBBY_BANNER_CARD =
+  'relative my-6 grid min-h-[250px] items-center gap-6 p-[clamp(1.3rem,4vw,2.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.9fr)]';
+const LOBBY_BANNER_BACKDROP =
+  'pointer-events-none absolute inset-0 [background:var(--banner-bg)]';
+const LOBBY_BANNER_STATUS_WRAP = 'absolute top-6 right-6 z-20';
+const LOBBY_BANNER_STATUS_PILL = `${INNER_BOX} text-secondary-foreground inline-flex items-center gap-2 px-3 py-2 text-[0.65rem] font-extrabold tracking-wider backdrop-blur-sm`;
+const LOBBY_BANNER_STATUS_DOT = `${STATUS_DOT} h-[0.48rem] w-[0.48rem] shadow-[var(--status-dot-glow)]`;
+const LOBBY_BANNER_STATUS_ONLINE = 'bg-success text-success';
+const LOBBY_BANNER_STATUS_OFFLINE = 'bg-destructive text-destructive';
+const LOBBY_BANNER_CONTENT = 'relative z-10';
+const LOBBY_BANNER_HEADING = 'mt-2 mb-3 text-5xl leading-10 tracking-normal';
+const LOBBY_BANNER_USERNAME = 'text-primary not-italic';
+const LOBBY_BANNER_DESCRIPTION = `${MUTED_TEXT} max-w-[520px] leading-relaxed`;
+const LOBBY_BANNER_ART_WRAP =
+  'relative w-[min(100%,370px)] justify-self-center select-none';
+const LOBBY_BANNER_ART_GLOW =
+  'bg-banner-art-glow pointer-events-none absolute inset-[12%] rounded-full blur-[100px]';
+const LOBBY_BANNER_ART_IMAGE =
+  'relative h-auto w-full object-contain [filter:var(--banner-art-shadow)]';
+
+/* Matchmaking CTA card (Keycap style) */
+const MATCHMAKING_CARD = 'flex flex-col items-center gap-2.5 p-4';
+const MATCHMAKING_BUTTON = `${KEYCAP_BASE} h-12 w-full px-5 text-sm font-black uppercase tracking-wider disabled:active:translate-y-0 disabled:active:border-b-4`;
+const MATCHMAKING_BUTTON_READY =
+  'border-primary-keycap-edge bg-primary text-primary-foreground hover:bg-primary/90';
+const MATCHMAKING_BUTTON_SEARCHING =
+  'border-destructive-keycap-edge bg-destructive text-primary-foreground hover:bg-destructive/90';
+const MATCHMAKING_SPINNER =
+  'border-primary-foreground/35 border-t-primary-foreground mr-2 inline-block size-3.5 animate-spin rounded-full border-2 align-middle';
+const MATCHMAKING_NOTICE_WARNING =
+  'text-warning text-center text-xs font-medium';
+const MATCHMAKING_NOTICE_HINT = 'text-primary text-center text-xs font-medium';
+
+/* Lobby status card (4 fixed player slots) */
+const LOBBY_STATUS_CARD = 'p-5';
+const LOBBY_STATUS_STACK = 'space-y-4';
+const LOBBY_STATUS_HEADER = 'flex items-center justify-between gap-2';
+const LOBBY_STATUS_TITLE_GROUP =
+  'text-primary flex items-center gap-2 text-xs font-black tracking-wider uppercase';
+const LOBBY_STATUS_COUNT = 'text-muted-foreground font-mono text-xs font-bold';
+const LOBBY_STATUS_HOST_BADGE =
+  'bg-primary/15 text-primary rounded-full px-3 py-1 text-xs font-semibold';
+const LOBBY_STATUS_SLOTS_GRID = 'grid grid-cols-1 gap-2.5 sm:grid-cols-2';
+const LOBBY_STATUS_SLOT_BASE =
+  'flex min-h-24 items-center gap-2.5 rounded-xl px-3 py-2';
+const LOBBY_STATUS_SLOT_OCCUPIED = `${LOBBY_STATUS_SLOT_BASE} ${INNER_BOX} border-b-2`;
+const LOBBY_STATUS_SLOT_EMPTY = `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 border border-dashed`;
+const LOBBY_STATUS_AVATAR_FRAME =
+  'size-10 shrink-0 overflow-hidden rounded-full border-4';
+const LOBBY_STATUS_AVATAR_EMPTY =
+  'border-border text-muted-foreground/50 flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed';
+const LOBBY_STATUS_MEMBER_INFO = 'min-w-0 flex-1';
+const LOBBY_STATUS_MEMBER_NAME =
+  'text-foreground block truncate text-sm font-semibold';
+const LOBBY_STATUS_MEMBER_META =
+  'text-muted-foreground flex items-center gap-1.5 text-[11px]';
+const LOBBY_STATUS_EMPTY_LABEL =
+  'text-muted-foreground/60 block truncate text-xs font-medium';
+const LOBBY_STATUS_CHAR_STAGE =
+  'relative flex w-16 shrink-0 items-center justify-center pt-1.5 pb-2.5';
+const LOBBY_STATUS_CHAR_GLOW =
+  'pointer-events-none absolute inset-x-0 top-3 bottom-0 z-0 rounded-full blur-md';
+const LOBBY_STATUS_CHAR_FLOOR_SHADOW =
+  'pointer-events-none absolute inset-x-1.5 bottom-0 z-[5] h-3 rounded-full [background:var(--lobby-char-floor-shadow)] motion-safe:animate-[lobby-char-shadow-pulse_2.2s_ease-in-out_infinite]';
+const LOBBY_STATUS_CHAR_SPRITE =
+  'relative z-10 size-16 object-contain [filter:var(--lobby-char-shadow)] motion-safe:animate-[lobby-char-hop_2.2s_ease-in-out_infinite]';
+const LOBBY_STATUS_CHAR_SPRITE_EMPTY =
+  'relative z-10 size-16 object-contain opacity-20 grayscale';
+const LOBBY_STATUS_LOADING =
+  'flex min-h-56 flex-col items-center justify-center gap-4 text-center';
+
+/* Lobby mode selector & settings color picker */
+const LOBBY_MODE_OPTION =
+  'group text-foreground relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-b-2 px-3 py-4 text-center transition-all disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0';
+const LOBBY_MODE_OPTION_ACTIVE =
+  'border-primary bg-primary/10 -translate-y-0.5 shadow-[var(--lobby-mode-active-shadow)]';
+const LOBBY_MODE_OPTION_IDLE = `${INNER_BOX} hover:border-primary/45 hover:bg-background/80 hover:-translate-y-0.5`;
+const LOBBY_MODE_ACTIVE_BADGE =
+  'bg-primary/90 text-primary-foreground absolute top-2 right-2 rounded px-1.5 py-0.5 text-[0.52rem] font-black tracking-wider uppercase';
+const LOBBY_MODE_ICON_PILL =
+  'mb-2.5 flex size-10 items-center justify-center rounded-xl border transition-colors';
+const LOBBY_MODE_ICON_PILL_ACTIVE =
+  'border-primary/40 bg-primary/20 text-primary';
+const LOBBY_MODE_ICON_PILL_IDLE =
+  'border-border/80 bg-secondary/80 text-muted-foreground group-hover:text-foreground';
+const LOBBY_MODE_TITLE = 'block text-xs font-black tracking-wider uppercase';
+const LOBBY_MODE_SUBTITLE =
+  'text-muted-foreground mt-1 block text-[0.68rem] leading-snug';
+const LOBBY_SETTINGS_COLOR_ROW = `mt-2.5 flex items-center justify-between gap-3 px-3 py-2.5 ${INNER_BOX}`;
+const LOBBY_SETTINGS_COLOR_LABEL =
+  'text-secondary-foreground text-[0.68rem] font-bold tracking-wider';
+const LOBBY_SETTINGS_COLOR_GROUP = 'flex items-center gap-2.5';
+const LOBBY_SETTINGS_SWATCH =
+  'focus-visible:ring-primary flex size-6 items-center justify-center rounded-full border-2 transition-transform focus-visible:ring-2 focus-visible:outline-none';
+const LOBBY_SETTINGS_SWATCH_SELECTED =
+  'ring-foreground ring-offset-background scale-110 ring-2 ring-offset-2';
+const LOBBY_SETTINGS_SWATCH_IDLE =
+  'cursor-pointer opacity-85 hover:scale-110 hover:opacity-100';
+const LOBBY_SETTINGS_SWATCH_DISABLED = 'cursor-not-allowed opacity-25';
+const LOBBY_SETTINGS_SWATCH_TAKEN_ICON = `text-background ${ICON_XS} stroke-[3]`;
+
 /**
  * Single grouped token object. Import once per file: `import { UI } from ...`.
  */
 export const UI = {
   shell: {
     page: 'flex w-full justify-center px-4 py-4',
+    centeredPage:
+      'flex min-h-screen w-full items-center justify-center bg-app-tiles px-4 py-8 font-sans text-foreground',
     container: 'w-full max-w-5xl space-y-8',
     containerCompact: 'w-full max-w-4xl space-y-8',
     bootScreen: 'bg-background fixed inset-0',
@@ -363,6 +511,17 @@ export const UI = {
     appFrame: APP_FRAME,
     publicFrame: PUBLIC_FRAME,
     header: HEADER_CHROME,
+    headerPublic: HEADER_PUBLIC,
+    headerPublicFloating: HEADER_PUBLIC_FLOATING,
+    headerPublicLogoWrap: HEADER_PUBLIC_LOGO_WRAP,
+    headerLogoWrap: HEADER_LOGO_WRAP,
+    headerLogoButton: HEADER_LOGO_BUTTON,
+    headerLogoLine: HEADER_LOGO_LINE,
+    drawerHeader: DRAWER_HEADER,
+    drawerCloseBtn: DRAWER_CLOSE_BTN,
+    drawerLogoLine: DRAWER_LOGO_LINE,
+    publicMain: PUBLIC_MAIN,
+    publicMainFullBleed: PUBLIC_MAIN_FULL_BLEED,
     footer: FOOTER_CHROME,
     footerNav: FOOTER_NAV,
     drawer: DRAWER_PANEL,
@@ -371,7 +530,6 @@ export const UI = {
       'animate-in fade-in absolute right-0 z-50 mt-2 w-48 rounded-xl border border-border bg-surface-elevated py-1.5 shadow-2xl duration-150',
     dropdownItem:
       'flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-left text-sm text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground',
-    logo: LOGO_IMAGE,
   },
   nav: {
     link: NAV_LINK,
@@ -606,6 +764,91 @@ export const UI = {
     liveText: SPECTATOR_LIVE_TEXT,
     errorCard: SPECTATOR_ERROR_CARD,
     errorActions: SPECTATOR_ERROR_ACTIONS,
+  },
+  landing: {
+    backdrop: LANDING_BACKDROP,
+    backdropImage: LANDING_BACKDROP_IMAGE,
+    scrimOverlay: LANDING_SCRIM_OVERLAY,
+    content: LANDING_CONTENT,
+    grid: LANDING_GRID,
+    brandCol: LANDING_BRAND_COL,
+    logoWrap: LANDING_LOGO_WRAP,
+    logo: LANDING_LOGO,
+    badge: LANDING_BADGE,
+    subtitle: LANDING_SUBTITLE,
+    authCol: LANDING_AUTH_COL,
+    authCard: LANDING_AUTH_CARD,
+    tabList: LANDING_TAB_LIST,
+    switchRow: LANDING_SWITCH_ROW,
+  },
+  lobbyBanner: {
+    card: LOBBY_BANNER_CARD,
+    backdrop: LOBBY_BANNER_BACKDROP,
+    statusWrap: LOBBY_BANNER_STATUS_WRAP,
+    statusPill: LOBBY_BANNER_STATUS_PILL,
+    statusDot: LOBBY_BANNER_STATUS_DOT,
+    statusOnline: LOBBY_BANNER_STATUS_ONLINE,
+    statusOffline: LOBBY_BANNER_STATUS_OFFLINE,
+    content: LOBBY_BANNER_CONTENT,
+    heading: LOBBY_BANNER_HEADING,
+    username: LOBBY_BANNER_USERNAME,
+    description: LOBBY_BANNER_DESCRIPTION,
+    artWrap: LOBBY_BANNER_ART_WRAP,
+    artGlow: LOBBY_BANNER_ART_GLOW,
+    artImage: LOBBY_BANNER_ART_IMAGE,
+  },
+  matchmaking: {
+    card: MATCHMAKING_CARD,
+    button: MATCHMAKING_BUTTON,
+    buttonReady: MATCHMAKING_BUTTON_READY,
+    buttonSearching: MATCHMAKING_BUTTON_SEARCHING,
+    spinner: MATCHMAKING_SPINNER,
+    noticeWarning: MATCHMAKING_NOTICE_WARNING,
+    noticeHint: MATCHMAKING_NOTICE_HINT,
+  },
+  lobbyStatus: {
+    card: LOBBY_STATUS_CARD,
+    stack: LOBBY_STATUS_STACK,
+    header: LOBBY_STATUS_HEADER,
+    titleGroup: LOBBY_STATUS_TITLE_GROUP,
+    count: LOBBY_STATUS_COUNT,
+    hostBadge: LOBBY_STATUS_HOST_BADGE,
+    slotsGrid: LOBBY_STATUS_SLOTS_GRID,
+    slotOccupied: LOBBY_STATUS_SLOT_OCCUPIED,
+    slotEmpty: LOBBY_STATUS_SLOT_EMPTY,
+    avatarFrame: LOBBY_STATUS_AVATAR_FRAME,
+    avatarEmpty: LOBBY_STATUS_AVATAR_EMPTY,
+    memberInfo: LOBBY_STATUS_MEMBER_INFO,
+    memberName: LOBBY_STATUS_MEMBER_NAME,
+    memberRole: LOBBY_STATUS_MEMBER_META,
+    emptyLabel: LOBBY_STATUS_EMPTY_LABEL,
+    charStage: LOBBY_STATUS_CHAR_STAGE,
+    charGlow: LOBBY_STATUS_CHAR_GLOW,
+    charFloorShadow: LOBBY_STATUS_CHAR_FLOOR_SHADOW,
+    charSprite: LOBBY_STATUS_CHAR_SPRITE,
+    charSpriteEmpty: LOBBY_STATUS_CHAR_SPRITE_EMPTY,
+    loading: LOBBY_STATUS_LOADING,
+  },
+  lobbyMode: {
+    option: LOBBY_MODE_OPTION,
+    optionActive: LOBBY_MODE_OPTION_ACTIVE,
+    optionIdle: LOBBY_MODE_OPTION_IDLE,
+    activeBadge: LOBBY_MODE_ACTIVE_BADGE,
+    iconPill: LOBBY_MODE_ICON_PILL,
+    iconPillActive: LOBBY_MODE_ICON_PILL_ACTIVE,
+    iconPillIdle: LOBBY_MODE_ICON_PILL_IDLE,
+    title: LOBBY_MODE_TITLE,
+    subtitle: LOBBY_MODE_SUBTITLE,
+  },
+  lobbySettings: {
+    colorRow: LOBBY_SETTINGS_COLOR_ROW,
+    colorLabel: LOBBY_SETTINGS_COLOR_LABEL,
+    colorGroup: LOBBY_SETTINGS_COLOR_GROUP,
+    swatch: LOBBY_SETTINGS_SWATCH,
+    swatchSelected: LOBBY_SETTINGS_SWATCH_SELECTED,
+    swatchIdle: LOBBY_SETTINGS_SWATCH_IDLE,
+    swatchDisabled: LOBBY_SETTINGS_SWATCH_DISABLED,
+    swatchTakenIcon: LOBBY_SETTINGS_SWATCH_TAKEN_ICON,
   },
   link: {
     profileRow: LINK_PROFILE_ROW,

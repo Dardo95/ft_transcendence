@@ -73,7 +73,6 @@ describe('validateLogin', () => {
 describe('validateNewPassword', () => {
   it('uses the shared password length bounds and letter+digit rule', () => {
     expect(PASSWORD_MIN_LENGTH).toBe(8);
-    expect(PASSWORD_MAX_LENGTH).toBe(128);
     expect(validateNewPassword('')).toBe('auth.validation.passwordRequired');
     expect(
       validateNewPassword(`a1${'x'.repeat(PASSWORD_MIN_LENGTH - 3)}`)

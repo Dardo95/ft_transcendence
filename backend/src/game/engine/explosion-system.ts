@@ -115,16 +115,33 @@ function applyExplosionDamage(session: GameSession): string[] {
       continue;
     }
 
-    for (const explosion of session.explosions.values()) {
-      const hit = explosion.cells.some((cell) =>
-        overlapsTile(player.position, cell)
-      );
+    const hits = [...session.explosions.values()].filter((explosion) =>
+      explosion.cells.some((cell) => overlapsTile(player.position, cell))
+    );
 
-      if (hit) {
-        player.alive = false;
-        killedPlayerIds.push(player.id);
-        break;
-      }
+    if (hits.length === 0) {
+      continue;
+    }
+
+    player.alive = false;
+    player.movementInput = {
+      up: false,
+      down: false,
+      left: false,
+      right: false,
+    };
+    player.movementPriorities = [];
+    killedPlayerIds.push(player.id);
+
+    // Your own bomb is nobody's kill. If flames from several bombs hit the
+    // player, another player's bomb takes the kill.
+    const killerId = hits.find(
+      (explosion) => explosion.ownerId !== player.id
+    )?.ownerId;
+    const killer = killerId ? session.players.get(killerId) : undefined;
+
+    if (killer) {
+      killer.kills += 1;
     }
   }
 
@@ -192,6 +209,7 @@ export function updateBombsAndExplosions(
 
     newExplosions.push({
       id: `${bomb.id}:explosion:${nowMs}:${newExplosions.length}`,
+      ownerId: bomb.ownerId,
       cells,
       expiresAtMs: nowMs + GAME_DEFAULTS.explosionDurationMs,
     });

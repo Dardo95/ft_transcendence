@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
 import { resolveLobbyErrorKey } from '@/features/lobby/lobbyErrorMessage';
-
-const AUTO_DISMISS_MS = 5_000;
 
 interface Props {
   error: string | null;
@@ -21,7 +20,7 @@ interface Props {
 function useAutoDismiss(
   message: string | null,
   onDismiss: () => void,
-  delay = AUTO_DISMISS_MS
+  delay = TIMING_DEFAULTS.lobbyNotificationAutoDismissMs
 ): void {
   useEffect(() => {
     if (!message) return;
@@ -52,8 +51,8 @@ export function LobbyNotifications({
   useAutoDismiss(gameError, onDismissGameError);
   useAutoDismiss(notice, onDismissNotice);
 
-  const dismissLabel = t('app.lobby.dismissNotification') || 'Dismiss';
-  const retryLabel = t('app.lobby.retry') || 'Retry';
+  const dismissLabel = t('app.common.dismissNotification') || 'Dismiss';
+  const retryLabel = t('app.common.retry') || 'Retry';
 
   if (!error && !gameError && !notice) {
     return null;

@@ -44,7 +44,7 @@ export class PlayerLayer extends Container {
         continue;
       }
 
-      const color = this.assignColor(player.id);
+      const color = this.assignColor(player.id, player.color);
       const textures = this.textures[color];
 
       if (
@@ -90,7 +90,7 @@ export class PlayerLayer extends Container {
     }
   }
 
-  private assignColor(playerId: string): PlayerColor {
+  private assignColor(playerId: string, preferred?: PlayerColor): PlayerColor {
     const existing = this.colorById.get(playerId);
 
     if (existing) {
@@ -99,7 +99,9 @@ export class PlayerLayer extends Container {
 
     const used = new Set(this.colorById.values());
     const color =
-      PLAYER_COLORS.find((item) => !used.has(item)) ?? PLAYER_COLORS[0];
+      preferred && !used.has(preferred)
+        ? preferred
+        : (PLAYER_COLORS.find((item) => !used.has(item)) ?? PLAYER_COLORS[0]);
 
     this.colorById.set(playerId, color);
 

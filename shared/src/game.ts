@@ -1,3 +1,7 @@
+export const PLAYER_COLORS = ["blue", "green", "red", "yellow"] as const;
+
+export type PlayerColor = (typeof PLAYER_COLORS)[number];
+
 export type GameMode = "PUBLIC" | "PRIVATE" | "PRACTICE";
 
 export type GameStatus = "COUNTDOWN" | "RUNNING" | "OVERTIME" | "FINISHED";
@@ -40,6 +44,7 @@ export interface MatchmakingRequest {
 export interface GamePlayerSnapshot {
   id: string;
   displayName?: string;
+  color?: PlayerColor;
   isBot: boolean;
   position: Position;
   alive: boolean;
@@ -96,6 +101,16 @@ export interface WorldPosition {
   y: number;
 }
 
+export type MovementDirection = "up" | "down" | "left" | "right";
+
+/**
+ * Direcciones mantenidas por el jugador, ordenadas por prioridad
+ * (la primera es la última tecla pulsada). Una lista vacía detiene
+ * el movimiento.
+ */
+export type MovementPriorityInput = MovementDirection[];
+
+/** Dirección cardinal efectiva, utilizada también por los pilotos locales. */
 export interface MovementInput {
   up: boolean;
   down: boolean;

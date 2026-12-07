@@ -52,7 +52,7 @@ vi.mock('../locales/useLanguage', () => {
     'profile.loading': 'Loading profile...',
     'profile.loadErrorTitle': 'Could not load this profile',
     'profile.loadError': 'We could not reach the server. Please try again.',
-    'profile.retry': 'Retry',
+    'app.common.retry': 'Retry',
   };
 
   return {

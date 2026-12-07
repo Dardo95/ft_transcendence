@@ -1,27 +1,19 @@
 import { WsException } from '@nestjs/websockets';
 
 import {
+  DEFAULT_GAME_SETTINGS,
+  GAME_SETTINGS_LIMITS,
   speedLevelToTilesPerSecond,
   type GameSettings,
 } from '@transcendence/shared';
 
 import { GAME_DEFAULTS } from './game-defaults.js';
 
-/**
- * Valores que usa el lobby cuando el jugador no envía ajustes.
- * Coinciden con los valores iniciales del frontend.
- */
-export const DEFAULT_GAME_SETTINGS: GameSettings = {
-  initialBombs: GAME_DEFAULTS.defaultBombCapacity,
-  initialSpeed: GAME_DEFAULTS.defaultSpeedLevel,
-  fuseTime: GAME_DEFAULTS.defaultFuseTime,
-};
-
-export const GAME_SETTINGS_LIMITS = {
-  initialBombs: { min: 1, max: 3 },
-  initialSpeed: { min: 1, max: 3 },
-  fuseTime: { min: 2, max: 5 },
-} as const;
+/** Default values and limits are owned by @transcendence/shared. */
+export {
+  DEFAULT_GAME_SETTINGS,
+  GAME_SETTINGS_LIMITS,
+} from '@transcendence/shared';
 
 /**
  * Ajustes ya traducidos a las unidades que usa el motor.

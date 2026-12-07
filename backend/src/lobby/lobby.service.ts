@@ -1,6 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 import { randomUUID } from 'node:crypto';
+import {
+  PLAYER_COLORS,
+  PLAYER_LIMITS,
+  type PlayerColor,
+} from '@transcendence/shared';
 
 import type { WsUser } from '../auth/ws-jwt-auth.service.js';
 
@@ -8,6 +13,7 @@ interface LobbyMemberRecord {
   userId: number;
   username: string;
   joinedAt: string;
+  color: PlayerColor;
 }
 
 interface LobbyRecord {
@@ -101,6 +107,7 @@ export class LobbyService {
             userId: user.id,
             username: user.username,
             joinedAt: now,
+            color: PLAYER_COLORS[0],
           },
         ],
       ]),
@@ -157,6 +164,32 @@ export class LobbyService {
     }
 
     member.username = username;
+    return this.toSnapshot(lobby);
+  }
+
+  setMemberColor(userId: number, color: unknown): LobbySnapshot {
+    if (
+      typeof color !== 'string' ||
+      !(PLAYER_COLORS as readonly string[]).includes(color)
+    ) {
+      throw new WsException('Invalid character color');
+    }
+
+    const lobbyId = this.lobbyIdByUserId.get(userId);
+    const lobby = lobbyId ? this.lobbies.get(lobbyId) : undefined;
+    const member = lobby?.members.get(userId);
+    if (!lobby || !member) throw new WsException('You are not in a lobby');
+
+    const nextColor = color as PlayerColor;
+    if (
+      [...lobby.members.values()].some(
+        (other) => other.userId !== userId && other.color === nextColor
+      )
+    ) {
+      throw new WsException('Color is already taken');
+    }
+
+    member.color = nextColor;
     return this.toSnapshot(lobby);
   }
 
@@ -238,7 +271,7 @@ export class LobbyService {
     if (targetLobby && targetLobby.members.length > 1)
       throw new WsException('User is already in a lobby with other members');
 
-    if (lobby.members.size >= 4) {
+    if (lobby.members.size >= PLAYER_LIMITS.maxPlayersPerMatch) {
       throw new WsException('Lobby is full');
     }
 
@@ -299,7 +332,7 @@ export class LobbyService {
     }
 
     // Comprobamos el límite ANTES de abandonar su lobby actual.
-    if (lobby.members.size >= 4) {
+    if (lobby.members.size >= PLAYER_LIMITS.maxPlayersPerMatch) {
       throw new WsException('Lobby is full');
     }
 
@@ -333,6 +366,7 @@ export class LobbyService {
       userId: user.id,
       username: user.username,
       joinedAt: new Date().toISOString(),
+      color: this.nextAvailableColor(lobby),
     };
 
     lobby.members.set(user.id, member);
@@ -361,6 +395,11 @@ export class LobbyService {
     }
 
     this.invitations.delete(invitationId);
+  }
+
+  private nextAvailableColor(lobby: LobbyRecord): PlayerColor {
+    const used = new Set([...lobby.members.values()].map((m) => m.color));
+    return PLAYER_COLORS.find((color) => !used.has(color)) ?? PLAYER_COLORS[0];
   }
 
   private notifyMembershipChanged(lobby: LobbyRecord): void {

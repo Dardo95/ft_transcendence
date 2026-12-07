@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/locales/useLanguage';
 
@@ -63,7 +64,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
       return;
     }
 
-    // Debounce of about 300 ms
+    // Debounce shared with the rest of the application
     const timer = setTimeout(async () => {
       // Cancel the previous request if there was one
       if (abortControllerRef.current) {
@@ -99,14 +100,14 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
           return; // Intentionally cancelled by a newer keystroke
         }
         setSearchError(
-          t('app.friends.networkError') || 'Could not connect to the server.'
+          t('app.common.networkError') || 'Could not connect to the server.'
         );
       } finally {
         if (abortControllerRef.current === controller) {
           setIsLoading(false);
         }
       }
-    }, 300);
+    }, TIMING_DEFAULTS.friendSearchDebounceMs);
 
     return () => {
       clearTimeout(timer);
@@ -189,8 +190,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
       setFeedback({
         text:
           err instanceof TypeError
-            ? t('app.friends.networkError') ||
-              'Could not connect to the server.'
+            ? t('app.common.networkError') || 'Could not connect to the server.'
             : err instanceof Error && err.message
               ? err.message
               : t('app.friends.sendRequestError') || 'Error sending request',

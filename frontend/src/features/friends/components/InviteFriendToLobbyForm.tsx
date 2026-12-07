@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useSocketStore } from '@/stores/useSocketStore';
 import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { PLAYER_LIMITS, USERNAME_MAX_LENGTH } from '@transcendence/shared';
 import { useLanguage } from '@/locales/useLanguage';
 
-import { USERNAME_MAX_LENGTH } from '@transcendence/shared';
 import { validateUsername } from '@/features/auth/utils/validation';
 
 import { Card } from '@/components/ui/card';
@@ -22,7 +22,8 @@ export function InviteFriendToLobbyForm() {
   const [friendUsername, setFriendUsername] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  const isFull = (lobby?.members.length ?? 0) >= 4;
+  const isFull =
+    (lobby?.members.length ?? 0) >= PLAYER_LIMITS.maxPlayersPerMatch;
   const isHost = lobby?.hostUserId === user?.id;
 
   const handleInvite = (event: React.FormEvent<HTMLFormElement>) => {
@@ -57,7 +58,7 @@ export function InviteFriendToLobbyForm() {
         <Input
           value={friendUsername}
           onChange={handleUsernameChange}
-          placeholder={t('app.friends.inviteLobbyPlaceholder') || 'Username'}
+          placeholder={t('app.common.username') || 'Username'}
           disabled={!isConnected || isFull || !isHost}
           maxLength={USERNAME_MAX_LENGTH}
         />

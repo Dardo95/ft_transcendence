@@ -47,8 +47,8 @@ export function FriendListItem({
   const statusLabel = isPlaying
     ? t('app.friends.inGameStatus') || 'In game'
     : isOnline
-      ? t('app.friends.onlineStatus') || 'Online'
-      : t('app.friends.offlineStatus') || 'Offline';
+      ? t('app.common.online') || 'Online'
+      : t('app.common.offline') || 'Offline';
 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isBlockOpen, setIsBlockOpen] = useState(false);
@@ -165,7 +165,7 @@ export function FriendListItem({
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                {t('profile.blockUserTitle') || 'Block user'}
+                {t('profile.blockUser') || 'Block user'}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 {(
@@ -178,7 +178,7 @@ export function FriendListItem({
             </AlertDialogHeader>
             <AlertDialogFooter className="flex items-center justify-end gap-2">
               <AlertDialogCancel>
-                {t('profile.cancel') || 'Cancel'}
+                {t('app.common.cancel') || 'Cancel'}
               </AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
@@ -219,7 +219,7 @@ export function FriendListItem({
               </AlertDialogDescription>
               <AlertDialogFooter className="flex items-center justify-end gap-2">
                 <AlertDialogCancel>
-                  {t('app.friends.cancelButton') || 'Cancel'}
+                  {t('app.common.cancel') || 'Cancel'}
                 </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => {

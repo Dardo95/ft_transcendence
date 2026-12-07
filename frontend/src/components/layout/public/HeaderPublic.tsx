@@ -1,27 +1,39 @@
 import { LanguageSwitcher } from '../LanguageSwitcher';
-import logoUrl from '@/assets/ui_logo.svg';
-import { useNavigate } from 'react-router-dom';
+import logoUrl from '@/assets/ui_logo_line.svg';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '@/locales/useLanguage';
 
 export function HeaderPublic() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { t } = useLanguage();
-  const isLoginPage = window.location.pathname === '/login';
+  const isLoginPage = pathname === '/login';
 
   return (
-    <header className="z-10 flex w-full justify-end bg-transparent px-4 py-3">
+    <header
+      className={
+        isLoginPage ? UI.chrome.headerPublicFloating : UI.chrome.headerPublic
+      }
+    >
       {!isLoginPage && (
-        <div className="absolute top-5 left-8 flex items-center gap-2">
-          <img
-            src={logoUrl}
-            alt={t('app.general.logoAlt') || 'ft_bomberman logo'}
-            className={`h-12 ${UI.chrome.logo}`}
+        <div className={UI.chrome.headerPublicLogoWrap}>
+          <button
+            type="button"
+            className={UI.chrome.headerLogoButton}
             onClick={() => navigate('/login')}
-          />
+          >
+            <img
+              src={logoUrl}
+              alt={t('app.general.logoAlt') || 'ft_bomberman logo'}
+              className={UI.chrome.headerLogoLine}
+            />
+          </button>
         </div>
       )}
-      <LanguageSwitcher />
+      <div className="shrink-0">
+        <LanguageSwitcher />
+      </div>
     </header>
   );
 }

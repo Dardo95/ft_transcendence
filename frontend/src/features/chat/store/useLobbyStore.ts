@@ -1,3 +1,4 @@
+import type { PlayerColor } from '@transcendence/shared';
 import { create } from 'zustand';
 import { chatSocket } from '@/lib/socket';
 import { shouldResyncLobby } from '@/features/lobby/lobbyErrorMessage';
@@ -7,6 +8,7 @@ export interface LobbyMember {
   username: string;
   joinedAt: string;
   isHost: boolean;
+  color: PlayerColor;
 }
 
 export interface LobbySnapshot {
@@ -33,11 +35,11 @@ interface LobbyState {
   noticeData: string | null;
 
   initListeners: () => () => void;
-  createLobby: () => void;
   leaveLobby: () => void;
   inviteFriendToLobby: (username: string) => void;
   acceptLobbyInvitation: (invitationId: string) => void;
   rejectLobbyInvitation: (invitationId: string) => void;
+  setMemberColor: (color: PlayerColor) => void;
   clearError: () => void;
   clearNotice: () => void;
   clearFeedback: () => void;
@@ -131,7 +133,7 @@ export const useLobbyStore = create<LobbyState>((set) => ({
       const message =
         typeof data?.message === 'string' && data.message.trim()
           ? data.message
-          : 'errorLobbyOperationFailed';
+          : 'lobbyErrorGeneric';
 
       set({ error: message, notice: null, noticeData: null });
 
@@ -171,17 +173,6 @@ export const useLobbyStore = create<LobbyState>((set) => ({
       chatSocket.off('lobby:invitationRejected', handleInvitationRejected);
       chatSocket.off('lobby:error', handleError);
     };
-  },
-
-  createLobby: () => {
-    set({ error: null, notice: null, noticeData: null });
-
-    if (!chatSocket.connected) {
-      set({ error: 'errorNotConnected' });
-      return;
-    }
-
-    chatSocket.emit('lobby:create');
   },
 
   leaveLobby: () => {
@@ -225,6 +216,17 @@ export const useLobbyStore = create<LobbyState>((set) => ({
     if (chatSocket.connected) {
       chatSocket.emit('lobby:reject', { invitationId });
     }
+  },
+
+  setMemberColor: (color: PlayerColor) => {
+    set({ error: null, notice: null, noticeData: null });
+
+    if (!chatSocket.connected) {
+      set({ error: 'errorNotConnected' });
+      return;
+    }
+
+    chatSocket.emit('lobby:setColor', { color });
   },
 
   clearError: () => {

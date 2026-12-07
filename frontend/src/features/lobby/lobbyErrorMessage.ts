@@ -1,3 +1,4 @@
+import { CHAT_LIMITS } from '@transcendence/shared';
 import type { TranslationKey } from '@/locales/translations';
 
 /**
@@ -69,8 +70,8 @@ const LOBBY_ERROR_RULES: LobbyErrorRule[] = [
     key: 'app.lobby.lobbyErrorInvitationIdRequired',
   },
   {
-    marker: 'between 1 and 500 characters',
-    key: 'app.lobby.lobbyErrorMessageLength',
+    marker: `between 1 and ${CHAT_LIMITS.maxMessageLength} characters`,
+    key: 'app.lobby.chatErrorInvalidMessage',
   },
 ];
 

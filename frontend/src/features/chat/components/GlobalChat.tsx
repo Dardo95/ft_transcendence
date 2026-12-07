@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { CHAT_LIMITS, TIMING_DEFAULTS } from '@transcendence/shared';
 import { Link } from 'react-router-dom';
 import {
   MessageScrollerProvider,
@@ -28,8 +29,6 @@ import { useLanguage } from '@/locales/useLanguage';
 
 import { cn } from '@/lib/utils';
 
-const ERROR_AUTO_DISMISS_MS = 5_000;
-
 export function GlobalChat() {
   const { user } = useAuthStore();
   const { isConnected } = useSocketStore();
@@ -41,7 +40,10 @@ export function GlobalChat() {
   React.useEffect(() => {
     if (!errorKey) return;
 
-    const timer = window.setTimeout(clearError, ERROR_AUTO_DISMISS_MS);
+    const timer = window.setTimeout(
+      clearError,
+      TIMING_DEFAULTS.chatErrorAutoDismissMs
+    );
 
     return () => window.clearTimeout(timer);
   }, [errorKey, errorId, clearError]);
@@ -53,7 +55,11 @@ export function GlobalChat() {
 
     const cleanText = inputValue.trim();
 
-    if (!isConnected || !cleanText || cleanText.length > 500) {
+    if (
+      !isConnected ||
+      !cleanText ||
+      cleanText.length > CHAT_LIMITS.maxMessageLength
+    ) {
       return;
     }
 
@@ -239,7 +245,7 @@ export function GlobalChat() {
             variant="ghost"
             size="icon-xs"
             className={UI.btn.iconDanger}
-            aria-label={t('app.lobby.dismissNotification') || 'Dismiss'}
+            aria-label={t('app.common.dismissNotification') || 'Dismiss'}
             onClick={clearError}
           >
             ×
@@ -258,7 +264,7 @@ export function GlobalChat() {
             'Send a message to all players...'
           }
           disabled={!isConnected}
-          maxLength={500}
+          maxLength={CHAT_LIMITS.maxMessageLength}
           className="h-8 text-xs"
         />
 
@@ -266,7 +272,9 @@ export function GlobalChat() {
           type="submit"
           size="sm"
           disabled={
-            !isConnected || !inputValue.trim() || inputValue.trim().length > 500
+            !isConnected ||
+            !inputValue.trim() ||
+            inputValue.trim().length > CHAT_LIMITS.maxMessageLength
           }
           className="h-8 px-3"
         >

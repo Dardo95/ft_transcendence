@@ -40,7 +40,8 @@ function readGameId(value: unknown): string | null {
  * o COUNTDOWN sin fecha fin válida).
  */
 export function readMatchmakingStatus(
-  payload: unknown
+  payload: unknown,
+  nowMs = Date.now()
 ): MatchmakingUpdate | null {
   const data = asRecord(payload);
 
@@ -62,6 +63,16 @@ export function readMatchmakingStatus(
   }
 
   if (data.status === 'COUNTDOWN') {
+    const remainingMs = data.countdownRemainingMs;
+
+    if (
+      typeof remainingMs === 'number' &&
+      Number.isFinite(remainingMs) &&
+      remainingMs >= 0
+    ) {
+      return { type: 'countdown', endsAt: nowMs + remainingMs };
+    }
+
     const endsAt = data.countdownEndsAt;
 
     if (typeof endsAt !== 'number' || !Number.isFinite(endsAt)) {

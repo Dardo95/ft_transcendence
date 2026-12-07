@@ -1,7 +1,10 @@
 import {
   GAME_DEFAULTS,
+  TIMING_DEFAULTS,
+  PLAYER_LIMITS,
   type BombSnapshot,
   type GamePlayerSnapshot,
+  type PlayerColor,
 } from '@transcendence/shared';
 
 import type { HudStatKey } from './hudGate';
@@ -9,7 +12,7 @@ import type { HudStatKey } from './hudGate';
 export const MATCH_DURATION_MS = GAME_DEFAULTS.matchDurationMs;
 
 /**
- * Aviso breve del HUD (se limpia solo tras `HUD_FLASH_MS`):
+ * Aviso breve del HUD (se limpia solo tras `TIMING_DEFAULTS.hudFlashMs`):
  * `statUp` al recoger un power-up, con los stats que subieron
  * para resaltar solo esas cajas, y `bombRejected` cuando el
  * servidor rechaza una bomba por capacidad.
@@ -40,6 +43,7 @@ export function isStatHighlighted(
 export interface LocalHud {
   id: string;
   name: string;
+  color?: PlayerColor;
   isBot: boolean;
   alive: boolean;
   bombCapacity: number;
@@ -51,6 +55,7 @@ export interface LocalHud {
 export interface RivalHud {
   id: string;
   name: string;
+  color?: PlayerColor;
   isBot: boolean;
   alive: boolean;
 }
@@ -92,6 +97,7 @@ function buildPlayerHud(
   return {
     id: player.id,
     name: player.displayName ?? player.id,
+    ...(player.color ? { color: player.color } : {}),
     isBot: player.isBot,
     alive: player.alive,
     bombCapacity: player.bombCapacity,
@@ -130,6 +136,7 @@ export function buildRivalHud(
     .map((player) => ({
       id: player.id,
       name: player.displayName ?? player.id,
+      ...(player.color ? { color: player.color } : {}),
       isBot: player.isBot,
       alive: player.alive,
     }));
@@ -171,7 +178,7 @@ export function formatMatchClock(
  */
 export function showSuddenDeathAlert(
   model: Pick<HudModel, 'isOvertime' | 'overtimeElapsedMs'>,
-  windowMs = 5_000
+  windowMs = TIMING_DEFAULTS.gameWarningWindowMs
 ): boolean {
   return model.isOvertime && model.overtimeElapsedMs < windowMs;
 }
@@ -185,7 +192,7 @@ export function showSuddenDeathAlert(
 export function showFinalSecondsAlert(
   model: Pick<HudModel, 'isOvertime' | 'clockMs'>,
   thresholdMs = 20_000,
-  windowMs = 5_000
+  windowMs = TIMING_DEFAULTS.gameWarningWindowMs
 ): boolean {
   return (
     !model.isOvertime &&
@@ -226,9 +233,10 @@ export function buildHudModel(
   const rivals =
     localPlayerId !== null
       ? buildRivalHud(players, localPlayerId)
-      : players.slice(0, 4).map((player) => ({
+      : players.slice(0, PLAYER_LIMITS.maxPlayersPerMatch).map((player) => ({
           id: player.id,
           name: player.displayName ?? player.id,
+          ...(player.color ? { color: player.color } : {}),
           isBot: player.isBot,
           alive: player.alive,
         }));

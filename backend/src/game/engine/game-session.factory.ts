@@ -1,4 +1,11 @@
-import type { GameMode, GameSettings, Position } from '@transcendence/shared';
+import {
+  PLAYER_COLORS,
+  PLAYER_LIMITS,
+  type GameMode,
+  type GameSettings,
+  type PlayerColor,
+  type Position,
+} from '@transcendence/shared';
 
 import { GAME_DEFAULTS } from '../config/game-defaults.js';
 import {
@@ -25,6 +32,9 @@ export interface GameSessionPlayerInput {
   userId?: string;
 
   displayName: string;
+
+  /** Preferred character color chosen in the lobby. */
+  color?: PlayerColor;
 }
 
 export interface CreateGameSessionOptions {
@@ -62,21 +72,26 @@ function validatePlayers(
     return;
   }
 
-  if (players.length < 2 || players.length > 4) {
-    throw new Error(`${mode} mode requires between 2 and 4 players`);
+  if (
+    players.length < PLAYER_LIMITS.minPlayersPerMatch ||
+    players.length > PLAYER_LIMITS.maxPlayersPerMatch
+  ) {
+    throw new Error(
+      `${mode} mode requires between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`
+    );
   }
 }
 
 function getSpawnOrder(playerCount: number): number[] {
   switch (playerCount) {
-    case 2:
+    case PLAYER_LIMITS.minPlayersPerMatch:
       // Posiciones opuestas del tablero.
       return [1, 4];
 
-    case 3:
+    case PLAYER_LIMITS.maxPlayersPerMatch - 1:
       return [1, 2, 3];
 
-    case 4:
+    case PLAYER_LIMITS.maxPlayersPerMatch:
       return [1, 2, 3, 4];
 
     default:
@@ -86,6 +101,7 @@ function getSpawnOrder(playerCount: number): number[] {
 
 function createPlayer(
   input: GameSessionPlayerInput,
+  color: PlayerColor,
   spawnPoint: Position,
   isBot: boolean,
   settings: ResolvedGameSettings
@@ -94,6 +110,7 @@ function createPlayer(
     id: input.id,
     ...(input.userId ? { userId: input.userId } : {}),
     displayName: input.displayName,
+    color,
     isBot,
 
     // Aparecer en el centro de la casilla.
@@ -109,6 +126,7 @@ function createPlayer(
     blastRadius: GAME_DEFAULTS.defaultBlastRadius,
 
     activeBombIds: new Set<string>(),
+    kills: 0,
 
     movementInput: {
       up: false,
@@ -116,6 +134,7 @@ function createPlayer(
       left: false,
       right: false,
     },
+    movementPriorities: [],
   };
 }
 
@@ -176,6 +195,7 @@ export function createGameSession(
   }
 
   const spawnOrder = getSpawnOrder(roster.length);
+  const usedColors = new Set<PlayerColor>();
   const sessionPlayers = new Map<string, GamePlayer>();
 
   roster.forEach(({ input, isBot }, index) => {
@@ -193,9 +213,16 @@ export function createGameSession(
       throw new Error(`Spawn point ${spawnId} is not on floor`);
     }
 
+    const requested = !isBot ? input.color : undefined;
+    const color =
+      requested && !usedColors.has(requested)
+        ? requested
+        : (PLAYER_COLORS.find((c) => !usedColors.has(c)) ?? PLAYER_COLORS[0]);
+    usedColors.add(color);
+
     sessionPlayers.set(
       input.id,
-      createPlayer(input, spawnPosition, isBot, settings)
+      createPlayer(input, color, spawnPosition, isBot, settings)
     );
   });
 
