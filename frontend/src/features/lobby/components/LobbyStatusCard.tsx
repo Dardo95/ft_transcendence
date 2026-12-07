@@ -129,7 +129,7 @@ export function LobbyStatusCard() {
             </div>
 
             {isHost && (
-              <span className={UI.lobbyStatus.hostBadge}>
+              <span className={UI.badge.pill}>
                 {t('app.lobby.host') || 'Host'}
               </span>
             )}

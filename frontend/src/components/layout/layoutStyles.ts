@@ -267,14 +267,14 @@ const UI_MESSAGE_GROUP = UI_BUBBLE_GROUP;
 const UI_MESSAGE_META =
   'text-muted-foreground flex max-w-full min-w-0 items-center px-3 text-xs font-medium group-has-data-[variant=ghost]/message:px-0';
 const UI_BUBBLE_CONTENT = 'leading-relaxed';
-const UI_DIALOG_OVERLAY = `${OVERLAY_BACKDROP} z-50`;
+const UI_DIALOG_OVERLAY = `${OVERLAY_BACKDROP} z-50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 duration-100`;
 const UI_DIALOG_CONTENT =
-  'fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl outline-none';
+  'fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 duration-100';
 const UI_DIALOG_HEADER = 'flex flex-col gap-1.5 text-center sm:text-left';
 const UI_DIALOG_TITLE = 'font-heading text-lg font-semibold text-foreground';
 const UI_DIALOG_DESCRIPTION = 'text-sm text-muted-foreground';
 const UI_DIALOG_FOOTER =
-  'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end';
+  'border-border bg-muted/50 -mx-5 -mb-5 flex flex-col-reverse gap-2 rounded-b-2xl border-t p-4 sm:flex-row sm:items-center sm:justify-end';
 const UI_LABEL =
   'flex items-center gap-2 text-sm leading-none font-medium text-foreground select-none';
 
@@ -468,8 +468,6 @@ const LOBBY_STATUS_HEADER = 'flex flex-wrap items-center justify-between gap-2';
 const LOBBY_STATUS_TITLE_GROUP =
   'text-primary flex items-center gap-2 text-xs font-black tracking-wider uppercase';
 const LOBBY_STATUS_COUNT = 'text-muted-foreground font-mono text-xs font-bold';
-const LOBBY_STATUS_HOST_BADGE =
-  'bg-primary/15 text-primary rounded-full px-3 py-1 text-xs font-semibold';
 const LOBBY_STATUS_SLOTS_GRID = 'grid grid-cols-1 gap-2.5 sm:grid-cols-2';
 const LOBBY_STATUS_SLOT_BASE =
   'flex min-h-24 min-w-0 items-center gap-2.5 rounded-xl px-3 py-2';
@@ -596,7 +594,6 @@ export const UI = {
   },
   overlay: {
     backdrop: OVERLAY_BACKDROP,
-    modalCard: UI_DIALOG_CONTENT,
     drawerPanel: DRAWER_PANEL,
   },
   card: {
@@ -888,7 +885,6 @@ export const UI = {
     header: LOBBY_STATUS_HEADER,
     titleGroup: LOBBY_STATUS_TITLE_GROUP,
     count: LOBBY_STATUS_COUNT,
-    hostBadge: LOBBY_STATUS_HOST_BADGE,
     slotsGrid: LOBBY_STATUS_SLOTS_GRID,
     slotOccupied: LOBBY_STATUS_SLOT_OCCUPIED,
     slotEmpty: LOBBY_STATUS_SLOT_EMPTY,

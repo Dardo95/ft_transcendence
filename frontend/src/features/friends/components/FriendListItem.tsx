@@ -9,17 +9,7 @@ import defaultAvatar from '@/assets/default.jpg';
 
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ui/alert-dialog';
 import { useFriendsStore } from '../store/useFriendsStore';
 import type { FriendUser } from '../service/friendsService';
 
@@ -168,8 +158,10 @@ export function FriendListItem({
         )}
 
         {/* Block user button */}
-        <AlertDialog open={isBlockOpen} onOpenChange={setIsBlockOpen}>
-          <AlertDialogTrigger asChild>
+        <ConfirmDialog
+          open={isBlockOpen}
+          onOpenChange={setIsBlockOpen}
+          trigger={
             <Button
               type="button"
               size="sm"
@@ -180,39 +172,30 @@ export function FriendListItem({
             >
               <Ban className={UI.icon.xs} aria-hidden="true" />
             </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {t('profile.blockUser') || 'Block user'}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {(
-                  t('profile.blockUserConfirm') ||
-                  'Are you sure you want to block {username}?'
-                ).replace('{username}', friend.username)}{' '}
-                {t('profile.blockUserWarning') ||
-                  'You will stop being friends, pending requests will be cancelled, and you will not be able to send friend requests or game invitations to each other.'}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter className="flex items-center justify-end gap-2">
-              <AlertDialogCancel>
-                {t('app.common.cancel') || 'Cancel'}
-              </AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                onClick={() => void handleBlock()}
-              >
-                {t('profile.blockButton') || 'Block'}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          }
+          title={t('profile.blockUser') || 'Block user'}
+          description={`${(
+            t('profile.blockUserConfirm') ||
+            'Are you sure you want to block {username}?'
+          ).replace('{username}', friend.username)} ${
+            t('profile.blockUserWarning') ||
+            'You will stop being friends, pending requests will be cancelled, and you will not be able to send friend requests or game invitations to each other.'
+          }`}
+          confirmLabel={
+            isBlocking ? '...' : t('profile.blockButton') || 'Block'
+          }
+          cancelLabel={t('app.common.cancel') || 'Cancel'}
+          confirmVariant="destructive"
+          pending={isBlocking}
+          onConfirm={() => void handleBlock()}
+        />
 
         {/* Remove friend button */}
         {onRemove && (
-          <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-            <AlertDialogTrigger asChild>
+          <ConfirmDialog
+            open={isDeleteOpen}
+            onOpenChange={setIsDeleteOpen}
+            trigger={
               <Button
                 type="button"
                 size="sm"
@@ -223,35 +206,21 @@ export function FriendListItem({
               >
                 <XIcon className={UI.icon.xs} aria-hidden="true" />
               </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>
-                  {t('app.friends.deleteFriendTitle') || 'Delete friend'}
-                </AlertDialogTitle>
-              </AlertDialogHeader>
-              <AlertDialogDescription className="mt-1">
-                {t('app.friends.deleteFriendConfirm') ||
-                  'Are you sure you want to remove'}{' '}
-                {friend.username}{' '}
-                {t('app.friends.deleteFriendConfirm2') ||
-                  'from your friend list?'}
-              </AlertDialogDescription>
-              <AlertDialogFooter className="flex items-center justify-end gap-2">
-                <AlertDialogCancel disabled={isRemoving}>
-                  {t('app.common.cancel') || 'Cancel'}
-                </AlertDialogCancel>
-                <AlertDialogAction
-                  disabled={isRemoving}
-                  onClick={() => void handleRemove()}
-                >
-                  {isRemoving
-                    ? '...'
-                    : t('app.friends.removeButton') || 'Remove'}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+            }
+            title={t('app.friends.deleteFriendTitle') || 'Delete friend'}
+            description={`${
+              t('app.friends.deleteFriendConfirm') ||
+              'Are you sure you want to remove'
+            } ${friend.username} ${
+              t('app.friends.deleteFriendConfirm2') || 'from your friend list?'
+            }`}
+            confirmLabel={
+              isRemoving ? '...' : t('app.friends.removeButton') || 'Remove'
+            }
+            cancelLabel={t('app.common.cancel') || 'Cancel'}
+            pending={isRemoving}
+            onConfirm={() => void handleRemove()}
+          />
         )}
       </div>
     </div>
