@@ -129,10 +129,10 @@ export function updateOvertime(
   if (
     session.status === 'RUNNING' &&
     session.startedAtMs !== null &&
-    nowMs >= session.startedAtMs + GAME_DEFAULTS.matchDurationMs
+    nowMs >= session.startedAtMs + session.settings.matchDurationMs
   ) {
     const overtimeStartedAtMs =
-      session.startedAtMs + GAME_DEFAULTS.matchDurationMs;
+      session.startedAtMs + session.settings.matchDurationMs;
 
     session.status = 'OVERTIME';
     session.overtime = createOvertimeState(session, overtimeStartedAtMs);

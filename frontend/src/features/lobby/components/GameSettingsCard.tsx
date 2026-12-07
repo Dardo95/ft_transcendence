@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { RotateCcw, X } from 'lucide-react';
 import {
+  DEFAULT_GAME_SETTINGS,
   GAME_SETTINGS_LIMITS,
   PLAYER_COLORS,
   type PlayerColor,
 } from '@transcendence/shared';
 
 import { useLanguage } from '@/locales/useLanguage';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
@@ -16,7 +18,7 @@ import {
   PLAYER_COLOR_SWATCH_CLASSES,
 } from '@/features/game/hud/rosterColors';
 
-import { type GameSettings } from '../types';
+import { formatDurationSeconds, type GameSettings } from '../types';
 
 interface Props {
   settings: GameSettings;
@@ -31,9 +33,76 @@ interface SettingRowProps {
   value: string;
   min: number;
   max: number;
+  step?: number;
   current: number;
   disabled: boolean;
   onChange: (value: number) => void;
+}
+
+interface SettingsPreset {
+  id: string;
+  labelKey: string;
+  fallback: string;
+  values: GameSettings;
+}
+
+const SETTINGS_PRESETS: readonly SettingsPreset[] = [
+  {
+    id: 'classic',
+    labelKey: 'app.lobby.presetClassic',
+    fallback: 'Classic',
+    values: DEFAULT_GAME_SETTINGS,
+  },
+  {
+    id: 'chaos',
+    labelKey: 'app.lobby.presetChaos',
+    fallback: 'Chaos',
+    values: {
+      initialBombs: GAME_SETTINGS_LIMITS.initialBombs.max,
+      initialSpeed: 6,
+      initialBlastRadius: 6,
+      fuseTime: 2,
+      powerUpDropRate: 100,
+      matchDurationSeconds: 90,
+    },
+  },
+  {
+    id: 'pure',
+    labelKey: 'app.lobby.presetPure',
+    fallback: 'Pure',
+    values: {
+      initialBombs: 1,
+      initialSpeed: 1,
+      initialBlastRadius: 1,
+      fuseTime: 3,
+      powerUpDropRate: 0,
+      matchDurationSeconds: DEFAULT_GAME_SETTINGS.matchDurationSeconds,
+    },
+  },
+  {
+    id: 'quick',
+    labelKey: 'app.lobby.presetQuick',
+    fallback: 'Quick',
+    values: {
+      initialBombs: 2,
+      initialSpeed: 4,
+      initialBlastRadius: 3,
+      fuseTime: 2,
+      powerUpDropRate: 80,
+      matchDurationSeconds: 60,
+    },
+  },
+];
+
+function settingsEqual(a: GameSettings, b: GameSettings): boolean {
+  return (
+    a.initialBombs === b.initialBombs &&
+    a.initialSpeed === b.initialSpeed &&
+    a.initialBlastRadius === b.initialBlastRadius &&
+    a.fuseTime === b.fuseTime &&
+    a.powerUpDropRate === b.powerUpDropRate &&
+    a.matchDurationSeconds === b.matchDurationSeconds
+  );
 }
 
 function SettingRow({
@@ -41,20 +110,22 @@ function SettingRow({
   value,
   min,
   max,
+  step = 1,
   current,
   disabled,
   onChange,
 }: SettingRowProps) {
   return (
-    <label className={`block px-3 py-3 ${UI.card.inner}`}>
-      <span className="text-secondary-foreground flex items-center justify-between gap-3 text-[0.68rem] font-bold tracking-wider">
-        {label}
-        <b className="text-primary">{value}</b>
+    <label className={UI.lobbySettings.sliderCard}>
+      <span className="text-secondary-foreground flex items-center justify-between gap-2 text-[0.68rem] font-bold tracking-wider">
+        <span className="truncate">{label}</span>
+        <b className="text-primary shrink-0">{value}</b>
       </span>
       <input
         type="range"
         min={min}
         max={max}
+        step={step}
         disabled={disabled}
         value={current}
         onChange={(event) => onChange(Number(event.target.value))}
@@ -80,6 +151,7 @@ export function GameSettingsCard({
   );
 
   const isSlidersDisabled = disabled || isPublicMode || !isHost;
+  const isModified = !settingsEqual(settings, DEFAULT_GAME_SETTINGS);
   const activeColor =
     lobby?.members.find((m) => m.userId === userId)?.color ?? savedColor;
 
@@ -103,39 +175,119 @@ export function GameSettingsCard({
       </div>
 
       <div
-        className={`${UI.shell.grid3Tight} transition-opacity ${
+        className={`transition-opacity ${
           isSlidersDisabled ? 'opacity-60 select-none' : 'opacity-100'
         }`}
       >
-        <SettingRow
-          label={t('app.lobby.initialBombsLabel') || 'Initial bombs'}
-          value={String(settings.initialBombs)}
-          min={GAME_SETTINGS_LIMITS.initialBombs.min}
-          max={GAME_SETTINGS_LIMITS.initialBombs.max}
-          current={settings.initialBombs}
-          disabled={isSlidersDisabled}
-          onChange={(initialBombs) => onChange({ ...settings, initialBombs })}
-        />
+        <div className={UI.lobbySettings.presetsRow}>
+          <div className={UI.lobbySettings.presetsGroup}>
+            {SETTINGS_PRESETS.map((preset) => {
+              const isActive = settingsEqual(settings, preset.values);
 
-        <SettingRow
-          label={t('app.lobby.initialSpeedLabel') || 'Base speed'}
-          value={String(settings.initialSpeed)}
-          min={GAME_SETTINGS_LIMITS.initialSpeed.min}
-          max={GAME_SETTINGS_LIMITS.initialSpeed.max}
-          current={settings.initialSpeed}
-          disabled={isSlidersDisabled}
-          onChange={(initialSpeed) => onChange({ ...settings, initialSpeed })}
-        />
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  disabled={isSlidersDisabled}
+                  aria-pressed={isActive}
+                  onClick={() => onChange({ ...preset.values })}
+                  className={`${UI.lobbySettings.presetButton} ${
+                    isActive ? UI.lobbySettings.presetButtonActive : ''
+                  }`}
+                >
+                  {t(preset.labelKey) || preset.fallback}
+                </button>
+              );
+            })}
+          </div>
 
-        <SettingRow
-          label={t('app.lobby.fuseTimeLabel') || 'Fuse'}
-          value={`${settings.fuseTime}s`}
-          min={GAME_SETTINGS_LIMITS.fuseTime.min}
-          max={GAME_SETTINGS_LIMITS.fuseTime.max}
-          current={settings.fuseTime}
-          disabled={isSlidersDisabled}
-          onChange={(fuseTime) => onChange({ ...settings, fuseTime })}
-        />
+          {isModified && !isSlidersDisabled && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="text-muted-foreground hover:text-foreground h-6 gap-1 px-2 text-[0.68rem]"
+              onClick={() => onChange({ ...DEFAULT_GAME_SETTINGS })}
+            >
+              <RotateCcw className={UI.icon.xs} aria-hidden="true" />
+              {t('app.lobby.resetSettings') || 'Reset'}
+            </Button>
+          )}
+        </div>
+
+        <div className={UI.lobbySettings.slidersGrid}>
+          <SettingRow
+            label={t('app.lobby.initialBombsLabel') || 'Initial bombs'}
+            value={String(settings.initialBombs)}
+            min={GAME_SETTINGS_LIMITS.initialBombs.min}
+            max={GAME_SETTINGS_LIMITS.initialBombs.max}
+            step={GAME_SETTINGS_LIMITS.initialBombs.step}
+            current={settings.initialBombs}
+            disabled={isSlidersDisabled}
+            onChange={(initialBombs) => onChange({ ...settings, initialBombs })}
+          />
+
+          <SettingRow
+            label={t('app.lobby.initialBlastRadiusLabel') || 'Initial blast'}
+            value={String(settings.initialBlastRadius)}
+            min={GAME_SETTINGS_LIMITS.initialBlastRadius.min}
+            max={GAME_SETTINGS_LIMITS.initialBlastRadius.max}
+            step={GAME_SETTINGS_LIMITS.initialBlastRadius.step}
+            current={settings.initialBlastRadius}
+            disabled={isSlidersDisabled}
+            onChange={(initialBlastRadius) =>
+              onChange({ ...settings, initialBlastRadius })
+            }
+          />
+
+          <SettingRow
+            label={t('app.lobby.initialSpeedLabel') || 'Base speed'}
+            value={String(settings.initialSpeed)}
+            min={GAME_SETTINGS_LIMITS.initialSpeed.min}
+            max={GAME_SETTINGS_LIMITS.initialSpeed.max}
+            step={GAME_SETTINGS_LIMITS.initialSpeed.step}
+            current={settings.initialSpeed}
+            disabled={isSlidersDisabled}
+            onChange={(initialSpeed) => onChange({ ...settings, initialSpeed })}
+          />
+
+          <SettingRow
+            label={t('app.lobby.fuseTimeLabel') || 'Fuse'}
+            value={`${settings.fuseTime}s`}
+            min={GAME_SETTINGS_LIMITS.fuseTime.min}
+            max={GAME_SETTINGS_LIMITS.fuseTime.max}
+            step={GAME_SETTINGS_LIMITS.fuseTime.step}
+            current={settings.fuseTime}
+            disabled={isSlidersDisabled}
+            onChange={(fuseTime) => onChange({ ...settings, fuseTime })}
+          />
+
+          <SettingRow
+            label={t('app.lobby.powerUpDropRateLabel') || 'Power-up rate'}
+            value={`${settings.powerUpDropRate}%`}
+            min={GAME_SETTINGS_LIMITS.powerUpDropRate.min}
+            max={GAME_SETTINGS_LIMITS.powerUpDropRate.max}
+            step={GAME_SETTINGS_LIMITS.powerUpDropRate.step}
+            current={settings.powerUpDropRate}
+            disabled={isSlidersDisabled}
+            onChange={(powerUpDropRate) =>
+              onChange({ ...settings, powerUpDropRate })
+            }
+          />
+
+          <SettingRow
+            label={t('app.lobby.matchDurationLabel') || 'Match time'}
+            value={formatDurationSeconds(settings.matchDurationSeconds)}
+            min={GAME_SETTINGS_LIMITS.matchDurationSeconds.min}
+            max={GAME_SETTINGS_LIMITS.matchDurationSeconds.max}
+            step={GAME_SETTINGS_LIMITS.matchDurationSeconds.step}
+            current={settings.matchDurationSeconds}
+            disabled={isSlidersDisabled}
+            onChange={(matchDurationSeconds) =>
+              onChange({ ...settings, matchDurationSeconds })
+            }
+          />
+        </div>
       </div>
 
       <div

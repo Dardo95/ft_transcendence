@@ -626,6 +626,13 @@ export const UI = {
       'text-muted-foreground mt-1 block text-[0.66rem] leading-snug sm:min-h-[2.1rem]',
   },
   lobbySettings: {
+    presetsRow: 'mb-2.5 flex flex-wrap items-center justify-between gap-2',
+    presetsGroup: 'flex flex-wrap items-center gap-1.5',
+    presetButton:
+      'border-border bg-secondary/40 text-secondary-foreground hover:border-primary/40 hover:text-foreground focus-visible:ring-primary cursor-pointer rounded-md border px-2.5 py-1 text-[0.68rem] font-bold tracking-wider transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+    presetButtonActive: 'border-primary/60 bg-primary/15 text-primary',
+    slidersGrid: 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3',
+    sliderCard: `block px-3 py-2.5 ${INNER_BOX}`,
     colorRow: `mt-2.5 flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 ${INNER_BOX}`,
     colorLabel:
       'text-secondary-foreground text-[0.68rem] font-bold tracking-wider',

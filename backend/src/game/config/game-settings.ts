@@ -21,7 +21,10 @@ export {
 export interface ResolvedGameSettings {
   bombCapacity: number;
   speedTilesPerSecond: number;
+  blastRadius: number;
   bombFuseMs: number;
+  powerUpDropChance: number;
+  matchDurationMs: number;
 }
 
 function readInteger(
@@ -37,11 +40,17 @@ function readInteger(
     throw new WsException(`Setting "${name}" must be an integer`);
   }
 
-  const { min, max } = GAME_SETTINGS_LIMITS[name];
+  const { min, max, step } = GAME_SETTINGS_LIMITS[name];
 
   if (value < min || value > max) {
     throw new WsException(
       `Setting "${name}" must be between ${min} and ${max}`
+    );
+  }
+
+  if (step > 1 && (value - min) % step !== 0) {
+    throw new WsException(
+      `Setting "${name}" must change in increments of ${step}`
     );
   }
 
@@ -74,10 +83,25 @@ export function normalizeGameSettings(settings: unknown): GameSettings {
       'initialSpeed',
       DEFAULT_GAME_SETTINGS.initialSpeed
     ),
+    initialBlastRadius: readInteger(
+      value.initialBlastRadius,
+      'initialBlastRadius',
+      DEFAULT_GAME_SETTINGS.initialBlastRadius
+    ),
     fuseTime: readInteger(
       value.fuseTime,
       'fuseTime',
       DEFAULT_GAME_SETTINGS.fuseTime
+    ),
+    powerUpDropRate: readInteger(
+      value.powerUpDropRate,
+      'powerUpDropRate',
+      DEFAULT_GAME_SETTINGS.powerUpDropRate
+    ),
+    matchDurationSeconds: readInteger(
+      value.matchDurationSeconds,
+      'matchDurationSeconds',
+      DEFAULT_GAME_SETTINGS.matchDurationSeconds
     ),
   };
 }
@@ -86,7 +110,8 @@ export function normalizeGameSettings(settings: unknown): GameSettings {
  * Convierte los ajustes públicos a valores del motor.
  *
  * - Cada nivel de velocidad parte de la velocidad por defecto.
- * - La mecha se expresa en segundos en el lobby y en milisegundos en el motor.
+ * - La mecha y la duración se expresan en segundos en el lobby y en milisegundos en el motor.
+ * - La probabilidad de potenciadores pasa de porcentaje entero (0–100) a proporción (0–1).
  *
  * Sin ajustes explícitos se conservan los valores base del backend.
  */
@@ -97,16 +122,25 @@ export function resolveGameSettings(
     return {
       bombCapacity: GAME_DEFAULTS.defaultBombCapacity,
       speedTilesPerSecond: GAME_DEFAULTS.defaultSpeedTilesPerSecond,
+      blastRadius: GAME_DEFAULTS.defaultBlastRadius,
       bombFuseMs: GAME_DEFAULTS.defaultFuseTime * 1000,
+      powerUpDropChance: GAME_DEFAULTS.powerUpDropChance,
+      matchDurationMs: GAME_DEFAULTS.matchDurationMs,
     };
   }
 
   return {
     bombCapacity: Math.min(
       GAME_DEFAULTS.maxBombCapacity,
-      Math.max(1, settings.initialBombs)
+      Math.max(GAME_DEFAULTS.defaultBombCapacity, settings.initialBombs)
     ),
     speedTilesPerSecond: speedLevelToTilesPerSecond(settings.initialSpeed),
+    blastRadius: Math.min(
+      GAME_DEFAULTS.maxBlastRadius,
+      Math.max(GAME_DEFAULTS.defaultBlastRadius, settings.initialBlastRadius)
+    ),
     bombFuseMs: Math.round(settings.fuseTime * 1000),
+    powerUpDropChance: Math.min(1, Math.max(0, settings.powerUpDropRate / 100)),
+    matchDurationMs: Math.round(settings.matchDurationSeconds * 1000),
   };
 }

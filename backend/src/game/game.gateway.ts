@@ -547,6 +547,7 @@ export class GameGateway
         session.startedAtMs === null
           ? 0
           : Math.max(0, nowMs - session.startedAtMs),
+      matchDurationMs: session.settings.matchDurationMs,
       ...(countdownRemainingMs !== undefined ? { countdownRemainingMs } : {}),
 
       board: {

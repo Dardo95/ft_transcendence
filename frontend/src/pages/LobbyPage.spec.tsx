@@ -1,6 +1,10 @@
 // @vitest-environment happy-dom
 
-import { PLAYER_LIMITS } from '@transcendence/shared';
+import {
+  DEFAULT_GAME_SETTINGS,
+  PLAYER_LIMITS,
+  type GameSettings,
+} from '@transcendence/shared';
 
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -89,11 +93,7 @@ vi.mock('@/features/lobby/components/GameConfig', () => ({
     onStart: (payload: {
       mode: 'practice';
       mapId: 'map1';
-      settings: {
-        initialBombs: number;
-        initialSpeed: number;
-        fuseTime: number;
-      };
+      settings: GameSettings;
     }) => void;
   }) => (
     <button
@@ -104,7 +104,7 @@ vi.mock('@/features/lobby/components/GameConfig', () => ({
         props.onStart({
           mode: 'practice',
           mapId: 'map1',
-          settings: { initialBombs: 1, initialSpeed: 1, fuseTime: 3 },
+          settings: DEFAULT_GAME_SETTINGS,
         })
       }
     >

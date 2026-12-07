@@ -19,12 +19,17 @@ export interface Position {
 
 /**
  * Ajustes configurables de una partida.
- * `fuseTime` se expresa en segundos.
+ * - `fuseTime` se expresa en segundos.
+ * - `powerUpDropRate` es un porcentaje entero (0–100).
+ * - `matchDurationSeconds` es la duración reglamentaria en segundos antes de overtime.
  */
 export interface GameSettings {
   initialBombs: number;
   initialSpeed: number;
+  initialBlastRadius: number;
   fuseTime: number;
+  powerUpDropRate: number;
+  matchDurationSeconds: number;
 }
 
 /**
@@ -87,6 +92,7 @@ export interface GameSnapshot {
   mode: GameMode;
   status: GameStatus;
   elapsedMs: number;
+  matchDurationMs?: number;
   countdownRemainingMs?: number;
   board: BoardSnapshot;
   players: GamePlayerSnapshot[];

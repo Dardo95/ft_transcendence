@@ -7,7 +7,6 @@ import {
   type Position,
 } from '@transcendence/shared';
 
-import { GAME_DEFAULTS } from '../config/game-defaults.js';
 import {
   resolveGameSettings,
   type ResolvedGameSettings,
@@ -123,7 +122,7 @@ function createPlayer(
 
     speedTilesPerSecond: settings.speedTilesPerSecond,
     bombCapacity: settings.bombCapacity,
-    blastRadius: GAME_DEFAULTS.defaultBlastRadius,
+    blastRadius: settings.blastRadius,
 
     activeBombIds: new Set<string>(),
     kills: 0,

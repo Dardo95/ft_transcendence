@@ -359,7 +359,10 @@ describe('MatchmakingService', () => {
     const settings = {
       initialBombs: 2,
       initialSpeed: 3,
+      initialBlastRadius: 4,
       fuseTime: 4,
+      powerUpDropRate: 80,
+      matchDurationSeconds: 180,
     };
 
     service.requestMatchmaking(user(1), {
@@ -386,7 +389,10 @@ describe('MatchmakingService', () => {
         settings: {
           initialBombs: 8,
           initialSpeed: 1,
+          initialBlastRadius: 1,
           fuseTime: 3,
+          powerUpDropRate: 60,
+          matchDurationSeconds: 150,
         },
       })
     ).toThrow(/initialBombs/);
