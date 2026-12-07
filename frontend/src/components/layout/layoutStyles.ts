@@ -167,6 +167,7 @@ export const UI = {
     incomingProfile: `space-y-2 p-3.5 text-foreground ${INNER_BOX}`,
     friendLobby: 'flex flex-col gap-3 p-4 sm:p-5',
     friendProfile: 'flex flex-col gap-4 p-4 sm:p-6 md:p-8',
+    feature: `${INNER_BOX} flex flex-col gap-2 p-3.5 sm:p-4`,
   },
   badge: {
     pill: PILL_BADGE,
@@ -178,6 +179,9 @@ export const UI = {
       'inline-flex items-center gap-1.5 rounded-lg border border-input bg-secondary/80 px-3 py-1.5 font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-secondary',
     tag: 'inline-flex items-center rounded-full border border-input bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground',
     type: 'inline-block rounded border px-2 py-0.5 text-xs font-semibold',
+    typePrimary: 'border-primary/30 bg-primary/10 text-primary',
+    typeAccent: 'border-accent/30 bg-accent/10 text-accent',
+    typeMuted: 'border-input bg-secondary text-secondary-foreground',
     status:
       'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold',
     statusOnline: 'border-success/40 bg-success/15 text-success-foreground',
@@ -225,6 +229,8 @@ export const UI = {
     friendsScrollTall: 'max-h-96',
     socialGrid:
       'border-border/80 grid grid-cols-1 gap-2.5 border-t pt-4 sm:grid-cols-2 sm:gap-3',
+    compactDisc:
+      'mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground',
   },
   form: {
     stack: 'space-y-3',
@@ -258,6 +264,20 @@ export const UI = {
     row: 'align-top transition-colors hover:bg-muted/40',
     cell: TABLE_CELL,
     cellRight: `${TABLE_CELL} text-right`,
+    cellCompact: 'px-2.5 py-3 lg:px-3',
+    cellCompactRight: 'px-2.5 py-3 text-right lg:px-3',
+    colPrimary: 'w-full px-3 py-3.5 sm:px-4 sm:py-4',
+    colSecondary:
+      'hidden px-2.5 py-3.5 align-top text-xs leading-snug text-muted-foreground md:table-cell md:w-36 lg:w-44 lg:px-3',
+    colCompact:
+      'hidden w-px px-2.5 py-3.5 align-top whitespace-nowrap md:table-cell lg:px-3',
+    colCompactRight:
+      'hidden w-px px-2.5 py-3.5 text-right align-top text-xs font-bold whitespace-nowrap text-foreground md:table-cell lg:px-3',
+    mobileMetaRow: 'mt-2 flex flex-wrap items-center gap-1.5 md:hidden',
+    mobileMetaPill:
+      'inline-flex items-center rounded border border-border/80 bg-background/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground',
+    mobileMetaPoints:
+      'inline-flex items-center rounded border border-border/80 bg-background/60 px-2 py-0.5 text-[11px] font-bold text-foreground',
     dividerList: TABLE_DIVIDER_LIST,
   },
   avatar: {
