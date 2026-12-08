@@ -6,7 +6,6 @@ import {
   type Position,
 } from '@transcendence/shared';
 
-import { TileType } from '../map/types';
 import type { DemoWorld } from './demoWorld';
 
 /**
@@ -77,16 +76,13 @@ export class DemoOvertime {
 
     this.startedAtMs = GAME_DEFAULTS.matchDurationMs;
     this.nextTileIndex = 0;
-    // Espiral del mapa completo filtrando las casillas que ya
-    // son muro (parte de la barrera, igual que el filtro de
-    // INDESTRUCTIBLE del backend).
+    // Todas las casillas interiores forman parte de la espiral,
+    // igual que en `overtime-system` del backend (sobrescribiendo
+    // también casillas INDESTRUCTIBLE con WALL).
     this.tileOrder = createOvertimeSpiral(
       map[0]?.length ?? 0,
       map.length,
       pickOvertimeCorner(this.mapId)
-    ).filter((position) => {
-      const tile = map[position.y]?.[position.x];
-      return tile === TileType.FLOOR || tile === TileType.DESTRUCTIBLE;
-    });
+    );
   }
 }

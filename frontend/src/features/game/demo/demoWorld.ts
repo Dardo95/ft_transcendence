@@ -280,13 +280,15 @@ export class DemoWorld {
     players: readonly GamePlayerSnapshot[]
   ): string[] {
     const tile = this.map[y]?.[x];
-    if (tile !== TileType.FLOOR && tile !== TileType.DESTRUCTIBLE) {
+    if (tile === undefined) {
       return [];
     }
 
-    this.map[y][x] = TileType.WALL;
-    this.terrain[y][x] = 'WALL';
-    this.mapChanged = true;
+    if (tile !== TileType.WALL) {
+      this.map[y][x] = TileType.WALL;
+      this.terrain[y][x] = 'WALL';
+      this.mapChanged = true;
+    }
 
     this.powerUps = this.powerUps.filter((powerUp) => {
       const sameTile = powerUp.position.x === x && powerUp.position.y === y;
