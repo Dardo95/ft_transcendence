@@ -30,6 +30,10 @@ vi.mock('@/lib/socket', () => ({ chatSocket: socket.chatSocket }));
 vi.mock('../../../locales/useLanguage', () => ({
   useLanguage: () => ({ t: () => '' }),
 }));
+// The stats block fetches from the API; it has its own tests.
+vi.mock('../../stats/components/PlayerStatsSummary', () => ({
+  PlayerStatsSummary: () => null,
+}));
 
 import { useFriendsStore } from '../../friends/store/useFriendsStore';
 import { ProfilePagePublic } from './ProfilePagePublic';

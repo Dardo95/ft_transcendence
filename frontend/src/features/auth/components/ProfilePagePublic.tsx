@@ -8,6 +8,7 @@ import { UI } from '@/components/layout/layoutStyles';
 import { chatSocket } from '@/lib/socket';
 import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { LevelProgress } from './LevelProgress';
+import { PlayerStatsSummary } from '../../stats/components/PlayerStatsSummary';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
 import { toast } from 'sonner';
@@ -358,6 +359,8 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
               </div>
             ))}
           </dl>
+
+          <PlayerStatsSummary username={user.username} />
         </Card>
       </div>
     </div>

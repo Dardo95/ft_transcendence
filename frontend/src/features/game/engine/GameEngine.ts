@@ -993,29 +993,21 @@ export class GameEngine {
         bombs: [] as BombSnapshot[],
         explosions: [] as ExplosionSnapshot[],
       };
-      // Externas del local: fixture + bombas ya detonadas de
-      // los bots (las propias del piloto se comprueban dentro
-      // de su update; lo cruzado lleva un tick de retardo).
-      const botExplosions = this.bots.flatMap((bot) =>
-        bot.pilot.getExplosions()
-      );
+      // Primero se mueve todo el mundo. Así, igual que en el backend,
+      // ningún jugador puede esquivar una explosión por resolverse después
+      // de mover a otro piloto.
+      this.pilot.move(ticker.deltaMS);
 
-      this.pilot.update(scene.timeMs, ticker.deltaMS, [
-        ...fixture.explosions,
-        ...botExplosions,
-      ]);
-
-      // Bots: brain → teclas → piloto (movimiento, bomba y
-      // muerte resuelven dentro del piloto).
-      const externalForBots = [
-        ...fixture.explosions,
-        ...this.pilot.getExplosions(),
-        ...botExplosions,
-      ];
-
+      // Bots: brain → teclas → movimiento. Las explosiones se resolverán
+      // después de mover también al último bot.
       const allDemoBombs = [
         ...this.pilot.getBombs(),
         ...this.bots.flatMap((entry) => entry.pilot.getBombs()),
+      ];
+      const activeExplosions = [
+        ...fixture.explosions,
+        ...this.pilot.getExplosions(),
+        ...this.bots.flatMap((entry) => entry.pilot.getExplosions()),
       ];
 
       for (const bot of this.bots) {
@@ -1029,7 +1021,7 @@ export class GameEngine {
           alive: bot.player.alive,
           blocked: isMoving(bot.asked) && !bot.movedLast,
           bombs: allDemoBombs,
-          explosions: externalForBots,
+          explosions: activeExplosions,
           enemies,
           blastRadius: bot.player.blastRadius,
           canPlaceBomb: bot.pilot.getBombs().length < bot.player.bombCapacity,
@@ -1046,7 +1038,15 @@ export class GameEngine {
           if (newest) allDemoBombs.push(newest);
         }
 
-        bot.pilot.update(scene.timeMs, ticker.deltaMS, externalForBots);
+        bot.pilot.move(ticker.deltaMS);
+      }
+
+      // Resolver una única vez las bombas de todos los pilotos (incluidas
+      // las cadenas entre propietarios) y después aplicar el daño a todos.
+      this.demoWorld.updateBombsAndExplosions(scene.timeMs);
+      this.pilot.resolve(scene.timeMs, fixture.explosions);
+      for (const bot of this.bots) {
+        bot.pilot.resolve(scene.timeMs, fixture.explosions);
       }
 
       // Repintar jugadores solo cuando algo se movió o murió
@@ -1103,24 +1103,17 @@ export class GameEngine {
         scene.setPlayers(this.players);
       }
 
-      // Cajas destruidas y power-ups: el mundo se actualiza
-      // dentro de los updates de los pilotos (al detonar) y
-      // aquí se aplican sus cambios a la escena.
+      // Cajas destruidas y power-ups: el mundo ya ha procesado las
+      // detonaciones globales; aquí se aplican sus cambios a la escena.
       if (this.demoWorld.consumeMapChanged()) {
         // Copia: `setTiles` compara contra el mapa propio de
         // la escena y el del mundo se muta en el sitio.
         scene.setTiles(this.demoWorld.map.map((row) => [...row]));
       }
 
-      const demoExplosions = [
-        ...fixture.explosions,
-        ...this.pilot.getExplosions(),
-        ...this.bots.flatMap((bot) => bot.pilot.getExplosions()),
-      ];
-
-      // Recoger power-ups: solo jugadores vivos y fuera de la
-      // llama activa (reglas del backend).
-      this.demoWorld.collect(this.players, demoExplosions, scene.timeMs);
+      // DemoWorld ya conoce las explosiones de todos sus pilotos; solo
+      // añadimos las llamas externas del fixture para evitar duplicados.
+      this.demoWorld.collect(this.players, fixture.explosions, scene.timeMs);
 
       if (this.demoWorld.consumePowerUpsChanged()) {
         scene.setPowerUps(this.demoWorld.getPowerUps());
