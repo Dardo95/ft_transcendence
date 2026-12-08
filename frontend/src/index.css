@@ -140,10 +140,10 @@
   --surface-elevated: rgba(24, 24, 27, 1);
   --overlay: rgba(9, 9, 11, 0.75);
 
-  /* Form inputs and borders: Brushed steel (Zinc 800 / Zinc 700) */
+  /* Form inputs, borders, and keyboard focus ring */
   --border: rgba(39, 39, 42, 1);
   --input: rgba(63, 63, 70, 1);
-  --ring: rgba(249, 115, 22, 1);
+  --ring: rgba(250, 250, 250, 1); /* Zinc 50 — white keyboard focus ring */
 
   --radius: 0.625rem;
 
@@ -224,13 +224,18 @@
   --sidebar-accent: rgba(39, 39, 42, 1);
   --sidebar-accent-foreground: rgba(250, 250, 250, 1);
   --sidebar-border: rgba(39, 39, 42, 1);
-  --sidebar-ring: rgba(249, 115, 22, 1);
+  --sidebar-ring: rgba(250, 250, 250, 1);
 }
 
 /* Global base resets and component defaults */
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ring) 60%, transparent);
+    outline-offset: 2px;
   }
 
   html {

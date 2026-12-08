@@ -55,9 +55,10 @@ const TABLE_DIVIDER_LIST = 'divide-border/60 divide-y';
 const AVATAR_BASE =
   'shrink-0 rounded-full border border-input bg-tertiary object-cover';
 
+const FOCUS_RING =
+  'focus-visible:ring-ring/50 focus-visible:ring-2 focus-visible:outline-none';
 const BTN_PRIMARY = 'bg-primary text-primary-foreground hover:bg-primary/80';
-const BTN_OPTION =
-  'text-foreground hover:border-foreground/45 min-w-0 cursor-pointer rounded-xl border text-left transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0';
+const BTN_OPTION = `text-foreground hover:border-foreground/45 min-w-0 cursor-pointer rounded-xl border text-left transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 ${FOCUS_RING}`;
 const LINK_HOVER = 'transition-opacity hover:opacity-80';
 
 const ICON_XS = 'size-3.5';
@@ -603,12 +604,11 @@ export const UI = {
     collapsedBody:
       'relative z-10 grid grid-cols-1 items-center gap-y-2.5 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-3',
     presetGroup: `${INNER_BOX} inline-flex h-7 items-center gap-0.5 px-0.5 backdrop-blur-sm`,
-    presetBtn:
-      'text-muted-foreground hover:text-foreground focus-visible:ring-foreground/50 inline-flex h-5.5 cursor-pointer items-center rounded-lg px-2.5 text-[0.65rem] leading-none font-bold tracking-wider uppercase transition-colors focus-visible:ring-2 focus-visible:outline-none',
+    presetBtn: `text-muted-foreground hover:text-foreground inline-flex h-5.5 cursor-pointer items-center rounded-lg px-2.5 text-[0.65rem] leading-none font-bold tracking-wider uppercase transition-colors ${FOCUS_RING}`,
     presetBtnActive:
       'bg-tertiary text-foreground border border-foreground/35 shadow-sm',
     statusPill: `${INNER_BOX} text-tertiary-foreground inline-flex h-7 items-center gap-2 px-2.5 text-[0.65rem] font-extrabold tracking-wider whitespace-nowrap backdrop-blur-sm`,
-    toggleBtn: `${INNER_BOX} text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-foreground/50 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center backdrop-blur-sm transition-colors focus-visible:ring-2 focus-visible:outline-none`,
+    toggleBtn: `${INNER_BOX} text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-7 shrink-0 cursor-pointer items-center justify-center backdrop-blur-sm transition-colors ${FOCUS_RING}`,
     statusDot: `${STATUS_DOT} h-[0.48rem] w-[0.48rem] shadow-[var(--status-dot-glow)]`,
     statusOnline: 'bg-success text-success',
     statusOffline: 'bg-destructive text-destructive',
@@ -651,7 +651,7 @@ export const UI = {
     slotsGrid: 'grid grid-cols-1 gap-2 sm:grid-cols-2',
     slotOccupied: `${LOBBY_STATUS_SLOT_BASE} ${INNER_BOX} border-b-2`,
     slotEmpty: `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 border border-dashed`,
-    slotEmptyInteractive: `group ${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 hover:border-secondary/55 hover:bg-secondary/[0.06] focus-visible:ring-secondary/50 w-full cursor-pointer border border-dashed text-left transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50`,
+    slotEmptyInteractive: `group ${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 hover:border-secondary/55 hover:bg-secondary/[0.06] w-full cursor-pointer border border-dashed text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`,
     avatarFrame: 'size-10 shrink-0 overflow-hidden rounded-full border-4',
     avatarEmpty:
       'border-border text-muted-foreground/60 group-hover:border-secondary/50 group-hover:text-secondary flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed transition-colors',
@@ -681,8 +681,7 @@ export const UI = {
       'flex min-h-44 flex-col items-center justify-center gap-3 text-center',
   },
   lobbyMode: {
-    option:
-      'group text-foreground relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-b-2 px-2.5 py-2.5 text-center transition-all disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0',
+    option: `group text-foreground relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-b-2 px-2.5 py-2.5 text-center transition-all disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 ${FOCUS_RING}`,
     optionActive:
       'border-foreground/45 bg-tertiary/85 -translate-y-0.5 opacity-100 shadow-[var(--lobby-mode-active-shadow)]',
     optionIdle: `${INNER_BOX} opacity-65 hover:border-foreground/30 hover:bg-background/80 hover:opacity-100 hover:-translate-y-0.5`,
@@ -734,21 +733,20 @@ export const UI = {
     presetsRow: 'mb-2.5 flex flex-wrap items-center justify-between gap-2',
     summaryChip:
       'border-border/80 bg-background/60 text-tertiary-foreground inline-flex min-h-7 flex-wrap items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] font-semibold',
-    collapseToggle:
-      'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-foreground/50 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none',
+    collapseToggle: `text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors ${FOCUS_RING}`,
     presetsGroup: 'flex flex-wrap items-center gap-1.5',
-    presetButton:
-      'border-border bg-background/50 text-muted-foreground hover:border-foreground/30 hover:text-foreground focus-visible:ring-foreground/50 cursor-pointer rounded-md border px-2.5 py-1 text-[0.68rem] font-bold tracking-wider transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+    presetButton: `border-border bg-background/50 text-muted-foreground hover:border-foreground/30 hover:text-foreground cursor-pointer rounded-md border px-2.5 py-1 text-[0.68rem] font-bold tracking-wider transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`,
     presetButtonActive:
       'border-foreground/45 bg-tertiary text-foreground shadow-sm',
     slidersGrid: 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3',
     sliderCard: `block px-3 py-2.5 ${INNER_BOX}`,
+    sliderInput: `accent-primary mt-2 w-full rounded-sm disabled:cursor-not-allowed ${FOCUS_RING}`,
     colorRow: `mt-2.5 flex flex-wrap items-center justify-between gap-3 px-3 py-2 ${INNER_BOX}`,
     colorLabel:
       'text-tertiary-foreground text-[0.68rem] font-bold tracking-wider',
     colorGroup: 'flex items-center gap-2.5',
     swatch:
-      'focus-visible:ring-primary flex size-6 items-center justify-center rounded-full border-2 transition-transform focus-visible:ring-2 focus-visible:outline-none',
+      'focus-visible:ring-ring/75 focus-visible:ring-offset-background flex size-6 items-center justify-center rounded-full border-2 transition-transform focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
     swatchSelected:
       'ring-foreground ring-offset-background scale-110 ring-2 ring-offset-2',
     swatchIdle: 'cursor-pointer opacity-85 hover:scale-110 hover:opacity-100',
@@ -765,11 +763,11 @@ export const UI = {
   ui: {
     card: `group/card flex flex-col overflow-hidden ${CARD_BASE} text-sm`,
     input:
-      'h-9 w-full min-w-0 rounded-lg border border-input bg-background/60 px-2.5 py-1 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+      'h-9 w-full min-w-0 rounded-lg border border-input bg-background/60 px-2.5 py-1 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
     inputSecondary:
       'focus-visible:border-secondary focus-visible:ring-secondary/40',
     textarea:
-      'flex min-h-16 w-full field-sizing-content rounded-lg border border-input bg-background/60 px-2.5 py-2 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+      'flex min-h-16 w-full field-sizing-content rounded-lg border border-input bg-background/60 px-2.5 py-2 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
     bubble:
       'w-fit max-w-[85%] rounded-2xl px-3.5 py-1 text-xs break-words shadow-sm transition-all',
     bubbleGroup: UI_BUBBLE_GROUP,

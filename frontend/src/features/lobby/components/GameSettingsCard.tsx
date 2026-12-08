@@ -73,7 +73,7 @@ function SettingRow({
         disabled={disabled}
         value={current}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="accent-primary mt-2 w-full disabled:cursor-not-allowed"
+        className={UI.lobbySettings.sliderInput}
       />
     </label>
   );
