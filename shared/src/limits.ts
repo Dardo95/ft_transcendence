@@ -33,7 +33,7 @@ export const GAME_SETTINGS_LIMITS = {
   powerUpDropRate: { min: 0, max: 100, step: 10 },
   matchDurationSeconds: { min: 30, max: 300, step: 30 },
 } as const satisfies Record<
-  keyof Omit<GameSettings, "botBehavior">,
+  keyof Omit<GameSettings, "botBehavior" | "botCount">,
   { min: number; max: number; step: number }
 >;
 

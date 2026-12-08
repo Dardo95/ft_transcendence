@@ -202,7 +202,7 @@ export const projectEn = {
     botsAndDemo: {
       title: 'Practice Mode Bots & Interactive Rules Demo',
       highlights: [
-        'Static server-side bots for solo practice matches (1 vs bots) with zero matchmaking wait.',
+        'Configurable server-side bots (1–3, static or active) for solo practice matches with zero matchmaking wait.',
         'Playable local demo with basic bots embedded directly on the Rules page.',
         'Interactive keycap guide to test movement, bombs, blast radius, and power-ups before joining live matches.',
       ],

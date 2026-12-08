@@ -4,9 +4,11 @@ import {
   DEFAULT_GAME_SETTINGS,
   GAME_SETTINGS_LIMITS,
   PRACTICE_BOT_BEHAVIORS,
+  PRACTICE_BOT_COUNTS,
   speedLevelToTilesPerSecond,
   type GameSettings,
   type PracticeBotBehavior,
+  type PracticeBotCount,
 } from '@transcendence/shared';
 
 import { GAME_DEFAULTS } from './game-defaults.js';
@@ -28,6 +30,7 @@ export interface ResolvedGameSettings {
   powerUpDropChance: number;
   matchDurationMs: number;
   botBehavior: PracticeBotBehavior;
+  botCount: PracticeBotCount;
 }
 
 function readBotBehavior(value: unknown): PracticeBotBehavior | undefined {
@@ -43,6 +46,21 @@ function readBotBehavior(value: unknown): PracticeBotBehavior | undefined {
   }
 
   return value as PracticeBotBehavior;
+}
+
+function readBotCount(value: unknown): PracticeBotCount | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+
+  if (
+    typeof value !== 'number' ||
+    !PRACTICE_BOT_COUNTS.includes(value as PracticeBotCount)
+  ) {
+    throw new WsException('Setting "botCount" must be 1, 2, or 3');
+  }
+
+  return value as PracticeBotCount;
 }
 
 function readInteger(
@@ -91,6 +109,7 @@ export function normalizeGameSettings(settings: unknown): GameSettings {
   const value = settings as Record<string, unknown>;
 
   const botBehavior = readBotBehavior(value.botBehavior);
+  const botCount = readBotCount(value.botCount);
 
   return {
     initialBombs: readInteger(
@@ -124,6 +143,7 @@ export function normalizeGameSettings(settings: unknown): GameSettings {
       DEFAULT_GAME_SETTINGS.matchDurationSeconds
     ),
     ...(botBehavior ? { botBehavior } : {}),
+    ...(botCount ? { botCount } : {}),
   };
 }
 
@@ -148,6 +168,7 @@ export function resolveGameSettings(
       powerUpDropChance: GAME_DEFAULTS.powerUpDropChance,
       matchDurationMs: GAME_DEFAULTS.matchDurationMs,
       botBehavior: 'static',
+      botCount: 1,
     };
   }
 
@@ -165,5 +186,6 @@ export function resolveGameSettings(
     powerUpDropChance: Math.min(1, Math.max(0, settings.powerUpDropRate / 100)),
     matchDurationMs: Math.round(settings.matchDurationSeconds * 1000),
     botBehavior: settings.botBehavior ?? 'static',
+    botCount: settings.botCount ?? 1,
   };
 }

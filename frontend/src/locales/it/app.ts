@@ -92,7 +92,7 @@ export const appIt = {
     socialModuleLabel: 'Sociale',
     modeLabel: 'Modalità di Gioco',
     modePracticeTitle: 'Pratica',
-    modePracticeSub: '1 vs Bot',
+    modePracticeSub: '1 vs 1–3 Bot',
     modePrivateTitle: 'Partita Privata',
     modePrivateSub: 'Solo membri del gruppo',
     modePublicTitle: 'Partita Pubblica',
@@ -108,6 +108,7 @@ export const appIt = {
     powerUpDropRateLabel: 'Potenziamenti',
     matchDurationLabel: 'Durata partita',
     practiceBotBehaviorLabel: 'Comportamento del bot',
+    practiceBotCountLabel: 'Numero di bot',
     botStatic: 'Statico',
     botActive: 'Attivo',
     presetClassic: 'Classica',
@@ -126,7 +127,7 @@ export const appIt = {
     matchmakingPublicHint:
       'Regole classiche fisse del server con abbinamento aperto.',
     matchmakingPracticeHint:
-      'Partita singola contro un bot con le tue impostazioni attuali.',
+      'Partita singola contro 1–3 bot con le tue impostazioni attuali.',
     matchmakingPrivateReadyHint:
       'Partita privata con i membri del tuo gruppo e impostazioni personalizzate.',
     searchingText: 'Ricerca giocatori...',
@@ -355,7 +356,7 @@ export const appIt = {
       practice: {
         label: 'Pratica',
         description:
-          'Gioca da solo contro un bot per imparare i comandi e mettere alla prova la tua strategia.',
+          'Gioca da solo contro 1–3 bot statici o attivi per imparare i comandi e mettere alla prova la tua strategia.',
       },
       private: {
         label: 'Partita privata',

@@ -45,6 +45,21 @@ describe('Practice bot AI', () => {
     expect(session.bombs.size).toBe(0);
   });
 
+  it('spawns 3 distinct bots when botCount is 3', () => {
+    const session = createGameSession({
+      id: 'practice-3',
+      mode: 'PRACTICE',
+      map: loadRealMap('map1'),
+      players: [{ id: 'alice', displayName: 'Alice' }],
+      settings: { ...DEFAULT_GAME_SETTINGS, botCount: 3 },
+      nowMs: 0,
+    });
+
+    const bots = [...session.players.values()].filter((p) => p.isBot);
+    expect(bots.map((b) => b.displayName)).toEqual(['Bot 1', 'Bot 2', 'Bot 3']);
+    expect(session.players.size).toBe(4);
+  });
+
   it.each(['map1', 'map2', 'map3'] as const)(
     'bombs crates and survives 20s in %s with Quick settings (blastRadius=3, fuseTime=2s)',
     (mapName) => {

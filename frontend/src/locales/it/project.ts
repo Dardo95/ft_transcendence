@@ -203,7 +203,7 @@ export const projectIt = {
     botsAndDemo: {
       title: 'Bot di pratica e demo interattiva nelle Regole',
       highlights: [
-        'Bot statici lato server per partite di pratica in solitaria (1 vs bot) senza tempi di attesa.',
+        'Bot configurabili lato server (1–3, statici o attivi) per partite di pratica in solitaria senza tempi di attesa.',
         'Demo locale giocabile con bot basilari integrata direttamente nella pagina Regole.',
         'Guida interattiva ai tasti per provare movimento, bombe, raggio e potenziamenti prima delle partite dal vivo.',
       ],

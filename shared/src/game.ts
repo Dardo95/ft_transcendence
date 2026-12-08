@@ -14,6 +14,10 @@ export const PRACTICE_BOT_BEHAVIORS = ["static", "active"] as const;
 
 export type PracticeBotBehavior = (typeof PRACTICE_BOT_BEHAVIORS)[number];
 
+export const PRACTICE_BOT_COUNTS = [1, 2, 3] as const;
+
+export type PracticeBotCount = (typeof PRACTICE_BOT_COUNTS)[number];
+
 export type GameStatus = "COUNTDOWN" | "RUNNING" | "OVERTIME" | "FINISHED";
 
 export type TerrainType = "FLOOR" | "WALL" | "DESTRUCTIBLE" | "INDESTRUCTIBLE";
@@ -40,8 +44,8 @@ export interface GameSettings {
   fuseTime: number;
   powerUpDropRate: number;
   matchDurationSeconds: number;
-  /** Practice-only bot behavior; defaults to "static" when omitted. */
   botBehavior?: PracticeBotBehavior;
+  botCount?: PracticeBotCount;
 }
 
 /**

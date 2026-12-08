@@ -88,7 +88,7 @@ export const appEn = {
     socialModuleLabel: 'Social',
     modeLabel: 'Game Mode',
     modePracticeTitle: 'Practice',
-    modePracticeSub: '1 vs Bot',
+    modePracticeSub: '1 vs 1–3 Bots',
     modePrivateTitle: 'Private Match',
     modePrivateSub: 'Group members only',
     modePublicTitle: 'Public Match',
@@ -106,6 +106,7 @@ export const appEn = {
     powerUpDropRateLabel: 'Power-up rate',
     matchDurationLabel: 'Match time',
     practiceBotBehaviorLabel: 'Bot behavior',
+    practiceBotCountLabel: 'Number of bots',
     botStatic: 'Static',
     botActive: 'Active',
     presetClassic: 'Classic',
@@ -124,7 +125,7 @@ export const appEn = {
     matchmakingPublicText: 'Search Players for Match Start',
     matchmakingPublicHint: 'Fixed classic server rules with open matchmaking.',
     matchmakingPracticeHint:
-      'Solo match against a bot using your current settings.',
+      'Solo match against 1–3 bots using your current settings.',
     matchmakingPrivateReadyHint:
       'Private match with your group members and custom settings.',
     searchingText: 'Searching players...',
@@ -345,7 +346,7 @@ export const appEn = {
       practice: {
         label: 'Practice',
         description:
-          'Play solo against a bot to learn the controls and test your strategy.',
+          'Play solo against 1–3 static or active bots to learn the controls and test your strategy.',
       },
       private: {
         label: 'Private match',

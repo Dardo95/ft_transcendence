@@ -112,7 +112,7 @@ export function GsbPlayers({
   const roster: RosterEntry[] = [
     {
       id: local.id,
-      name: local.isBot ? 'Bot' : local.name,
+      name: local.isBot ? local.name || 'Bot' : local.name,
       color: local.color,
       avatarUrl: demo || local.isBot ? null : localAvatarUrl,
       isBot: local.isBot,
@@ -121,7 +121,7 @@ export function GsbPlayers({
     },
     ...rivals.map((rival) => ({
       id: rival.id,
-      name: rival.isBot ? 'Bot' : rival.name,
+      name: rival.isBot ? rival.name || 'Bot' : rival.name,
       color: rival.color,
       avatarUrl: demo || rival.isBot ? null : (rivalAvatars[rival.id] ?? null),
       isBot: rival.isBot,

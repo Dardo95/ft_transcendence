@@ -203,7 +203,7 @@ export const projectEs = {
     botsAndDemo: {
       title: 'Bots de práctica y demo interactiva en Reglas',
       highlights: [
-        'Bots estáticos en servidor para partidas individuales de práctica (1 vs bots) sin espera de emparejamiento.',
+        'Bots configurables en servidor (1–3, estáticos o activos) para partidas individuales de práctica sin espera de emparejamiento.',
         'Demo local jugable con bots básicos integrada directamente en la página de Reglas.',
         'Guía interactiva de teclas para probar movimiento, bombas, alcance y potenciadores antes de jugar en vivo.',
       ],

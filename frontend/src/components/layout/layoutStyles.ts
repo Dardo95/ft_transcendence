@@ -742,6 +742,11 @@ export const UI = {
     slidersGrid: 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3',
     sliderCard: `block px-3 py-2.5 ${INNER_BOX}`,
     sliderInput: `accent-primary mt-2 w-full rounded-sm disabled:cursor-not-allowed ${FOCUS_RING}`,
+    segmentedGroup:
+      'mt-2 grid auto-cols-fr grid-flow-col gap-1 rounded-lg border border-border/80 bg-background/50 p-1',
+    segmentedOption: `text-muted-foreground hover:text-foreground cursor-pointer rounded-md border border-transparent px-2 py-1 text-center text-[0.68rem] font-bold tracking-wider transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`,
+    segmentedOptionActive:
+      'border-foreground/40 bg-tertiary text-foreground shadow-sm',
     colorRow: `mt-2.5 flex flex-wrap items-center justify-between gap-3 px-3 py-2 ${INNER_BOX}`,
     colorLabel:
       'text-tertiary-foreground text-[0.68rem] font-bold tracking-wider',
