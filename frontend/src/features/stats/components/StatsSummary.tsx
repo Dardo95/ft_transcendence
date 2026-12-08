@@ -39,10 +39,10 @@ export function StatsSummary({ stats }: { stats: UserStats }) {
   ];
 
   return (
-    <dl className={UI.shell.detailGrid}>
+    <dl className={UI.shell.statsGrid}>
       {items.map((item) => (
-        <div key={item.label} className={UI.card.innerPadded}>
-          <dt className={UI.text.sublabel}>{item.label}</dt>
+        <div key={item.label} className={UI.card.statTile}>
+          <dt className={UI.text.statLabel}>{item.label}</dt>
           <dd className={`${item.tone} ${UI.text.statValue}`}>{item.value}</dd>
         </div>
       ))}
