@@ -344,13 +344,13 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
         {/* Editable profile details */}
-        <Card className={UI.card.sectionLarge}>
+        <Card className={UI.card.header}>
           <div className={UI.row.header}>
             <h2 className={UI.text.sectionTitle}>
               {t('profile.myProfile') || 'My Profile'}
               <span className={`ml-3 ${UI.badge.tag}`}>#{user.id}</span>
             </h2>
-            <span className={UI.badge.pillSecondary}>
+            <span className={UI.badge.pill}>
               <UserRound className={UI.icon.xs} aria-hidden="true" />
               {t('profile.privateProfileBadge') || 'Editable Data'}
             </span>
