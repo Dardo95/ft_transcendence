@@ -46,6 +46,12 @@ export async function fetchMyStats(): Promise<UserStats> {
   return apiFetch('/users/me/stats', { method: 'GET' });
 }
 
+export async function fetchUserStats(username: string): Promise<UserStats> {
+  return apiFetch(`/users/${encodeURIComponent(username)}/stats`, {
+    method: 'GET',
+  });
+}
+
 export async function fetchMyMatches(
   page: number,
   limit = MATCH_HISTORY_PAGE_SIZE
