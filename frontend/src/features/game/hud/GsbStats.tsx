@@ -13,9 +13,15 @@ interface GsbStatsProps {
   local: LocalHud;
   flash: HudFlash | null;
   gridLayout: boolean;
+  responsive?: boolean;
 }
 
-export function GsbStats({ local, flash, gridLayout }: GsbStatsProps) {
+export function GsbStats({
+  local,
+  flash,
+  gridLayout,
+  responsive = false,
+}: GsbStatsProps) {
   const { t } = useLanguage();
 
   const stats: StatBox[] = [
@@ -38,17 +44,35 @@ export function GsbStats({ local, flash, gridLayout }: GsbStatsProps) {
 
   return (
     <section
-      className={gridLayout ? UI.game.sidebarGridPanel : UI.game.sidebarPanel}
+      className={
+        responsive
+          ? UI.game.sidebarResponsivePanel
+          : gridLayout
+            ? UI.game.sidebarGridPanel
+            : UI.game.sidebarPanel
+      }
     >
       {/* Estadísticas del jugador local */}
       <h2
-        className={gridLayout ? UI.game.sidebarGridHeading : UI.text.sublabel}
+        className={
+          responsive
+            ? UI.game.sidebarResponsiveHeading
+            : gridLayout
+              ? UI.game.sidebarGridHeading
+              : UI.text.sublabel
+        }
       >
         {t('app.sidebar.yourStats')}
       </h2>
 
       <div
-        className={gridLayout ? UI.game.sidebarGridStats : UI.game.statsGrid}
+        className={
+          responsive
+            ? UI.game.sidebarResponsiveStats
+            : gridLayout
+              ? UI.game.sidebarGridStats
+              : UI.game.statsGrid
+        }
       >
         {stats.map(({ key, label, value }) => (
           <div
@@ -59,14 +83,22 @@ export function GsbStats({ local, flash, gridLayout }: GsbStatsProps) {
           >
             <p
               className={
-                gridLayout ? UI.game.sidebarGridStatValue : UI.game.statValue
+                responsive
+                  ? UI.game.sidebarResponsiveStatValue
+                  : gridLayout
+                    ? UI.game.sidebarGridStatValue
+                    : UI.game.statValue
               }
             >
               {value}
             </p>
             <p
               className={
-                gridLayout ? UI.game.sidebarGridStatLabel : UI.game.statLabel
+                responsive
+                  ? UI.game.sidebarResponsiveStatLabel
+                  : gridLayout
+                    ? UI.game.sidebarGridStatLabel
+                    : UI.game.statLabel
               }
             >
               {label}

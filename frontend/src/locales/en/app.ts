@@ -445,9 +445,11 @@ export const appEn = {
   },
   legend: {
     title: 'Information',
-    wall: 'Indestructible wall',
-    crate: 'Destructible wall',
+    wall: 'Wall',
+    table: 'Indestructible table',
+    crate: 'Destructible crate',
     bomb: 'Bomb',
+    powerUps: 'Power-ups',
     powerUpSpeed: '+1 Speed',
     powerUpRange: '+1 Range',
     powerUpBomb: '+1 Bomb',

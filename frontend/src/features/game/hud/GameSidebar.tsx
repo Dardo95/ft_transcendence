@@ -43,11 +43,17 @@ export function GameSidebar({
         playersRemaining={model.playersRemaining}
         demo={demo}
         gridLayout={gridLayout}
+        responsive={responsive}
       />
 
-      <GsbStats local={model.local} flash={flash} gridLayout={gridLayout} />
+      <GsbStats
+        local={model.local}
+        flash={flash}
+        gridLayout={gridLayout}
+        responsive={responsive}
+      />
 
-      <GsbLegend gridLayout={gridLayout} />
+      <GsbLegend gridLayout={gridLayout} responsive={responsive} demo={demo} />
     </div>
   );
 }

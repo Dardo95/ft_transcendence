@@ -454,9 +454,11 @@ export const appEs = {
   },
   legend: {
     title: 'Información',
-    wall: 'Muro indestructible',
-    crate: 'Muro destructible',
+    wall: 'Muro',
+    table: 'Mesa indestructible',
+    crate: 'Caja destructible',
     bomb: 'Bomba',
+    powerUps: 'Mejoras',
     powerUpSpeed: '+1 Velocidad',
     powerUpRange: '+1 Alcance',
     powerUpBomb: '+1 Bomba',

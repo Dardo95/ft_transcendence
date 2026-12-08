@@ -436,9 +436,9 @@ export const UI = {
   },
   game: {
     viewportCompactLayout: GAME_VIEWPORT_COMPACT_LAYOUT,
-    viewportLayout: `${GAME_VIEWPORT_COMPACT_LAYOUT} p-0 sm:p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:overflow-hidden`,
+    viewportLayout: `${GAME_VIEWPORT_COMPACT_LAYOUT} p-0 sm:p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:items-stretch lg:overflow-hidden`,
     viewportColumn: 'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0',
-    viewportSidebar: `${GAME_VIEWPORT_COMPACT_SIDEBAR} lg:h-full lg:w-72 lg:overflow-y-auto`,
+    viewportSidebar: `${GAME_VIEWPORT_COMPACT_SIDEBAR} lg:relative lg:w-72 lg:self-stretch`,
     viewportCompactSidebar: GAME_VIEWPORT_COMPACT_SIDEBAR,
     viewportFullscreenLayout:
       'fixed inset-0 z-50 flex h-dvh w-screen flex-col gap-3 overflow-auto bg-background p-3 lg:flex-row lg:overflow-hidden',
@@ -446,7 +446,7 @@ export const UI = {
     viewportFullscreenSidebar: 'w-full shrink-0 lg:w-72 lg:overflow-y-auto',
     viewportFrame: 'relative overflow-hidden bg-background',
     viewportCompact: GAME_VIEWPORT_COMPACT,
-    viewportMatch: `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-0 lg:flex-1`,
+    viewportMatch: `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-[520px] lg:flex-1`,
     viewportSpectator:
       'rounded-xl border-2 border-secondary/50 shadow-[var(--game-viewport-spectator-shadow)] h-[70vh] min-h-[320px] lg:h-auto lg:min-h-0 lg:flex-1',
     viewportFullscreen: 'min-h-0 min-w-0 flex-1 rounded-none border-0',
@@ -482,38 +482,59 @@ export const UI = {
     sidebarStack: 'flex min-w-0 flex-col gap-3',
     sidebarPanel: `${CARD_BASE} p-3`,
     sidebarGrid: GAME_SIDEBAR_GRID,
-    sidebarResponsiveGrid: `${GAME_SIDEBAR_GRID} lg:flex lg:flex-col lg:gap-3`,
-    sidebarGridPanel: `${CARD_BASE} min-w-0 overflow-hidden p-3 sm:p-4`,
+    sidebarResponsiveGrid: `${GAME_SIDEBAR_GRID} lg:absolute lg:inset-0 lg:flex lg:flex-col lg:gap-3 lg:overflow-y-auto`,
+    sidebarGridPanel: `${CARD_BASE} flex min-w-0 flex-col overflow-hidden p-3 sm:p-4`,
+    sidebarResponsivePanel: `${CARD_BASE} min-w-0 overflow-hidden p-3 sm:p-4 lg:shrink-0 lg:p-3.5`,
+    sidebarResponsiveLegendPanel: `${CARD_BASE} min-w-0 overflow-hidden p-3 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-3.5`,
     sidebarHeader: 'flex items-center justify-between',
     sidebarHeading: `flex items-center gap-2 ${SECTION_SUBLABEL}`,
     sidebarGridHeading:
       'flex min-w-0 items-center gap-1 text-[9px] font-semibold tracking-wider text-muted-foreground uppercase',
+    sidebarResponsiveHeading:
+      'flex min-w-0 items-center gap-1 text-[9px] font-semibold tracking-wider text-muted-foreground uppercase lg:gap-2 lg:text-xs',
     sidebarCount: 'font-mono text-sm font-bold text-primary',
     sidebarGridCount: 'font-mono text-[10px] font-bold text-primary',
+    sidebarResponsiveCount:
+      'font-mono text-[10px] font-bold text-primary lg:text-sm',
     rosterRow: `${INNER_BOX} flex items-center gap-2.5 px-2.5 py-2`,
     sidebarGridRosterRow: `${INNER_BOX} flex min-w-0 items-center gap-1 px-1 py-1`,
+    sidebarResponsiveRosterRow: `${INNER_BOX} flex min-w-0 items-center gap-1 px-1 py-1 lg:gap-2.5 lg:px-2.5 lg:py-1.5`,
     playerName: 'block truncate text-xs font-semibold',
     sidebarGridPlayerAvatar:
       'size-7 shrink-0 overflow-hidden rounded-full border-4',
+    sidebarResponsivePlayerAvatar:
+      'size-7 shrink-0 overflow-hidden rounded-full border-4 lg:size-8',
     localPlayer:
       'text-primary text-[10px] font-semibold tracking-wider uppercase',
     statsGrid: 'mt-2 grid grid-cols-3 gap-2',
-    sidebarGridStats: 'mt-2 grid grid-cols-1 gap-2',
+    sidebarGridStats: 'mt-2 grid flex-1 grid-cols-1 gap-2',
+    sidebarResponsiveStats: 'mt-2 grid grid-cols-1 gap-2 lg:grid-cols-3',
     statCard: `${INNER_BOX} px-1 py-2 text-center`,
-    sidebarGridStatCard: `${INNER_BOX} flex flex-col items-center gap-0.5 px-2 py-2 text-center`,
+    sidebarGridStatCard: `${INNER_BOX} flex flex-col items-center justify-center gap-0.5 px-2 py-2 text-center`,
     statFlash: 'ring-2 ring-primary',
     statValue: 'font-mono text-lg leading-tight font-bold text-primary',
     sidebarGridStatValue:
       'font-mono text-sm leading-tight font-bold text-primary',
+    sidebarResponsiveStatValue:
+      'font-mono text-sm leading-tight font-bold text-primary lg:text-lg',
     statLabel:
       'text-muted-foreground text-[9px] font-semibold tracking-wider uppercase',
     sidebarGridStatLabel:
       'text-muted-foreground text-[8px] font-semibold tracking-wider uppercase',
+    sidebarResponsiveStatLabel:
+      'text-muted-foreground text-[8px] font-semibold tracking-wider uppercase lg:text-[9px]',
     legendItem: 'flex items-center gap-2.5 text-xs',
     sidebarGridLegendItem: 'flex min-w-0 items-center gap-1.5 text-[10px]',
+    sidebarResponsiveLegendItem:
+      'flex min-w-0 items-center gap-1.5 text-[10px] lg:gap-2.5 lg:text-xs',
     legendIcon: 'h-5 w-5 shrink-0 rounded-sm border border-input object-cover',
     sidebarGridLegendIcon:
       'h-4 w-4 shrink-0 rounded-sm border border-input object-cover',
+    sidebarResponsiveLegendIcon:
+      'h-4 w-4 shrink-0 rounded-sm border border-input object-cover lg:h-5 lg:w-5',
+    sidebarControlsBlock: 'mt-auto border-t border-border/80 pt-3',
+    sidebarKeycap:
+      'inline-flex items-center rounded border border-input bg-tertiary px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground',
   },
   hud: {
     surface: {
