@@ -18,6 +18,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import { useAuthStore } from './features/auth/store/useAuthStore';
 import { useChatStore } from './features/chat/store/useChatStore';
+import { useFriendsStore } from './features/friends/store/useFriendsStore';
 import { useSocketStore } from './stores/useSocketStore';
 import { useGlobalNotifications } from './components/layout/private/useGlobalNotifications';
 
@@ -98,6 +99,7 @@ function AuthenticatedSessionBridge() {
   const connect = useSocketStore((state) => state.connect);
   const disconnect = useSocketStore((state) => state.disconnect);
   const initChatListeners = useChatStore((state) => state.initChatListeners);
+  const initFriendsListeners = useFriendsStore((state) => state.initListeners);
 
   useGlobalNotifications(isAuthenticated);
 
@@ -105,13 +107,21 @@ function AuthenticatedSessionBridge() {
     if (!isAuthenticated) return;
 
     const cleanupChatListeners = initChatListeners();
+    const cleanupFriendsListeners = initFriendsListeners();
     connect();
 
     return () => {
       disconnect();
+      cleanupFriendsListeners();
       cleanupChatListeners();
     };
-  }, [isAuthenticated, connect, disconnect, initChatListeners]);
+  }, [
+    isAuthenticated,
+    connect,
+    disconnect,
+    initChatListeners,
+    initFriendsListeners,
+  ]);
 
   return null;
 }

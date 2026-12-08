@@ -8,7 +8,6 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
-import { useFriendsStore } from '@/features/friends/store/useFriendsStore';
 import { FriendList } from '@/features/friends/components/FriendListCard';
 import { GlobalChat } from '@/features/chat/components/GlobalChat';
 import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
@@ -79,7 +78,6 @@ export function LobbyPage() {
   const lobbyListeners = useLobbyStore((state) => state.initListeners);
   const setMemberColor = useLobbyStore((state) => state.setMemberColor);
   const setLobbyConfig = useLobbyStore((state) => state.setLobbyConfig);
-  const friendsListeners = useFriendsStore((state) => state.initListeners);
   const syncedColorLobbyIdRef = useRef<string | null>(null);
 
   // Matchmaking state
@@ -185,13 +183,11 @@ export function LobbyPage() {
 
   useEffect(() => {
     const cleanupLobbyListeners = lobbyListeners();
-    const cleanupFriendsListeners = friendsListeners();
 
     return () => {
       cleanupLobbyListeners();
-      cleanupFriendsListeners();
     };
-  }, [lobbyListeners, friendsListeners]);
+  }, [lobbyListeners]);
 
   // Track whether the player is actively searching or launching a match so a
   // socket drop can surface a translated error without re-subscribing listeners.

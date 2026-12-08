@@ -222,6 +222,7 @@ export const UI = {
     status:
       'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold',
     statusOnline: 'border-success/40 bg-success/15 text-success-foreground',
+    statusInGame: 'border-accent/40 bg-accent/15 text-accent',
     statusOffline: 'border-input bg-tertiary text-muted-foreground',
     statusBlocked:
       'border-destructive/40 bg-destructive/15 text-destructive-foreground',

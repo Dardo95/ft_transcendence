@@ -5,6 +5,7 @@ import { useFriendsStore } from '../../friends/store/useFriendsStore';
 import type { UserPublic } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
+import { chatSocket } from '@/lib/socket';
 import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { LevelProgress } from './LevelProgress';
 import { Button } from '../../../components/ui/button';
@@ -42,10 +43,19 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
   const sendRequest = useFriendsStore((state) => state.sendFriendRequest);
   const blockUser = useFriendsStore((state) => state.blockUser);
   const unblockUser = useFriendsStore((state) => state.unblockUser);
-  const fetchBlockedUsers = useFriendsStore((state) => state.fetchBlockedUsers);
-  const isFriend = friends.some((f) => f.username === user.username);
-  const isBlocked = blockedUsers.some((u) => u.username === user.username);
+  const loadFriendsData = useFriendsStore((state) => state.loadFriendsData);
+  const friendEntry = friends.find(
+    (f) => f.id === user.id || f.username === user.username
+  );
+  const isFriend = Boolean(friendEntry);
+  const isBlocked = blockedUsers.some(
+    (u) => u.id === user.id || u.username === user.username
+  );
 
+  const [livePresence, setLivePresence] = useState<{
+    userId: number;
+    isOnline: boolean;
+  } | null>(null);
   const [isBlockOpen, setIsBlockOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -53,8 +63,28 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
   useAutoDismiss(actionError, () => setActionError(null));
 
   useEffect(() => {
-    void fetchBlockedUsers();
-  }, [fetchBlockedUsers]);
+    void loadFriendsData();
+  }, [loadFriendsData]);
+
+  useEffect(() => {
+    const handleFriendStatus = (payload?: {
+      userId?: number;
+      isOnline?: boolean;
+    }) => {
+      if (
+        payload &&
+        payload.userId === user.id &&
+        typeof payload.isOnline === 'boolean'
+      ) {
+        setLivePresence({ userId: user.id, isOnline: payload.isOnline });
+      }
+    };
+
+    chatSocket.on('friend:status', handleFriendStatus);
+    return () => {
+      chatSocket.off('friend:status', handleFriendStatus);
+    };
+  }, [user.id]);
 
   const level = Math.floor(user.xp / 100);
   const registrationDate = user.createdAt
@@ -64,9 +94,38 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
         day: 'numeric',
       })
     : '—';
-  const statusLabel = user.isOnline
-    ? t('app.common.online') || 'Online'
-    : t('app.common.offline') || 'Offline';
+  const friendStatus = friendEntry?.status?.toLowerCase();
+  const liveIsOnline =
+    livePresence?.userId === user.id ? livePresence.isOnline : undefined;
+  const resolvedStatus: 'in_game' | 'online' | 'offline' =
+    liveIsOnline === false
+      ? 'offline'
+      : friendStatus === 'in_game'
+        ? 'in_game'
+        : friendStatus === 'online' || liveIsOnline === true
+          ? 'online'
+          : friendStatus === 'offline'
+            ? 'offline'
+            : user.isOnline
+              ? 'online'
+              : 'offline';
+  const isPlaying = resolvedStatus === 'in_game';
+  const isOnline = resolvedStatus === 'online';
+  const statusLabel = isPlaying
+    ? t('app.friends.inGameStatus') || 'In game'
+    : isOnline
+      ? t('app.common.online') || 'Online'
+      : t('app.common.offline') || 'Offline';
+  const statusDotClass = isPlaying
+    ? 'bg-accent'
+    : isOnline
+      ? 'bg-success'
+      : 'bg-muted-foreground';
+  const statusBadgeClass = isPlaying
+    ? UI.badge.statusInGame
+    : isOnline
+      ? UI.badge.statusOnline
+      : UI.badge.statusOffline;
 
   const details = [
     {
@@ -144,9 +203,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
                 </div>
                 {!isBlocked && (
                   <span
-                    className={`${UI.avatar.statusDot} right-1.5 bottom-1.5 size-3.5 ${
-                      user.isOnline ? 'bg-success' : 'bg-muted-foreground'
-                    }`}
+                    className={`${UI.avatar.statusDot} right-1.5 bottom-1.5 size-3.5 ${statusDotClass}`}
                     aria-hidden="true"
                   />
                 )}
@@ -172,17 +229,9 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
                       {t('profile.blockedUser') || 'Blocked user'}
                     </span>
                   ) : (
-                    <span
-                      className={`${UI.badge.status} ${
-                        user.isOnline
-                          ? UI.badge.statusOnline
-                          : UI.badge.statusOffline
-                      }`}
-                    >
+                    <span className={`${UI.badge.status} ${statusBadgeClass}`}>
                       <span
-                        className={`${UI.feedback.dot} ${
-                          user.isOnline ? 'bg-success' : 'bg-muted-foreground'
-                        }`}
+                        className={`${UI.feedback.dot} ${statusDotClass}`}
                       />
                       {statusLabel}
                     </span>
