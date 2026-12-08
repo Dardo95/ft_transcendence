@@ -437,7 +437,7 @@ export const appIt = {
   endScreen: {
     deadTitle: 'Sei morto',
     victoryTitle: 'Hai vinto!',
-    winnerTitle: 'Ha vinto {name}',
+    winnerTitle: 'Il vincitore è {name}',
     defeatTitle: 'Hai perso',
     drawTitle: 'Pareggio',
     keepWatching: 'Continua a guardare',

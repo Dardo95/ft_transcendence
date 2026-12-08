@@ -37,7 +37,7 @@ export function EndScreenOverlay({
   const { t } = useLanguage();
 
   const resolvedTitle = winnerName
-    ? (t('app.endScreen.winnerTitle') || '{name} wins').replace(
+    ? (t('app.endScreen.winnerTitle') || 'The winner is {name}').replace(
         '{name}',
         winnerName
       )
@@ -61,7 +61,10 @@ export function EndScreenOverlay({
     defeat: SkullIcon,
     draw: ScaleIcon,
   };
-  const Icon = winnerName ? CrownIcon : ICONS[state];
+  const Icon =
+    state === 'victory' || (Boolean(subtitle) && Boolean(winnerName))
+      ? CrownIcon
+      : ICONS[state];
 
   return (
     <div className={UI.game.overlayBackdrop}>

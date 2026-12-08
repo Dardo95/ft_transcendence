@@ -428,7 +428,7 @@ export const appEn = {
   endScreen: {
     deadTitle: 'You are dead',
     victoryTitle: 'You win',
-    winnerTitle: '{name} wins',
+    winnerTitle: 'The winner is {name}',
     defeatTitle: 'You lose',
     drawTitle: 'Draw',
     keepWatching: 'Keep watching',
