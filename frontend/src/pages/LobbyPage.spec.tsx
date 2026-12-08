@@ -278,3 +278,38 @@ describe('LobbyPage connecting-to-match transition', () => {
     ).not.toBeNull();
   });
 });
+
+describe('LobbyPage game socket status label', () => {
+  afterEach(() => {
+    // Restore the plain `connected` flag replaced by the race test.
+    Object.defineProperty(socket.gameSocket, 'connected', {
+      configurable: true,
+      writable: true,
+      value: true,
+    });
+  });
+
+  it('shows ONLINE when the socket connected before the lobby listened', () => {
+    // First read (initial state) sees it offline; it connects before the
+    // effect subscribes, so the 'connect' event is never received.
+    let reads = 0;
+    Object.defineProperty(socket.gameSocket, 'connected', {
+      configurable: true,
+      get: () => reads++ > 0,
+    });
+
+    const container = renderLobby();
+
+    expect(container.textContent).toContain('SOCKET ONLINE');
+  });
+
+  it('shows OFFLINE after the game socket disconnects', () => {
+    const container = renderLobby();
+    expect(container.textContent).toContain('SOCKET ONLINE');
+
+    socket.gameSocket.connected = false;
+    emitGameEvent('disconnect');
+
+    expect(container.textContent).toContain('SOCKET OFFLINE');
+  });
+});
