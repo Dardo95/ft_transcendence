@@ -92,6 +92,8 @@ const LOBBY_STATUS_SLOT_BASE =
   'flex min-h-20 min-w-0 items-center gap-2.5 rounded-xl px-3 py-1.5';
 
 const HUD_PANEL = 'rounded-lg border border-border bg-card/90 shadow-lg';
+const GAME_TOPBAR_BASE =
+  'shrink-0 rounded-xl border px-3 py-2.5 text-foreground shadow-xl sm:px-4 sm:py-3';
 const HUD_PLAYER_CARD_BASE = `px-3 py-2 text-foreground ${HUD_PANEL}`;
 const HUD_BUTTON =
   'h-9 gap-2 rounded-md border-1 border-border bg-card px-3 font-black text-muted-foreground transition-none hover:border-border hover:bg-muted hover:text-foreground focus:ring-0 focus-visible:ring-0 sm:px-4';
@@ -538,7 +540,8 @@ export const UI = {
   },
   hud: {
     surface: {
-      topbar: `shrink-0 px-3 py-2.5 text-foreground sm:px-4 sm:py-3 ${HUD_PANEL}`,
+      topbar: `${GAME_TOPBAR_BASE} border-primary/25 [background:var(--game-topbar-bg)]`,
+      topbarSpectator: `${GAME_TOPBAR_BASE} border-secondary/30 [background:var(--game-topbar-spectator-bg)]`,
       playerCard: `w-40 sm:w-56 ${HUD_PLAYER_CARD_BASE}`,
       /** Fluid variant for grid layouts (spectator scoreboard). */
       playerCardFluid: `w-full min-w-0 ${HUD_PLAYER_CARD_BASE}`,
@@ -547,7 +550,7 @@ export const UI = {
         'min-w-0 rounded-md border border-border bg-background/70 px-1 py-1 text-center',
       statGridTight: 'mt-2 grid grid-cols-3 gap-1.5',
       divider:
-        'mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-3 sm:gap-x-8',
+        'mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-foreground/25 pt-3 sm:gap-x-8',
     },
     button: {
       base: HUD_BUTTON,
@@ -584,7 +587,7 @@ export const UI = {
   spectator: {
     pageLayout: 'flex w-full flex-col gap-3 p-0 sm:p-3 lg:min-h-0 lg:flex-1',
     headerCard:
-      'flex-row flex-wrap items-center justify-between gap-3 px-4 py-3',
+      'flex-row flex-wrap items-center justify-between gap-3 border-secondary/30 [background:var(--header-card-bg)] px-4 py-3 shadow-xl',
     headerTitle:
       'flex items-center gap-2 font-heading text-base font-bold text-foreground sm:text-lg',
     bodyLayout: 'flex min-h-0 flex-1 flex-col gap-3 lg:flex-row',
