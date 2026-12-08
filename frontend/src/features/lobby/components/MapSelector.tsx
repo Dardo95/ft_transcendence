@@ -14,6 +14,7 @@ import type { MapId } from '../types';
 interface Props {
   selectedMap: MapId;
   onChange: (map: MapId) => void;
+  isHost?: boolean;
   disabled?: boolean;
 }
 
@@ -26,7 +27,12 @@ interface MapOption {
   art: string;
 }
 
-export function MapSelector({ selectedMap, onChange, disabled }: Props) {
+export function MapSelector({
+  selectedMap,
+  onChange,
+  isHost = true,
+  disabled,
+}: Props) {
   const { t } = useLanguage();
   const panelId = useId();
   const [isOpen, setIsOpen] = useCollapsibleState('lobby_panel_map', true);
@@ -88,7 +94,9 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
         <span className="flex min-w-0 items-center gap-2">
           {isOpen ? (
             <small className={UI.text.hint}>
-              {t('app.lobby.mapHint') || 'Choose a map'}
+              {!isHost
+                ? t('app.lobby.hostOnlyLabel') || 'Host only'
+                : t('app.lobby.mapHint') || 'Choose a map'}
             </small>
           ) : (
             <span className={`${UI.lobbySettings.summaryChip} font-sans`}>
@@ -143,7 +151,7 @@ export function MapSelector({ selectedMap, onChange, disabled }: Props) {
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
-                disabled={disabled}
+                disabled={disabled || !isHost}
                 onClick={() => onChange(map.id)}
                 className={`${UI.lobbyMap.option} ${
                   isSelected

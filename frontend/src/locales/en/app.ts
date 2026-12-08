@@ -154,6 +154,9 @@ export const appEn = {
     lobbyErrorColorTaken:
       'That color is already taken by another player in the group.',
     lobbyErrorInvalidColor: 'Invalid character color selected.',
+    lobbyErrorOnlyHostCanConfigure:
+      'Only the group host can change match settings.',
+    lobbyErrorInvalidConfig: 'Invalid match configuration.',
     lobbyErrorGeneric:
       'The group action could not be completed. Please try again.',
     chatErrorInvalidMessage:

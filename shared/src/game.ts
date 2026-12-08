@@ -2,7 +2,13 @@ export const PLAYER_COLORS = ["blue", "green", "red", "yellow"] as const;
 
 export type PlayerColor = (typeof PLAYER_COLORS)[number];
 
-export type GameMode = "PUBLIC" | "PRIVATE" | "PRACTICE";
+export const MAP_IDS = ["map1", "map2", "map3"] as const;
+
+export type MapId = (typeof MAP_IDS)[number];
+
+export const GAME_MODES = ["PUBLIC", "PRIVATE", "PRACTICE"] as const;
+
+export type GameMode = (typeof GAME_MODES)[number];
 
 export type GameStatus = "COUNTDOWN" | "RUNNING" | "OVERTIME" | "FINISHED";
 
@@ -30,6 +36,15 @@ export interface GameSettings {
   fuseTime: number;
   powerUpDropRate: number;
   matchDurationSeconds: number;
+}
+
+/**
+ * Configuración compartida del grupo en el lobby (sincronizada en vivo desde el host).
+ */
+export interface LobbyConfig {
+  mode: GameMode;
+  mapId: MapId;
+  settings: GameSettings;
 }
 
 /**

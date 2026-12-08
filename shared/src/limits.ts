@@ -1,5 +1,5 @@
 import { GAME_DEFAULTS, MAX_SPEED_LEVEL } from "./defaults.js";
-import type { GameSettings } from "./game.js";
+import type { GameSettings, LobbyConfig } from "./game.js";
 
 /** Longitud máxima de un mensaje enviado al chat. */
 export const CHAT_LIMITS = {
@@ -42,6 +42,13 @@ export const DEFAULT_GAME_SETTINGS: GameSettings = {
   fuseTime: GAME_DEFAULTS.defaultFuseTime,
   powerUpDropRate: Math.round(GAME_DEFAULTS.powerUpDropChance * 100),
   matchDurationSeconds: Math.round(GAME_DEFAULTS.matchDurationMs / 1000),
+};
+
+/** Configuración inicial de un grupo recién creado en el lobby. */
+export const DEFAULT_LOBBY_CONFIG: LobbyConfig = {
+  mode: "PUBLIC",
+  mapId: "map3",
+  settings: DEFAULT_GAME_SETTINGS,
 };
 
 /** Límites compartidos de los datos de cuenta. */

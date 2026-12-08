@@ -160,6 +160,9 @@ export const appEs = {
     lobbyErrorColorTaken:
       'Ese color ya está ocupado por otro jugador del grupo.',
     lobbyErrorInvalidColor: 'El color de personaje seleccionado no es válido.',
+    lobbyErrorOnlyHostCanConfigure:
+      'Solo el anfitrión del grupo puede cambiar los ajustes de la partida.',
+    lobbyErrorInvalidConfig: 'La configuración de la partida no es válida.',
     lobbyErrorGeneric:
       'No se pudo completar la acción del grupo. Inténtalo de nuevo.',
     chatErrorInvalidMessage:

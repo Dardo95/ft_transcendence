@@ -160,6 +160,9 @@ export const appIt = {
       'Questo colore è già scelto da un altro giocatore nel gruppo.',
     lobbyErrorInvalidColor:
       'Il colore del personaggio selezionato non è valido.',
+    lobbyErrorOnlyHostCanConfigure:
+      "Solo l'organizzatore del gruppo può cambiare le impostazioni della partita.",
+    lobbyErrorInvalidConfig: 'La configurazione della partita non è valida.',
     lobbyErrorGeneric: "Impossibile completare l'azione del gruppo. Riprova.",
     chatErrorInvalidMessage:
       'I messaggi devono contenere tra 1 e {chatMax} caratteri.',

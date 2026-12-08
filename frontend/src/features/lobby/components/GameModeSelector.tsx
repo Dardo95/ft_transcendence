@@ -20,6 +20,7 @@ import type { GameMode } from '../types';
 interface Props {
   selectedMode: GameMode;
   onChange: (mode: GameMode) => void;
+  isHost?: boolean;
   disabled?: boolean;
 }
 
@@ -30,7 +31,12 @@ interface ModeOption {
   subtitle: string;
 }
 
-export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
+export function GameModeSelector({
+  selectedMode,
+  onChange,
+  isHost = true,
+  disabled,
+}: Props) {
   const { t } = useLanguage();
   const panelId = useId();
   const [isOpen, setIsOpen] = useCollapsibleState('lobby_panel_mode', true);
@@ -86,7 +92,9 @@ export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
         <span className="flex min-w-0 items-center gap-2">
           {isOpen ? (
             <small className={UI.text.hint}>
-              {t('app.lobby.modeHint') || 'Choose your challenge'}
+              {!isHost && selectedMode !== 'practice'
+                ? t('app.lobby.hostOnlyLabel') || 'Host only'
+                : t('app.lobby.modeHint') || 'Choose your challenge'}
             </small>
           ) : (
             <span className={`${UI.lobbySettings.summaryChip} font-sans`}>
@@ -132,6 +140,12 @@ export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
           {modes.map((mode) => {
             const isSelected = selectedMode === mode.id;
             const Icon = mode.icon;
+            const isOptionDisabled =
+              disabled ||
+              (!isHost &&
+                selectedMode !== 'practice' &&
+                mode.id !== 'practice' &&
+                !isSelected);
 
             return (
               <button
@@ -139,7 +153,7 @@ export function GameModeSelector({ selectedMode, onChange, disabled }: Props) {
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
-                disabled={disabled}
+                disabled={isOptionDisabled}
                 onClick={() => onChange(mode.id)}
                 className={`${UI.lobbyMode.option} ${
                   isSelected

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  DEFAULT_LOBBY_CONFIG,
   PLAYER_COLORS,
   TIMING_DEFAULTS,
   type MatchmakingRequest,
@@ -32,6 +33,10 @@ function createLobby(id: string, userIds: number[]): LobbySnapshot {
     id,
     hostUserId: userIds[0],
     createdAt: new Date(0).toISOString(),
+    config: {
+      ...DEFAULT_LOBBY_CONFIG,
+      settings: { ...DEFAULT_LOBBY_CONFIG.settings },
+    },
     members: userIds.map((userId, index) => ({
       userId,
       username: `player-${userId}`,

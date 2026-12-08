@@ -23,6 +23,7 @@ interface Props {
   settings: GameSettings;
   onSettingsChange: (settings: GameSettings) => void;
   isHost: boolean;
+  canEditConfig?: boolean;
   playersCount: number;
   isSearching: boolean;
   disabled?: boolean;
@@ -40,6 +41,7 @@ export function LobbyWorkspace({
   settings,
   onSettingsChange,
   isHost,
+  canEditConfig = isHost,
   playersCount,
   isSearching,
   disabled = false,
@@ -55,9 +57,9 @@ export function LobbyWorkspace({
     settings,
   };
 
-  // En práctica el jugador configura su propia partida, aunque no sea el
-  // anfitrión de la lobby.
-  const canEditSettings = selectedMode === 'practice' || isHost;
+  // En práctica local el jugador configura su propia partida aunque no sea
+  // el anfitrión del grupo.
+  const canEditSettings = canEditConfig;
   const controlsDisabled = disabled || isSearching;
 
   return (
@@ -71,12 +73,14 @@ export function LobbyWorkspace({
         <GameModeSelector
           selectedMode={selectedMode}
           onChange={onModeChange}
+          isHost={isHost}
           disabled={controlsDisabled}
         />
 
         <MapSelector
           selectedMap={selectedMap}
           onChange={onMapChange}
+          isHost={canEditSettings}
           disabled={controlsDisabled}
         />
 

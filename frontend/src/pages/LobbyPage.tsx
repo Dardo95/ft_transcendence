@@ -3,6 +3,7 @@ import {
   DEFAULT_GAME_SETTINGS,
   PLAYER_LIMITS,
   TIMING_DEFAULTS,
+  type GameMode as SharedGameMode,
 } from '@transcendence/shared';
 import { useNavigate } from 'react-router-dom';
 
@@ -47,6 +48,18 @@ interface MatchmakingStatusPayload {
   countdownEndsAt?: number;
 }
 
+function toClientGameMode(mode?: SharedGameMode): GameMode {
+  if (mode === 'PRIVATE') return 'private';
+  if (mode === 'PRACTICE') return 'practice';
+  return 'public';
+}
+
+function toServerGameMode(mode: GameMode): SharedGameMode {
+  if (mode === 'private') return 'PRIVATE';
+  if (mode === 'practice') return 'PRACTICE';
+  return 'PUBLIC';
+}
+
 /**
  * Safety net for the transition state: if navigation never completes after
  * the server accepted the match, the lobby must not stay blocked forever.
@@ -65,6 +78,7 @@ export function LobbyPage() {
 
   const lobbyListeners = useLobbyStore((state) => state.initListeners);
   const setMemberColor = useLobbyStore((state) => state.setMemberColor);
+  const setLobbyConfig = useLobbyStore((state) => state.setLobbyConfig);
   const friendsListeners = useFriendsStore((state) => state.initListeners);
   const syncedColorLobbyIdRef = useRef<string | null>(null);
 
@@ -83,16 +97,36 @@ export function LobbyPage() {
   const lastMatchmakingPayload = useRef<MatchmakingPayload | null>(null);
   const activeTransitionRef = useRef(false);
 
-  // Game settings state
-  const [selectedMode, setSelectedMode] = useState<GameMode>('public');
-  const [selectedMap, setSelectedMap] = useState<MapId>('map3');
-  const [settings, setSettings] = useState<GameSettings>(DEFAULT_GAME_SETTINGS);
+  // Local fallback / guest-practice settings state
+  const [localMode, setLocalMode] = useState<GameMode>('public');
+  const [localMap, setLocalMap] = useState<MapId>('map3');
+  const [localSettings, setLocalSettings] = useState<GameSettings>(
+    DEFAULT_GAME_SETTINGS
+  );
+  const [guestPracticeMode, setGuestPracticeMode] = useState(false);
 
   // Host and player count in lobby
   const user = useAuthStore((state) => state.user);
   const isHost =
     !!lobby?.hostUserId && !!user?.id && lobby.hostUserId === user.id;
+  const isGuest = Boolean(lobby) && !isHost;
+  const useGuestPractice = isGuest && guestPracticeMode;
   const playersCount = lobby?.members?.length ?? 1;
+
+  // Derive active configuration from the server-synced lobby snapshot so guests
+  // mirror the host live, while still allowing a guest to run local Practice.
+  const selectedMode: GameMode = useGuestPractice
+    ? 'practice'
+    : lobby?.config
+      ? toClientGameMode(lobby.config.mode)
+      : localMode;
+  const selectedMap: MapId = useGuestPractice
+    ? localMap
+    : (lobby?.config?.mapId ?? localMap);
+  const settings: GameSettings = useGuestPractice
+    ? localSettings
+    : (lobby?.config?.settings ?? localSettings);
+  const canEditConfig = !lobby || isHost || useGuestPractice;
 
   const isSearching = matchmaking !== null;
   const canStartPrivate =
@@ -376,15 +410,65 @@ export function LobbyPage() {
   }, [isConnectingToMatch, t]);
 
   const handleModeChange = (mode: GameMode) => {
-    setSelectedMode(mode);
+    if (isGuest) {
+      if (mode === 'practice') {
+        if (!guestPracticeMode) {
+          setLocalSettings({ ...QUICK_GAME_SETTINGS });
+        }
+        setGuestPracticeMode(true);
+      } else {
+        setGuestPracticeMode(false);
+      }
+      return;
+    }
 
     // Public matches always use the server-fixed values. Switching from public
     // to practice/private loads the Quick preset while preserving user edits
     // when toggling between practice and private.
-    if (mode === 'public') {
-      setSettings({ ...DEFAULT_GAME_SETTINGS });
-    } else if (selectedMode === 'public') {
-      setSettings({ ...QUICK_GAME_SETTINGS });
+    const nextSettings =
+      mode === 'public'
+        ? { ...DEFAULT_GAME_SETTINGS }
+        : selectedMode === 'public'
+          ? { ...QUICK_GAME_SETTINGS }
+          : { ...settings };
+
+    setLocalMode(mode);
+    setLocalSettings(nextSettings);
+
+    if (isHost && lobby) {
+      setLobbyConfig({
+        mode: toServerGameMode(mode),
+        mapId: selectedMap,
+        settings: nextSettings,
+      });
+    }
+  };
+
+  const handleMapChange = (mapId: MapId) => {
+    if (!canEditConfig) return;
+
+    setLocalMap(mapId);
+
+    if (isHost && lobby) {
+      setLobbyConfig({
+        mode: toServerGameMode(selectedMode),
+        mapId,
+        settings,
+      });
+    }
+  };
+
+  const handleSettingsChange = (nextSettings: GameSettings) => {
+    if (!canEditConfig) return;
+
+    setLocalSettings(nextSettings);
+
+    if (isHost && lobby) {
+      setLobbyConfig({
+        mode: toServerGameMode(selectedMode),
+        mapId: selectedMap,
+        settings: nextSettings,
+      });
     }
   };
 
@@ -458,10 +542,11 @@ export function LobbyPage() {
         selectedMode={selectedMode}
         onModeChange={handleModeChange}
         selectedMap={selectedMap}
-        onMapChange={setSelectedMap}
+        onMapChange={handleMapChange}
         settings={settings}
-        onSettingsChange={setSettings}
+        onSettingsChange={handleSettingsChange}
         isHost={isHost}
+        canEditConfig={canEditConfig}
         playersCount={playersCount}
         isSearching={isSearching}
         disabled={isConnectingToMatch || isSearching || Boolean(activeGameId)}
