@@ -226,17 +226,25 @@ describe('updateOvertime', () => {
     expect(session.powerUps.has('power-up-1')).toBe(false);
   });
 
-  it('does not schedule tiles that were already indestructible', () => {
+  it('schedules and overwrites tiles that were already indestructible with WALL', () => {
     const session = createRunningSession();
 
     session.board.tiles[2][2] = 'INDESTRUCTIBLE';
 
     updateOvertime(session, overtimeAt());
 
-    expect(session.overtime?.tileOrder).not.toContainEqual({
+    expect(session.overtime?.tileOrder).toContainEqual({
       x: 2,
       y: 2,
     });
+
+    const totalTiles = session.overtime!.tileOrder.length;
+    updateOvertime(
+      session,
+      firstWallAt() + totalTiles * GAME_DEFAULTS.overtimeWallIntervalMs
+    );
+
+    expect(session.board.tiles[2][2]).toBe('WALL');
   });
 
   it('rejects a non-finite timestamp', () => {
