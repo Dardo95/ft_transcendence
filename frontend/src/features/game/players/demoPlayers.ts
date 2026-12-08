@@ -18,24 +18,28 @@ export const demoPlayers: readonly GamePlayerSnapshot[] = [
   {
     id: 'bren',
     displayName: 'Bren',
+    color: 'blue',
     position: spawnCenter(1),
     ...DEFAULT_STATS,
   },
   {
     id: 'eduardo',
     displayName: 'Eduardo',
+    color: 'green',
     position: spawnCenter(2),
     ...DEFAULT_STATS,
   },
   {
     id: 'oliver',
     displayName: 'Oliver',
+    color: 'yellow',
     position: spawnCenter(3),
     ...DEFAULT_STATS,
   },
   {
     id: 'raul',
     displayName: 'Raúl',
+    color: 'red',
     position: spawnCenter(4),
     ...DEFAULT_STATS,
   },

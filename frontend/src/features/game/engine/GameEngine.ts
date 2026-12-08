@@ -20,6 +20,8 @@ import { nextDemoGate, type DemoGateState } from '../bombs/demoGate';
 import {
   deriveDemoEndScreen,
   deriveEndScreen,
+  isTerminalEndScreen,
+  type EndScreenResult,
   type EndScreenState,
 } from '../hud/endScreen';
 import {
@@ -254,6 +256,7 @@ export class GameEngine {
   private demoPaused: boolean;
   private demoCountdownRemainingMs: number;
   private demoElapsedMs = 0;
+  private demoFinished: EndScreenResult | null = null;
 
   constructor(options: GameEngineOptions) {
     this.container = options.container;
@@ -384,7 +387,7 @@ export class GameEngine {
       onMovement: (movement) => {
         if (this.currentMode === 'server') {
           this.connection.sendMovement(movement);
-        } else if (this.currentMode === 'demo') {
+        } else if (this.currentMode === 'demo' && !this.demoFinished) {
           this.pilot.setMovement(movement);
         }
       },
@@ -392,7 +395,7 @@ export class GameEngine {
         if (this.currentMode === 'server') {
           this.connection.sendBomb();
         } else if (this.currentMode === 'demo') {
-          if (this.demoCountdownRemainingMs > 0) {
+          if (this.demoCountdownRemainingMs > 0 || this.demoFinished !== null) {
             return;
           }
 
@@ -959,6 +962,15 @@ export class GameEngine {
       isOvertime = false;
       hudLocalId = LOCAL_PLAYER_ID;
       nextEndScreen = 'playing';
+    } else if (this.demoFinished) {
+      this.setCountdownStep(null);
+      sceneBombs = this.pilot.getBombs();
+      scenePlayers = this.players;
+      elapsedMs = this.demoElapsedMs;
+      isOvertime = this.demoOvertime.isOvertime;
+      hudLocalId = LOCAL_PLAYER_ID;
+      nextEndScreen = this.demoFinished.state;
+      nextWinnerName = this.demoFinished.winnerName;
     } else {
       if (this.goRemainingMs > 0) {
         this.goRemainingMs = Math.max(0, this.goRemainingMs - ticker.deltaMS);
@@ -1121,7 +1133,17 @@ export class GameEngine {
       elapsedMs = this.demoElapsedMs;
       isOvertime = this.demoOvertime.isOvertime;
       hudLocalId = LOCAL_PLAYER_ID;
-      const demoEnd = deriveDemoEndScreen(this.players, LOCAL_PLAYER_ID);
+      const demoEnd = deriveDemoEndScreen(
+        this.players,
+        LOCAL_PLAYER_ID,
+        this.demoFinished ?? undefined
+      );
+
+      if (isTerminalEndScreen(demoEnd.state)) {
+        this.demoFinished = demoEnd;
+        this.setCountdownStep(null);
+      }
+
       nextEndScreen = demoEnd.state;
       nextWinnerName = demoEnd.winnerName;
     }
