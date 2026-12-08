@@ -164,13 +164,8 @@ export function LobbyNotificationBoard({
         )}
 
         <div className="flex items-center gap-2">
-          <span
-            className={
-              hasItems
-                ? UI.lobbyNotifications.boardCountActive
-                : UI.lobbyNotifications.boardCountIdle
-            }
-          >
+          <span className={UI.badge.pillSecondary}>
+            <Bell className={UI.icon.xs} aria-hidden="true" />
             {totalCount}
           </span>
 

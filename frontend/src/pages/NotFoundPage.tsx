@@ -21,21 +21,18 @@ const QUICK_LINKS = [
     labelKey: 'app.general.aboutGame',
     fallback: 'About the Game',
     icon: BookOpen,
-    tone: 'primary',
   },
   {
     to: '/project',
     labelKey: 'app.general.aboutProject',
     fallback: 'About the Project',
     icon: Code2,
-    tone: 'secondary',
   },
   {
     to: '/about-us',
     labelKey: 'app.general.aboutUs',
     fallback: 'About Us',
     icon: Users,
-    tone: 'secondary',
   },
 ] as const;
 
@@ -99,19 +96,13 @@ export function NotFoundPage() {
           </p>
 
           <div className={`mt-4 ${UI.shell.grid3}`}>
-            {QUICK_LINKS.map(({ to, labelKey, fallback, icon: Icon, tone }) => (
+            {QUICK_LINKS.map(({ to, labelKey, fallback, icon: Icon }) => (
               <Link
                 key={to}
                 to={to}
                 className={`${UI.card.interactive} flex items-center justify-center gap-3 p-4`}
               >
-                <span
-                  className={
-                    tone === 'secondary'
-                      ? UI.badge.iconBoxSecondary
-                      : UI.badge.iconBoxPrimary
-                  }
-                >
+                <span className={UI.badge.iconBoxSecondary}>
                   <Icon className={UI.icon.sm} aria-hidden="true" />
                 </span>
                 <span className="text-foreground text-sm font-semibold">

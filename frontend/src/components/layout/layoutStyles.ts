@@ -719,8 +719,6 @@ export const UI = {
     boardTitle: LOBBY_CARD_TITLE,
     boardCountActive:
       'border-secondary/40 bg-secondary/15 text-secondary inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
-    boardCountIdle:
-      'border-border bg-tertiary/40 text-muted-foreground inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
     boardViewport: 'min-h-0 flex-1 overflow-y-auto pr-1',
     boardStack: 'flex flex-col gap-2',
     boardEmpty:
