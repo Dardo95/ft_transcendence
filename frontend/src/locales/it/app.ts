@@ -298,13 +298,13 @@ export const appIt = {
     },
     contributions: {
       member1:
-        'Architettura frontend e sistema di stile, routing lato client e viste adattabili, esperienza di sala, abbinamento e spettatore, motore multilingua (i18n), interfaccia sociale/chat e qualità frontend.',
+        'Architettura frontend e sistema di stile, tema scuro/arancione/ciano, routing, gestione errori e viste adattabili; sala riprogettata con regole configurabili, sincronizzazione live dell’host, inviti rapidi e bacheca avvisi; modalità spettatore, notifiche globali, accessibilità, motore i18n (EN/ES/IT), interfaccia sociale/chat, profilo e pagina del progetto, resilienza di sessione, gestione progetto e QA.',
       member2:
-        'Visione di prodotto e architettura frontend, sprite e illustrazioni originali (Adobe Illustrator), area di gioco PixiJS e pannello di partita, demo interattiva delle Regole, supporto i18n e design visivo.',
+        'Visione di prodotto, identità visiva e architettura frontend; sprite e illustrazioni originali (Adobe Illustrator) con animazioni direzionali, bombe, esplosioni, potenziamenti, bordi muro, decorazioni dei tavoli e anteprime delle mappe; area di gioco PixiJS con rendering interpolato, camera dinamica, HUD di partita e a schermo intero, pagina Regole con la sua demo interattiva integrata, i18n e direzione visiva.',
       member3:
-        'Autenticazione utente (JWT e Google OAuth 2.0), gateway WebSocket in tempo reale, motore multigiocatore autoritativo, abbinamento e gruppi di sala, chat globale e architettura condivisa.',
+        'Autenticazione utente (cookie JWT HttpOnly e Google OAuth 2.0), gateway WebSocket in tempo reale con validazione dei messaggi, motore multigiocatore autoritativo (correzione del movimento, catene di bombe, potenziamenti, morte improvvisa a spirale, abbandono e riconnessione), abbinamento, gruppi sincronizzati, recupero partita attiva, chat globale, input da tastiera e architettura condivisa di tipi e limiti.',
       member4:
-        'Orchestrazione Docker Compose e sicurezza Nginx (HTTPS/WSS), schema e dati iniziali con Prisma ORM e PostgreSQL, autenticazione e sicurezza della sessione, API amicizie/blocchi e avatar, e persistenza delle statistiche.',
+        'Orchestrazione Docker Compose, automazione Makefile e sicurezza Nginx (HTTPS/WSS, limiti di caricamento e healthcheck); schema, pulizia e dati iniziali con Prisma ORM e PostgreSQL; architettura backend e formato unificato errori HTTP/WS, sicurezza password e sessione, registro presenza socket, API utenti, amicizie/blocchi e avatar, persistenza cronologia, eliminazioni e XP, e contratto eventi WS.',
     },
   },
   aboutGame: {

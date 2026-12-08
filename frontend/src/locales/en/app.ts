@@ -288,13 +288,13 @@ export const appEn = {
     },
     contributions: {
       member1:
-        'Frontend architecture & design system, client-side routing and responsive views, lobby/matchmaking & spectator UX, multi-language i18n engine, social/chat interface, and frontend QA.',
+        'Frontend architecture & design system, dark/orange/cyan theme tokens, routing, error recovery and responsive views; lobby redesign with configurable match settings, live host sync, quick invites & notification board; spectator UX, global toast notifications, accessibility, multi-language i18n engine (EN/ES/IT), social/chat, profile & project pages, session resilience, and project management & QA.',
       member2:
-        'Product vision & frontend architecture, original sprites and illustrations (Adobe Illustrator), PixiJS game canvas & HUD, interactive Rules demo, i18n support, and visual design.',
+        'Product vision, branding & frontend architecture; original sprites and illustrations (Adobe Illustrator) with directional character animations, bombs, directional explosions, power-ups, wall borders, table decor and map previews; PixiJS game viewport with interpolated rendering, dynamic camera, in-match & fullscreen HUD, Rules page and its integrated interactive demo, i18n support, and visual art direction.',
       member3:
-        'User authentication (JWT & Google OAuth 2.0), WebSocket real-time gateways, authoritative multiplayer game engine, live matchmaking & lobby system, global chat, and shared architecture.',
+        'User authentication (JWT HttpOnly cookies & Google OAuth 2.0), WebSocket real-time gateways with payload validation, authoritative multiplayer game engine (movement correction, bomb chains, power-ups, spiral sudden-death overtime, abandon & disconnect grace), live matchmaking, synced lobby groups, active-match recovery, global chat, last-key keyboard input, and shared types & limits architecture.',
       member4:
-        'Docker Compose orchestration & Nginx security (HTTPS/WSS), Prisma ORM & PostgreSQL schema/seeding, user authentication & session security, friendship/blocking & avatar APIs, and match stats persistence.',
+        'Docker Compose orchestration, Makefile automation & Nginx security hardening (HTTPS/WSS, upload limits & healthchecks); Prisma ORM & PostgreSQL schema, cleanup and seeding; backend domain architecture & unified HTTP/WS error handling, password & session security, live socket presence registry, users, friendship/blocking & avatar APIs, match history, kills & XP persistence, and WebSocket event docs.',
     },
   },
   aboutGame: {

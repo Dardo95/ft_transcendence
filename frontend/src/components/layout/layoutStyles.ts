@@ -99,10 +99,11 @@ const HUD_VALUE = 'font-mono font-bold text-foreground uppercase';
 export const UI = {
   shell: {
     page: 'flex w-full justify-center py-2 sm:px-4 sm:py-4',
+    pageTight: 'flex w-full justify-center py-0 sm:px-4 sm:py-1',
     centeredPage:
       'flex min-h-screen w-full items-center justify-center bg-app-tiles px-4 py-8 font-sans text-foreground',
     container: 'w-full max-w-5xl space-y-8',
-    containerTight: 'w-full max-w-5xl space-y-4 sm:space-y-5',
+    containerTight: 'w-full max-w-5xl space-y-3',
     containerCompact: 'w-full max-w-4xl space-y-8',
     bootScreen: 'bg-background fixed inset-0',
     stack: 'grid min-w-0 content-start gap-3',
@@ -111,7 +112,7 @@ export const UI = {
     lobbySocialColumn: 'relative flex min-w-0 flex-col gap-3 lg:min-h-[540px]',
     lobbySocialInner: 'flex min-w-0 flex-col gap-3 lg:absolute lg:inset-0',
     grid2: 'grid grid-cols-1 gap-6 sm:grid-cols-2',
-    grid2Tight: 'grid grid-cols-1 gap-4 sm:grid-cols-2',
+    grid2Tight: 'grid grid-cols-1 gap-3 sm:grid-cols-2',
     grid3: 'grid grid-cols-1 gap-4 sm:grid-cols-3',
     grid3Tight: 'grid grid-cols-1 gap-2.5 sm:grid-cols-3',
     detailGrid: 'mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3',
@@ -179,11 +180,11 @@ export const UI = {
   card: {
     base: CARD_BASE,
     header: `relative ${CARD_BASE} p-5 text-center shadow-xl sm:p-8`,
-    headerCompact: `relative ${CARD_BASE} px-5 py-4 text-center shadow-xl sm:px-6 sm:py-5`,
+    headerCompact: `relative ${CARD_BASE} px-5 py-3 text-center shadow-xl sm:px-6 sm:py-3.5`,
     headerCornerAction:
       'mt-3 gap-2 self-center sm:absolute sm:right-4 sm:bottom-4 sm:mt-0 hover:border-secondary/60 hover:bg-secondary/10 dark:hover:border-secondary/60 dark:hover:bg-secondary/10 hover:[&_svg]:text-secondary [&_svg]:transition-colors',
     section: SECTION_CARD,
-    sectionCompact: `${CARD_BASE} p-4 transition-colors hover:border-input`,
+    sectionCompact: `${CARD_BASE} p-3.5 transition-colors hover:border-input`,
     sectionLarge: `${SECTION_CARD} md:p-8`,
     highlight: `${CARD_BASE} p-5`,
     inner: INNER_BOX,
@@ -269,7 +270,7 @@ export const UI = {
     friendsScrollShort: 'max-h-48 lg:min-h-0 lg:flex-1 lg:max-h-none',
     friendsScrollTall: 'max-h-96',
     socialGrid:
-      'border-border/80 grid grid-cols-1 gap-2 border-t pt-3 sm:grid-cols-2',
+      'border-border/80 grid grid-cols-1 gap-1.5 border-t pt-2.5 sm:grid-cols-2',
     compactDisc:
       'mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground',
   },

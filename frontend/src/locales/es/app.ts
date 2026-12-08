@@ -299,13 +299,13 @@ export const appEs = {
     },
     contributions: {
       member1:
-        'Arquitectura frontend y sistema de diseño, enrutamiento y vistas adaptables, experiencia de sala, emparejamiento y espectador, motor i18n multilenguaje, interfaz social/chat y calidad frontend.',
+        'Arquitectura frontend y sistema de diseño, tema oscuro/naranja/cian, enrutamiento, recuperación de errores y vistas adaptables; rediseño del lobby con reglas configurables, sincronización en vivo del anfitrión, invitaciones rápidas y panel de avisos; modo espectador, notificaciones globales, accesibilidad, motor i18n (EN/ES/IT), interfaz social/chat, perfil y página de proyecto, resiliencia de sesión, gestión y QA.',
       member2:
-        'Visión de producto y arquitectura frontend, sprites e ilustraciones originales (Adobe Illustrator), lienzo de juego PixiJS y panel de partida, demo interactiva de Reglas, soporte i18n y diseño visual.',
+        'Visión de producto, identidad de marca y arquitectura frontend; sprites e ilustraciones originales (Adobe Illustrator) con animaciones direccionales, bombas, explosiones, potenciadores, bordes de pared, decoración de mesas y vistas previas de mapas; lienzo PixiJS con renderizado interpolado, cámara dinámica, HUD de partida y pantalla completa, página de Reglas con su demo interactiva integrada, i18n y dirección visual.',
       member3:
-        'Autenticación de usuarios (JWT y Google OAuth 2.0), pasarelas WebSocket en tiempo real, motor multijugador autoritativo, emparejamiento y grupos de sala, chat global y arquitectura compartida.',
+        'Autenticación de usuarios (cookies JWT HttpOnly y Google OAuth 2.0), pasarelas WebSocket en tiempo real con validación de mensajes, motor multijugador autoritativo (corrección de movimiento, cadenas de bombas, potenciadores, muerte súbita en espiral, abandono y gracia de reconexión), emparejamiento, grupos sincronizados, recuperación de partida activa, chat global, entrada de teclado y arquitectura compartida.',
       member4:
-        'Orquestación con Docker Compose y seguridad Nginx (HTTPS/WSS), esquema y datos iniciales con Prisma ORM y PostgreSQL, autenticación y seguridad de sesión, APIs de amistades/bloqueos y avatares, y persistencia de estadísticas.',
+        'Orquestación con Docker Compose, automatización Makefile y seguridad Nginx (HTTPS/WSS, límites de subida y healthchecks); esquema, limpieza y datos iniciales con Prisma ORM y PostgreSQL; arquitectura backend y formato unificado de errores HTTP/WS, seguridad de contraseñas y sesión, registro de presencia de sockets, APIs de usuarios, amistades/bloqueos y avatares, persistencia de historial, eliminaciones y XP, y contrato WS.',
     },
   },
   aboutGame: {
