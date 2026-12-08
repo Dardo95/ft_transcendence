@@ -465,4 +465,16 @@ export const appEs = {
     newFriendRequest: 'Has recibido una nueva solicitud de amistad.',
     viewInLobby: 'Ver en la sala',
   },
+  stats: {
+    summary: 'Resumen',
+    matches: 'Partidas',
+    wins: 'Victorias',
+    losses: 'Derrotas',
+    draws: 'Empates',
+    winRate: '% de victorias',
+    kills: 'Eliminaciones',
+    loading: 'Cargando estadísticas...',
+    loadErrorTitle: 'No se pudieron cargar tus estadísticas',
+    loadError: 'No se pudo conectar con el servidor. Inténtalo de nuevo.',
+  },
 } as const;

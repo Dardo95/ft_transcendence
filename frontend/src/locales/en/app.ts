@@ -455,4 +455,16 @@ export const appEn = {
     newFriendRequest: 'You received a new friend request.',
     viewInLobby: 'View in lobby',
   },
+  stats: {
+    summary: 'Summary',
+    matches: 'Matches',
+    wins: 'Wins',
+    losses: 'Losses',
+    draws: 'Draws',
+    winRate: 'Win rate',
+    kills: 'Kills',
+    loading: 'Loading statistics...',
+    loadErrorTitle: 'Could not load your statistics',
+    loadError: 'We could not reach the server. Please try again.',
+  },
 } as const;

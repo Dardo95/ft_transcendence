@@ -464,4 +464,16 @@ export const appIt = {
     newFriendRequest: 'Hai ricevuto una nuova richiesta di amicizia.',
     viewInLobby: 'Vedi in sala',
   },
+  stats: {
+    summary: 'Riepilogo',
+    matches: 'Partite',
+    wins: 'Vittorie',
+    losses: 'Sconfitte',
+    draws: 'Pareggi',
+    winRate: '% di vittorie',
+    kills: 'Eliminazioni',
+    loading: 'Caricamento statistiche...',
+    loadErrorTitle: 'Impossibile caricare le tue statistiche',
+    loadError: 'Impossibile raggiungere il server. Riprova.',
+  },
 } as const;

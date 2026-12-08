@@ -252,6 +252,7 @@ export const UI = {
     muted: MUTED_TEXT,
     small: 'text-muted-foreground text-xs',
     value: 'mt-1 text-sm font-semibold break-all',
+    statValue: 'mt-1 font-heading text-2xl font-extrabold',
     friendTitleLobby: LOBBY_CARD_TITLE,
     friendTitleProfile: `flex items-center gap-2 ${SECTION_TITLE}`,
     friendName: 'text-foreground truncate font-semibold',
