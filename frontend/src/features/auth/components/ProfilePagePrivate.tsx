@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../../locales/useLanguage';
 
 import type {
@@ -13,7 +13,14 @@ import type {
 
 import { UI } from '@/components/layout/layoutStyles';
 import { useAutoDismiss } from '@/lib/useAutoDismiss';
-import { Check, CheckCircle2, Pencil, UserRound, X } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  Pencil,
+  Trophy,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
 import { FieldError } from '../../../components/ui/field';
@@ -22,6 +29,7 @@ import { AvatarUpload } from './AvatarUpload';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { LevelProgress } from './LevelProgress';
 import { PasswordInput } from './PasswordInput';
+import { PlayerStatsSummary } from '../../stats/components/PlayerStatsSummary';
 import { FriendList } from '../../friends/components/FriendListCard';
 import { BlockedUsersCard } from '../../friends/components/BlockedUsersCard';
 
@@ -622,6 +630,31 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
               </div>
             ))}
           </dl>
+
+          <div className="border-border/80 mt-6 border-t pt-5">
+            <div className={UI.row.header}>
+              <h3 className={UI.text.sublabel}>
+                {t('profile.statistics') || 'Statistics'}
+              </h3>
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className={UI.btn.tertiary}
+              >
+                <Link to="/stats">
+                  <Trophy
+                    className={`text-primary ${UI.icon.xs}`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {t('app.stats.viewFullStats') || 'View full stats'}
+                  </span>
+                </Link>
+              </Button>
+            </div>
+            <PlayerStatsSummary username={user.username} />
+          </div>
         </Card>
 
         {/* Friends and social management */}

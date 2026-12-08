@@ -778,6 +778,16 @@ export const UI = {
     chatAvatar: `block shrink-0 rounded-full ${LINK_HOVER}`,
     inline: `font-semibold underline-offset-2 hover:underline ${LINK_HOVER}`,
   },
+  stats: {
+    overviewGrid: 'mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4',
+    breakdownTrack:
+      'mt-4 flex h-2 w-full overflow-hidden rounded-full bg-tertiary',
+    breakdownWin: 'h-full bg-success transition-all duration-300',
+    breakdownDraw: 'h-full bg-secondary transition-all duration-300',
+    breakdownLoss: 'h-full bg-destructive transition-all duration-300',
+    emptyState: `${INNER_BOX} mt-4 flex flex-col items-center gap-3 p-6 text-center`,
+    leaderboardRowMe: 'bg-primary/10',
+  },
   ui: {
     card: `group/card flex flex-col overflow-hidden ${CARD_BASE} text-sm`,
     input:

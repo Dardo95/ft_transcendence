@@ -4,7 +4,7 @@ import { StatsService } from './stats.service.js';
 
 function createPrismaMock() {
   return {
-    user: { findUnique: vi.fn() },
+    user: { findUnique: vi.fn(), findMany: vi.fn() },
     matchPlayer: { findMany: vi.fn() },
     match: { count: vi.fn(), findMany: vi.fn() },
   };
@@ -200,6 +200,41 @@ describe('StatsService', () => {
       expect(prisma.match.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ skip: 0, take: 10 })
       );
+    });
+  });
+
+  describe('getGlobalStats', () => {
+    it('aggregates arena totals, top map and ranked active players', async () => {
+      prisma.user.findMany.mockResolvedValue([
+        { id: 1, username: 'ozamora-', avatarUrl: null, xp: 160 },
+        { id: 2, username: 'brivera', avatarUrl: null, xp: 120 },
+        { id: 3, username: 'testuser', avatarUrl: null, xp: 0 },
+      ]);
+      prisma.match.findMany.mockResolvedValue([
+        { mapId: 'map1' },
+        { mapId: 'map2' },
+        { mapId: 'map1' },
+      ]);
+      prisma.matchPlayer.findMany.mockResolvedValue([
+        { userId: 1, kills: 3, result: 'WIN' },
+        { userId: 2, kills: 1, result: 'LOSS' },
+        { userId: 2, kills: 2, result: 'WIN' },
+        { userId: 1, kills: 1, result: 'WIN' },
+      ]);
+
+      const global = await service.getGlobalStats();
+      expect(global).toMatchObject({
+        totalPlayers: 3,
+        totalMatches: 3,
+        totalKills: 7,
+        topMapId: 'map1',
+      });
+      expect(
+        global.leaderboard.map((e) => [e.rank, e.username, e.wins])
+      ).toEqual([
+        [1, 'ozamora-', 2],
+        [2, 'brivera', 1],
+      ]);
     });
   });
 });
