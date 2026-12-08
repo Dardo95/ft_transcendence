@@ -10,3 +10,4 @@ export * from "./map-parser.js";
 export * from "./demo-map.js";
 export * from "./limits.js";
 export * from "./timings.js";
+export * from "./bot-ai.js";

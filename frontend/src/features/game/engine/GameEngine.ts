@@ -1001,21 +1001,37 @@ export class GameEngine {
         ...botExplosions,
       ];
 
+      const allDemoBombs = [
+        ...this.pilot.getBombs(),
+        ...this.bots.flatMap((entry) => entry.pilot.getBombs()),
+      ];
+
       for (const bot of this.bots) {
+        const enemies = this.players
+          .filter((other) => other.id !== bot.player.id && other.alive)
+          .map((other) => other.position);
         const brain = nextBotDecision(bot.state, {
           nowMs: scene.timeMs,
           map: this.activeMap,
           position: bot.player.position,
           alive: bot.player.alive,
           blocked: isMoving(bot.asked) && !bot.movedLast,
+          bombs: allDemoBombs,
+          explosions: externalForBots,
+          enemies,
+          blastRadius: bot.player.blastRadius,
+          canPlaceBomb: bot.pilot.getBombs().length < bot.player.bombCapacity,
+          allowWallBombing: false,
           rng: Math.random,
         });
         bot.state = brain.state;
         bot.asked = brain.decision.movement;
         bot.pilot.setMovement(brain.decision.movement);
 
-        if (brain.decision.placeBomb) {
-          bot.pilot.placeBomb(scene.timeMs);
+        if (brain.decision.placeBomb && bot.pilot.placeBomb(scene.timeMs)) {
+          const placed = bot.pilot.getBombs();
+          const newest = placed[placed.length - 1];
+          if (newest) allDemoBombs.push(newest);
         }
 
         bot.pilot.update(scene.timeMs, ticker.deltaMS, externalForBots);

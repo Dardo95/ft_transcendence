@@ -3,8 +3,10 @@ import { WsException } from '@nestjs/websockets';
 import {
   DEFAULT_GAME_SETTINGS,
   GAME_SETTINGS_LIMITS,
+  PRACTICE_BOT_BEHAVIORS,
   speedLevelToTilesPerSecond,
   type GameSettings,
+  type PracticeBotBehavior,
 } from '@transcendence/shared';
 
 import { GAME_DEFAULTS } from './game-defaults.js';
@@ -25,6 +27,22 @@ export interface ResolvedGameSettings {
   bombFuseMs: number;
   powerUpDropChance: number;
   matchDurationMs: number;
+  botBehavior: PracticeBotBehavior;
+}
+
+function readBotBehavior(value: unknown): PracticeBotBehavior | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+
+  if (
+    typeof value !== 'string' ||
+    !PRACTICE_BOT_BEHAVIORS.includes(value as PracticeBotBehavior)
+  ) {
+    throw new WsException('Setting "botBehavior" must be "static" or "active"');
+  }
+
+  return value as PracticeBotBehavior;
 }
 
 function readInteger(
@@ -72,6 +90,8 @@ export function normalizeGameSettings(settings: unknown): GameSettings {
 
   const value = settings as Record<string, unknown>;
 
+  const botBehavior = readBotBehavior(value.botBehavior);
+
   return {
     initialBombs: readInteger(
       value.initialBombs,
@@ -103,6 +123,7 @@ export function normalizeGameSettings(settings: unknown): GameSettings {
       'matchDurationSeconds',
       DEFAULT_GAME_SETTINGS.matchDurationSeconds
     ),
+    ...(botBehavior ? { botBehavior } : {}),
   };
 }
 
@@ -126,6 +147,7 @@ export function resolveGameSettings(
       bombFuseMs: GAME_DEFAULTS.defaultFuseTime * 1000,
       powerUpDropChance: GAME_DEFAULTS.powerUpDropChance,
       matchDurationMs: GAME_DEFAULTS.matchDurationMs,
+      botBehavior: 'static',
     };
   }
 
@@ -142,5 +164,6 @@ export function resolveGameSettings(
     bombFuseMs: Math.round(settings.fuseTime * 1000),
     powerUpDropChance: Math.min(1, Math.max(0, settings.powerUpDropRate / 100)),
     matchDurationMs: Math.round(settings.matchDurationSeconds * 1000),
+    botBehavior: settings.botBehavior ?? 'static',
   };
 }

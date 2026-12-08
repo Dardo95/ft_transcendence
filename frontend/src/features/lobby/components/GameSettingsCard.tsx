@@ -2,6 +2,7 @@ import { useId } from 'react';
 import {
   DEFAULT_GAME_SETTINGS,
   GAME_SETTINGS_LIMITS,
+  PRACTICE_BOT_BEHAVIORS,
 } from '@transcendence/shared';
 
 import { useLanguage } from '@/locales/useLanguage';
@@ -9,6 +10,7 @@ import { useCollapsibleState } from '@/lib/useCollapsibleState';
 
 import {
   Bomb,
+  Bot,
   ChevronDown,
   Clock,
   Flame,
@@ -35,6 +37,7 @@ interface Props {
   onChange: (settings: GameSettings) => void;
   isHost: boolean;
   isPublicMode: boolean;
+  isPracticeMode?: boolean;
   disabled?: boolean;
 }
 
@@ -84,6 +87,7 @@ export function GameSettingsCard({
   onChange,
   isHost,
   isPublicMode,
+  isPracticeMode = false,
   disabled = false,
 }: Props) {
   const { t } = useLanguage();
@@ -96,7 +100,10 @@ export function GameSettingsCard({
   // Public matches always enforce fixed server rules, so auto-collapse to the summary pill.
   const isExpanded = !isPublicMode && userOpen;
   const isSlidersDisabled = disabled || isPublicMode || !isHost;
-  const isModified = !settingsEqual(settings, DEFAULT_GAME_SETTINGS);
+  const botBehavior = settings.botBehavior ?? 'static';
+  const isModified =
+    !settingsEqual(settings, DEFAULT_GAME_SETTINGS) ||
+    (isPracticeMode && botBehavior !== 'static');
 
   const bombsLabel = t('app.lobby.initialBombsLabel') || 'Initial bombs';
   const blastLabel = t('app.lobby.initialBlastRadiusLabel') || 'Initial blast';
@@ -104,6 +111,10 @@ export function GameSettingsCard({
   const fuseLabel = t('app.lobby.fuseTimeLabel') || 'Fuse';
   const dropRateLabel = t('app.lobby.powerUpDropRateLabel') || 'Power-up rate';
   const durationLabel = t('app.lobby.matchDurationLabel') || 'Match time';
+  const botBehaviorLabel =
+    t('app.lobby.practiceBotBehaviorLabel') || 'Bot behavior';
+  const botStaticLabel = t('app.lobby.botStatic') || 'Static';
+  const botActiveLabel = t('app.lobby.botActive') || 'Active';
   const fixedPublicLabel =
     t('app.lobby.fixedPublicLabel') || 'Fixed values in public';
   const expandedHint = !isHost
@@ -161,6 +172,23 @@ export function GameSettingsCard({
         <Clock className="text-primary size-3.5 shrink-0" aria-hidden="true" />
         {formatDurationSeconds(settings.matchDurationSeconds)}
       </span>
+      {isPracticeMode && (
+        <>
+          <span className="text-muted-foreground/50" aria-hidden="true">
+            ·
+          </span>
+          <span
+            className="inline-flex items-center gap-1 font-sans"
+            title={botBehaviorLabel}
+          >
+            <Bot
+              className="text-primary size-3.5 shrink-0"
+              aria-hidden="true"
+            />
+            {botBehavior === 'active' ? botActiveLabel : botStaticLabel}
+          </span>
+        </>
+      )}
     </span>
   );
 
@@ -245,7 +273,14 @@ export function GameSettingsCard({
                     type="button"
                     disabled={isSlidersDisabled}
                     aria-pressed={isActive}
-                    onClick={() => onChange({ ...preset.values })}
+                    onClick={() =>
+                      onChange({
+                        ...preset.values,
+                        ...(settings.botBehavior
+                          ? { botBehavior: settings.botBehavior }
+                          : {}),
+                      })
+                    }
                     className={`${UI.lobbySettings.presetButton} ${
                       isActive ? UI.lobbySettings.presetButtonActive : ''
                     }`}
@@ -347,6 +382,48 @@ export function GameSettingsCard({
               }
             />
           </div>
+
+          {isPracticeMode && (
+            <div className={UI.lobbySettings.colorRow}>
+              <span
+                className={`${UI.lobbySettings.colorLabel} inline-flex items-center gap-1.5`}
+              >
+                <Bot
+                  className={`${UI.icon.xs} text-primary`}
+                  aria-hidden="true"
+                />
+                {botBehaviorLabel}
+              </span>
+
+              <div
+                role="radiogroup"
+                aria-label={botBehaviorLabel}
+                className={UI.lobbySettings.presetsGroup}
+              >
+                {PRACTICE_BOT_BEHAVIORS.map((behavior) => {
+                  const isSelected = botBehavior === behavior;
+
+                  return (
+                    <button
+                      key={behavior}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      disabled={isSlidersDisabled}
+                      onClick={() =>
+                        onChange({ ...settings, botBehavior: behavior })
+                      }
+                      className={`${UI.lobbySettings.presetButton} ${
+                        isSelected ? UI.lobbySettings.presetButtonActive : ''
+                      }`}
+                    >
+                      {behavior === 'active' ? botActiveLabel : botStaticLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </Card>
