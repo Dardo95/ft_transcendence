@@ -135,11 +135,7 @@ export function FriendListItem({
             type="button"
             size="sm"
             variant="outline"
-            className={`border-input bg-card h-7 w-7 cursor-pointer p-0 text-xs ${
-              isProfile
-                ? 'text-accent hover:bg-accent/10'
-                : 'text-info hover:border-info/50 hover:bg-info/15'
-            }`}
+            className={UI.btn.friendSpectate}
             onClick={() => onSpectate?.(friend.currentGameId!)}
             title={t('app.friends.spectateTitle') || 'Spectate game'}
           >
@@ -153,11 +149,7 @@ export function FriendListItem({
             type="button"
             size="sm"
             variant="outline"
-            className={`border-input bg-card text-secondary-foreground h-7 w-7 cursor-pointer p-0 text-xs font-bold ${
-              isProfile
-                ? 'hover:bg-primary hover:text-primary-foreground'
-                : 'hover:border-info hover:bg-info hover:text-info-foreground'
-            }`}
+            className={UI.btn.friendInvite}
             onClick={() => onInviteToLobby(friend)}
             title={t('app.friends.inviteToLobby') || 'Invite to your group'}
           >
@@ -175,7 +167,7 @@ export function FriendListItem({
               size="sm"
               variant="ghost"
               disabled={isBlocking}
-              className={isProfile ? UI.btn.iconGhost : UI.btn.iconGhostInfo}
+              className={UI.btn.iconGhostSecondary}
               title={t('profile.blockUser') || 'Block user'}
             >
               <Ban className={UI.icon.xs} aria-hidden="true" />

@@ -20,7 +20,7 @@ export function ActiveMatchBanner({ gameId, embedded = false }: Props) {
   const body = (
     <>
       <p
-        className={`text-secondary-foreground font-semibold ${
+        className={`text-tertiary-foreground font-semibold ${
           embedded ? 'text-xs' : 'text-sm'
         }`}
       >

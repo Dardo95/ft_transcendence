@@ -241,16 +241,12 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
               'Add friend: enter the username'
             }
             maxLength={USERNAME_MAX_LENGTH}
-            className={`w-full pr-7 ${isProfile ? 'text-sm' : `text-xs ${UI.ui.inputInfo}`}`}
+            className={`w-full pr-7 ${isProfile ? 'text-sm' : 'text-xs'} ${UI.ui.inputSecondary}`}
           />
 
           {isLoading && (
             <span
-              className={`${UI.icon.spinner} ${
-                isProfile
-                  ? 'border-primary/30 border-t-primary'
-                  : 'border-info/30 border-t-info'
-              } absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2`}
+              className={`${UI.icon.spinner} border-secondary/30 border-t-secondary absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2`}
               aria-hidden="true"
             />
           )}
@@ -259,9 +255,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
         <Button
           type="submit"
           disabled={!queryTrimmed || !!sendingUser}
-          className={`shrink-0 px-4 text-xs font-semibold ${
-            isProfile ? '' : UI.btn.info
-          }`}
+          className={`shrink-0 px-4 text-xs font-semibold ${UI.btn.secondary}`}
         >
           {sendingUser === queryTrimmed
             ? '...'
@@ -339,11 +333,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
                   disabled={isAlreadySent || isSubmittingThis}
                   onClick={() => handleSendRequest(user.username)}
                   className={`${UI.btn.chip} ${
-                    isAlreadySent
-                      ? UI.btn.secondary
-                      : isProfile
-                        ? UI.btn.chipActive
-                        : UI.btn.chipInfo
+                    isAlreadySent ? UI.btn.tertiary : UI.btn.chipSecondary
                   }`}
                 >
                   {isSubmittingThis

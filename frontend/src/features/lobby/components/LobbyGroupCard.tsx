@@ -278,7 +278,7 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
                                 </span>
                               </span>
                               <Send
-                                className={`${UI.icon.xs} text-primary shrink-0`}
+                                className={`${UI.icon.xs} text-secondary shrink-0`}
                                 aria-hidden="true"
                               />
                             </DropdownMenuItem>

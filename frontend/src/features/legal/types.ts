@@ -30,6 +30,7 @@ export interface LegalCrossLink {
 }
 
 export interface LegalPageContent {
+  tone?: 'primary' | 'secondary';
   badgeIcon: LucideIcon;
   badgeKey: string;
   defaultBadge: string;

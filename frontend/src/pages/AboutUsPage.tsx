@@ -14,6 +14,7 @@ interface TeamMember {
   id: string;
   name: string;
   avatarUrl: string;
+  accent: 'primary' | 'secondary';
   roleKey: string;
   defaultRole: string;
   contributionsKey: string;
@@ -32,6 +33,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     id: 'member-1',
     name: 'Oliver Zamora',
     avatarUrl: member1Avatar,
+    accent: 'primary',
     roleKey: 'app.aboutUs.roles.frontendLead',
     defaultRole: 'Project Manager QA & Frontend Lead Developer',
     contributionsKey: 'app.aboutUs.contributions.member1',
@@ -49,6 +51,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     id: 'member-2',
     name: 'Brenda Rivera',
     avatarUrl: member2Avatar,
+    accent: 'primary',
     roleKey: 'app.aboutUs.roles.frontendArchitect',
     defaultRole: 'Product Owner & Frontend Architect/Designer',
     contributionsKey: 'app.aboutUs.contributions.member2',
@@ -66,6 +69,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     id: 'member-3',
     name: 'Raúl Pérez',
     avatarUrl: member3Avatar,
+    accent: 'secondary',
     roleKey: 'app.aboutUs.roles.backendLead',
     defaultRole: 'Backend Lead Developer & Real-time/Game Engine',
     contributionsKey: 'app.aboutUs.contributions.member3',
@@ -83,6 +87,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     id: 'member-4',
     name: 'Eduardo Nogueira',
     avatarUrl: member4Avatar,
+    accent: 'secondary',
     roleKey: 'app.aboutUs.roles.devopsLead',
     defaultRole: 'Technical Architect & DevOps Engineer',
     contributionsKey: 'app.aboutUs.contributions.member4',
@@ -107,7 +112,7 @@ export function AboutUsPage() {
       <div className={UI.shell.containerTight}>
         {/* Header Section */}
         <Card className={UI.card.headerCompact}>
-          <div className={UI.badge.header}>
+          <div className={UI.badge.headerSecondary}>
             <span>{t('app.aboutUs.teamBadge') || '42 Madrid Team'}</span>
           </div>
 
@@ -130,7 +135,13 @@ export function AboutUsPage() {
               {/* Member Top Area: Avatar & Name */}
               <div className="flex items-start gap-3.5">
                 {/* Circular Avatar */}
-                <div className="border-primary/40 bg-secondary relative size-13 shrink-0 overflow-hidden rounded-full border-2 p-0.5">
+                <div
+                  className={
+                    member.accent === 'secondary'
+                      ? UI.avatar.memberSecondary
+                      : UI.avatar.memberPrimary
+                  }
+                >
                   <img
                     src={member.avatarUrl || defaultAvatar}
                     alt={member.name}
@@ -142,7 +153,13 @@ export function AboutUsPage() {
                   <h2 className="text-foreground truncate text-base font-bold sm:text-lg">
                     {member.name}
                   </h2>
-                  <span className="border-input bg-secondary text-primary inline-block rounded-md border px-2 py-0.5 text-xs font-medium">
+                  <span
+                    className={
+                      member.accent === 'secondary'
+                        ? UI.badge.roleSecondary
+                        : UI.badge.rolePrimary
+                    }
+                  >
                     {t(member.roleKey) || member.defaultRole}
                   </span>
                 </div>

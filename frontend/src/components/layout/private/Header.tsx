@@ -111,7 +111,7 @@ export function Header({ onOpenDrawer, isDrawerOpen = false }: HeaderProps) {
               <img
                 src={user?.avatarUrl || defaultAvatar}
                 alt={user?.username || t('app.general.avatarAlt') || 'Avatar'}
-                className="border-input bg-secondary h-full w-full cursor-pointer rounded-full border object-cover"
+                className="border-input bg-tertiary h-full w-full cursor-pointer rounded-full border object-cover"
                 onError={(e) => {
                   // Fallback icon if image fails to load (lucide chef-hat)
                   (e.target as HTMLImageElement).src =

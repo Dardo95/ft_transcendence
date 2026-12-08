@@ -123,14 +123,17 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
             className={`${TITLE_STYLES[variant]} focus-visible:ring-foreground/50 cursor-pointer rounded-md focus-visible:ring-2 focus-visible:outline-none`}
           >
             <UsersIcon
-              className={`${UI.icon.sm} text-info`}
+              className={`${UI.icon.sm} text-secondary`}
               aria-hidden="true"
             />
             <span>{t('app.friends.friendList') || 'Friend List'}</span>
           </button>
         ) : (
           <h4 className={TITLE_STYLES[variant]}>
-            <UsersIcon className={UI.icon.md} aria-hidden="true" />
+            <UsersIcon
+              className={`${UI.icon.md} text-secondary`}
+              aria-hidden="true"
+            />
             <span>{t('app.friends.friendList') || 'Friend List'}</span>
           </h4>
         )}
@@ -160,8 +163,8 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
               onClick={() => setIsAddOpen((prev) => !prev)}
               className={`h-6 gap-1 px-2 text-[11px] font-semibold ${
                 isAddOpen
-                  ? 'border-info/60 bg-info/15 text-info'
-                  : 'border-border bg-secondary/40 text-secondary-foreground hover:border-info/50 hover:text-info'
+                  ? 'border-secondary/60 bg-secondary/15 text-secondary'
+                  : 'border-border bg-tertiary/40 text-tertiary-foreground hover:border-secondary/50 hover:text-secondary'
               }`}
             >
               <UserPlus className="size-3" aria-hidden="true" />
@@ -169,7 +172,7 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
             </Button>
           )}
 
-          <span className={isLobby ? UI.badge.pillInfo : UI.badge.pill}>
+          <span className={UI.badge.pillSecondary}>
             <UsersIcon className={UI.icon.xs} aria-hidden="true" />
             {friends.length}
           </span>
@@ -254,14 +257,7 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
                 aria-live="polite"
                 className="flex min-h-24 flex-col items-center justify-center gap-2 py-6 text-center"
               >
-                <span
-                  className={`${UI.icon.spinner} ${
-                    isLobby
-                      ? 'border-info/30 border-t-info'
-                      : 'border-primary/30 border-t-primary'
-                  } size-6 shrink-0 rounded-full border-2`}
-                  aria-hidden="true"
-                />
+                <span className={UI.icon.spinnerSecondary} aria-hidden="true" />
                 <p className={UI.text.small}>
                   {t('app.friends.loadingFriends') || 'Loading friends...'}
                 </p>

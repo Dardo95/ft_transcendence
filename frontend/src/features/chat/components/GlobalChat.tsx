@@ -131,7 +131,7 @@ function GlobalChatInner() {
           className={`${UI.lobbyNotifications.boardTitle} focus-visible:ring-foreground/50 cursor-pointer rounded-md focus-visible:ring-2 focus-visible:outline-none`}
         >
           <MessageSquareIcon
-            className={`${UI.icon.sm} text-info`}
+            className={`${UI.icon.sm} text-secondary`}
             aria-hidden="true"
           />
           <span>{t('app.lobby.globalChat') || 'Global Chat'}</span>
@@ -216,7 +216,7 @@ function GlobalChatInner() {
                             )}
                           >
                             {isSystem ? (
-                              <span className="text-secondary-foreground font-semibold">
+                              <span className="text-tertiary-foreground font-semibold">
                                 {t('app.lobby.systemLabel') || 'System'}
                               </span>
                             ) : hasSender ? (
@@ -225,9 +225,7 @@ function GlobalChatInner() {
                                 title={t('profile.publicProfile')}
                                 className={cn(
                                   UI.link.chatName,
-                                  isMe
-                                    ? 'text-info'
-                                    : 'text-secondary-foreground'
+                                  'text-tertiary-foreground'
                                 )}
                               >
                                 {msg.sender}
@@ -282,7 +280,7 @@ function GlobalChatInner() {
                                   isSystem
                                     ? 'system'
                                     : isMe
-                                      ? 'info'
+                                      ? 'secondary'
                                       : 'primary'
                                 }
                               >
@@ -355,7 +353,7 @@ function GlobalChatInner() {
               }
               disabled={!isConnected}
               maxLength={CHAT_LIMITS.maxMessageLength}
-              className={`h-8 text-xs ${UI.ui.inputInfo}`}
+              className={`h-8 text-xs ${UI.ui.inputSecondary}`}
             />
 
             <Button
@@ -366,7 +364,7 @@ function GlobalChatInner() {
                 !inputValue.trim() ||
                 inputValue.trim().length > CHAT_LIMITS.maxMessageLength
               }
-              className={`h-8 px-3 ${UI.btn.info}`}
+              className={`h-8 px-3 ${UI.btn.secondary}`}
             >
               <SendIcon className={UI.icon.xs} />
 

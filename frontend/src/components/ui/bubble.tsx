@@ -16,13 +16,13 @@ function BubbleGroup({ className, ...props }: React.ComponentProps<'div'>) {
 const bubbleVariants = cva(UI.ui.bubble, {
   variants: {
     variant: {
-      // Own messages: solid primary or cyan social surface
+      // Own messages: solid primary (orange) or secondary (cyan social) surface
       primary: 'bg-primary font-medium text-primary-foreground',
-      info: 'bg-info font-medium text-info-foreground',
-      // Received messages: secondary steel surface
-      secondary: 'border border-border bg-secondary text-secondary-foreground',
-      // System messages: recessed surface with cyan telemetry accent
-      system: 'border border-info/25 bg-background/70 text-info italic',
+      secondary: 'bg-secondary font-medium text-secondary-foreground',
+      // Received messages: tertiary steel surface
+      tertiary: 'border border-border bg-tertiary text-tertiary-foreground',
+      // System messages: neutral steel/white surface distinct from orange & cyan user bubbles
+      system: 'border border-input bg-tertiary text-tertiary-foreground italic',
     },
     align: {
       start: 'self-start rounded-bl-sm',
@@ -31,7 +31,7 @@ const bubbleVariants = cva(UI.ui.bubble, {
     },
   },
   defaultVariants: {
-    variant: 'secondary',
+    variant: 'tertiary',
     align: 'start',
   },
 });

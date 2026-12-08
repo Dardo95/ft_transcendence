@@ -24,7 +24,9 @@ export function IncomingFriendRequest({
   if (incomingFriendRequests.length === 0) return null;
 
   const cardClass =
-    variant === 'profile' ? UI.card.incomingProfile : UI.card.incomingInfo;
+    variant === 'profile'
+      ? UI.card.incomingProfileSecondary
+      : UI.card.incomingSecondary;
 
   const handleAction = async (
     requestId: number,
@@ -79,7 +81,7 @@ export function IncomingFriendRequest({
               <Button
                 type="button"
                 size="sm"
-                variant="secondary"
+                variant="tertiary"
                 disabled={pendingRequestId !== null}
                 onClick={() => void handleAction(req.id, 'reject')}
               >

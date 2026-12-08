@@ -48,11 +48,14 @@ export function SpectatorScoreboard({
     >
       <div className={UI.game.sidebarHeader}>
         <h2 className={UI.game.sidebarHeading}>
-          <UsersIcon className={UI.icon.sm} aria-hidden="true" />
+          <UsersIcon
+            className={`${UI.icon.sm} text-secondary`}
+            aria-hidden="true"
+          />
           {t('app.spectator.playersScoreboard') || 'Live players scoreboard'}
         </h2>
         {hasSnapshot && (
-          <span className={UI.game.sidebarCount}>
+          <span className={UI.spectator.scoreboardCount}>
             {aliveCount}/{players.length}
           </span>
         )}

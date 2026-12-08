@@ -17,6 +17,39 @@ import logoLineUrl from '@/assets/ui_logo_line.svg';
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const DRAWER_LINKS = [
+  {
+    to: '/lobby',
+    icon: GamepadIcon,
+    labelKey: 'app.lobby.lobbyTitle',
+    fallback: 'Lobby',
+  },
+  // {
+  //   to: '/stats',
+  //   icon: TrophyIcon,
+  //   labelKey: 'app.general.stats',
+  //   fallback: 'Game Statistics',
+  // },
+  {
+    to: '/rules',
+    icon: BookOpenIcon,
+    labelKey: 'app.general.aboutGame',
+    fallback: 'Rules',
+  },
+  {
+    to: '/project',
+    icon: PackageIcon,
+    labelKey: 'app.general.aboutProject',
+    fallback: 'Project',
+  },
+  {
+    to: '/about-us',
+    icon: ChefHatIcon,
+    labelKey: 'app.general.aboutUs',
+    fallback: 'About Us',
+  },
+] as const;
+
 interface SideDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -119,45 +152,22 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
 
           {/* Navigation links */}
           <nav className="flex flex-col gap-2">
-            <Link
-              to="/lobby"
-              onClick={guardLink('/lobby', onClose)}
-              className={UI.nav.drawerLink}
-            >
-              <GamepadIcon className={UI.icon.sm} aria-hidden="true" />
-              <span>{t('app.lobby.lobbyTitle') || 'Lobby'}</span>
-            </Link>
-
-            {/* <Link to="/stats" onClick={onClose} className={UI.nav.drawerLink}>
-              <TrophyIcon className={UI.icon.sm} aria-hidden="true" />
-              <span>{t('app.general.stats') || 'Game Statistics'}</span>
-            </Link> */}
-            <Link
-              to="/rules"
-              onClick={guardLink('/rules', onClose)}
-              className={UI.nav.drawerLink}
-            >
-              <BookOpenIcon className={UI.icon.sm} aria-hidden="true" />
-              <span>{t('app.general.aboutGame') || 'Rules'}</span>
-            </Link>
-
-            <Link
-              to="/project"
-              onClick={guardLink('/project', onClose)}
-              className={UI.nav.drawerLink}
-            >
-              <PackageIcon className={UI.icon.sm} aria-hidden="true" />
-              <span>{t('app.general.aboutProject') || 'Project'}</span>
-            </Link>
-
-            <Link
-              to="/about-us"
-              onClick={guardLink('/about-us', onClose)}
-              className={UI.nav.drawerLink}
-            >
-              <ChefHatIcon className={UI.icon.sm} aria-hidden="true" />
-              <span>{t('app.general.aboutUs') || 'About Us'}</span>
-            </Link>
+            {DRAWER_LINKS.map(({ to, icon: Icon, labelKey, fallback }, idx) => (
+              <Link
+                key={to}
+                to={to}
+                onClick={guardLink(to, onClose)}
+                className={UI.nav.drawerLink}
+              >
+                <Icon
+                  className={`${UI.icon.sm} ${
+                    idx % 2 === 0 ? 'text-primary' : 'text-secondary'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{t(labelKey) || fallback}</span>
+              </Link>
+            ))}
           </nav>
         </div>
       </aside>

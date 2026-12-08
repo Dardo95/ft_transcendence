@@ -137,7 +137,10 @@ export function LobbyNotificationBoard({
       >
         {hasLiveAlert ? (
           <h4 className={UI.lobbyNotifications.boardTitle}>
-            <Bell className={`${UI.icon.sm} text-info`} aria-hidden="true" />
+            <Bell
+              className={`${UI.icon.sm} text-secondary`}
+              aria-hidden="true"
+            />
             <span>
               {t('app.lobby.notificationBoardTitle') || 'Notifications'}
             </span>
@@ -150,7 +153,10 @@ export function LobbyNotificationBoard({
             onClick={handleToggle}
             className={`${UI.lobbyNotifications.boardTitle} focus-visible:ring-foreground/50 cursor-pointer rounded-md focus-visible:ring-2 focus-visible:outline-none`}
           >
-            <Bell className={`${UI.icon.sm} text-info`} aria-hidden="true" />
+            <Bell
+              className={`${UI.icon.sm} text-secondary`}
+              aria-hidden="true"
+            />
             <span>
               {t('app.lobby.notificationBoardTitle') || 'Notifications'}
             </span>

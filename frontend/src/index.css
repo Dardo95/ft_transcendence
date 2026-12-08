@@ -40,6 +40,9 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
 
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
 
@@ -55,9 +58,6 @@
 
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
-
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
 
   --color-border: var(--border);
   --color-input: var(--input);
@@ -111,9 +111,13 @@
   --primary-foreground: rgba(255, 255, 255, 1);
   --primary-keycap-edge: rgba(194, 65, 12, 1); /* Orange 700 */
 
-  /* Secondary surfaces & pills: Tempered steel (Zinc 800) */
-  --secondary: rgba(39, 39, 42, 1);
-  --secondary-foreground: rgba(212, 212, 216, 1); /* Zinc 300 */
+  /* Secondary action: Electric Cyan (Sky 400) for Social, Community & Telemetry */
+  --secondary: rgba(56, 189, 248, 1);
+  --secondary-foreground: rgba(9, 9, 11, 1); /* Crisp dark text on cyan */
+
+  /* Tertiary surfaces & neutral controls: Tempered steel (Zinc 800) */
+  --tertiary: rgba(39, 39, 42, 1);
+  --tertiary-foreground: rgba(212, 212, 216, 1); /* Zinc 300 */
 
   /* Muted: Subtle hover rows and secondary labels */
   --muted: rgba(39, 39, 42, 1); /* Zinc 800 */
@@ -131,8 +135,6 @@
   --success-foreground: rgba(167, 243, 208, 1); /* Emerald 200 */
   --warning: rgba(245, 158, 11, 1); /* Amber 500 */
   --warning-foreground: rgba(9, 9, 11, 1);
-  --info: rgba(56, 189, 248, 1); /* Electric Cyan (Sky 400) */
-  --info-foreground: rgba(9, 9, 11, 1); /* Crisp dark text on cyan */
 
   /* Elevated floating surfaces and modal backdrops */
   --surface-elevated: rgba(24, 24, 27, 1);
@@ -210,6 +212,9 @@
   --game-viewport-shadow:
     0 0 0 4px rgba(9, 9, 11, 0.85), 0 20px 50px rgba(0, 0, 0, 0.65),
     0 0 28px rgba(249, 115, 22, 0.14);
+  --game-viewport-spectator-shadow:
+    0 0 0 4px rgba(9, 9, 11, 0.85), 0 20px 50px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(56, 189, 248, 0.16);
 
   /* Sidebar navigation drawer */
   --sidebar: rgba(9, 9, 11, 1);
@@ -274,7 +279,7 @@
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--primary);
+    background: var(--secondary);
   }
 }
 

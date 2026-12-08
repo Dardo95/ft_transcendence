@@ -70,16 +70,16 @@ export function MatchmakingStatusBanner({
 
   if (embedded) {
     return (
-      <div className={`${UI.lobbyNotifications.itemInfo} space-y-2`}>
+      <div className={`${UI.lobbyNotifications.itemSecondary} space-y-2`}>
         <div className="flex items-start gap-2.5">
           <span
-            className="border-info/25 border-t-info mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2"
+            className="border-secondary/25 border-t-secondary mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2"
             aria-hidden="true"
           />
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-info text-[0.62rem] font-extrabold tracking-wider uppercase">
+              <span className="text-secondary text-[0.62rem] font-extrabold tracking-wider uppercase">
                 {t('app.lobby.searchingMatch') || 'SEARCHING FOR A MATCH'} ·{' '}
                 {modeLabel(matchmaking.mode, t)}
               </span>
@@ -116,7 +116,7 @@ export function MatchmakingStatusBanner({
               <Button
                 type="button"
                 size="xs"
-                variant="secondary"
+                variant="tertiary"
                 className={`${UI.btn.chip} flex-1`}
                 onClick={onCancel}
               >
@@ -130,10 +130,10 @@ export function MatchmakingStatusBanner({
   }
 
   return (
-    <Card className="border-info/30 bg-info/5 my-4 flex flex-wrap items-center gap-4 p-4">
-      <div className="border-info/25 border-t-info h-8 w-8 shrink-0 animate-spin rounded-full border-[3px]" />
+    <Card className="border-secondary/30 bg-secondary/5 my-4 flex flex-wrap items-center gap-4 p-4">
+      <div className="border-secondary/25 border-t-secondary h-8 w-8 shrink-0 animate-spin rounded-full border-[3px]" />
       <div className="min-w-0 flex-1">
-        <span className="text-info text-[0.65rem] font-extrabold tracking-widest uppercase">
+        <span className="text-secondary text-[0.65rem] font-extrabold tracking-widest uppercase">
           {t('app.lobby.searchingMatch') || 'SEARCHING FOR A MATCH'} ·{' '}
           {modeLabel(matchmaking.mode, t)}
         </span>
@@ -159,7 +159,7 @@ export function MatchmakingStatusBanner({
           {canCancel && (
             <Button
               type="button"
-              variant="secondary"
+              variant="tertiary"
               className={UI.btn.action}
               onClick={onCancel}
             >

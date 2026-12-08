@@ -15,7 +15,7 @@ const APP_FRAME =
 const DRAWER_PANEL =
   'relative z-10 flex w-72 max-w-[80vw] flex-col justify-between border-r border-border bg-background p-6 shadow-2xl';
 const NAV_LINK =
-  'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground';
+  'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-tertiary-foreground transition-colors hover:bg-muted hover:text-foreground';
 const NAV_ICON_BTN =
   'text-muted-foreground hover:bg-muted hover:text-foreground';
 const OVERLAY_BACKDROP =
@@ -28,8 +28,10 @@ const INNER_BOX = 'rounded-xl border border-border/80 bg-background/60';
 
 const PILL_BADGE =
   'inline-flex w-fit items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wider text-primary uppercase';
+const PILL_SECONDARY_BADGE =
+  'inline-flex w-fit items-center gap-2 rounded-full border border-secondary/35 bg-secondary/10 px-3 py-1 text-xs font-semibold tracking-wider text-secondary uppercase';
 const META_PILL =
-  'rounded-lg border border-input bg-secondary/80 px-3 py-1.5 font-medium text-secondary-foreground';
+  'rounded-lg border border-input bg-tertiary/80 px-3 py-1.5 font-medium text-tertiary-foreground';
 
 const SECTION_TITLE = 'mb-2.5 font-heading text-lg font-bold text-foreground';
 const SECTION_SUBLABEL =
@@ -51,7 +53,7 @@ const TABLE_CELL = 'px-4 py-3';
 const TABLE_DIVIDER_LIST = 'divide-border/60 divide-y';
 
 const AVATAR_BASE =
-  'shrink-0 rounded-full border border-input bg-secondary object-cover';
+  'shrink-0 rounded-full border border-input bg-tertiary object-cover';
 
 const BTN_PRIMARY = 'bg-primary text-primary-foreground hover:bg-primary/80';
 const BTN_OPTION =
@@ -61,6 +63,14 @@ const LINK_HOVER = 'transition-opacity hover:opacity-80';
 const ICON_XS = 'size-3.5';
 const ICON_SM = 'size-4';
 const ICON_MD = 'size-5';
+const ICON_BOX_BASE =
+  'flex size-9 shrink-0 items-center justify-center rounded-lg border';
+const MEMBER_AVATAR_BASE =
+  'bg-tertiary relative size-13 shrink-0 overflow-hidden rounded-full border-2 p-0.5';
+const MEMBER_ROLE_BASE =
+  'border-input bg-tertiary inline-block rounded-md border px-2 py-0.5 text-xs font-medium';
+const FRIEND_ACTION_BTN =
+  'border-input bg-card h-7 w-7 cursor-pointer p-0 text-xs';
 
 const UI_BUBBLE_GROUP = 'flex min-w-0 flex-col gap-2';
 const KEYCAP_BASE =
@@ -135,23 +145,25 @@ export const UI = {
       'z-10 w-full border-t border-border bg-background/80 px-4 py-2.5 text-center text-sm text-muted-foreground backdrop-blur-sm',
     footerNav:
       'flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6',
+    footerSepPrimary: 'text-primary',
+    footerSepSecondary: 'text-secondary',
     drawer: DRAWER_PANEL,
     navLink: NAV_LINK,
     dropdown:
       'w-48 rounded-xl border border-border bg-surface-elevated p-0 py-1.5 shadow-2xl',
     dropdownItem:
-      'flex w-full cursor-pointer items-center gap-2 rounded-none px-4 py-2 text-left text-sm text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground',
+      'flex w-full cursor-pointer items-center gap-2 rounded-none px-4 py-2 text-left text-sm text-tertiary-foreground transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground',
     dropdownDangerItem:
       'flex w-full cursor-pointer items-center gap-2 rounded-none px-4 py-2 text-left text-sm font-bold text-destructive transition-colors hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive',
     langTrigger:
-      'border-border bg-card text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground data-[state=open]:border-primary data-[state=open]:bg-primary data-[state=open]:text-primary-foreground gap-1.5 px-2.5 font-black sm:gap-2 sm:px-4',
-    langIcon: `text-primary group-data-[state=open]/button:text-primary-foreground ${ICON_SM}`,
+      'border-border bg-card text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground data-[state=open]:border-secondary data-[state=open]:bg-secondary data-[state=open]:text-secondary-foreground gap-1.5 px-2.5 font-black sm:gap-2 sm:px-4',
+    langIcon: `text-secondary group-data-[state=open]/button:text-secondary-foreground ${ICON_SM}`,
     langMenu:
       'border-border bg-card flex min-w-0 flex-row items-center gap-1 px-1',
     langOption:
       'cursor-pointer justify-center rounded-md px-3 py-1.5 text-xs font-bold tracking-widest uppercase transition-colors focus:bg-muted focus:text-foreground',
     langOptionActive:
-      'cursor-pointer justify-center rounded-md bg-primary px-3 py-1.5 text-xs font-bold tracking-widest text-primary-foreground uppercase transition-colors hover:bg-primary/90 focus:bg-primary/90 focus:text-primary-foreground',
+      'cursor-pointer justify-center rounded-md bg-secondary px-3 py-1.5 text-xs font-bold tracking-widest text-secondary-foreground uppercase transition-colors hover:bg-secondary/90 focus:bg-secondary/90 focus:text-secondary-foreground',
   },
   nav: {
     link: NAV_LINK,
@@ -169,7 +181,7 @@ export const UI = {
     header: `relative ${CARD_BASE} p-5 text-center shadow-xl sm:p-8`,
     headerCompact: `relative ${CARD_BASE} px-5 py-4 text-center shadow-xl sm:px-6 sm:py-5`,
     headerCornerAction:
-      'mt-3 gap-2 self-center sm:absolute sm:right-4 sm:bottom-4 sm:mt-0',
+      'mt-3 gap-2 self-center sm:absolute sm:right-4 sm:bottom-4 sm:mt-0 hover:border-secondary/60 hover:bg-secondary/10 dark:hover:border-secondary/60 dark:hover:bg-secondary/10 hover:[&_svg]:text-secondary [&_svg]:transition-colors',
     section: SECTION_CARD,
     sectionCompact: `${CARD_BASE} p-4 transition-colors hover:border-input`,
     sectionLarge: `${SECTION_CARD} md:p-8`,
@@ -180,33 +192,41 @@ export const UI = {
     profileRow: `${INNER_BOX} p-3.5`,
     lobbyRow: 'rounded-xl border border-input bg-background/40 p-2.5',
     incoming: `${NOTIF_ITEM_BASE} border-l-primary space-y-2 text-foreground`,
-    incomingInfo: `${NOTIF_ITEM_BASE} border-l-info space-y-2 text-foreground`,
-    incomingProfile: `space-y-2 p-3.5 text-foreground ${INNER_BOX}`,
+    incomingSecondary: `${NOTIF_ITEM_BASE} border-l-secondary space-y-2 text-foreground`,
+    incomingProfile: `space-y-2 border-l-[3px] border-l-primary p-3.5 text-foreground ${INNER_BOX}`,
+    incomingProfileSecondary: `space-y-2 border-l-[3px] border-l-secondary p-3.5 text-foreground ${INNER_BOX}`,
     friendLobby: 'flex flex-col gap-2.5 p-3',
     friendProfile: 'flex flex-col gap-4 p-4 sm:p-6 md:p-8',
     feature: `${INNER_BOX} flex flex-col gap-2 p-3.5 sm:p-4`,
   },
   badge: {
     pill: PILL_BADGE,
-    pillInfo:
-      'inline-flex w-fit items-center gap-2 rounded-full border border-info/35 bg-info/10 px-3 py-1 text-xs font-semibold tracking-wider text-info uppercase',
+    pillSecondary: PILL_SECONDARY_BADGE,
     header: `mb-2 self-center ${PILL_BADGE}`,
+    headerSecondary: `mb-2 self-center ${PILL_SECONDARY_BADGE}`,
     metaRow: 'mt-5 flex flex-wrap items-center justify-center gap-3 text-xs',
     metaPill: META_PILL,
     metaPillMono: `${META_PILL} max-w-full font-mono break-all`,
     metaLink:
-      'inline-flex items-center gap-1.5 rounded-lg border border-input bg-secondary/80 px-3 py-1.5 font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-secondary',
-    tag: 'inline-flex items-center rounded-full border border-input bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground',
+      'inline-flex items-center gap-1.5 rounded-lg border border-input bg-tertiary/80 px-3 py-1.5 font-semibold text-primary transition-colors hover:border-primary/45 hover:bg-tertiary',
+    metaLinkSecondary:
+      'inline-flex items-center gap-1.5 rounded-lg border border-input bg-tertiary/80 px-3 py-1.5 font-semibold text-secondary transition-colors hover:border-secondary/45 hover:bg-tertiary',
+    tag: 'inline-flex items-center rounded-full border border-input bg-tertiary px-3 py-1 text-xs font-semibold text-tertiary-foreground',
     type: 'inline-block rounded border px-2 py-0.5 text-xs font-semibold',
     typePrimary: 'border-primary/30 bg-primary/10 text-primary',
+    typeSecondary: 'border-secondary/30 bg-secondary/10 text-secondary',
     typeAccent: 'border-accent/30 bg-accent/10 text-accent',
-    typeMuted: 'border-input bg-secondary text-secondary-foreground',
+    typeMuted: 'border-input bg-tertiary text-tertiary-foreground',
     status:
       'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold',
     statusOnline: 'border-success/40 bg-success/15 text-success-foreground',
-    statusOffline: 'border-input bg-secondary text-muted-foreground',
+    statusOffline: 'border-input bg-tertiary text-muted-foreground',
     statusBlocked:
       'border-destructive/40 bg-destructive/15 text-destructive-foreground',
+    iconBoxPrimary: `${ICON_BOX_BASE} border-primary/30 bg-primary/10 text-primary`,
+    iconBoxSecondary: `${ICON_BOX_BASE} border-secondary/35 bg-secondary/10 text-secondary`,
+    rolePrimary: `${MEMBER_ROLE_BASE} text-primary`,
+    roleSecondary: `${MEMBER_ROLE_BASE} text-secondary`,
   },
   text: {
     pageTitle:
@@ -217,7 +237,7 @@ export const UI = {
     sublabel: SECTION_SUBLABEL,
     fieldLabel: FORM_LABEL,
     microLabel: HINT_TEXT,
-    body: 'text-xs leading-relaxed text-secondary-foreground sm:text-sm',
+    body: 'text-xs leading-relaxed text-tertiary-foreground sm:text-sm',
     formTitle: 'text-foreground text-xl font-bold sm:text-2xl',
     formSubtitle: 'text-muted-foreground mt-1 text-sm',
     hint: HINT_TEXT,
@@ -237,9 +257,11 @@ export const UI = {
   },
   list: {
     ul: 'mt-4 space-y-2 border-t border-border/80 pt-4',
-    li: 'flex items-start gap-2.5 text-xs leading-relaxed text-secondary-foreground sm:text-sm',
+    li: 'flex items-start gap-2.5 text-xs leading-relaxed text-tertiary-foreground sm:text-sm',
     icon: 'mt-0.5 size-4 shrink-0 text-primary',
+    iconSecondary: 'mt-0.5 size-4 shrink-0 text-secondary',
     highlightHeader: 'mb-2.5 flex items-center gap-2 text-primary',
+    highlightHeaderSecondary: 'mb-2.5 flex items-center gap-2 text-secondary',
     highlightTitle:
       'text-xs font-bold tracking-wider text-foreground uppercase',
     friendsScroll: 'flex flex-col gap-2 overflow-y-auto pr-1',
@@ -277,11 +299,11 @@ export const UI = {
       'text-success-foreground inline-flex items-center gap-1 text-xs font-medium',
     toastBase: 'border-border bg-card text-foreground shadow-2xl',
     toastHighlight:
-      '!border-primary/70 !bg-card !text-foreground !shadow-2xl ring-1 ring-primary/35',
+      '!border-secondary/70 !bg-card !text-foreground !shadow-2xl ring-1 ring-secondary/35',
     toastAction:
-      '!bg-primary !text-primary-foreground hover:!bg-primary/90 !font-bold',
+      '!bg-secondary !text-secondary-foreground hover:!bg-secondary/85 !font-bold',
     toastClose:
-      '!border-border !bg-secondary !text-muted-foreground hover:!bg-muted hover:!text-foreground',
+      '!border-border !bg-tertiary !text-muted-foreground hover:!bg-muted hover:!text-foreground',
   },
   table: {
     wrapper: 'overflow-x-auto',
@@ -316,11 +338,13 @@ export const UI = {
     uploader: 'flex flex-col items-center gap-2',
     uploadFrame: 'group relative size-44 shrink-0 sm:size-58',
     uploadImage:
-      'border-primary/50 bg-secondary size-44 overflow-hidden rounded-2xl border-2 shadow-lg sm:size-58',
+      'border-primary/50 bg-tertiary size-44 overflow-hidden rounded-2xl border-2 shadow-lg sm:size-58',
     uploadButton: 'absolute right-0 bottom-0 shadow-md active:scale-95',
     uploadError: `max-w-55 text-center ${INLINE_ERROR}`,
     fallback:
-      'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-input bg-secondary text-xs font-bold text-muted-foreground',
+      'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-input bg-tertiary text-xs font-bold text-muted-foreground',
+    memberPrimary: `${MEMBER_AVATAR_BASE} border-primary/40`,
+    memberSecondary: `${MEMBER_AVATAR_BASE} border-secondary/45`,
   },
   row: {
     item: 'flex items-center justify-between gap-2 rounded-lg p-2 transition-colors',
@@ -343,26 +367,31 @@ export const UI = {
   },
   btn: {
     primary: BTN_PRIMARY,
-    info: 'bg-info text-info-foreground hover:bg-info/85',
-    secondary: 'bg-muted text-muted-foreground',
+    secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/85',
+    tertiary: 'bg-muted text-muted-foreground',
     ghost: 'text-muted-foreground hover:text-foreground',
     danger: 'text-destructive hover:bg-destructive/10 hover:text-destructive',
     success: 'bg-success text-success-foreground hover:bg-success/80',
     chip: 'h-7 shrink-0 px-3 text-[11px] font-semibold transition-colors',
     chipActive: BTN_PRIMARY,
-    chipInfo: 'bg-info text-info-foreground hover:bg-info/85',
+    chipSecondary:
+      'bg-secondary text-secondary-foreground hover:bg-secondary/85',
     submit: 'h-10 w-full cursor-pointer',
     oauth: 'h-10 w-full gap-2.5 text-sm font-semibold',
     link: 'h-auto p-0 font-semibold',
     tab: 'relative flex-1 cursor-pointer pb-3 text-xs font-bold transition-all sm:text-sm',
     tabActive:
       'text-primary after:bg-primary after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full',
-    tabInactive: 'text-muted-foreground hover:text-secondary-foreground',
+    tabActiveSecondary:
+      'text-secondary after:bg-secondary after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full',
+    tabInactive: 'text-muted-foreground hover:text-tertiary-foreground',
     action: 'px-4 py-3 text-[0.68rem] font-black tracking-wider',
     smSave: 'gap-1.5 text-xs font-semibold',
     smGhost: 'gap-1.5 text-xs',
     iconGhost: 'text-muted-foreground hover:text-primary',
-    iconGhostInfo: 'text-muted-foreground hover:text-info',
+    iconGhostSecondary: 'text-muted-foreground hover:text-secondary',
+    friendSpectate: `${FRIEND_ACTION_BTN} text-secondary hover:border-secondary/50 hover:bg-secondary/15`,
+    friendInvite: `${FRIEND_ACTION_BTN} text-tertiary-foreground font-bold hover:border-secondary hover:bg-secondary hover:text-secondary-foreground`,
     iconDanger:
       'text-muted-foreground hover:text-destructive h-7 w-7 cursor-pointer p-0 text-xs',
     block:
@@ -370,9 +399,9 @@ export const UI = {
     unblock: 'shrink-0 gap-2 text-xs font-semibold',
     option: BTN_OPTION,
     optionActive:
-      'border-foreground/45 bg-secondary/85 opacity-100 shadow-[var(--lobby-mode-active-shadow)]',
+      'border-foreground/45 bg-tertiary/85 opacity-100 shadow-[var(--lobby-mode-active-shadow)]',
     social:
-      'flex min-w-0 items-center gap-2 rounded-lg border border-input bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-muted hover:text-foreground',
+      'flex min-w-0 items-center gap-2 rounded-lg border border-input bg-tertiary px-3 py-1.5 text-xs font-semibold text-tertiary-foreground transition-colors hover:border-secondary/60 hover:bg-secondary/10 hover:text-foreground [&_svg]:transition-colors hover:[&_svg]:text-secondary',
   },
   icon: {
     xs: ICON_XS,
@@ -380,12 +409,15 @@ export const UI = {
     md: ICON_MD,
     lg: 'size-8',
     spinner: 'animate-spin',
+    spinnerSecondary:
+      'animate-spin border-secondary/30 border-t-secondary size-6 shrink-0 rounded-full border-2',
   },
   keycap: {
     base: KEYCAP_BASE,
-    standard: 'size-10 border-input bg-secondary text-foreground',
+    standard: 'size-10 border-input bg-tertiary text-foreground',
     wide: 'h-10 min-w-36 px-5',
     accent: 'border-primary/50 bg-primary/15 text-primary',
+    secondary: 'border-secondary/50 bg-secondary/15 text-secondary',
   },
   game: {
     viewportCompactLayout: GAME_VIEWPORT_COMPACT_LAYOUT,
@@ -400,6 +432,8 @@ export const UI = {
     viewportFrame: 'relative overflow-hidden bg-background',
     viewportCompact: GAME_VIEWPORT_COMPACT,
     viewportMatch: `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-0 lg:flex-1`,
+    viewportSpectator:
+      'rounded-xl border-2 border-secondary/50 shadow-[var(--game-viewport-spectator-shadow)] h-[70vh] min-h-[320px] lg:h-auto lg:min-h-0 lg:flex-1',
     viewportFullscreen: 'min-h-0 min-w-0 flex-1 rounded-none border-0',
     overlayBackdrop:
       'absolute inset-0 z-20 flex flex-col items-center justify-center bg-overlay px-4 text-center backdrop-blur-[2px]',
@@ -482,8 +516,11 @@ export const UI = {
     button: {
       base: HUD_BUTTON,
       active: `${HUD_BUTTON} aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground`,
+      activeSecondary: `${HUD_BUTTON} aria-pressed:border-secondary aria-pressed:bg-secondary aria-pressed:text-secondary-foreground`,
       zoomActive:
         'h-9 gap-2 rounded-md border-1 border-primary bg-primary/10 px-3 font-black text-primary-foreground ring-2 ring-primary/30 transition-none hover:border-primary/80 hover:bg-primary/15 hover:text-primary-foreground focus:ring-0 focus-visible:ring-0 sm:px-4',
+      zoomActiveSecondary:
+        'h-9 gap-2 rounded-md border-1 border-secondary bg-secondary/15 px-3 font-black text-foreground ring-2 ring-secondary/35 transition-none hover:border-secondary/80 hover:bg-secondary/20 hover:text-foreground focus:ring-0 focus-visible:ring-0 sm:px-4',
     },
     text: {
       eyebrow:
@@ -498,11 +535,14 @@ export const UI = {
       valueSmall: `text-sm leading-tight ${HUD_VALUE}`,
       meta: 'mt-1 font-mono text-xs font-semibold break-all sm:text-sm',
       metaAccent: 'text-primary',
+      metaSecondary: 'text-secondary',
     },
     icon: {
       xs: ICON_XS,
       topbarAccent: `${ICON_SM} text-primary`,
+      topbarSecondary: `${ICON_SM} text-secondary`,
       topbarActive: `${ICON_SM} text-primary-foreground`,
+      topbarActiveSecondary: `${ICON_SM} text-secondary-foreground`,
     },
   },
   spectator: {
@@ -514,13 +554,13 @@ export const UI = {
     bodyLayout: 'flex min-h-0 flex-1 flex-col gap-3 lg:flex-row',
     arenaColumn: 'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0',
     scoreboardPanel: `${CARD_BASE} w-full shrink-0 p-3 lg:w-80 lg:overflow-y-auto xl:w-[28rem]`,
+    scoreboardCount: 'font-mono text-sm font-bold text-secondary',
     scoreboardGrid: 'mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1',
     scoreboardFooter: 'mt-3 flex items-center justify-between gap-2',
     scoreboardLoading:
       'mt-3 flex items-center gap-2 text-sm text-muted-foreground',
-    scoreboardSpinner: `${ICON_SM} shrink-0 text-primary motion-safe:animate-spin`,
-    liveBadge:
-      'border-destructive/40 bg-destructive/15 text-destructive-foreground',
+    scoreboardSpinner: `${ICON_SM} shrink-0 text-secondary motion-safe:animate-spin`,
+    liveBadge: 'border-secondary/40 bg-secondary/15 text-secondary',
     liveText: 'font-mono text-[10px] font-bold tracking-wider',
     errorCard: `${CARD_BASE} flex flex-col items-center gap-4 p-6 text-center`,
     errorActions: 'flex flex-wrap justify-center gap-3',
@@ -565,8 +605,8 @@ export const UI = {
     presetBtn:
       'text-muted-foreground hover:text-foreground focus-visible:ring-foreground/50 inline-flex h-5.5 cursor-pointer items-center rounded-lg px-2.5 text-[0.65rem] leading-none font-bold tracking-wider uppercase transition-colors focus-visible:ring-2 focus-visible:outline-none',
     presetBtnActive:
-      'bg-secondary text-foreground border border-foreground/35 shadow-sm',
-    statusPill: `${INNER_BOX} text-secondary-foreground inline-flex h-7 items-center gap-2 px-2.5 text-[0.65rem] font-extrabold tracking-wider whitespace-nowrap backdrop-blur-sm`,
+      'bg-tertiary text-foreground border border-foreground/35 shadow-sm',
+    statusPill: `${INNER_BOX} text-tertiary-foreground inline-flex h-7 items-center gap-2 px-2.5 text-[0.65rem] font-extrabold tracking-wider whitespace-nowrap backdrop-blur-sm`,
     toggleBtn: `${INNER_BOX} text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-foreground/50 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center backdrop-blur-sm transition-colors focus-visible:ring-2 focus-visible:outline-none`,
     statusDot: `${STATUS_DOT} h-[0.48rem] w-[0.48rem] shadow-[var(--status-dot-glow)]`,
     statusOnline: 'bg-success text-success',
@@ -610,10 +650,10 @@ export const UI = {
     slotsGrid: 'grid grid-cols-1 gap-2 sm:grid-cols-2',
     slotOccupied: `${LOBBY_STATUS_SLOT_BASE} ${INNER_BOX} border-b-2`,
     slotEmpty: `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 border border-dashed`,
-    slotEmptyInteractive: `${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 hover:border-foreground/45 hover:bg-foreground/[0.04] focus-visible:ring-foreground/50 w-full cursor-pointer border border-dashed text-left transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50`,
+    slotEmptyInteractive: `group ${LOBBY_STATUS_SLOT_BASE} border-border/80 bg-background/30 hover:border-secondary/55 hover:bg-secondary/[0.06] focus-visible:ring-secondary/50 w-full cursor-pointer border border-dashed text-left transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50`,
     avatarFrame: 'size-10 shrink-0 overflow-hidden rounded-full border-4',
     avatarEmpty:
-      'border-border text-muted-foreground/60 flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed',
+      'border-border text-muted-foreground/60 group-hover:border-secondary/50 group-hover:text-secondary flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed transition-colors',
     memberInfo: 'min-w-0 flex-1',
     memberName: 'text-foreground block truncate text-sm font-semibold',
     memberRole: 'text-muted-foreground flex items-center gap-1.5 text-[11px]',
@@ -634,7 +674,7 @@ export const UI = {
     quickInviteHeader:
       'text-muted-foreground px-2.5 py-1.5 text-[10px] font-bold tracking-wider uppercase',
     quickInviteItem:
-      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground',
+      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-tertiary-foreground transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground',
     quickInviteEmpty: 'text-muted-foreground px-2.5 py-2 text-center text-xs',
     loading:
       'flex min-h-44 flex-col items-center justify-center gap-3 text-center',
@@ -643,7 +683,7 @@ export const UI = {
     option:
       'group text-foreground relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-b-2 px-2.5 py-2.5 text-center transition-all disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0',
     optionActive:
-      'border-foreground/45 bg-secondary/85 -translate-y-0.5 opacity-100 shadow-[var(--lobby-mode-active-shadow)]',
+      'border-foreground/45 bg-tertiary/85 -translate-y-0.5 opacity-100 shadow-[var(--lobby-mode-active-shadow)]',
     optionIdle: `${INNER_BOX} opacity-65 hover:border-foreground/30 hover:bg-background/80 hover:opacity-100 hover:-translate-y-0.5`,
     activeBadge:
       'bg-foreground/90 text-background absolute top-2 right-2 flex size-4 items-center justify-center rounded-full shadow-sm',
@@ -651,14 +691,14 @@ export const UI = {
       'mb-1.5 flex size-8 items-center justify-center rounded-lg border transition-colors',
     iconPillActive: 'border-foreground/30 bg-background/80 text-foreground',
     iconPillIdle:
-      'border-border/80 bg-secondary/80 text-muted-foreground group-hover:text-foreground',
+      'border-border/80 bg-tertiary/80 text-muted-foreground group-hover:text-foreground',
     title: 'block text-xs font-black tracking-wider uppercase',
     subtitle: 'text-muted-foreground mt-1 block text-[0.68rem] leading-snug',
   },
   lobbyMap: {
     option: `relative flex h-full items-center gap-3 p-2.5 sm:flex-col sm:items-stretch sm:gap-0 ${BTN_OPTION}`,
     artFrame:
-      'bg-secondary relative aspect-[3/2] h-16 w-24 shrink-0 overflow-hidden rounded-[0.4rem] sm:mb-2 sm:block sm:h-auto sm:w-full',
+      'bg-tertiary relative aspect-[3/2] h-16 w-24 shrink-0 overflow-hidden rounded-[0.4rem] sm:mb-2 sm:block sm:h-auto sm:w-full',
     artImage: 'absolute inset-0 block h-full w-full object-cover object-center',
     artScrim:
       'from-background/55 via-background/5 absolute inset-0 bg-gradient-to-t to-transparent',
@@ -671,42 +711,42 @@ export const UI = {
   lobbyNotifications: {
     boardCard: 'flex h-48 shrink-0 flex-col p-3 transition-colors',
     boardCardCollapsed: 'flex shrink-0 flex-col p-3 transition-colors',
-    boardActive: 'border-info/45',
+    boardActive: 'border-secondary/45',
     boardHeader:
       'border-border mb-2 flex shrink-0 items-center justify-between gap-2 border-b pb-2',
     boardHeaderCollapsed: 'flex shrink-0 items-center justify-between gap-2',
     boardTitle: LOBBY_CARD_TITLE,
     boardCountActive:
-      'border-info/40 bg-info/15 text-info inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
+      'border-secondary/40 bg-secondary/15 text-secondary inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
     boardCountIdle:
-      'border-border bg-secondary/40 text-muted-foreground inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
+      'border-border bg-tertiary/40 text-muted-foreground inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
     boardViewport: 'min-h-0 flex-1 overflow-y-auto pr-1',
     boardStack: 'flex flex-col gap-2',
     boardEmpty:
       'flex h-full flex-col items-center justify-center gap-1.5 text-center',
-    itemInfo: `${NOTIF_ITEM_BASE} border-l-info`,
+    itemSecondary: `${NOTIF_ITEM_BASE} border-l-secondary`,
     itemPrimary: `${NOTIF_ITEM_BASE} border-l-primary`,
     itemError: `${NOTIF_ITEM_BASE} border-l-destructive text-destructive-foreground`,
     itemSuccess: `${NOTIF_ITEM_BASE} border-l-success text-success-foreground`,
     countdownPill:
-      'bg-info/15 text-info shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold',
+      'bg-secondary/15 text-secondary shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold',
   },
   lobbySettings: {
     presetsRow: 'mb-2.5 flex flex-wrap items-center justify-between gap-2',
     summaryChip:
-      'border-border/80 bg-background/60 text-secondary-foreground inline-flex min-h-7 flex-wrap items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] font-semibold',
+      'border-border/80 bg-background/60 text-tertiary-foreground inline-flex min-h-7 flex-wrap items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] font-semibold',
     collapseToggle:
       'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-foreground/50 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none',
     presetsGroup: 'flex flex-wrap items-center gap-1.5',
     presetButton:
       'border-border bg-background/50 text-muted-foreground hover:border-foreground/30 hover:text-foreground focus-visible:ring-foreground/50 cursor-pointer rounded-md border px-2.5 py-1 text-[0.68rem] font-bold tracking-wider transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
     presetButtonActive:
-      'border-foreground/45 bg-secondary text-foreground shadow-sm',
+      'border-foreground/45 bg-tertiary text-foreground shadow-sm',
     slidersGrid: 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3',
     sliderCard: `block px-3 py-2.5 ${INNER_BOX}`,
     colorRow: `mt-2.5 flex flex-wrap items-center justify-between gap-3 px-3 py-2 ${INNER_BOX}`,
     colorLabel:
-      'text-secondary-foreground text-[0.68rem] font-bold tracking-wider',
+      'text-tertiary-foreground text-[0.68rem] font-bold tracking-wider',
     colorGroup: 'flex items-center gap-2.5',
     swatch:
       'focus-visible:ring-primary flex size-6 items-center justify-center rounded-full border-2 transition-transform focus-visible:ring-2 focus-visible:outline-none',
@@ -727,7 +767,8 @@ export const UI = {
     card: `group/card flex flex-col overflow-hidden ${CARD_BASE} text-sm`,
     input:
       'h-9 w-full min-w-0 rounded-lg border border-input bg-background/60 px-2.5 py-1 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
-    inputInfo: 'focus-visible:border-info focus-visible:ring-info/40',
+    inputSecondary:
+      'focus-visible:border-secondary focus-visible:ring-secondary/40',
     textarea:
       'flex min-h-16 w-full field-sizing-content rounded-lg border border-input bg-background/60 px-2.5 py-2 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
     bubble:

@@ -26,7 +26,9 @@ export function Footer() {
         {/* Year and Application Title */}
         <span>{APP_COPYRIGHT}</span>
 
-        <span aria-hidden="true">✦</span>
+        <span aria-hidden="true" className={UI.chrome.footerSepPrimary}>
+          ✦
+        </span>
 
         {/* Links to legal pages */}
         <Link
@@ -37,7 +39,9 @@ export function Footer() {
           {t('app.general.termsOfService') || 'Terms of Service'}
         </Link>
 
-        <span aria-hidden="true">✦</span>
+        <span aria-hidden="true" className={UI.chrome.footerSepSecondary}>
+          ✦
+        </span>
 
         <Link
           to="/privacy"

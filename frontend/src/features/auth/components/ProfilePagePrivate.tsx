@@ -342,7 +342,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
               {t('profile.myProfile') || 'My Profile'}
               <span className={`ml-3 ${UI.badge.tag}`}>#{user.id}</span>
             </h2>
-            <span className={UI.badge.pill}>
+            <span className={UI.badge.pillSecondary}>
               <UserRound className={UI.icon.xs} aria-hidden="true" />
               {t('profile.privateProfileBadge') || 'Editable Data'}
             </span>
@@ -520,7 +520,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                               onClick={() => startEditing(field.key)}
                               title={editLabel(field.label)}
                               aria-label={editLabel(field.label)}
-                              className={UI.btn.iconGhost}
+                              className={UI.btn.iconGhostSecondary}
                             >
                               <Pencil
                                 className={UI.icon.xs}
@@ -565,7 +565,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                         aria-label={editLabel(
                           t('app.common.password') || 'Password'
                         )}
-                        className={`${UI.btn.iconGhost} self-end`}
+                        className={`${UI.btn.iconGhostSecondary} self-end`}
                       >
                         <Pencil className={UI.icon.xs} aria-hidden="true" />
                       </Button>
@@ -596,7 +596,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
             <h2 className={UI.text.sectionTitle}>
               {t('profile.accountInformation') || 'Account information'}
             </h2>
-            <span className={UI.badge.pill}>
+            <span className={UI.badge.pillSecondary}>
               {t('profile.authentication') || 'Authentication'}
             </span>
           </div>

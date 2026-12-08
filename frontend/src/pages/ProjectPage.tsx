@@ -269,7 +269,7 @@ const ACCENT_CLASSES: Record<ModuleAccent, string> = {
 
 const ORIGIN_BADGE_CLASSES: Record<FeatureOrigin, string> = {
   subject: UI.badge.typeAccent,
-  custom: UI.badge.typeMuted,
+  custom: UI.badge.typeSecondary,
 };
 
 interface ModuleTableProps {
@@ -305,7 +305,7 @@ function ModuleTable({ modules, accent }: ModuleTableProps) {
             </th>
           </tr>
         </thead>
-        <tbody className={`text-secondary-foreground ${UI.table.dividerList}`}>
+        <tbody className={`text-tertiary-foreground ${UI.table.dividerList}`}>
           {modules.map((item) => {
             const requirements = tList(item.requirementsKey);
             const categoryLabel = t(item.categoryKey) || item.defaultCategory;
@@ -375,7 +375,11 @@ function ExtraFeaturesGrid() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex min-w-0 flex-1 items-start gap-2">
                 <Icon
-                  className={`${UI.icon.sm} text-primary mt-0.5 shrink-0`}
+                  className={`${UI.icon.sm} ${
+                    feature.origin === 'custom'
+                      ? 'text-secondary'
+                      : 'text-accent'
+                  } mt-0.5 shrink-0`}
                   aria-hidden="true"
                 />
                 <h3 className="text-foreground min-w-0 text-sm leading-snug font-bold">
@@ -511,7 +515,7 @@ export function ProjectPage() {
             <h2 className={UI.text.sectionTitle}>
               {t('project.extraHeading') || 'Extra Features'}
             </h2>
-            <span className="text-muted-foreground text-xs font-semibold">
+            <span className="text-secondary text-xs font-semibold">
               {EXTRA_FEATURES.length}{' '}
               {t('project.extraCountLabel') || 'Features'}
             </span>

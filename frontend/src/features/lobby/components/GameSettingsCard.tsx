@@ -61,7 +61,7 @@ function SettingRow({
 }: SettingRowProps) {
   return (
     <label className={UI.lobbySettings.sliderCard}>
-      <span className="text-secondary-foreground flex items-center justify-between gap-2 text-[0.68rem] font-bold tracking-wider">
+      <span className="text-tertiary-foreground flex items-center justify-between gap-2 text-[0.68rem] font-bold tracking-wider">
         <span className="truncate">{label}</span>
         <b className="text-primary shrink-0">{value}</b>
       </span>

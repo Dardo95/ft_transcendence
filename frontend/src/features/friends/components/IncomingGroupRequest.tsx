@@ -51,7 +51,7 @@ export function IncomingGroupRequest({
 
             <Button
               size="sm"
-              variant="secondary"
+              variant="tertiary"
               disabled={!isConnected}
               onClick={() => rejectLobbyInvitation(invitation.id)}
             >
