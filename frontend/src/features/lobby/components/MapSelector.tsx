@@ -10,6 +10,7 @@ import map2Url from '@/assets/map2_lobby.png';
 import map3Url from '@/assets/map3_lobby.png';
 
 import type { MapId } from '../types';
+import { MAP_NAMES } from '@/features/game/map/mapNames';
 
 interface Props {
   selectedMap: MapId;
@@ -42,7 +43,7 @@ export function MapSelector({
   const maps: MapOption[] = [
     {
       id: 'map1',
-      name: 'Classic Arena',
+      name: MAP_NAMES.map1,
       dimensions: '13 × 11',
       sizeCode: 'S',
       sizeLabel: t('app.lobby.mapSizeSmall') || 'Small',
@@ -50,7 +51,7 @@ export function MapSelector({
     },
     {
       id: 'map2',
-      name: 'Maze Arena',
+      name: MAP_NAMES.map2,
       dimensions: '17 × 13',
       sizeCode: 'M',
       sizeLabel: t('app.lobby.mapSizeMedium') || 'Medium',
@@ -58,7 +59,7 @@ export function MapSelector({
     },
     {
       id: 'map3',
-      name: 'Four Sections Arena',
+      name: MAP_NAMES.map3,
       dimensions: '25 × 17',
       sizeCode: 'L',
       sizeLabel: t('app.lobby.mapSizeLarge') || 'Large',
