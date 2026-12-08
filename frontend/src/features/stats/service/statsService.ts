@@ -1,0 +1,62 @@
+import { apiFetch } from '../../../api/api';
+
+export type MatchResult = 'WIN' | 'LOSS' | 'DRAW';
+export type MatchGameMode = 'PUBLIC' | 'PRIVATE' | 'PRACTICE';
+
+export interface UserStats {
+  username: string;
+  matches: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  kills: number;
+  winRate: number; // 0..1
+  xp: number;
+}
+
+export interface MatchHistoryPlayer {
+  username: string;
+  result: MatchResult;
+  kills: number;
+  position: number | null;
+}
+
+export interface MatchHistoryItem {
+  matchId: number;
+  gameMode: MatchGameMode;
+  mapId: string | null;
+  createdAt: string;
+  finishedAt: string;
+  result: MatchResult;
+  kills: number;
+  position: number | null;
+  players: MatchHistoryPlayer[];
+}
+
+export interface MatchHistoryPage {
+  data: MatchHistoryItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export const MATCH_HISTORY_PAGE_SIZE = 10;
+
+export async function fetchMyStats(): Promise<UserStats> {
+  return apiFetch('/users/me/stats', { method: 'GET' });
+}
+
+export async function fetchUserStats(username: string): Promise<UserStats> {
+  return apiFetch(`/users/${encodeURIComponent(username)}/stats`, {
+    method: 'GET',
+  });
+}
+
+export async function fetchMyMatches(
+  page: number,
+  limit = MATCH_HISTORY_PAGE_SIZE
+): Promise<MatchHistoryPage> {
+  return apiFetch(`/users/me/matches?page=${page}&limit=${limit}`, {
+    method: 'GET',
+  });
+}

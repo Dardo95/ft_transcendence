@@ -13,7 +13,6 @@ export interface UserStats {
   losses: number;
   draws: number;
   kills: number;
-  score: number;
   winRate: number;
   xp: number;
 }
@@ -21,7 +20,6 @@ export interface UserStats {
 export interface MatchHistoryPlayer {
   username: string;
   result: MatchPlayerResult;
-  score: number;
   kills: number;
   position: number | null;
 }
@@ -33,7 +31,6 @@ export interface MatchHistoryItem {
   createdAt: Date;
   finishedAt: Date;
   result: MatchPlayerResult;
-  score: number;
   kills: number;
   position: number | null;
   players: MatchHistoryPlayer[];
@@ -117,7 +114,6 @@ export class StatsService {
             orderBy: { position: 'asc' },
             select: {
               userId: true,
-              score: true,
               kills: true,
               position: true,
               result: true,
@@ -141,7 +137,6 @@ export class StatsService {
           createdAt: match.createdAt,
           finishedAt: match.finishedAt,
           result: ownResult,
-          score: own?.score ?? 0,
           kills: own?.kills ?? 0,
           position: own?.position ?? null,
           players: match.players.map((player) => {
@@ -150,7 +145,6 @@ export class StatsService {
             return {
               username: player.user.username,
               result,
-              score: player.score,
               kills: player.kills,
               position: player.position,
             };
@@ -167,7 +161,6 @@ export class StatsService {
     const players = await this.prisma.matchPlayer.findMany({
       where: { userId: user.id },
       select: {
-        score: true,
         kills: true,
         result: true,
       },
@@ -188,7 +181,6 @@ export class StatsService {
       losses,
       draws,
       kills: players.reduce((sum, player) => sum + player.kills, 0),
-      score: players.reduce((sum, player) => sum + player.score, 0),
       winRate: matches === 0 ? 0 : Math.round((wins / matches) * 100) / 100,
       xp: user.xp,
     };

@@ -5,7 +5,7 @@ import {
   ChefHatIcon,
   GamepadIcon,
   PackageIcon,
-  // TrophyIcon,
+  TrophyIcon,
   XIcon,
 } from 'lucide-react';
 import { useLanguage } from '../../../locales/useLanguage';
@@ -24,12 +24,12 @@ const DRAWER_LINKS = [
     labelKey: 'app.lobby.lobbyTitle',
     fallback: 'Lobby',
   },
-  // {
-  //   to: '/stats',
-  //   icon: TrophyIcon,
-  //   labelKey: 'app.general.stats',
-  //   fallback: 'Game Statistics',
-  // },
+  {
+    to: '/stats',
+    icon: TrophyIcon,
+    labelKey: 'app.general.stats',
+    fallback: 'Game Statistics',
+  },
   {
     to: '/rules',
     icon: BookOpenIcon,

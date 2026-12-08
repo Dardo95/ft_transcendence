@@ -39,22 +39,18 @@ describe('StatsService', () => {
 
       prisma.matchPlayer.findMany.mockResolvedValue([
         {
-          score: 120,
           kills: 5,
           result: 'WIN',
         },
         {
-          score: 100,
           kills: 4,
           result: 'DRAW',
         },
         {
-          score: 90,
           kills: 4,
           result: 'LOSS',
         },
         {
-          score: 80,
           kills: 2,
           result: null,
         },
@@ -68,7 +64,6 @@ describe('StatsService', () => {
         losses: 2,
         draws: 1,
         kills: 15,
-        score: 390,
         winRate: 0.25,
         xp: 0,
       });
@@ -76,7 +71,6 @@ describe('StatsService', () => {
       expect(prisma.matchPlayer.findMany).toHaveBeenCalledWith({
         where: { userId: 1 },
         select: {
-          score: true,
           kills: true,
           result: true,
         },
@@ -98,7 +92,6 @@ describe('StatsService', () => {
         losses: 0,
         draws: 0,
         kills: 0,
-        score: 0,
         winRate: 0,
       });
     });
@@ -134,7 +127,6 @@ describe('StatsService', () => {
           players: [
             {
               userId: 2,
-              score: 120,
               kills: 6,
               position: 1,
               result: 'WIN',
@@ -142,7 +134,6 @@ describe('StatsService', () => {
             },
             {
               userId: 1,
-              score: 90,
               kills: 4,
               position: 2,
               result: 'DRAW',
@@ -163,21 +154,18 @@ describe('StatsService', () => {
             createdAt: finishedAt,
             finishedAt,
             result: 'DRAW',
-            score: 90,
             kills: 4,
             position: 2,
             players: [
               {
                 username: 'ozamora-',
                 result: 'WIN',
-                score: 120,
                 kills: 6,
                 position: 1,
               },
               {
                 username: 'brivera',
                 result: 'DRAW',
-                score: 90,
                 kills: 4,
                 position: 2,
               },

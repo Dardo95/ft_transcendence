@@ -118,6 +118,9 @@ export const UI = {
     grid3Tight: 'grid grid-cols-1 gap-2.5 sm:grid-cols-3',
     detailGrid: 'mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3',
     detailGridFull: 'col-span-full',
+    // Three compact columns on phones; tablets and desktops keep detailGrid.
+    statsGrid:
+      'mt-4 grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3',
   },
   chrome: {
     appFrame: APP_FRAME,
@@ -190,6 +193,7 @@ export const UI = {
     highlight: `${CARD_BASE} p-5`,
     inner: INNER_BOX,
     innerPadded: `${INNER_BOX} p-3.5`,
+    statTile: `${INNER_BOX} min-w-0 p-2.5 sm:p-3.5`,
     interactive: `${CARD_BASE} transition-colors hover:border-input hover:bg-card`,
     profileRow: `${INNER_BOX} p-3.5`,
     lobbyRow: 'rounded-xl border border-input bg-background/40 p-2.5',
@@ -219,6 +223,9 @@ export const UI = {
     typeSecondary: 'border-secondary/30 bg-secondary/10 text-secondary',
     typeAccent: 'border-accent/30 bg-accent/10 text-accent',
     typeMuted: 'border-input bg-tertiary text-tertiary-foreground',
+    typeSuccess: 'border-success/30 bg-success/10 text-success-foreground',
+    typeDanger:
+      'border-destructive/30 bg-destructive/10 text-destructive-foreground',
     status:
       'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold',
     statusOnline: 'border-success/40 bg-success/15 text-success-foreground',
@@ -252,6 +259,9 @@ export const UI = {
     muted: MUTED_TEXT,
     small: 'text-muted-foreground text-xs',
     value: 'mt-1 text-sm font-semibold break-all',
+    statLabel:
+      'text-[10px] font-semibold tracking-wide break-words text-muted-foreground uppercase sm:text-[11px] sm:tracking-wider',
+    statValue: 'mt-1 font-heading text-xl font-extrabold sm:text-2xl',
     friendTitleLobby: LOBBY_CARD_TITLE,
     friendTitleProfile: `flex items-center gap-2 ${SECTION_TITLE}`,
     friendName: 'text-foreground truncate font-semibold',
