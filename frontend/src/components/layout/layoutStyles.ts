@@ -12,6 +12,8 @@
 /* Shared base primitives (reused across multiple tokens) */
 const APP_FRAME =
   'flex min-h-screen flex-col justify-between overflow-x-clip bg-app-tiles font-sans text-foreground';
+const MAIN_FRAME =
+  'flex w-full grow flex-col items-center px-4 py-3 md:px-8 md:py-5';
 const DRAWER_PANEL =
   'relative z-10 flex w-72 max-w-[80vw] flex-col justify-between border-r border-border bg-background p-6 shadow-2xl';
 const NAV_LINK =
@@ -23,6 +25,7 @@ const OVERLAY_BACKDROP =
 
 const CARD_BASE =
   'rounded-2xl border border-border bg-card/90 text-card-foreground shadow-lg backdrop-blur-sm';
+const HEADER_CARD_BASE = `relative ${CARD_BASE} [background:var(--header-card-bg)] text-center shadow-xl`;
 const SECTION_CARD = `${CARD_BASE} p-4 transition-colors hover:border-input sm:p-6`;
 const INNER_BOX = 'rounded-xl border border-border/80 bg-background/60';
 
@@ -99,8 +102,7 @@ const HUD_VALUE = 'font-mono font-bold text-foreground uppercase';
  */
 export const UI = {
   shell: {
-    page: 'flex w-full justify-center py-2 sm:px-4 sm:py-4',
-    pageTight: 'flex w-full justify-center py-0 sm:px-4 sm:py-1',
+    page: 'flex w-full justify-center sm:px-4',
     centeredPage:
       'flex min-h-screen w-full items-center justify-center bg-app-tiles px-4 py-8 font-sans text-foreground',
     container: 'w-full max-w-5xl space-y-8',
@@ -125,7 +127,7 @@ export const UI = {
     header:
       'sticky top-0 z-40 flex w-full items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-2 backdrop-blur-md md:px-4',
     headerPublic:
-      'relative z-10 flex w-full items-center justify-between gap-4 bg-transparent px-4 py-3 sm:px-6 md:px-8',
+      'relative z-10 flex w-full items-center justify-between gap-4 bg-transparent px-4 py-2 sm:px-6 md:px-8',
     headerPublicFloating:
       'pointer-events-none absolute top-0 right-0 left-0 z-20 flex w-full items-center justify-end bg-transparent px-4 py-3 [&>*]:pointer-events-auto',
     headerPublicLogoWrap: 'flex min-w-0 items-center',
@@ -139,8 +141,8 @@ export const UI = {
       'border-border flex items-center justify-center border-b pt-5 pb-4',
     drawerCloseBtn: `absolute top-3 right-3 ${NAV_ICON_BTN}`,
     drawerLogoLine: 'block h-6 w-auto max-w-full object-contain',
-    publicMain:
-      'flex w-full grow flex-col items-center justify-center p-4 md:p-8',
+    appMain: MAIN_FRAME,
+    publicMain: MAIN_FRAME,
     publicMainFullBleed:
       'relative flex w-full grow flex-col items-center justify-center',
     footer:
@@ -180,8 +182,8 @@ export const UI = {
   },
   card: {
     base: CARD_BASE,
-    header: `relative ${CARD_BASE} p-5 text-center shadow-xl sm:p-8`,
-    headerCompact: `relative ${CARD_BASE} px-5 py-3 text-center shadow-xl sm:px-6 sm:py-3.5`,
+    header: `${HEADER_CARD_BASE} p-5 sm:p-8`,
+    headerCompact: `${HEADER_CARD_BASE} px-5 py-3 sm:px-6 sm:py-3.5`,
     headerCornerAction:
       'mt-3 gap-2 self-center sm:absolute sm:right-4 sm:bottom-4 sm:mt-0 hover:border-secondary/60 hover:bg-secondary/10 dark:hover:border-secondary/60 dark:hover:bg-secondary/10 hover:[&_svg]:text-secondary [&_svg]:transition-colors',
     section: SECTION_CARD,

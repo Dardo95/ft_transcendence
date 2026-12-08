@@ -176,6 +176,28 @@
       transparent 70%
     ),
     linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
+  --header-card-bg:
+    radial-gradient(
+      ellipse 38% 75% at 10% 18%,
+      var(--banner-glow-orange),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 38% 75% at 90% 18%,
+      var(--banner-glow-cyan),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 32% 65% at 86% 90%,
+      color-mix(in srgb, var(--banner-glow-orange) 65%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 32% 65% at 14% 90%,
+      color-mix(in srgb, var(--banner-glow-cyan) 65%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
   --banner-art-glow: linear-gradient(
     105deg,
     rgba(249, 115, 22, 0.44) 0%,

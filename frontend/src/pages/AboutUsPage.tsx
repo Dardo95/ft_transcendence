@@ -108,7 +108,7 @@ export function AboutUsPage() {
   const { t } = useLanguage();
 
   return (
-    <div className={UI.shell.pageTight}>
+    <div className={UI.shell.page}>
       <div className={UI.shell.containerTight}>
         {/* Header Section */}
         <Card className={UI.card.headerCompact}>
