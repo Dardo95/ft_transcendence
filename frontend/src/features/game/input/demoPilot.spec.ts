@@ -56,6 +56,76 @@ describe('DemoPilot', () => {
     expect(pilot.consumeMoved()).toBe(false);
   });
 
+  it('uses the shared corner correction instead of sticking on a one-pixel misalignment', () => {
+    const cornerMap = [
+      [
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+      ],
+      [
+        TileType.WALL,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.WALL,
+      ],
+      [
+        TileType.WALL,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.WALL,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.WALL,
+      ],
+      [
+        TileType.WALL,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.FLOOR,
+        TileType.WALL,
+      ],
+      [
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+        TileType.WALL,
+      ],
+    ];
+    const players: GamePlayerSnapshot[] = [
+      {
+        id: 'bren',
+        isBot: false,
+        position: { x: 2.65, y: 1.71 },
+        alive: true,
+        bombCapacity: 1,
+        blastRadius: 2,
+        speed: 1,
+      },
+    ];
+    const world = new DemoWorld(cornerMap);
+    const pilot = new DemoPilot(world, players, 'bren');
+
+    pilot.setMovement(['right']);
+    pilot.update(0, 50);
+
+    expect(players[0].position.x).toBeGreaterThan(2.7);
+    expect(players[0].position.y).toBeLessThan(1.71);
+    expect(players[0].position.y).toBeGreaterThan(1.64);
+  });
+
   it('falls back to the next held direction when the priority is blocked', () => {
     const { pilot, players } = createPilot(1.5, 1.31);
 

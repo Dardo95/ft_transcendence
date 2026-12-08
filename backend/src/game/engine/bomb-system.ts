@@ -1,7 +1,9 @@
-import type { Position } from '@transcendence/shared';
+import {
+  overlapsTile,
+  type Position,
+} from '@transcendence/shared';
 
 import { getTerrainAt } from './game-board.js';
-import { overlapsTile } from './collision-geometry.js';
 import type { BombState, GameSession } from './game-state.js';
 
 import { monotonicNowMs } from './clock.js';
