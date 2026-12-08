@@ -625,7 +625,12 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
         </Card>
 
         {/* Friends and social management */}
-        <FriendList variant="profile" />
+        <FriendList
+          variant="profile"
+          onSpectate={(gameId) => {
+            navigate(`/game/${gameId}?mode=spectator`);
+          }}
+        />
 
         {/* Blocked users management */}
         <BlockedUsersCard />
