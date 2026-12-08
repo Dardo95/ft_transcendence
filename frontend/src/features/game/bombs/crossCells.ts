@@ -27,8 +27,9 @@ export function crossCellsAt(
     row.map((tile) => TILE_TO_TERRAIN[tile] ?? 'WALL')
   );
 
-  return calculateBombExplosion(
-    terrain,
-    { id: '__cross-cells-preview__', position: origin, blastRadius: radius }
-  ).cells;
+  return calculateBombExplosion(terrain, {
+    id: '__cross-cells-preview__',
+    position: origin,
+    blastRadius: radius,
+  }).cells;
 }

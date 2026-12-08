@@ -171,9 +171,7 @@ export class DemoPilot {
     const result = movePlayerWithCollisions({
       playerId: this.localPlayer.id,
       position: this.localPlayer.position,
-      speedTilesPerSecond: speedLevelToTilesPerSecond(
-        this.localPlayer.speed
-      ),
+      speedTilesPerSecond: speedLevelToTilesPerSecond(this.localPlayer.speed),
       priorities: this.movement,
       deltaSeconds: deltaMs / 1000,
       tiles: this.world.getTerrain(),

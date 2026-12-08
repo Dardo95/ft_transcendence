@@ -6,8 +6,8 @@ import type {
   PowerUpType,
   TerrainType,
   WorldPosition,
-} from './game.js';
-import { overlapsTile, PLAYER_HALF_SIZE } from './overtime.js';
+} from "./game.js";
+import { overlapsTile, PLAYER_HALF_SIZE } from "./overtime.js";
 
 /**
  * Tipos mínimos del estado físico. No dependen de NestJS, PixiJS, Node ni
@@ -57,12 +57,7 @@ const DIRECTIONS: readonly Position[] = [
   { x: 1, y: 0 }, // Derecha
 ];
 
-const MOVEMENT_DIRECTIONS: readonly MovementDirection[] = [
-  'up',
-  'down',
-  'left',
-  'right',
-];
+const MOVEMENT_DIRECTIONS: readonly MovementDirection[] = ["up", "down", "left", "right"];
 
 const STOPPED_MOVEMENT: MovementInput = {
   up: false,
@@ -82,11 +77,7 @@ function tileKey(position: Position): string {
 }
 
 /** Devuelve null para coordenadas fuera del tablero. */
-export function terrainAt(
-  tiles: TerrainGrid,
-  x: number,
-  y: number
-): TerrainType | null {
+export function terrainAt(tiles: TerrainGrid, x: number, y: number): TerrainType | null {
   if (
     !Number.isInteger(x) ||
     !Number.isInteger(y) ||
@@ -106,15 +97,12 @@ export function terrainAt(
  * el orden de prioridad; el objeto legacy solo admite una dirección.
  */
 export function normalizeMovementPriorities(
-  input: MovementPriorityInput | MovementInput
+  input: MovementPriorityInput | MovementInput,
 ): MovementPriorityInput | null {
   if (Array.isArray(input)) {
     if (
       input.length > MOVEMENT_DIRECTIONS.length ||
-      input.some(
-        (direction) =>
-          !MOVEMENT_DIRECTIONS.includes(direction as MovementDirection)
-      ) ||
+      input.some((direction) => !MOVEMENT_DIRECTIONS.includes(direction as MovementDirection)) ||
       new Set(input).size !== input.length
     ) {
       return null;
@@ -123,11 +111,9 @@ export function normalizeMovementPriorities(
     return [...input];
   }
 
-  const directions = MOVEMENT_DIRECTIONS.filter(
-    (direction) => input[direction] === true
-  );
+  const directions = MOVEMENT_DIRECTIONS.filter((direction) => input[direction] === true);
   const hasInvalidValue = MOVEMENT_DIRECTIONS.some(
-    (direction) => typeof input[direction] !== 'boolean'
+    (direction) => typeof input[direction] !== "boolean",
   );
 
   if (hasInvalidValue || directions.length > 1) {
@@ -137,26 +123,24 @@ export function normalizeMovementPriorities(
   return directions;
 }
 
-export function movementInputForDirection(
-  direction?: MovementDirection
-): MovementInput {
+export function movementInputForDirection(direction?: MovementDirection): MovementInput {
   return {
-    up: direction === 'up',
-    down: direction === 'down',
-    left: direction === 'left',
-    right: direction === 'right',
+    up: direction === "up",
+    down: direction === "down",
+    left: direction === "left",
+    right: direction === "right",
   };
 }
 
 function directionVector(direction: MovementDirection): Position {
   switch (direction) {
-    case 'up':
+    case "up":
       return { x: 0, y: -1 };
-    case 'down':
+    case "down":
       return { x: 0, y: 1 };
-    case 'left':
+    case "left":
       return { x: -1, y: 0 };
-    case 'right':
+    case "right":
       return { x: 1, y: 0 };
   }
 }
@@ -169,26 +153,18 @@ export function collidesWithPhysicsObstacle(
   position: WorldPosition,
   playerId: string,
   tiles: TerrainGrid,
-  bombs: readonly PhysicsBomb[] = []
+  bombs: readonly PhysicsBomb[] = [],
 ): boolean {
-  const minTileX = Math.floor(
-    position.x - PLAYER_HALF_SIZE + COLLISION_EPSILON
-  );
-  const maxTileX = Math.floor(
-    position.x + PLAYER_HALF_SIZE - COLLISION_EPSILON
-  );
-  const minTileY = Math.floor(
-    position.y - PLAYER_HALF_SIZE + COLLISION_EPSILON
-  );
-  const maxTileY = Math.floor(
-    position.y + PLAYER_HALF_SIZE - COLLISION_EPSILON
-  );
+  const minTileX = Math.floor(position.x - PLAYER_HALF_SIZE + COLLISION_EPSILON);
+  const maxTileX = Math.floor(position.x + PLAYER_HALF_SIZE - COLLISION_EPSILON);
+  const minTileY = Math.floor(position.y - PLAYER_HALF_SIZE + COLLISION_EPSILON);
+  const maxTileY = Math.floor(position.y + PLAYER_HALF_SIZE - COLLISION_EPSILON);
 
   for (let tileY = minTileY; tileY <= maxTileY; tileY++) {
     for (let tileX = minTileX; tileX <= maxTileX; tileX++) {
       if (
         overlapsTile(position, { x: tileX, y: tileY }) &&
-        terrainAt(tiles, tileX, tileY) !== 'FLOOR'
+        terrainAt(tiles, tileX, tileY) !== "FLOOR"
       ) {
         return true;
       }
@@ -202,7 +178,7 @@ export function collidesWithPhysicsObstacle(
 export function collidesWithPhysicsBomb(
   position: WorldPosition,
   playerId: string,
-  bombs: readonly PhysicsBomb[] = []
+  bombs: readonly PhysicsBomb[] = [],
 ): boolean {
   for (const bomb of bombs) {
     if (bomb.passThroughPlayerIds?.has(playerId)) {
@@ -223,7 +199,7 @@ function movePlayerStep(
   direction: Position,
   distance: number,
   tiles: TerrainGrid,
-  bombs: readonly PhysicsBomb[]
+  bombs: readonly PhysicsBomb[],
 ): { position: WorldPosition; moved: boolean } {
   const next = {
     x: position.x + direction.x * distance,
@@ -235,24 +211,18 @@ function movePlayerStep(
   }
 
   // Al rozar una esquina, solo se permite corregir el eje perpendicular.
-  const perpendicularPosition =
-    direction.x !== 0 ? position.y : position.x;
+  const perpendicularPosition = direction.x !== 0 ? position.y : position.x;
   const perpendicularCenter = Math.floor(perpendicularPosition) + 0.5;
-  const correctionDirection = Math.sign(
-    perpendicularCenter - perpendicularPosition
-  );
+  const correctionDirection = Math.sign(perpendicularCenter - perpendicularPosition);
 
   if (correctionDirection === 0) {
     return { position, moved: false };
   }
 
-  const correctionSteps = Math.floor(
-    MAX_CORNER_CORRECTION / CORNER_CORRECTION_STEP
-  );
+  const correctionSteps = Math.floor(MAX_CORNER_CORRECTION / CORNER_CORRECTION_STEP);
 
   for (let step = 1; step <= correctionSteps; step++) {
-    const correction =
-      correctionDirection * step * CORNER_CORRECTION_STEP;
+    const correction = correctionDirection * step * CORNER_CORRECTION_STEP;
     const corrected =
       direction.x !== 0
         ? { x: position.x, y: position.y + correction }
@@ -295,17 +265,8 @@ export interface MovePlayerResult {
  * Movimiento continuo compartido por servidor y demo. Usa subpasos de 0,05
  * casillas, prioridades de teclas y la corrección de esquinas del backend.
  */
-export function movePlayerWithCollisions(
-  options: MovePlayerOptions
-): MovePlayerResult {
-  const {
-    playerId,
-    speedTilesPerSecond,
-    priorities,
-    deltaSeconds,
-    tiles,
-    bombs = [],
-  } = options;
+export function movePlayerWithCollisions(options: MovePlayerOptions): MovePlayerResult {
+  const { playerId, speedTilesPerSecond, priorities, deltaSeconds, tiles, bombs = [] } = options;
   let position = { ...options.position };
   let movementInput = { ...STOPPED_MOVEMENT };
   let moved = false;
@@ -328,14 +289,7 @@ export function movePlayerWithCollisions(
 
     for (const directionName of priorities) {
       const vector = directionVector(directionName);
-      const result = movePlayerStep(
-        position,
-        playerId,
-        vector,
-        stepDistance,
-        tiles,
-        bombs
-      );
+      const result = movePlayerStep(position, playerId, vector, stepDistance, tiles, bombs);
 
       if (!result.moved) {
         continue;
@@ -360,11 +314,10 @@ export function movePlayerWithCollisions(
 export function shouldReleaseBombPassThrough(
   playerId: string,
   position: WorldPosition,
-  bomb: PhysicsBomb
+  bomb: PhysicsBomb,
 ): boolean {
   return (
-    bomb.passThroughPlayerIds?.has(playerId) === true &&
-    !overlapsTile(position, bomb.position)
+    bomb.passThroughPlayerIds?.has(playerId) === true && !overlapsTile(position, bomb.position)
   );
 }
 
@@ -377,8 +330,8 @@ export interface BombExplosionCalculation {
 /** Calcula un único rayo en cruz sin modificar el tablero. */
 export function calculateBombExplosion(
   tiles: TerrainGrid,
-  bomb: Pick<PhysicsBomb, 'id' | 'position' | 'blastRadius'>,
-  bombs: readonly PhysicsBomb[] = []
+  bomb: Pick<PhysicsBomb, "id" | "position" | "blastRadius">,
+  bombs: readonly PhysicsBomb[] = [],
 ): BombExplosionCalculation {
   const cells = new Map<string, Position>();
   const destroyedWalls = new Map<string, Position>();
@@ -396,17 +349,13 @@ export function calculateBombExplosion(
       const y = bomb.position.y + direction.y * distance;
       const terrain = terrainAt(tiles, x, y);
 
-      if (
-        terrain === null ||
-        terrain === 'WALL' ||
-        terrain === 'INDESTRUCTIBLE'
-      ) {
+      if (terrain === null || terrain === "WALL" || terrain === "INDESTRUCTIBLE") {
         break;
       }
 
       addCell(x, y);
 
-      if (terrain === 'DESTRUCTIBLE') {
+      if (terrain === "DESTRUCTIBLE") {
         const position = { x, y };
         destroyedWalls.set(tileKey(position), position);
         break;
@@ -414,9 +363,7 @@ export function calculateBombExplosion(
 
       const chainedBomb = bombs.find(
         (candidate) =>
-          candidate.id !== bomb.id &&
-          candidate.position.x === x &&
-          candidate.position.y === y
+          candidate.id !== bomb.id && candidate.position.x === x && candidate.position.y === y,
       );
 
       if (chainedBomb) {
@@ -451,19 +398,16 @@ export interface ResolveBombExplosionsResult {
  * actualice su propio estado después de calcular todos los rayos.
  */
 export function resolveBombExplosions(
-  options: ResolveBombExplosionsOptions
+  options: ResolveBombExplosionsOptions,
 ): ResolveBombExplosionsResult {
   const { tiles, bombs, nowMs, explosionDurationMs } = options;
   if (!Number.isFinite(nowMs)) {
-    throw new RangeError('nowMs must be finite');
+    throw new RangeError("nowMs must be finite");
   }
 
   const pendingBombIds = bombs
     .filter((bomb) => bomb.detonateAtMs <= nowMs)
-    .sort(
-      (a, b) =>
-        a.detonateAtMs - b.detonateAtMs || a.id.localeCompare(b.id)
-    )
+    .sort((a, b) => a.detonateAtMs - b.detonateAtMs || a.id.localeCompare(b.id))
     .map((bomb) => bomb.id);
   const queuedBombIds = new Set(pendingBombIds);
   const detonatedBombIds: string[] = [];
@@ -511,7 +455,7 @@ export function resolveBombExplosions(
 
 export function activePhysicsExplosions(
   explosions: readonly PhysicsExplosion[],
-  nowMs: number
+  nowMs: number,
 ): PhysicsExplosion[] {
   return explosions.filter((explosion) => explosion.expiresAtMs > nowMs);
 }
@@ -525,7 +469,7 @@ export interface ExplosionHit {
 export function findPlayersHitByExplosions(
   players: readonly PhysicsPlayer[],
   explosions: readonly PhysicsExplosion[],
-  nowMs: number
+  nowMs: number,
 ): ExplosionHit[] {
   const active = activePhysicsExplosions(explosions, nowMs);
   const hits: ExplosionHit[] = [];
@@ -536,7 +480,7 @@ export function findPlayersHitByExplosions(
     }
 
     const playerExplosions = active.filter((explosion) =>
-      explosion.cells.some((cell) => overlapsTile(player.position, cell))
+      explosion.cells.some((cell) => overlapsTile(player.position, cell)),
     );
 
     if (playerExplosions.length === 0) {
@@ -546,8 +490,7 @@ export function findPlayersHitByExplosions(
     hits.push({
       playerId: player.id,
       killerId:
-        playerExplosions.find((explosion) => explosion.ownerId !== player.id)
-          ?.ownerId ?? null,
+        playerExplosions.find((explosion) => explosion.ownerId !== player.id)?.ownerId ?? null,
     });
   }
 
@@ -564,7 +507,7 @@ export interface SpawnPowerUpsOptions {
 function readRandom(random: () => number): number {
   const value = random();
   if (!Number.isFinite(value) || value < 0 || value >= 1) {
-    throw new RangeError('Random source must return a value in [0, 1)');
+    throw new RangeError("Random source must return a value in [0, 1)");
   }
   return value;
 }
@@ -577,22 +520,14 @@ export function spawnPowerUpsFromDestroyedWalls(
   tiles: TerrainGrid,
   destroyedWalls: readonly Position[],
   existingPowerUps: readonly PhysicsPowerUp[],
-  options: SpawnPowerUpsOptions
+  options: SpawnPowerUpsOptions,
 ): PhysicsPowerUp[] {
   const spawned: PhysicsPowerUp[] = [];
   const visitedTiles = new Set<string>();
-  const occupiedPowerUps = new Set(
-    existingPowerUps.map((powerUp) => tileKey(powerUp.position))
-  );
-  const occupiedBombs = new Set(
-    (options.occupiedBombs ?? []).map(tileKey)
-  );
+  const occupiedPowerUps = new Set(existingPowerUps.map((powerUp) => tileKey(powerUp.position)));
+  const occupiedBombs = new Set((options.occupiedBombs ?? []).map(tileKey));
   const generatedIds = new Set(existingPowerUps.map((powerUp) => powerUp.id));
-  const powerUpTypes: readonly PowerUpType[] = [
-    'EXTRA_BOMB',
-    'BLAST_RADIUS',
-    'SPEED',
-  ];
+  const powerUpTypes: readonly PowerUpType[] = ["EXTRA_BOMB", "BLAST_RADIUS", "SPEED"];
 
   for (const wall of destroyedWalls) {
     const key = tileKey(wall);
@@ -602,7 +537,7 @@ export function spawnPowerUpsFromDestroyedWalls(
     visitedTiles.add(key);
 
     if (
-      terrainAt(tiles, wall.x, wall.y) !== 'FLOOR' ||
+      terrainAt(tiles, wall.x, wall.y) !== "FLOOR" ||
       occupiedBombs.has(key) ||
       occupiedPowerUps.has(key)
     ) {
@@ -655,17 +590,12 @@ export interface CollectPowerUpsResult {
  * parametrizada para usar exactamente la misma regla con el modelo del juego
  * (tiles/s) y con el contador de niveles de la demo.
  */
-export function collectPowerUps(
-  options: CollectPowerUpsOptions
-): CollectPowerUpsResult {
+export function collectPowerUps(options: CollectPowerUpsOptions): CollectPowerUpsResult {
   const updatedPlayers = options.players.map((player) => ({ ...player }));
   const playerById = new Map(updatedPlayers.map((player) => [player.id, player]));
   const remainingPowerUps = new Set(options.powerUps.map((powerUp) => powerUp.id));
-  const collected: CollectPowerUpsResult['collected'] = [];
-  const activeExplosions = activePhysicsExplosions(
-    options.explosions,
-    options.nowMs
-  );
+  const collected: CollectPowerUpsResult["collected"] = [];
+  const activeExplosions = activePhysicsExplosions(options.explosions, options.nowMs);
 
   for (const originalPlayer of options.players) {
     const player = playerById.get(originalPlayer.id);
@@ -674,7 +604,7 @@ export function collectPowerUps(
     }
 
     const insideFlame = activeExplosions.some((explosion) =>
-      explosion.cells.some((cell) => overlapsTile(player.position, cell))
+      explosion.cells.some((cell) => overlapsTile(player.position, cell)),
     );
     if (insideFlame) {
       continue;
@@ -689,23 +619,14 @@ export function collectPowerUps(
       }
 
       switch (powerUp.type) {
-        case 'EXTRA_BOMB':
-          player.bombCapacity = Math.min(
-            options.maxBombCapacity,
-            player.bombCapacity + 1
-          );
+        case "EXTRA_BOMB":
+          player.bombCapacity = Math.min(options.maxBombCapacity, player.bombCapacity + 1);
           break;
-        case 'BLAST_RADIUS':
-          player.blastRadius = Math.min(
-            options.maxBlastRadius,
-            player.blastRadius + 1
-          );
+        case "BLAST_RADIUS":
+          player.blastRadius = Math.min(options.maxBlastRadius, player.blastRadius + 1);
           break;
-        case 'SPEED':
-          player.speed = Math.min(
-            options.maxSpeed,
-            player.speed + options.speedIncrement
-          );
+        case "SPEED":
+          player.speed = Math.min(options.maxSpeed, player.speed + options.speedIncrement);
           break;
       }
 

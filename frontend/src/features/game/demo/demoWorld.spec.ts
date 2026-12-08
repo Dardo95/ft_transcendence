@@ -215,10 +215,9 @@ describe('DemoWorld', () => {
 
     expect(world.getBombsForOwner('alice')).toEqual([]);
     expect(world.getBombsForOwner('bob')).toEqual([]);
-    expect(world.getActiveExplosions().map((explosion) => explosion.ownerId)).toEqual([
-      'alice',
-      'bob',
-    ]);
+    expect(
+      world.getActiveExplosions().map((explosion) => explosion.ownerId)
+    ).toEqual(['alice', 'bob']);
   });
 
   describe('bomb solidity', () => {

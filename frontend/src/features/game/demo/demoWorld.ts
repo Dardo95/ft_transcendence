@@ -135,8 +135,7 @@ export class DemoWorld {
 
   isBombAt(position: Position): boolean {
     return [...this.bombs.values()].some(
-      (bomb) =>
-        bomb.position.x === position.x && bomb.position.y === position.y
+      (bomb) => bomb.position.x === position.x && bomb.position.y === position.y
     );
   }
 
@@ -250,7 +249,9 @@ export class DemoWorld {
     });
 
     for (const updatedPlayer of result.players) {
-      const player = players.find((candidate) => candidate.id === updatedPlayer.id);
+      const player = players.find(
+        (candidate) => candidate.id === updatedPlayer.id
+      );
       if (!player) {
         continue;
       }
