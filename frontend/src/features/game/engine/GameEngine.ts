@@ -856,6 +856,7 @@ export class GameEngine {
     let scenePlayers: readonly GamePlayerSnapshot[];
     let sceneBombs: readonly BombSnapshot[];
     let elapsedMs: number;
+    let matchDurationMs: number | undefined;
     let isOvertime: boolean;
     let hudLocalId: string | null;
     // Fin de partida: la rama servidor lo deriva del snapshot;
@@ -916,6 +917,7 @@ export class GameEngine {
       scenePlayers = snapshot.players;
       sceneBombs = snapshot.bombs;
       elapsedMs = snapshot.elapsedMs;
+      matchDurationMs = snapshot.matchDurationMs;
       isOvertime = snapshot.status === 'OVERTIME';
     } else if (this.demoPaused) {
       this.pilot.syncTime(scene.timeMs);
@@ -1167,6 +1169,9 @@ export class GameEngine {
 
       this.callbacks.onHud(
         buildHudModel(scenePlayers, sceneBombs, hudLocalId, elapsedMs, {
+          ...(matchDurationMs !== undefined
+            ? { durationMs: matchDurationMs }
+            : {}),
           map: this.activeMap,
           gameId: this.gameIdRef.current,
           mapId: this.mapIdRef.current,

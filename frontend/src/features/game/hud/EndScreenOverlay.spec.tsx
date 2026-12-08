@@ -40,11 +40,15 @@ describe('EndScreenOverlay', () => {
   });
 
   it.each([
-    { lang: 'en' as const, winner: 'Alice wins', defeat: 'You lose' },
-    { lang: 'es' as const, winner: 'Ganó Alice', defeat: 'Perdiste' },
-    { lang: 'it' as const, winner: 'Ha vinto Alice', defeat: 'Hai perso' },
+    { lang: 'en' as const, winner: 'The winner is Alice', defeat: 'You lose' },
+    { lang: 'es' as const, winner: 'El ganador es Alice', defeat: 'Perdiste' },
+    {
+      lang: 'it' as const,
+      winner: 'Il vincitore è Alice',
+      defeat: 'Hai perso',
+    },
   ])(
-    'names the winner with defeat subtitle for players in $lang',
+    'names the winner with defeat subtitle and skull icon for players in $lang',
     ({ lang, winner, defeat }) => {
       useLanguageStore.getState().setLanguage(lang);
 
@@ -61,10 +65,11 @@ describe('EndScreenOverlay', () => {
       const status = container.querySelector('[role="status"]');
       expect(status?.textContent).toContain(defeat);
       expect(status?.textContent).toContain(winner);
+      expect(status?.querySelector('.lucide-skull')).not.toBeNull();
     }
   );
 
-  it('uses the neutral spectator subtitle instead of defeat when subtitle is passed', () => {
+  it('uses the neutral spectator subtitle and crown icon when subtitle is passed', () => {
     useLanguageStore.getState().setLanguage('es');
 
     act(() => {
@@ -80,8 +85,9 @@ describe('EndScreenOverlay', () => {
 
     const status = container.querySelector('[role="status"]');
     expect(status?.textContent).toContain('Resultado de la partida');
-    expect(status?.textContent).toContain('Ganó Alice');
+    expect(status?.textContent).toContain('El ganador es Alice');
     expect(status?.textContent).not.toContain('Perdiste');
+    expect(status?.querySelector('.lucide-crown')).not.toBeNull();
   });
 
   it.each([

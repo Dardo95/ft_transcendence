@@ -350,7 +350,7 @@ export function GameViewport({
       <div
         ref={containerRef}
         className={`${UI.game.viewportFrame} ${
-          isFullscreen ? UI.game.viewportFullscreen : UI.game.viewportMatch
+          isFullscreen ? UI.game.viewportFullscreen : UI.game.viewportSpectator
         }`}
         style={{ imageRendering: 'pixelated' }}
         aria-label={t('app.game.viewportLabel') || 'Game viewport'}
@@ -406,6 +406,7 @@ export function GameViewport({
             onToggleZoom={() => setIsZoomedIn((value) => !value)}
             zoomMode="game"
             isZoomedIn={isZoomedIn}
+            showMap={!demo}
             onLeave={
               demo
                 ? undefined

@@ -58,6 +58,9 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
         null,
         snapshot.elapsedMs,
         {
+          ...(snapshot.matchDurationMs !== undefined
+            ? { durationMs: snapshot.matchDurationMs }
+            : {}),
           mapWidth: snapshot.board.width,
           mapHeight: snapshot.board.height,
           mapId,

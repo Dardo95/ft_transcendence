@@ -84,7 +84,7 @@ function ProfileLoadErrorView({ onRetry }: { onRetry: () => void }) {
           type="button"
           variant="outline"
           onClick={onRetry}
-          className={UI.btn.secondary}
+          className={UI.btn.tertiary}
         >
           {t('app.common.retry') || 'Retry'}
         </Button>

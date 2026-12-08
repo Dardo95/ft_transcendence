@@ -3,6 +3,7 @@ import { LegalPageLayout } from '@/features/legal/components/LegalPageLayout';
 import type { LegalPageContent } from '@/features/legal/types';
 
 const PRIVACY_PAGE: LegalPageContent = {
+  tone: 'primary',
   badgeIcon: ShieldCheck,
   badgeKey: 'legal.privacy.badge',
   defaultBadge: 'Data Protection & GDPR',

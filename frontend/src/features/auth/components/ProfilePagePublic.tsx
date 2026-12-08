@@ -135,7 +135,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
               <div className="relative size-28 shrink-0">
-                <div className="border-primary/40 bg-secondary size-28 overflow-hidden rounded-2xl border-2 shadow-lg">
+                <div className="border-secondary/40 bg-tertiary size-28 overflow-hidden rounded-2xl border-2 shadow-lg">
                   <img
                     src={user.avatarUrl || defaultAvatar}
                     alt={user.username}
@@ -153,7 +153,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
               </div>
 
               <div className="min-w-0">
-                <span className={UI.badge.pill}>
+                <span className={UI.badge.pillSecondary}>
                   <UserRound className={UI.icon.xs} aria-hidden="true" />
                   {t('profile.publicProfileBadge') || 'Player Profile'}
                 </span>
@@ -208,7 +208,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
                   {isFriend ? (
                     <Button
                       disabled
-                      variant="secondary"
+                      variant="tertiary"
                       className={`${UI.badge.statusOnline} gap-2 border text-xs font-semibold`}
                     >
                       <UserCheck className={UI.icon.sm} aria-hidden="true" />
@@ -216,6 +216,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
                     </Button>
                   ) : (
                     <Button
+                      variant="secondary"
                       disabled={isPending}
                       onClick={() => void handleSendRequest()}
                       className="gap-2 text-xs font-semibold"

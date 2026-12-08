@@ -69,13 +69,16 @@ export const appEs = {
   },
   lobby: {
     lobbyTitle: 'Sala de espera',
-    yourLobby: 'Tu sala',
+    yourLobby: 'Tu grupo',
+    clickToInvite: 'Pulsa para invitar',
+    quickInviteTitle: 'Invitar amigo en línea',
+    noOnlineFriendsToInvite: 'No hay amigos en línea disponibles',
     host: 'Anfitrión',
     guest: 'Invitado',
     leaveGroup: 'Abandonar grupo',
     preparingGroup: 'Preparando tu grupo...',
-    syncingLobby: 'Estamos sincronizando tu sala con el servidor.',
-    invitesYou: 'te invita a su sala.',
+    syncingLobby: 'Estamos sincronizando tu grupo con el servidor.',
+    invitesYou: 'te invita a su grupo.',
     leaveBeforeAccept:
       'Abandona tu grupo actual antes de aceptar otra invitación.',
     globalChat: 'Chat Global',
@@ -86,21 +89,30 @@ export const appEs = {
     sendButton: 'Enviar',
     acceptButton: 'Aceptar',
 
+    gameModuleLabel: 'Configuración de partida',
+    socialModuleLabel: 'Social',
     modeLabel: 'Modo de Juego',
     modePracticeTitle: 'Práctica',
     modePracticeSub: '1 vs Bot',
     modePrivateTitle: 'Partida Privada',
-    modePrivateSub: 'Solo miembros de la sala',
+    modePrivateSub: 'Solo miembros del grupo',
     modePublicTitle: 'Partida Pública',
     modePublicSub: 'Emparejamiento abierto',
 
     mapLabel: 'Mapa Seleccionado',
-    activeLabel: 'Activo',
 
     settingsLabel: 'Ajustes',
     initialBombsLabel: 'Bombas iniciales',
+    initialBlastRadiusLabel: 'Alcance inicial',
     initialSpeedLabel: 'Velocidad base',
     fuseTimeLabel: 'Mecha',
+    powerUpDropRateLabel: 'Potenciadores',
+    matchDurationLabel: 'Tiempo de partida',
+    presetClassic: 'Clásico',
+    presetChaos: 'Caos',
+    presetPure: 'Puro',
+    presetQuick: 'Rápida',
+    resetSettings: 'Restablecer',
     fixedPublicLabel: 'Valores fijos en público',
     hostOnlyLabel: 'Solo anfitrión',
     characterColorLabel: 'Color del personaje',
@@ -109,12 +121,20 @@ export const appEs = {
     matchmakingPrivateHostText: 'Empezar Partida Privada',
     matchmakingPrivateGuestText: 'Esperando al anfitrión...',
     matchmakingPublicText: 'Buscar jugadores para empezar partida',
+    matchmakingPublicHint:
+      'Reglas clásicas fijas del servidor con emparejamiento abierto.',
+    matchmakingPracticeHint:
+      'Partida individual contra un bot con tus ajustes actuales.',
+    matchmakingPrivateReadyHint:
+      'Partida privada con los miembros de tu grupo y ajustes personalizados.',
     searchingText: 'Buscando jugadores...',
 
     // Notices
-    noticeLobbyCreated: 'Sala creada correctamente',
-    noticeJoinedLobby: 'Te has unido a la sala',
-    noticeLeftLobby: 'Has salido de la sala',
+    notificationBoardTitle: 'Notificaciones',
+    noNotifications: 'Sin notificaciones pendientes.',
+    noticeLobbyCreated: 'Grupo creado correctamente',
+    noticeJoinedLobby: 'Te has unido al grupo',
+    noticeLeftLobby: 'Has salido del grupo',
     noticeInvitationSent: 'Invitación enviada a',
 
     // Error texts
@@ -126,22 +146,25 @@ export const appEs = {
     lobbyErrorNotFriends:
       'Solo puedes invitar a jugadores de tu lista de amigos.',
     lobbyErrorOnlyHostCanInvite:
-      'Solo el anfitrión de la sala puede invitar jugadores.',
+      'Solo el anfitrión del grupo puede invitar jugadores.',
     lobbyErrorCannotInviteSelf: 'No puedes invitarte a ti mismo.',
-    lobbyErrorInviteeInGroup: 'Ese jugador ya está en otra sala.',
-    lobbyErrorLobbyFull: 'Esta sala está llena.',
+    lobbyErrorInviteeInGroup: 'Ese jugador ya está en otro grupo.',
+    lobbyErrorLobbyFull: 'Este grupo está lleno.',
     lobbyErrorInvitationExists: 'Ya has invitado a ese jugador.',
     lobbyErrorInvitationNotFound: 'Esa invitación ya no está disponible.',
-    lobbyErrorLobbyGone: 'Esta sala ya no existe. Hemos actualizado tu sala.',
-    lobbyErrorNotInLobby: 'Ahora mismo no estás en una sala.',
-    lobbyErrorAlreadyInLobby: 'Ya estás en una sala.',
+    lobbyErrorLobbyGone: 'Este grupo ya no existe. Hemos actualizado tu grupo.',
+    lobbyErrorNotInLobby: 'Ahora mismo no estás en un grupo.',
+    lobbyErrorAlreadyInLobby: 'Ya estás en un grupo.',
     lobbyErrorInvitationIdRequired:
       'A la invitación le falta su identificador.',
     lobbyErrorColorTaken:
-      'Ese color ya está ocupado por otro jugador de la sala.',
+      'Ese color ya está ocupado por otro jugador del grupo.',
     lobbyErrorInvalidColor: 'El color de personaje seleccionado no es válido.',
+    lobbyErrorOnlyHostCanConfigure:
+      'Solo el anfitrión del grupo puede cambiar los ajustes de la partida.',
+    lobbyErrorInvalidConfig: 'La configuración de la partida no es válida.',
     lobbyErrorGeneric:
-      'No se pudo completar la acción de la sala. Inténtalo de nuevo.',
+      'No se pudo completar la acción del grupo. Inténtalo de nuevo.',
     chatErrorInvalidMessage:
       'Los mensajes deben tener entre 1 y {chatMax} caracteres.',
     chatErrorRateLimit:
@@ -150,22 +173,22 @@ export const appEs = {
 
     // Info texts
     needPrivateText:
-      'Se necesita al menos {playerMin} jugadores en la sala para empezar en modo privado.',
+      'Se necesitan al menos {playerMin} jugadores en el grupo para empezar en modo privado.',
     matchmakingFailed: 'No se pudo iniciar la partida. Inténtalo de nuevo.',
     matchmakingActiveGame:
       'Ya tienes una partida en curso. Termínala antes de empezar otra.',
     matchmakingPrivatePlayers:
       'Una partida privada necesita entre {playerMin} y {playerMax} jugadores.',
     matchmakingDifferentMap:
-      'Tu sala ya está buscando en otro mapa. Cancela esa búsqueda antes de elegir otro.',
+      'Tu grupo ya está buscando en otro mapa. Cancela esa búsqueda antes de elegir otro.',
     matchmakingNotInLobby:
-      'Ya no estás en una sala. Vuelve a unirte a un grupo e inténtalo de nuevo.',
+      'Ya no estás en un grupo. Vuelve a unirte a un grupo e inténtalo de nuevo.',
     matchmakingHostOnly:
-      'Solo el anfitrión de la sala puede iniciar una partida privada.',
+      'Solo el anfitrión del grupo puede iniciar una partida privada.',
     matchmakingAlreadyQueued:
-      'Un jugador de tu sala ya está buscando otra partida.',
+      'Un jugador de tu grupo ya está buscando otra partida.',
     matchmakingLobbyChanged:
-      'Los miembros de la sala cambiaron durante la búsqueda. Cancela e inténtalo de nuevo.',
+      'Los miembros del grupo cambiaron durante la búsqueda. Cancela e inténtalo de nuevo.',
     matchmakingTimeout:
       'La partida está tardando demasiado en abrirse. Inténtalo de nuevo.',
     connectingToMatchHint: 'Espera mientras se abre la arena.',
@@ -179,7 +202,7 @@ export const appEs = {
     socketOffline: 'SOCKET DESCONECTADO',
     enterLobbyPrefix: 'Bienvenido a la sala, ',
     bannerDescription:
-      'Configura tu partida. El servidor controla movimiento, bombas, explosiones, mejoras y victoria.',
+      'Juega solo o en grupo, ajusta las reglas de la arena y que empiece la batalla.',
 
     // Additional UI labels
     playerFallback: 'Jugador',
@@ -207,16 +230,20 @@ export const appEs = {
     searchingPlayers: 'Buscando jugadores...',
     startNow: 'Empezar ya',
     settingsHint: 'Personaliza la partida',
+    expandSection: 'Desplegar sección',
+    collapseSection: 'Minimizar sección',
+    layoutPresetGroupLabel: 'Vista del lobby',
+    layoutCompact: 'Compacto',
+    layoutBalanced: 'Equilibrado',
+    layoutExpanded: 'Expandido',
+    unreadMessages: '{count} nuevos',
+    onlineCount: '{count} en línea',
   },
   friends: {
     friendList: 'Lista de Amigos',
     addFriendPlaceholder: 'Añadir amigo: introducir nombre de usuario',
     addFriendButton: 'Enviar',
     friendRequestText: 'te envió una solicitud de amistad.',
-    inviteLobbyTitle: 'Invitar amigo a la sala',
-    inviteLobbyButton: 'Invitar',
-    lobbyFull: 'La sala está completa.',
-    inviteOnlyFriends: 'Solo puedes invitar a amigos con una amistad aceptada.',
     noFriendsYet: 'No tienes amigos añadidos aún.',
     deleteFriendTitle: 'Eliminar amigo',
     deleteFriendConfirm: '¿Estás seguro de que deseas eliminar a',
@@ -224,7 +251,7 @@ export const appEs = {
     rejectButton: 'Rechazar',
     removeButton: 'Eliminar',
     spectateTitle: 'Espectar partida',
-    inviteToLobby: 'Invitar a la sala',
+    inviteToLobby: 'Invitar a tu grupo',
     inGameStatus: 'En partida',
     add: '+ Añadir',
     sent: 'Enviada',
@@ -272,13 +299,13 @@ export const appEs = {
     },
     contributions: {
       member1:
-        'Arquitectura frontend y sistema de diseño, enrutamiento y vistas adaptables, experiencia de sala, emparejamiento y espectador, motor i18n multilenguaje, interfaz social/chat y calidad frontend.',
+        'Arquitectura frontend y sistema de diseño, tema oscuro/naranja/cian, enrutamiento, recuperación de errores y vistas adaptables; rediseño del lobby con reglas configurables, sincronización en vivo del anfitrión, invitaciones rápidas y panel de avisos; modo espectador, notificaciones globales, accesibilidad, motor i18n (EN/ES/IT), interfaz social/chat, perfil y página de proyecto, resiliencia de sesión, gestión y QA.',
       member2:
-        'Visión de producto y arquitectura frontend, sprites e ilustraciones originales (Adobe Illustrator), lienzo de juego PixiJS y panel de partida, demo interactiva de Reglas, soporte i18n y diseño visual.',
+        'Visión de producto, identidad de marca y arquitectura frontend; sprites e ilustraciones originales (Adobe Illustrator) con animaciones direccionales, bombas, explosiones, potenciadores, bordes de pared, decoración de mesas y vistas previas de mapas; lienzo PixiJS con renderizado interpolado, cámara dinámica, HUD de partida y pantalla completa, página de Reglas con su demo interactiva integrada, i18n y dirección visual.',
       member3:
-        'Autenticación de usuarios (JWT y Google OAuth 2.0), pasarelas WebSocket en tiempo real, motor multijugador autoritativo, emparejamiento y grupos de sala, chat global y arquitectura compartida.',
+        'Autenticación de usuarios (cookies JWT HttpOnly y Google OAuth 2.0), pasarelas WebSocket en tiempo real con validación de mensajes, motor multijugador autoritativo (corrección de movimiento, cadenas de bombas, potenciadores, muerte súbita en espiral, abandono y gracia de reconexión), emparejamiento, grupos sincronizados, recuperación de partida activa, chat global, entrada de teclado y arquitectura compartida.',
       member4:
-        'Orquestación con Docker Compose y seguridad Nginx (HTTPS/WSS), esquema y datos iniciales con Prisma ORM y PostgreSQL, autenticación y seguridad de sesión, APIs de amistades/bloqueos y avatares, y persistencia de estadísticas.',
+        'Orquestación con Docker Compose, automatización Makefile y seguridad Nginx (HTTPS/WSS, límites de subida y healthchecks); esquema, limpieza y datos iniciales con Prisma ORM y PostgreSQL; arquitectura backend y formato unificado de errores HTTP/WS, seguridad de contraseñas y sesión, registro de presencia de sockets, APIs de usuarios, amistades/bloqueos y avatares, persistencia de historial, eliminaciones y XP, y contrato WS.',
     },
   },
   aboutGame: {
@@ -318,7 +345,7 @@ export const appEs = {
       multiplayer: {
         label: 'Multijugador',
         description:
-          'Compite en línea con amigos u otros jugadores. Elige práctica individual, una partida privada en tu sala o emparejamiento abierto.',
+          'Compite en línea con amigos u otros jugadores. Elige práctica individual, una partida privada en tu grupo o emparejamiento abierto.',
       },
     },
     matchModesTitle: 'Elige un modo de juego',
@@ -331,7 +358,7 @@ export const appEs = {
       private: {
         label: 'Partida privada',
         description:
-          'Juega con entre {playerMin} y {playerMax} participantes de tu sala actual en una partida privada.',
+          'Juega con entre {playerMin} y {playerMax} participantes de tu grupo actual en una partida privada.',
       },
       public: {
         label: 'Emparejamiento público',
@@ -411,7 +438,7 @@ export const appEs = {
   endScreen: {
     deadTitle: 'Has muerto',
     victoryTitle: '¡Ganaste!',
-    winnerTitle: 'Ganó {name}',
+    winnerTitle: 'El ganador es {name}',
     defeatTitle: 'Perdiste',
     drawTitle: 'Empate',
     keepWatching: 'Seguir viendo',

@@ -10,7 +10,7 @@ export const GAME_DEFAULTS = {
 
   // Inicio y duración
   countdownMs: 3_000,
-  matchDurationMs: 120_000,
+  matchDurationMs: 150_000,
 
   // Overtime: first tile closes after a short warning, then one tile per interval.
   overtimeFirstWallDelayMs: 1_000,

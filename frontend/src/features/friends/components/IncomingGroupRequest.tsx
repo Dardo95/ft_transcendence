@@ -5,15 +5,15 @@ import { useSocketStore } from '@/stores/useSocketStore';
 import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
 import { useLanguage } from '@/locales/useLanguage';
 
-type IncomingLobbyRequestVariant = 'lobby' | 'profile';
+type IncomingGroupRequestVariant = 'lobby' | 'profile';
 
-interface IncomingLobbyRequestProps {
-  variant?: IncomingLobbyRequestVariant;
+interface IncomingGroupRequestProps {
+  variant?: IncomingGroupRequestVariant;
 }
 
-export function IncomingLobbyRequest({
+export function IncomingGroupRequest({
   variant = 'lobby',
-}: IncomingLobbyRequestProps) {
+}: IncomingGroupRequestProps) {
   const { t } = useLanguage();
   const isConnected = useSocketStore((state) => state.isConnected);
   const lobby = useLobbyStore((state) => state.lobby);
@@ -36,7 +36,7 @@ export function IncomingLobbyRequest({
         <div key={invitation.id} className={cardClass}>
           <p className={UI.text.center}>
             <strong>{invitation.inviterUsername}</strong>{' '}
-            {t('app.lobby.invitesYou') || 'invites you to their lobby.'}
+            {t('app.lobby.invitesYou') || 'invites you to their group.'}
           </p>
 
           <div className={UI.row.actions}>
@@ -51,7 +51,7 @@ export function IncomingLobbyRequest({
 
             <Button
               size="sm"
-              variant="secondary"
+              variant="tertiary"
               disabled={!isConnected}
               onClick={() => rejectLobbyInvitation(invitation.id)}
             >

@@ -80,7 +80,7 @@ describe('useGlobalNotifications', () => {
     expect(toast.info).toHaveBeenCalledTimes(2);
     expect(toast.info).toHaveBeenNthCalledWith(
       1,
-      'alice invites you to their lobby.',
+      'alice invites you to their group.',
       expect.objectContaining({ id: 'lobby-invite-inv-1' })
     );
     expect(toast.info).toHaveBeenNthCalledWith(

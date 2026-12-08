@@ -458,6 +458,20 @@ export class ChatGateway
     }
   }
 
+  @SubscribeMessage('lobby:setConfig')
+  handleSetLobbyConfig(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: unknown
+  ): void {
+    const user = client.data.user as WsUser;
+    try {
+      const lobby = this.lobbyService.setConfig(user.id, body);
+      this.server.to(`lobby:${lobby.id}`).emit('lobby:updated', lobby);
+    } catch (error) {
+      this.emitLobbyError(client, 'lobby:setConfig', error);
+    }
+  }
+
   @SubscribeMessage('chat:send')
   async handleSend(
     @ConnectedSocket() client: Socket,

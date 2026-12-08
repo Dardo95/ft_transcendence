@@ -116,7 +116,7 @@ export function spawnPowerUpsFromDestroyedWalls(
       throw new RangeError('Random source must return a value in [0, 1)');
     }
 
-    if (dropRoll >= GAME_DEFAULTS.powerUpDropChance) {
+    if (dropRoll >= session.settings.powerUpDropChance) {
       continue;
     }
 

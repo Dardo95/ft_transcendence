@@ -22,9 +22,9 @@ import { Keycap } from '../components/ui/Keycap';
 import { GameViewport } from '../features/game';
 
 const MECHANICS = [
-  { key: 'bombPlacement', icon: Bomb },
-  { key: 'powerUps', icon: Zap },
-  { key: 'multiplayer', icon: Users },
+  { key: 'bombPlacement', icon: Bomb, tone: 'secondary' },
+  { key: 'powerUps', icon: Zap, tone: 'primary' },
+  { key: 'multiplayer', icon: Users, tone: 'secondary' },
 ] as const;
 
 const POWER_UPS = [
@@ -46,9 +46,9 @@ const POWER_UPS = [
 ] as const;
 
 const MATCH_MODES = [
-  { key: 'practice', icon: Gamepad2 },
-  { key: 'private', icon: Users },
-  { key: 'public', icon: Shield },
+  { key: 'practice', icon: Gamepad2, tone: 'primary' },
+  { key: 'private', icon: Users, tone: 'secondary' },
+  { key: 'public', icon: Shield, tone: 'primary' },
 ] as const;
 
 export function RulesPage() {
@@ -93,7 +93,7 @@ export function RulesPage() {
           </div>
           <div className={UI.shell.grid2}>
             <Card className={`${UI.card.inner} p-5`}>
-              <div className="text-primary mb-3 flex items-center gap-2">
+              <div className="text-secondary mb-3 flex items-center gap-2">
                 <Keyboard className={UI.icon.sm} aria-hidden="true" />
                 <h3 className="text-foreground font-semibold">
                   {t('app.aboutGame.movementTitle') || 'Movement'}
@@ -114,26 +114,26 @@ export function RulesPage() {
                   <div className="grid grid-cols-3 gap-1.5">
                     <span aria-hidden="true" />
                     <Keycap
-                      accent
+                      secondary
                       ariaLabel={t('app.aboutGame.moveUp') || 'Move up'}
                     >
                       W
                     </Keycap>
                     <span aria-hidden="true" />
                     <Keycap
-                      accent
+                      secondary
                       ariaLabel={t('app.aboutGame.moveLeft') || 'Move left'}
                     >
                       A
                     </Keycap>
                     <Keycap
-                      accent
+                      secondary
                       ariaLabel={t('app.aboutGame.moveDown') || 'Move down'}
                     >
                       S
                     </Keycap>
                     <Keycap
-                      accent
+                      secondary
                       ariaLabel={t('app.aboutGame.moveRight') || 'Move right'}
                     >
                       D
@@ -158,26 +158,26 @@ export function RulesPage() {
                   <div className="grid grid-cols-3 gap-1.5">
                     <span aria-hidden="true" />
                     <Keycap
-                      accent
+                      secondary
                       ariaLabel={t('app.aboutGame.moveUp') || 'Move up'}
                     >
                       <ArrowUp className={UI.icon.sm} aria-hidden="true" />
                     </Keycap>
                     <span aria-hidden="true" />
                     <Keycap
-                      accent
+                      secondary
                       ariaLabel={t('app.aboutGame.moveLeft') || 'Move left'}
                     >
                       <ArrowLeft className={UI.icon.sm} aria-hidden="true" />
                     </Keycap>
                     <Keycap
-                      accent
+                      secondary
                       ariaLabel={t('app.aboutGame.moveDown') || 'Move down'}
                     >
                       <ArrowDown className={UI.icon.sm} aria-hidden="true" />
                     </Keycap>
                     <Keycap
-                      accent
+                      secondary
                       ariaLabel={t('app.aboutGame.moveRight') || 'Move right'}
                     >
                       <ArrowRight className={UI.icon.sm} aria-hidden="true" />
@@ -216,9 +216,13 @@ export function RulesPage() {
             {t('app.aboutGame.mechanicsTitle') || 'Core mechanics'}
           </h2>
           <div className={`mt-4 ${UI.shell.grid3}`}>
-            {MECHANICS.map(({ key, icon: Icon }) => (
+            {MECHANICS.map(({ key, icon: Icon, tone }) => (
               <Card key={key} className={UI.card.innerPadded}>
-                <div className="text-primary mb-3 flex items-center gap-2">
+                <div
+                  className={`${
+                    tone === 'secondary' ? 'text-secondary' : 'text-primary'
+                  } mb-3 flex items-center gap-2`}
+                >
                   <Icon className={UI.icon.sm} aria-hidden="true" />
                   <h3 className="text-foreground font-semibold">
                     {t(`app.aboutGame.mechanics.${key}.label`)}
@@ -255,9 +259,13 @@ export function RulesPage() {
             {t('app.aboutGame.matchModesTitle') || 'Choose a game mode'}
           </h2>
           <div className={`mt-4 ${UI.shell.grid3}`}>
-            {MATCH_MODES.map(({ key, icon: Icon }) => (
+            {MATCH_MODES.map(({ key, icon: Icon, tone }) => (
               <Card key={key} className={UI.card.innerPadded}>
-                <div className="text-primary mb-3 flex items-center gap-2">
+                <div
+                  className={`${
+                    tone === 'secondary' ? 'text-secondary' : 'text-primary'
+                  } mb-3 flex items-center gap-2`}
+                >
                   <Icon className={UI.icon.sm} aria-hidden="true" />
                   <h3 className="text-foreground font-semibold">
                     {t(`app.aboutGame.modes.${key}.label`)}
