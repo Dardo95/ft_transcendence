@@ -34,6 +34,15 @@ const AVATAR_EXTENSIONS: Record<string, string> = {
 
 const AVATAR_URL_PREFIX = '/api/uploads/avatars/';
 
+// Uploaded avatars are named `<userId>-<uuid>.<ext>` (see updateAvatar).
+// Anything else (default.jpg, memberN.*) is shared seed data: never delete it.
+export function isOwnUploadedAvatar(userId: number, filename: string): boolean {
+  const pattern = new RegExp(
+    `^${userId}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(png|jpg|webp)$`
+  );
+  return pattern.test(filename);
+}
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function isUniqueConstraintError(error: unknown): boolean {
@@ -266,7 +275,7 @@ export class UsersService {
       });
 
       if (current.avatarUrl) {
-        await this.deleteAvatarFile(current.avatarUrl);
+        await this.deleteAvatarFile(userId, current.avatarUrl);
       }
 
       return toUserPrivate(updated);
@@ -276,11 +285,11 @@ export class UsersService {
     }
   }
 
-  private async deleteAvatarFile(avatarUrl: string) {
+  private async deleteAvatarFile(userId: number, avatarUrl: string) {
     if (!avatarUrl.startsWith(AVATAR_URL_PREFIX)) return;
 
     const filename = avatarUrl.slice(AVATAR_URL_PREFIX.length);
-    if (!filename || filename.includes('/')) return;
+    if (!isOwnUploadedAvatar(userId, filename)) return;
 
     await unlink(join(process.cwd(), 'uploads', 'avatars', filename)).catch(
       () => undefined
