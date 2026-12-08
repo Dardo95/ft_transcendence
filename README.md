@@ -125,10 +125,9 @@ erDiagram
         int id PK
         string username UK
         string email UK
-        string password "nullable, null for OAuth accounts"
+        string password "nullable, Argon2 hash; null for Google-only accounts"
         string avatarUrl "nullable, null = default avatar"
         int xp
-        boolean isOnline
         string oauthProvider "nullable"
         string oauthId "nullable"
         datetime createdAt
@@ -142,28 +141,26 @@ erDiagram
     }
     matches {
         int id PK
-        MatchStatus status "WAITING, IN_PROGRESS, FINISHED"
-        GameMode gameMode "CLASSIC, TOURNAMENT"
-        int maxPlayers
+        GameMode gameMode "PUBLIC, PRIVATE (PRACTICE is never saved)"
         string mapId "nullable"
         datetime createdAt
-        datetime finishedAt "nullable"
+        datetime finishedAt
     }
     match_players {
         int id PK
         int matchId FK
         int userId FK
-        int score
         int kills
         int position "nullable"
         MatchPlayerResult result "WIN, LOSS, DRAW, nullable"
-        boolean isWinner
     }
 ```
 
 - `friendships` has one row per pair (`requesterId`, `addresseeId` is unique). A block is a friendship with status `BLOCKED`.
 - `match_players` links users and matches (`matchId`, `userId` is unique).
-- Live state (lobbies, running matches, chat messages) is kept in memory, not in the database. Matches are currently **not** saved when they end, so `matches` and `match_players` only hold seed data.
+- Every finished PUBLIC or PRIVATE match is saved when it ends, with each player's kills, position and result. XP is added to `users.xp` at the same time (`MatchRecorderService`). PRACTICE matches are not saved.
+- Stats (wins, losses, win rate) are computed from `match_players`, not stored.
+- Live state (online presence, lobbies, running matches, chat messages) is kept in memory, not in the database.
 
 ## Features List
 
@@ -190,13 +187,14 @@ Owners as recorded in the team task list (wiki `TO-DO`).
 | Reconnection to a running match and abandon | `raperez-` |
 | Spectator mode | `ozamora-`, `raperez-`, `brivera` |
 | Practice mode with a static training dummy | `raperez-` |
+| Saved matches, XP, stats page and match history | `enogueir` |
 | i18n (English, Spanish, Italian) and language switcher | `ozamora-`, `brivera` |
 | Privacy Policy and Terms of Service | `ozamora-`, `brivera` |
 | Docker, nginx (HTTPS, WSS, rate limit, headers), seed, health check | `enogueir` |
 | Makefile relink | `enogueir`, `ozamora-` |
 | QA script (`make allcheck`) | `ozamora-` |
 
-**Built but not claimed as modules:** statistics endpoints (hidden, since matches are not saved), the shadcn-based component set, and the practice mode (the dummy never moves, so it is not an AI opponent).
+**Built but not claimed as modules:** match statistics and history (`/stats` page and public profiles), the shadcn-based component set, and the practice mode (the dummy never moves, so it is not an AI opponent).
 
 ## Modules
 
