@@ -26,6 +26,7 @@ export const projectIt = {
   extraOrigins: {
     subject: 'Dal subject',
     custom: 'Propria',
+    claimableMinor: 'Richiedibile (1 pt)',
   },
   pointsLabel: 'Punti Dichiarati',
   pts: 'pt',
@@ -170,26 +171,27 @@ export const projectIt = {
       title:
         'Un sistema di gamification per premiare gli utenti per le loro azioni',
       highlights: [
-        'Implementare almeno 3 dei seguenti: obiettivi, badge, classifiche, sistema XP/livelli, sfide giornaliere, ricompense (parziale: sistema XP/livelli).',
-        'Il sistema deve essere persistente (salvato nel database) (XP e livelli salvati in PostgreSQL).',
-        'Riscontro visivo per gli utenti (notifiche, barre di progresso, ecc.) (barra di progresso del livello sui profili privati e pubblici).',
-        'Regole chiare e meccaniche di progressione (XP assegnati al termine delle partite).',
+        'Implementare almeno 3 dei seguenti: obiettivi, distintivi, classifiche, sistema XP/livelli, sfide giornaliere, ricompense (parziale: sistema persistente XP/livelli e classifica globale Top 10 con distintivi di podio).',
+        'Il sistema deve essere persistente (salvato nel database) (XP, livelli e risultati delle partite salvati in PostgreSQL).',
+        'Riscontro visivo per gli utenti (notifiche, barre di progresso, ecc.) (barre di progresso del livello sui profili, riga personale evidenziata in classifica e notifiche a comparsa).',
+        'Regole chiare e meccaniche di progressione (vittoria +40 XP, pareggio +20 XP, sconfitta +5 XP assegnati automaticamente al termine delle partite).',
       ],
     },
     gameStats: {
       title: 'Statistiche di gioco e cronologia delle partite',
       highlights: [
-        'Tenere traccia delle statistiche di gioco (vittorie, sconfitte, classifica, livello, ecc.) (parziale: vittorie, sconfitte, eliminazioni, partite e livello salvati via API).',
-        'Mostrare la cronologia delle partite (partite 1v1, date, risultati, avversari) (parziale: partite concluse, piazzamenti, risultati ed eliminazioni salvati in PostgreSQL via API).',
-        'Mostrare obiettivi e progressione (parziale: progressione XP e livello visibile nei profili).',
+        'Tracciare le statistiche di gioco dell’utente (vittorie, sconfitte, classifica, livello, ecc.) (vittorie, sconfitte, pareggi, eliminazioni, % vittorie, partite e livello sui profili e su /stats; extra: panoramica globale dell’arena con giocatori, partite, eliminazioni e mappa più giocata).',
+        'Mostrare la cronologia delle partite (partite 1v1, date, risultati, avversari) (cronologia paginata su /stats con data, modalità, mappa, durata, risultato, posizione, eliminazioni e profili avversari cliccabili per partite da 2–4 giocatori).',
+        'Mostrare obiettivi e progressione (barre XP/livello nei profili, barra visiva dei risultati e livelli in classifica; senza obiettivi separati).',
+        'Integrazione della classifica (classifica globale Top 10 dal vivo su /stats con distintivi di podio e riga personale evidenziata).',
       ],
     },
     themeTokens: {
-      title: 'Tema scuro personalizzato e token di stile',
+      title: 'Sistema di design personalizzato con componenti riutilizzabili',
       highlights: [
-        'Tema scuro personalizzato basato su variabili CSS semantiche in RGBA in index.css.',
-        'Token Tailwind centralizzati in layoutStyles.ts condivisi tra pagine, finestre modali, livelli sovrapposti e pannello di partita.',
-        'Layout adattabile per desktop, tablet e dispositivi mobili.',
+        'Sistema di design personalizzato con componenti riutilizzabili, tavolozza di colori, tipografia e icone (tema scuro semantico in RGBA in index.css con accenti bicolore arancione/ciano, tipografia dedicata, icone Lucide e token centralizzati in layoutStyles.ts; la UI di base usa primitive Radix/shadcn, motivo per cui non è stato richiesto).',
+        'Minimo: 10 componenti riutilizzabili (oltre 15 componenti riutilizzabili dedicati tra sala, profili, statistiche, modali, livelli sovrapposti e pannello di partita, tra cui Keycap, ConfirmDialog, LevelProgress, StatsSummary, Leaderboard, MatchHistory, EndScreenOverlay, GameTopBar, GameSidebar, LobbyGroupCard, GameSettingsCard e MapSelector).',
+        'Extra: layout a due colonne alla stessa altezza nella sala (con viste comprimibili) e su /game, più focus da tastiera bianco globale su desktop, tablet e mobile.',
       ],
     },
     artDirection: {
@@ -204,15 +206,15 @@ export const projectIt = {
       title: 'Bot di pratica e demo interattiva nelle Regole',
       highlights: [
         'Bot configurabili lato server (1–3, statici o attivi) per partite di pratica in solitaria senza tempi di attesa.',
-        'Demo locale giocabile con bot basilari integrata direttamente nella pagina Regole.',
-        'Guida interattiva ai tasti per provare movimento, bombe, raggio e potenziamenti prima delle partite dal vivo.',
+        'IA pura condivisa con schivata delle bombe (shared/src/bot-ai.ts) e motore fisico unificato (shared/src/physics.ts) usati sia in Pratica che nella demo delle Regole.',
+        'Guida interattiva ai tasti e demo giocabile con schermata finale bloccata per provare movimento, bombe, raggio e potenziamenti prima delle partite dal vivo.',
       ],
     },
     lobbyChatUx: {
       title: 'Esperienza avanzata di sala e chat globale',
       highlights: [
-        'Scheda gruppo animata a 4 posti con ruoli organizzatore/ospite e scelta del colore del personaggio in diretta.',
-        'Avviso di recupero partita attiva e opzione "Inizia ora" durante il conto alla rovescia pubblico.',
+        'Scheda gruppo animata a 4 posti con ruoli organizzatore/ospite, scelta del colore in diretta, inviti rapidi dagli spazi liberi e presenza dal vivo (in linea / in partita / disconnesso).',
+        '6 impostazioni di partita sincronizzate con 4 profili rapidi e ripristino, viste comprimibili (Compatto / Equilibrato / Espanso), bacheca notifiche fissa, recupero partita attiva e opzione "Inizia ora".',
         'Notifiche di sistema in tempo reale per ingressi/uscite nella chat globale con limitazione della frequenza lato server.',
       ],
     },

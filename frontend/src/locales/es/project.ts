@@ -26,6 +26,7 @@ export const projectEs = {
   extraOrigins: {
     subject: 'Del subject',
     custom: 'Propia',
+    claimableMinor: 'Reclamable (1 pt)',
   },
   pointsLabel: 'Puntos Declarados',
   pts: 'pts',
@@ -170,26 +171,27 @@ export const projectEs = {
       title:
         'Un sistema de gamificación para recompensar a los usuarios por sus acciones',
       highlights: [
-        'Implementar al menos 3 de los siguientes: logros, insignias, tablas de clasificación, sistema de XP/niveles, retos diarios, recompensas (parcial: sistema de XP/niveles).',
-        'El sistema debe ser persistente (guardado en base de datos) (XP y niveles guardados en PostgreSQL).',
-        'Respuesta visual para los usuarios (notificaciones, barras de progreso, etc.) (barra de progreso de nivel en perfiles privados y públicos).',
-        'Reglas claras y mecánicas de progresión (XP otorgada al finalizar partidas).',
+        'Implementar al menos 3 de los siguientes: logros, insignias, tablas de clasificación, sistema de XP/niveles, retos diarios, recompensas (parcial: sistema persistente de XP/niveles y clasificación global Top 10 con insignias de podio).',
+        'El sistema debe ser persistente (guardado en base de datos) (XP, niveles y resultados de partidas guardados en PostgreSQL).',
+        'Respuesta visual para los usuarios (notificaciones, barras de progreso, etc.) (barras de nivel en perfiles, fila propia resaltada en la clasificación y notificaciones emergentes).',
+        'Reglas claras y mecánicas de progresión (victoria +40 XP, empate +20 XP, derrota +5 XP otorgados automáticamente al finalizar cada partida).',
       ],
     },
     gameStats: {
       title: 'Estadísticas del juego e historial de partidas',
       highlights: [
-        'Registrar las estadísticas del usuario (victorias, derrotas, clasificación, nivel, etc.) (parcial: victorias, derrotas, bajas, partidas y nivel persistidos vía API).',
-        'Mostrar el historial de partidas (partidas 1v1, fechas, resultados, rivales) (parcial: partidas finalizadas, posiciones, resultados y bajas guardados en PostgreSQL vía API).',
-        'Mostrar logros y progresión (parcial: progresión de XP y nivel visible en perfiles).',
+        'Registrar estadísticas de juego del usuario (victorias, derrotas, clasificación, nivel, etc.) (victorias, derrotas, empates, eliminaciones, % de victorias, partidas y nivel en perfiles y /stats; extra: resumen global de la arena con jugadores, partidas, eliminaciones y mapa más jugado).',
+        'Mostrar el historial de partidas (partidas 1v1, fechas, resultados, rivales) (historial paginado en /stats con fecha, modo, mapa, duración, resultado, posición, eliminaciones y perfiles rivales clicables en partidas de 2–4 jugadores).',
+        'Mostrar logros y progresión (barras de XP/nivel en perfiles, barra visual de resultados y niveles en la clasificación; sin logros separados).',
+        'Integración de tabla de clasificación (clasificación global Top 10 en vivo en /stats con insignias de podio y fila propia resaltada).',
       ],
     },
     themeTokens: {
-      title: 'Tema oscuro propio y tokens de diseño',
+      title: 'Sistema de diseño propio con componentes reutilizables',
       highlights: [
-        'Tema oscuro propio basado en variables CSS semánticas en RGBA en index.css.',
-        'Tokens Tailwind centralizados en layoutStyles.ts compartidos entre páginas, modales, capas superpuestas y el panel de partida.',
-        'Diseño adaptable a escritorio, tablet y móvil.',
+        'Sistema de diseño propio con componentes reutilizables, paleta de colores, tipografía e iconos (tema oscuro semántico en RGBA en index.css con acentos bitono naranja/cian, tipografía propia, iconos Lucide y tokens centralizados en layoutStyles.ts; la UI base usa primitivos de Radix/shadcn, motivo por el que no se reclama).',
+        'Mínimo: 10 componentes reutilizables (más de 15 componentes propios en sala, perfiles, estadísticas, modales, capas superpuestas y panel de partida, como Keycap, ConfirmDialog, LevelProgress, StatsSummary, Leaderboard, MatchHistory, EndScreenOverlay, GameTopBar, GameSidebar, LobbyGroupCard, GameSettingsCard y MapSelector).',
+        'Extra: dos columnas igualadas en altura en la sala (con vistas plegables) y en /game, más foco de teclado blanco global en escritorio, tablet y móvil.',
       ],
     },
     artDirection: {
@@ -204,15 +206,15 @@ export const projectEs = {
       title: 'Bots de práctica y demo interactiva en Reglas',
       highlights: [
         'Bots configurables en servidor (1–3, estáticos o activos) para partidas individuales de práctica sin espera de emparejamiento.',
-        'Demo local jugable con bots básicos integrada directamente en la página de Reglas.',
-        'Guía interactiva de teclas para probar movimiento, bombas, alcance y potenciadores antes de jugar en vivo.',
+        'IA pura compartida con evasión de bombas (shared/src/bot-ai.ts) y motor de físicas unificado (shared/src/physics.ts) usados tanto en Práctica como en la demo de Reglas.',
+        'Guía interactiva de teclas y demo jugable con resultado final congelado para probar movimiento, bombas, alcance y mejoras antes de jugar en vivo.',
       ],
     },
     lobbyChatUx: {
       title: 'Experiencia mejorada de sala y chat global',
       highlights: [
-        'Tarjeta de grupo animada de 4 plazas con roles de anfitrión/invitado y selector de color en vivo.',
-        'Aviso de recuperación de partida activa y botón "Empezar ya" durante la cuenta atrás pública.',
+        'Tarjeta de grupo animada de 4 plazas con roles de anfitrión/invitado, selector de color en vivo, invitaciones rápidas desde plazas vacías y presencia en directo (en línea / en partida / desconectado).',
+        '6 ajustes de partida sincronizados con 4 perfiles rápidos y reinicio, vistas plegables (Compacto / Equilibrado / Expandido), tablón fijo de notificaciones, recuperación de partida activa y botón "Empezar ya".',
         'Avisos de sistema en tiempo real al entrar/salir en el chat global con limitación de frecuencia en el servidor.',
       ],
     },
