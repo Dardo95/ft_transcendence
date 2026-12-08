@@ -201,7 +201,7 @@ export const appIt = {
     socketOffline: 'SOCKET DISCONNESSO',
     enterLobbyPrefix: 'Benvenuto nella sala, ',
     bannerDescription:
-      'Configura la tua partita. Il server gestisce movimento, bombe, esplosioni, potenziamenti e vittoria.',
+      "Gioca da solo o in gruppo, imposta le regole dell'arena e dai il via alla battaglia.",
 
     // Additional UI labels
     playerFallback: 'Giocatore',

@@ -117,14 +117,14 @@ export function LobbyTopBanner({ isGameConnected }: Props) {
   );
 
   return (
-    <Card
-      id={panelId}
-      className={`${UI.lobbyBanner.cardBase} ${
-        isOpen ? UI.lobbyBanner.cardOpen : UI.lobbyBanner.cardCollapsed
-      }`}
-    >
+    <Card id={panelId} className={UI.lobbyBanner.cardBase}>
       {/* Banner Background */}
-      <div className={UI.lobbyBanner.backdrop} aria-hidden="true" />
+      <div
+        className={
+          isOpen ? UI.lobbyBanner.backdrop : UI.lobbyBanner.backdropCollapsed
+        }
+        aria-hidden="true"
+      />
 
       {/* Pinned top-right controls: identical node & coordinates on all viewports */}
       <div className={UI.lobbyBanner.topRightControls}>
@@ -164,7 +164,7 @@ export function LobbyTopBanner({ isGameConnected }: Props) {
             </h2>
             <p className={UI.lobbyBanner.description}>
               {t('app.lobby.bannerDescription') ||
-                'Configure your match. The server controls movement, bombs, explosions, power-ups, and victory.'}
+                'Play solo or with a group, tune the arena rules, and let the battle begin.'}
             </p>
           </div>
 

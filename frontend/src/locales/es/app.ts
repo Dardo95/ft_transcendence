@@ -202,7 +202,7 @@ export const appEs = {
     socketOffline: 'SOCKET DESCONECTADO',
     enterLobbyPrefix: 'Bienvenido a la sala, ',
     bannerDescription:
-      'Configura tu partida. El servidor controla movimiento, bombas, explosiones, mejoras y victoria.',
+      'Juega solo o en grupo, ajusta las reglas de la arena y que empiece la batalla.',
 
     // Additional UI labels
     playerFallback: 'Jugador',

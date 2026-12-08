@@ -549,10 +549,10 @@ export const UI = {
   },
   lobbyBanner: {
     cardBase: 'relative mt-0 mb-3 px-5 py-3.5 sm:px-7 sm:py-4',
-    cardOpen: 'sm:mb-4',
-    cardCollapsed: 'border-primary/25',
     backdrop:
       'pointer-events-none absolute inset-0 [background:var(--banner-bg)]',
+    backdropCollapsed:
+      'pointer-events-none absolute inset-0 [background:var(--banner-bg-collapsed)]',
     topRightControls:
       'absolute top-3.5 right-5 z-30 flex h-7 items-center gap-2 sm:top-4 sm:right-7',
     openBody:
@@ -583,7 +583,7 @@ export const UI = {
     description: `${MUTED_TEXT} max-w-[500px] leading-relaxed`,
     artWrap: 'relative w-[min(100%,300px)] self-center select-none',
     artGlow:
-      'bg-banner-art-glow pointer-events-none absolute inset-[12%] rounded-full blur-[90px]',
+      'pointer-events-none absolute inset-[8%] rounded-full [background:var(--banner-art-glow)] blur-[64px]',
     artImage:
       'relative h-auto max-h-40 w-full object-contain [filter:var(--banner-art-shadow)]',
   },
@@ -694,7 +694,7 @@ export const UI = {
   lobbySettings: {
     presetsRow: 'mb-2.5 flex flex-wrap items-center justify-between gap-2',
     summaryChip:
-      'border-border/80 bg-background/60 text-secondary-foreground inline-flex flex-wrap items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] font-semibold',
+      'border-border/80 bg-background/60 text-secondary-foreground inline-flex min-h-7 flex-wrap items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] font-semibold',
     collapseToggle:
       'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-foreground/50 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none',
     presetsGroup: 'flex flex-wrap items-center gap-1.5',

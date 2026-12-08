@@ -195,7 +195,7 @@ export const appEn = {
     socketOffline: 'SOCKET OFFLINE',
     enterLobbyPrefix: 'Welcome to the Lobby, ',
     bannerDescription:
-      'Configure your match. The server controls movement, bombs, explosions, power-ups, and victory.',
+      'Play solo or with a group, tune the arena rules, and let the battle begin.',
 
     // Additional UI labels
     playerFallback: 'Player',

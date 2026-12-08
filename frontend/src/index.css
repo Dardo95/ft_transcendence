@@ -65,10 +65,8 @@
   --color-overlay: var(--overlay);
   --color-surface-elevated: var(--surface-elevated);
 
-  --color-banner-glow: var(--banner-glow);
   --color-banner-sheen-start: var(--banner-sheen-start);
   --color-banner-sheen-end: var(--banner-sheen-end);
-  --color-banner-art-glow: var(--banner-art-glow);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -155,13 +153,33 @@
   --chart-5: rgba(220, 38, 38, 1);
 
   /* Lobby hero banner gradients, art glow, and shadows */
-  --banner-glow: rgba(255, 137, 68, 0.16);
+  --banner-glow-orange: rgba(249, 115, 22, 0.24);
+  --banner-glow-cyan: rgba(56, 189, 248, 0.24);
   --banner-sheen-start: rgba(40, 43, 46, 0.96);
   --banner-sheen-end: rgba(19, 22, 26, 0.96);
-  --banner-bg:
-    radial-gradient(circle at 80% 50%, var(--banner-glow), transparent 30%),
+  --banner-bg: linear-gradient(
+    115deg,
+    var(--banner-sheen-start),
+    var(--banner-sheen-end)
+  );
+  --banner-bg-collapsed:
+    radial-gradient(
+      ellipse 34% 160% at 14% 50%,
+      var(--banner-glow-orange),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 160% at 86% 50%,
+      var(--banner-glow-cyan),
+      transparent 70%
+    ),
     linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
-  --banner-art-glow: rgba(255, 255, 255, 0.5);
+  --banner-art-glow: linear-gradient(
+    105deg,
+    rgba(249, 115, 22, 0.44) 0%,
+    rgba(255, 247, 237, 0.22) 50%,
+    rgba(56, 189, 248, 0.42) 100%
+  );
   --banner-art-shadow: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
   --lobby-char-shadow: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.85));
   --lobby-char-floor-shadow: radial-gradient(
