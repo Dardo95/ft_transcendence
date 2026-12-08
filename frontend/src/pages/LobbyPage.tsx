@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   DEFAULT_GAME_SETTINGS,
   PLAYER_LIMITS,
@@ -59,6 +65,22 @@ function toServerGameMode(mode: GameMode): SharedGameMode {
   return 'PUBLIC';
 }
 
+// The banner reads the socket's own state, so a connection made before the
+// lobby subscribed is never missed.
+function subscribeToGameSocketStatus(onChange: () => void) {
+  gameSocket.on('connect', onChange);
+  gameSocket.on('disconnect', onChange);
+
+  return () => {
+    gameSocket.off('connect', onChange);
+    gameSocket.off('disconnect', onChange);
+  };
+}
+
+function getGameSocketConnected() {
+  return gameSocket.connected;
+}
+
 /**
  * Safety net for the transition state: if navigation never completes after
  * the server accepted the match, the lobby must not stay blocked forever.
@@ -81,7 +103,10 @@ export function LobbyPage() {
   const syncedColorLobbyIdRef = useRef<string | null>(null);
 
   // Matchmaking state
-  const [isGameConnected, setIsGameConnected] = useState(gameSocket.connected);
+  const isGameConnected = useSyncExternalStore(
+    subscribeToGameSocketStatus,
+    getGameSocketConnected
+  );
   const [matchmaking, setMatchmaking] = useState<MatchmakingState | null>(null);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [gameError, setGameError] = useState<string | null>(null);
@@ -198,14 +223,12 @@ export function LobbyPage() {
   // Keep the game namespace ready while the player configures a match.
   useEffect(() => {
     const handleConnect = () => {
-      setIsGameConnected(true);
       setGameError(null);
       setRetryAction(null);
       void refreshActiveGame();
     };
 
     const handleDisconnect = () => {
-      setIsGameConnected(false);
       setMatchmaking(null);
       // Never leave the player on an infinite connecting screen.
       setIsConnectingRequested(false);
