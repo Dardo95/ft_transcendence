@@ -53,7 +53,7 @@ export async function loadPlayerTextures(): Promise<PlayerTextureMap> {
     requests.map(async ({ color, direction, url }) => {
       const texture = await Assets.load<Texture>(url);
 
-      texture.source.scaleMode = 'nearest';
+      texture.source.scaleMode = 'linear';
       texture.source.autoGenerateMipmaps = false;
 
       return [color, direction, texture] as const;

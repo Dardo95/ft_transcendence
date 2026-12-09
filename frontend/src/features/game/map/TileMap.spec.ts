@@ -11,7 +11,7 @@ const MAP_SOURCES = import.meta.glob<string>(
 );
 
 const KNOWN_TEXTURES: readonly string[] = [
-  'the-wall-down.png',
+  'the-wall-up.png',
   'the-wall-left.png',
   'the-wall-right.png',
   'tile_wall.png',
@@ -19,7 +19,7 @@ const KNOWN_TEXTURES: readonly string[] = [
 
 // Lado de la banda oscura que marca cada pieza (null = sin banda).
 const BAND_SIDE: Record<string, string | null> = {
-  'the-wall-down.png': 'down',
+  'the-wall-up.png': 'down',
   'the-wall-left.png': 'right',
   'the-wall-right.png': 'left',
   'tile_wall.png': null,
@@ -27,7 +27,7 @@ const BAND_SIDE: Record<string, string | null> = {
 
 // Pieza que corresponde cuando la pared tiene una sola cara.
 const SINGLE_FACE: Record<string, string> = {
-  down: 'the-wall-down.png',
+  down: 'the-wall-up.png',
   up: 'tile_wall.png',
   right: 'the-wall-left.png',
   left: 'the-wall-right.png',
@@ -101,7 +101,7 @@ describe('getWallTexture', () => {
   it('picks the band side for each face of the ring', () => {
     const map = ringMap(13, 11);
 
-    expect(getWallTexture(map, 5, 0)).toBe('the-wall-down.png');
+    expect(getWallTexture(map, 5, 0)).toBe('the-wall-up.png');
     expect(getWallTexture(map, 5, 10)).toBe('tile_wall.png');
     expect(getWallTexture(map, 0, 5)).toBe('the-wall-left.png');
     expect(getWallTexture(map, 12, 5)).toBe('the-wall-right.png');
@@ -116,6 +116,26 @@ describe('getWallTexture', () => {
     expect(getWallTexture(map, 12, 10)).toBe('tile_wall.png');
   });
 
+  it('paints a vertical wall that splits the map plain', () => {
+    // Piso a izq y dcha: la pared del medio del map3.
+    const bothSides = [
+      [TileType.WALL, TileType.WALL, TileType.WALL],
+      [TileType.FLOOR, TileType.WALL, TileType.FLOOR],
+      [TileType.WALL, TileType.WALL, TileType.WALL],
+    ];
+
+    expect(getWallTexture(bothSides, 1, 1)).toBe('tile_wall.png');
+
+    // También cuando además hay piso abajo: gana izq+dcha.
+    const bothSidesDown = [
+      [TileType.WALL, TileType.WALL, TileType.WALL],
+      [TileType.FLOOR, TileType.WALL, TileType.FLOOR],
+      [TileType.WALL, TileType.FLOOR, TileType.WALL],
+    ];
+
+    expect(getWallTexture(bothSidesDown, 1, 1)).toBe('tile_wall.png');
+  });
+
   it('applies the down → up → right → left priority', () => {
     // Piso abajo y a la dcha → gana abajo.
     const downRight = [
@@ -124,7 +144,7 @@ describe('getWallTexture', () => {
       [TileType.WALL, TileType.FLOOR, TileType.FLOOR],
     ];
 
-    expect(getWallTexture(downRight, 1, 1)).toBe('the-wall-down.png');
+    expect(getWallTexture(downRight, 1, 1)).toBe('the-wall-up.png');
 
     // Piso arriba y a la dcha → gana arriba (liso).
     const upRight = [
@@ -135,23 +155,23 @@ describe('getWallTexture', () => {
 
     expect(getWallTexture(upRight, 1, 1)).toBe('tile_wall.png');
 
-    // Piso a izq y dcha → gana dcha.
-    const rightLeft = [
+    // Solo piso a la dcha → banda dcha.
+    const right = [
       [TileType.WALL, TileType.WALL, TileType.WALL],
-      [TileType.FLOOR, TileType.WALL, TileType.FLOOR],
+      [TileType.WALL, TileType.WALL, TileType.FLOOR],
       [TileType.WALL, TileType.WALL, TileType.WALL],
     ];
 
-    expect(getWallTexture(rightLeft, 1, 1)).toBe('the-wall-left.png');
+    expect(getWallTexture(right, 1, 1)).toBe('the-wall-left.png');
 
-    // Las cuatro caras → gana abajo.
-    const cross = [
-      [TileType.WALL, TileType.FLOOR, TileType.WALL],
-      [TileType.FLOOR, TileType.WALL, TileType.FLOOR],
-      [TileType.WALL, TileType.FLOOR, TileType.WALL],
+    // Solo piso a la izq → banda izq.
+    const left = [
+      [TileType.WALL, TileType.WALL, TileType.WALL],
+      [TileType.FLOOR, TileType.WALL, TileType.WALL],
+      [TileType.WALL, TileType.WALL, TileType.WALL],
     ];
 
-    expect(getWallTexture(cross, 1, 1)).toBe('the-wall-down.png');
+    expect(getWallTexture(left, 1, 1)).toBe('the-wall-right.png');
   });
 
   it('loads the backend maps', () => {

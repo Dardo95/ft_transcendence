@@ -32,7 +32,7 @@ export type FxTextureMap = Partial<Record<FxTextureName, Texture>> & {
 async function loadTexture(url: string): Promise<Texture> {
   const texture = await Assets.load<Texture>(url);
 
-  texture.source.scaleMode = 'nearest';
+  texture.source.scaleMode = 'linear';
   texture.source.autoGenerateMipmaps = false;
 
   return texture;
