@@ -40,9 +40,7 @@ The Dockerfiles use the `node:20-alpine` image and install pnpm `12.5.1`. Docker
 
 ### Environment
 
-The `.env` file is not in the repository. `make` creates it from `.env.example` the first time and replaces the placeholder `JWT_SECRET` with a random one.
-
-Before the first launch, edit `.env`:
+On the first `make`, the Makefile creates `.env` from `.env.example` and generates a random `JWT_SECRET`. To customize values before the first start, copy `.env.example` to `.env` and edit it first; otherwise, `make` starts the stack with the defaults. Google sign-in requires valid Google OAuth credentials.
 
 | Variable | Purpose |
 | --- | --- |
@@ -59,8 +57,8 @@ If you change the database password after the first launch, remove the existing 
 ### Launch and commands
 
 ```bash
-make          # builds the images and starts postgres, backend, frontend and nginx
-make seed     # optional: loads demo users (password: Demo1234!)
+make      # initialize .env if needed, build and start the application stack
+make seed # optional: load demo data after the stack is running
 ```
 
 Open **https://\<your-ip\>:8443** (the address is printed by `make`) and accept the self-signed certificate.
@@ -186,7 +184,7 @@ The list below describes user-facing functionality and the main implementation a
 
 | Feature | Owner(s) |
 | --- | --- |
-| Registration, login, logout and session (JWT cookie, own guard) | Team  |
+| Registration, login, logout and session (JWT cookie, own guard) | `brivera`, `ozamora-` (frontend); `raperez-`, `enogueir` (backend) |
 | Session cookie settings and global input validation | `raperez-`, `enogueir` |
 | Shared password and username rules, single error format | `enogueir` |
 | Google OAuth login | `raperez-`, `ozamora-`, `enogueir` |
@@ -217,7 +215,7 @@ The list below describes user-facing functionality and the main implementation a
 | Spectator mode | `ozamora-`, `raperez-`, `brivera` |
 | Practice mode with 1-3 bots (active/static) | `raperez-`, `ozamora-` |
 
-### Stats, presentation & infrastructure
+### Stats & presentation
 
 | Feature | Owner(s) |
 | --- | --- |
@@ -226,6 +224,11 @@ The list below describes user-facing functionality and the main implementation a
 | About the Game/Rules page with demo | `brivera`, `ozamora-` |
 | About the Project, About Us pages | `ozamora-` |
 | Privacy Policy and Terms of Service | `ozamora-` |
+
+### Infrastructure & QA
+
+| Work item | Owner(s) |
+| --- | --- |
 | Docker, nginx (HTTPS, WSS, rate limit, headers), seed, health check | `enogueir` |
 | Makefile relink | `enogueir`, `ozamora-` |
 | QA script (`make allcheck`) | `ozamora-` |
@@ -233,24 +236,33 @@ The list below describes user-facing functionality and the main implementation a
 
 ## Modules
 
+**Total: 19 Points Claimed (14 Major + 5 Minor)**
+
 ### Mandatory Core Modules
 
 **14 Points Claimed**
 
 1. **Use a framework for both the frontend and backend** — Web · Major (2 pts)
    - Use a framework for the client and another for the server; a full-stack framework counts for both only when both sides are used.
+   - **Project implementation/rationale:** React/Vite provides the SPA frontend and NestJS the modular backend; each side uses a dedicated framework.
 2. **Implement real-time features using WebSockets or similar technology** — Web · Major (2 pts)
    - Provide live updates between clients, handle connections and disconnections gracefully, and broadcast messages efficiently.
+   - **Project implementation/rationale:** Socket.IO namespaces/rooms carry chat, lobby and game events; the server sends full snapshots at 20 Hz and clients interpolate them (no delta updates).
 3. **Allow users to interact with other users** — Web · Major (2 pts)
    - Include chat, user profiles and a friends system.
+   - **Project implementation/rationale:** Global chat, public profiles, friend requests/blocking and online presence let users interact in and outside matches.
 4. **Standard user management and authentication** — User Management · Major (2 pts)
    - Let users update profiles, upload avatars with a default option, see friends' online status and access a profile page.
+   - **Project implementation/rationale:** Email/password and Google sign-in, editable profiles/avatars, Argon2id password hashes and an HTTP-only SameSite JWT cookie support account management.
 5. **Implement a complete web-based game where users can play against each other** — Gaming and user experience · Major (2 pts)
    - Support live matches, clear rules and outcomes, in either 2D or 3D.
+   - **Project implementation/rationale:** The server controls Bomberman movement, bombs, power-ups and sudden death; the game has win/draw outcomes and a playable Rules-page demo.
 6. **Remote players — Enable two players on separate computers to play the same game in real-time** — Gaming and user experience · Major (2 pts)
    - Account for network delay and disconnections, keep play responsive, and support reconnecting.
+   - **Project implementation/rationale:** Clients receive authoritative snapshots, interpolate locally, and may reconnect within the 30-second grace period.
 7. **Multiplayer game (more than two players)** — Gaming and user experience · Major (2 pts)
    - Support at least three simultaneous players with fair rules and synchronized clients.
+   - **Project implementation/rationale:** Public/private matches support 2–4 human players under the same server rules; practice bots do not fill human lobbies.
 
 ### Bonus Modules (Max 5 pts)
 
@@ -258,14 +270,19 @@ The list below describes user-facing functionality and the main implementation a
 
 1. **Support for multiple languages (at least 3 languages)** — Accessibility and Internationalization · Minor (1 pt)
    - Provide an internationalization system, at least three complete translations, a language switcher and translatable user-facing text.
+   - **Project implementation/rationale:** EN/ES/IT translation resources and a language switcher whose selection persists in localStorage.
 2. **Game customization options** — Gaming and user experience · Minor (1 pt)
    - Offer options such as power-ups, maps/themes or game settings, with defaults available.
+   - **Project implementation/rationale:** Lobby settings, three selectable maps and in-game power-ups provide match variation while retaining defaults.
 3. **Implement spectator mode for games** — Gaming and user experience · Minor (1 pt)
    - Let users watch ongoing matches with live updates; spectator chat is optional.
+   - **Project implementation/rationale:** A read-only socket role receives a full snapshot on joining and live state updates; spectator input is rejected.
 4. **Use an ORM for the database** — Web · Minor (1 pt)
    - Use an object-relational mapper to work with the database.
+   - **Project implementation/rationale:** Prisma's schema and generated typed client connect the relational models to PostgreSQL 16.
 5. **Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.)** — User Management · Minor (1 pt)
    - Authenticate users through an OAuth 2.0 provider.
+   - **Project implementation/rationale:** Google OAuth checks `state`, verifies the email and issues the normal session; the local callback is limited to `localhost`.
 
 ### Project implementation notes
 
