@@ -11,7 +11,7 @@ const APP_FRAME =
   'flex min-h-screen flex-col justify-between bg-app-tiles font-sans text-foreground';
 const PUBLIC_FRAME = `relative ${APP_FRAME} overflow-x-hidden`;
 const HEADER_CHROME =
-  'sticky top-0 z-40 flex w-full items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-3 backdrop-blur-md md:px-4';
+  'sticky top-0 z-40 flex w-full items-center justify-between gap-2 border-b border-border bg-chrome-surface px-3 py-3 backdrop-blur-md md:px-4';
 const HEADER_PUBLIC =
   'relative z-10 flex w-full items-center justify-between gap-4 bg-transparent px-4 py-3 sm:px-6 md:px-8';
 const HEADER_PUBLIC_FLOATING =
@@ -22,10 +22,11 @@ const HEADER_LOGO_WRAP =
 const HEADER_LOGO_BUTTON =
   'inline-flex max-w-full cursor-pointer items-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:pointer-events-auto';
 const HEADER_LOGO_LINE =
-  'block h-auto max-h-5 w-auto max-w-full object-contain sm:h-6 sm:max-h-none md:h-7';
+  'block h-auto max-h-7 w-auto max-w-full object-contain sm:h-8 sm:max-h-none md:h-9';
 const DRAWER_HEADER =
   'border-border flex items-center justify-center border-b pt-5 pb-4';
-const DRAWER_LOGO_LINE = 'block h-6 w-auto max-w-full object-contain';
+const DRAWER_LOGO_LINE =
+  'block h-7 w-auto max-w-full object-contain sm:h-8 md:h-9';
 const PUBLIC_MAIN =
   'flex w-full grow flex-col items-center justify-center p-4 md:p-8';
 const PUBLIC_MAIN_FULL_BLEED =
@@ -34,7 +35,7 @@ const FOOTER_CHROME =
   'z-10 w-full border-t border-border bg-background/80 py-4 text-center text-sm text-muted-foreground backdrop-blur-sm';
 const FOOTER_NAV = 'flex flex-wrap items-center justify-center gap-6 gap-y-2';
 const DRAWER_PANEL =
-  'relative z-10 flex w-72 max-w-[80vw] flex-col justify-between border-r border-border bg-background p-6 shadow-2xl';
+  'relative z-10 flex w-72 max-w-[80vw] flex-col justify-between border-r border-border bg-chrome-surface p-6 shadow-2xl';
 const NAV_LINK =
   'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground';
 const NAV_LINK_ACTIVE = 'bg-muted text-foreground';
@@ -377,7 +378,7 @@ const LANDING_BRAND_COL =
 const LANDING_LOGO_WRAP =
   'relative mb-4 flex w-full items-center justify-center lg:justify-start';
 const LANDING_LOGO =
-  'h-30 w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-38 lg:h-46';
+  'h-[176px] w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-[211px] lg:h-[246px]';
 const LANDING_BADGE =
   'border-primary/45 bg-background/70 text-primary mb-3 inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wider uppercase shadow-md backdrop-blur-sm';
 const LANDING_SUBTITLE =
@@ -389,7 +390,7 @@ const LANDING_SWITCH_ROW = 'text-muted-foreground mt-5 text-center text-sm';
 
 /* Lobby top banner */
 const LOBBY_BANNER_CARD =
-  'relative my-6 grid min-h-[250px] items-center gap-6 p-[clamp(1.3rem,4vw,2.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.9fr)]';
+  'relative my-6 grid min-h-[250px] items-center gap-6 bg-chrome-surface p-[clamp(1.3rem,4vw,2.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.9fr)]';
 const LOBBY_BANNER_BACKDROP =
   'pointer-events-none absolute inset-0 [background:var(--banner-bg)]';
 const LOBBY_BANNER_STATUS_WRAP = 'absolute top-6 right-6 z-20';

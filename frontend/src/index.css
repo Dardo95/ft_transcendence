@@ -25,6 +25,7 @@
   --font-sans: 'Lekton', monospace;
 
   --color-background: var(--background);
+  --color-chrome-surface: var(--chrome-surface);
   --color-foreground: var(--foreground);
 
   --color-card: var(--card);
@@ -96,6 +97,8 @@
 .dark {
   /* General canvas: Deep charcoal (Zinc 950) */
   --background: rgba(9, 9, 11, 1);
+  /* App chrome (header + side drawer): Darkest Hour (PANTONE 20-0199 TPM) */
+  --chrome-surface: rgba(31, 31, 33, 1);
   /* Primary text: Crisp white */
   --foreground: rgba(250, 250, 250, 1);
 
@@ -151,7 +154,7 @@
 
   /* Lobby hero banner gradients, art glow, and shadows */
   --banner-glow: rgba(255, 137, 68, 0.16);
-  --banner-sheen-start: rgba(40, 43, 46, 0.96);
+  --banner-sheen-start: rgba(31, 31, 33, 0.96);
   --banner-sheen-end: rgba(19, 22, 26, 0.96);
   --banner-bg:
     radial-gradient(circle at 80% 50%, var(--banner-glow), transparent 30%),
@@ -260,7 +263,7 @@
   background-color: var(--background);
   background-image:
     linear-gradient(var(--app-tile-overlay), var(--app-tile-overlay)),
-    url('./assets/sprites/tile_floor.png');
+    url('./assets/sprites/tile_floor_dirty.png');
   background-repeat: repeat;
   background-size: var(--app-tile-size);
 }

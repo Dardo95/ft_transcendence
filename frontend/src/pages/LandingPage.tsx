@@ -51,16 +51,16 @@ export function LandingPage() {
             </div>
 
             {/* Subtitle / Battle Badge */}
-            <div className={UI.landing.badge}>
+            {/* <div className={UI.landing.badge}>
               <span aria-hidden="true">❖</span>
               <span>{t('app.general.battlefield') || 'ENTER THE ARENA'}</span>
               <span aria-hidden="true">❖</span>
-            </div>
+            </div> */}
 
-            <p className={UI.landing.subtitle}>
+            {/* <p className={UI.landing.subtitle}>
               {t('app.general.subTitle') ||
                 'Register or log in to join multiplayer matches, compete with other players, and connect with friends.'}
-            </p>
+            </p> */}
           </div>
 
           {/* Right side: Floating card with Tabs and Forms */}
