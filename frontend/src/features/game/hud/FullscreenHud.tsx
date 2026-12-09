@@ -1,8 +1,8 @@
-import { CircleIcon, CircleOffIcon } from 'lucide-react';
-
-import defaultAvatar from '../../../assets/default.jpg';
-import { UI } from '../../../components/layout/layoutStyles';
+import { usePlayerAvatars } from './usePlayerAvatars';
 import { useLanguage } from '../../../locales/useLanguage';
+
+import { CircleIcon, CircleOffIcon } from 'lucide-react';
+import { UI } from '../../../components/layout/layoutStyles';
 import type { PlayerColor } from '../players/types';
 import type { HudStatKey } from './hudGate';
 import {
@@ -18,6 +18,8 @@ import {
   PLAYER_COLOR_RING_CLASSES,
   PLAYER_COLOR_UNDERLINE_CLASSES,
 } from './rosterColors';
+
+import defaultAvatar from '../../../assets/default.jpg';
 
 export interface PlayerPanelStat {
   label: string;
@@ -41,6 +43,8 @@ export interface PlayerPanelProps {
   ariaLabel?: string;
   /** Stretch to fill grid cells instead of using the fixed fullscreen overlay width. */
   fullWidth?: boolean;
+  /** Resolved avatar URL; falls back to the default avatar. */
+  avatarUrl?: string | null;
 }
 
 /**
@@ -64,6 +68,7 @@ export function PlayerPanel({
   focused = false,
   ariaLabel,
   fullWidth = false,
+  avatarUrl = null,
 }: PlayerPanelProps) {
   const { t } = useLanguage();
 
@@ -101,7 +106,7 @@ export function PlayerPanel({
           aria-hidden="true"
         >
           <img
-            src={defaultAvatar}
+            src={avatarUrl || defaultAvatar}
             alt=""
             className={`${UI.avatar.full} rounded-full`}
           />
@@ -187,11 +192,14 @@ export function FullscreenHud({
   model,
   flash = null,
   showAllStats = false,
+  demo = false,
 }: {
   model: HudModel;
   flash?: HudFlash | null;
   /** Spectator fullscreen: display power-up stats on every player card. */
   showAllStats?: boolean;
+  /** Rules demo: no avatar requests, default avatars only. */
+  demo?: boolean;
 }) {
   const { t } = useLanguage();
 
@@ -202,6 +210,7 @@ export function FullscreenHud({
           name: player.name,
           color: player.color,
           alive: player.alive,
+          isBot: player.isBot,
           isLocal: model.local?.id === player.id,
           playerHud: player,
         }))
@@ -211,6 +220,7 @@ export function FullscreenHud({
             name: model.local.name,
             color: model.local.color,
             alive: model.local.alive,
+            isBot: model.local.isBot,
             isLocal: true,
             playerHud: model.local,
           },
@@ -219,11 +229,14 @@ export function FullscreenHud({
             name: rival.name,
             color: rival.color,
             alive: rival.alive,
+            isBot: rival.isBot,
             isLocal: false,
             playerHud: undefined,
           })),
         ]
   );
+
+  const avatars = usePlayerAvatars(roster, demo);
 
   const renderPanel = (entry: (typeof roster)[number]) => (
     <PlayerPanel
@@ -234,6 +247,7 @@ export function FullscreenHud({
       color={entry.color}
       local={showAllStats || entry.isLocal ? entry.playerHud : undefined}
       flash={entry.isLocal ? flash : null}
+      avatarUrl={avatars[entry.id]}
     />
   );
 

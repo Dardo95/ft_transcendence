@@ -12,6 +12,10 @@ vi.mock('../../../locales/useLanguage', () => ({
   useLanguage: () => ({ t: () => '' }),
 }));
 
+vi.mock('./usePlayerAvatars', () => ({
+  usePlayerAvatars: () => ({ Bob: '/uploads/bob.png' }),
+}));
+
 const mountedRoots: Array<{
   root: ReturnType<typeof createRoot>;
   container: HTMLDivElement;
@@ -108,5 +112,22 @@ describe('FullscreenHud', () => {
     expect(container.textContent).toContain('6');
     expect(container.textContent).toContain('7');
     expect(container.textContent).not.toContain('.0');
+  });
+
+  it('renders resolved player avatars with the default as fallback', () => {
+    const model = buildHudModel(
+      [player('Alice'), player('Bob')],
+      [],
+      'Alice',
+      30_000
+    );
+
+    const sources = Array.from(
+      renderFullscreenHud(model).querySelectorAll('img'),
+      (img) => img.getAttribute('src')
+    );
+
+    expect(sources).toContain('/uploads/bob.png');
+    expect(sources.filter((src) => src !== '/uploads/bob.png')).toHaveLength(1);
   });
 });

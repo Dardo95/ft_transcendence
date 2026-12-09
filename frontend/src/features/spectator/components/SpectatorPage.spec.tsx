@@ -64,6 +64,10 @@ vi.mock('@/locales/useLanguage', () => ({
   useLanguage: () => ({ t: () => '' }),
 }));
 
+vi.mock('../../game/hud/usePlayerAvatars', () => ({
+  usePlayerAvatars: () => ({}),
+}));
+
 const mountedRoots: Array<{
   root: ReturnType<typeof createRoot>;
   container: HTMLDivElement;

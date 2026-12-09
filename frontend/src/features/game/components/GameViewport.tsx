@@ -478,7 +478,7 @@ export function GameViewport({
               fullscreen, así que este overlay es la única UI.
               z-10 < EndScreenOverlay (z-20); sin eventos. */}
           {isFullscreen && hudModel && (
-            <FullscreenHud model={hudModel} flash={hudFlash} />
+            <FullscreenHud model={hudModel} flash={hudFlash} demo={demo} />
           )}
         </div>
       </div>
