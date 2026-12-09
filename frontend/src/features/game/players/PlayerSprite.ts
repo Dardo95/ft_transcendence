@@ -1,6 +1,17 @@
 import type { GamePlayerSnapshot } from '@transcendence/shared';
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 
+import {
+  PLAYER_SHADOW_OFFSET_Y_RATIO,
+  WALK_FRAME_MS,
+  idleShadowAlpha,
+  idleShadowScaleX,
+  itemPhase,
+  walkFrameIndex,
+  walkShadowAlpha,
+  walkShadowScaleX,
+} from '../animation/motion';
+import { createFloorShadow } from '../animation/shadowShape';
 import { TILE_SIZE } from '../map/TileMap';
 import { entityDepth } from '../pixi/depth';
 import {
@@ -16,6 +27,7 @@ import {
   PLAYER_DIRECTIONS,
   type PlayerColor,
   type PlayerDirection,
+  type PlayerFrames,
   type PlayerTextureSet,
 } from './types';
 
@@ -24,6 +36,8 @@ const PLATE_PADDING_X = 6;
 const PLATE_PADDING_Y = 3;
 const PLATE_RADIUS = 4;
 const DEAD_ALPHA = 0.35;
+/** Vistas laterales: solo zancadas, el torso del arte se mueve. */
+const LEGS_ONLY_DIRECTIONS: readonly PlayerDirection[] = ['LEFT', 'RIGHT'];
 
 export class PlayerSprite extends Container {
   readonly playerId: string;
@@ -40,6 +54,15 @@ export class PlayerSprite extends Container {
   private readonly namePlate = new Graphics();
   private readonly nameTag: Text;
   private readonly textures: PlayerTextureSet;
+  /**
+   * Sombra de suelo bajo los pies: geometría estática dibujada
+   * una vez; por frame solo cambian `scale` y `alpha`.
+   */
+  private readonly shadow: Graphics;
+  /** Desfase propio para que las sombras no respiren al unísono. */
+  private readonly shadowPhase: number;
+  private walkFrame = 0;
+  private walkElapsedMs = 0;
 
   private direction: PlayerDirection = DEFAULT_PLAYER_DIRECTION;
 
@@ -100,9 +123,16 @@ export class PlayerSprite extends Container {
       .stroke({ color: PLAYER_COLOR_HEX[color], width: 3, alpha: 0.95 });
     this.highlightRing.visible = false;
 
+    // Sombra pegada a los pies (offset de jugadores, no el del
+    // lobby) y fase por id para que no pulsen todas juntas.
+    this.shadow = createFloorShadow(PLAYER_SHADOW_OFFSET_Y_RATIO);
+    this.shadowPhase = itemPhase(player.id.charCodeAt(0) || 0);
+
     // `nameGroup` no se añade aquí: `PlayerLayer` lo monta en la
-    // capa de placas al crear el sprite.
-    this.addChild(this.highlightRing, this.body);
+    // capa de placas al crear el sprite. La sombra va la primera
+    // del contenedor: se dibuja bajo el cuerpo con su mismo
+    // zIndex (el Y-sort de la escena no cambia).
+    this.addChild(this.shadow, this.highlightRing, this.body);
 
     this.layoutNameTag();
     this.setPlayer(player);
@@ -188,9 +218,16 @@ export class PlayerSprite extends Container {
     this.position.set(Math.round(this.renderedX), Math.round(this.renderedY));
     this.zIndex = entityDepth(this.renderedY);
     this.syncNameGroup();
+
+    this.animateBody(deltaMs);
+    this.animateShadow();
   }
 
-  private currentTexture(): Texture {
+  /**
+   * Primer set de frames disponible: el de la dirección actual
+   * o, si falta, el de cualquier otra (último recurso).
+   */
+  private currentFrames(): PlayerFrames | undefined {
     const preferred = this.textures[this.direction];
 
     if (preferred) {
@@ -198,18 +235,90 @@ export class PlayerSprite extends Container {
     }
 
     for (const direction of PLAYER_DIRECTIONS) {
-      const texture = this.textures[direction];
+      const frames = this.textures[direction];
 
-      if (texture) {
-        return texture;
+      if (frames) {
+        return frames;
       }
     }
 
-    return Texture.EMPTY;
+    return undefined;
+  }
+
+  private currentTexture(): Texture {
+    const frames = this.currentFrames();
+
+    if (!frames) {
+      return Texture.EMPTY;
+    }
+
+    const walk = frames.walk;
+
+    // Caminando: front/back recorren las tres poses; las vistas
+    // laterales solo alternan las zancadas (torso quieto). Sin
+    // frames disponibles, se queda en la pose de reposo.
+    if (this.isMoving() && walk.length > 0) {
+      const cycle = LEGS_ONLY_DIRECTIONS.includes(this.direction)
+        ? 'legs'
+        : 'full';
+
+      return walk[walkFrameIndex(this.walkFrame, walk.length, cycle)];
+    }
+
+    return frames.idle;
   }
 
   private applyTexture(): void {
-    this.body.texture = this.currentTexture();
+    const texture = this.currentTexture();
+
+    // Guarda contra el reasignado en cada tick: `update` llama
+    // aquí mientras camina y el caso habitual es no cambiar.
+    if (this.body.texture !== texture) {
+      this.body.texture = texture;
+    }
+  }
+
+  /** true mientras queda tramo `prev* → curr*` por recorrer. */
+  private isMoving(): boolean {
+    return this.prevX !== this.currX || this.prevY !== this.currY;
+  }
+
+  /**
+   * Avanza el ciclo de caminar mientras hay movimiento (un frame
+   * cada `WALK_FRAME_MS`) y vuelve a la pose en reposo al
+   * detenerse.
+   */
+  private animateBody(deltaMs: number): void {
+    if (this.isMoving()) {
+      this.walkElapsedMs += deltaMs;
+
+      while (this.walkElapsedMs >= WALK_FRAME_MS) {
+        this.walkElapsedMs -= WALK_FRAME_MS;
+        this.walkFrame += 1;
+      }
+    } else {
+      this.walkElapsedMs = 0;
+      this.walkFrame = 0;
+    }
+
+    this.applyTexture();
+  }
+
+  /**
+   * Sombra en fase con los pasos al caminar y con respiración
+   * muy sutil en reposo. Solo `scale.x` y `alpha`: ni la
+   * posición del cuerpo ni la hitbox visual se tocan.
+   */
+  private animateShadow(): void {
+    const elapsedMs = this.sceneMs + this.shadowPhase;
+
+    if (this.isMoving()) {
+      this.shadow.scale.x = walkShadowScaleX(elapsedMs);
+      this.shadow.alpha = walkShadowAlpha(elapsedMs);
+    } else {
+      this.shadow.scale.x = idleShadowScaleX(elapsedMs);
+      this.shadow.alpha = idleShadowAlpha(elapsedMs);
+    }
   }
 
   private layoutNameTag(): void {

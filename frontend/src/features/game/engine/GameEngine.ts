@@ -800,6 +800,9 @@ export class GameEngine {
       await this.app.init({
         background: '#0f1026',
         antialias: false,
+        // Pide la GPU dedicada al navegador: la animación y la
+        // sombra son casi gratis, lo caro es el relleno del zoom.
+        powerPreference: 'high-performance',
         resolution: window.devicePixelRatio || 1,
         autoDensity: true,
       });

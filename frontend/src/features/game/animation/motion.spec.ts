@@ -3,15 +3,25 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+import { TILE_SIZE } from '../map/TileMap';
 import {
   HOP_DURATION_MS,
   HOP_KEYFRAMES,
+  IDLE_SHADOW_BREATH_MS,
+  PLAYER_SHADOW_OFFSET_Y_RATIO,
   SHADOW_ALPHA_SCALE,
+  WALK_FRAME_MS,
+  WALK_SHADOW_PULSE_MS,
   hopOffset,
   hopShadowAlpha,
   hopShadowScale,
+  idleShadowAlpha,
+  idleShadowScaleX,
   itemPhase,
   powerUpShadowAlpha,
+  walkFrameIndex,
+  walkShadowAlpha,
+  walkShadowScaleX,
 } from './motion';
 
 // El lobby (CSS y sus clases) es la otra cara de estos criterios:
@@ -224,5 +234,90 @@ describe('motion criteria match the lobby CSS', () => {
     expect(styles).toContain(
       `lobby-char-shadow-pulse_${seconds}s_ease-in-out_infinite`
     );
+  });
+});
+
+describe('player walk and floor shadow', () => {
+  // 0.95 + 0.05*cos(pi) es 0.8999999999999999 en double: los
+  // bounds estrictos llevan margen.
+  const EPSILON = 1e-9;
+
+  it('anchors the shadow at the player feet', () => {
+    const offsetY = PLAYER_SHADOW_OFFSET_Y_RATIO * TILE_SIZE;
+
+    // Pies del arte a +24..26 px; el centro de la elipse en
+    // +27.5 px no deja aire debajo del personaje.
+    expect(offsetY).toBeGreaterThan(26);
+    expect(offsetY).toBeLessThan(32);
+  });
+
+  it('links the walk pulse to the frame cadence', () => {
+    expect(WALK_SHADOW_PULSE_MS).toBe(WALK_FRAME_MS * 2);
+  });
+
+  it('cycles frames per direction', () => {
+    // Front/back: las tres poses en ping-pong (1→2→3→2→…).
+    const full = [0, 1, 2, 1, 0, 1];
+
+    for (let step = 0; step < full.length; step++) {
+      expect(walkFrameIndex(step, 3, 'full')).toBe(full[step]);
+    }
+
+    // Laterales: solo zancadas (1→3→1→3), el torso no se mueve.
+    const legs = [0, 2, 0, 2, 0, 2];
+
+    for (let step = 0; step < legs.length; step++) {
+      expect(walkFrameIndex(step, 3, 'legs')).toBe(legs[step]);
+    }
+
+    // Direcciones con frames incompletos o uno solo.
+    expect(walkFrameIndex(5, 2, 'full')).toBe(1);
+    expect(walkFrameIndex(5, 2, 'legs')).toBe(1);
+    expect(walkFrameIndex(5, 1, 'full')).toBe(0);
+    expect(walkFrameIndex(0, 0, 'legs')).toBe(0);
+  });
+
+  it('keeps the walk pulse within scale and alpha bounds', () => {
+    for (let elapsedMs = 0; elapsedMs <= 4000; elapsedMs += 11) {
+      const scale = walkShadowScaleX(elapsedMs);
+      const alpha = walkShadowAlpha(elapsedMs);
+
+      expect(scale).toBeGreaterThanOrEqual(0.9 - EPSILON);
+      expect(scale).toBeLessThanOrEqual(1 + EPSILON);
+      expect(alpha).toBeGreaterThanOrEqual(0.85 - EPSILON);
+      expect(alpha).toBeLessThanOrEqual(1 + EPSILON);
+    }
+  });
+
+  it('repeats the walk pulse every WALK_SHADOW_PULSE_MS', () => {
+    for (let elapsedMs = 0; elapsedMs <= 1000; elapsedMs += 37) {
+      const nextScale = walkShadowScaleX(elapsedMs + WALK_SHADOW_PULSE_MS);
+      const nextAlpha = walkShadowAlpha(elapsedMs + WALK_SHADOW_PULSE_MS);
+
+      expect(walkShadowScaleX(elapsedMs)).toBeCloseTo(nextScale, 9);
+      expect(walkShadowAlpha(elapsedMs)).toBeCloseTo(nextAlpha, 9);
+    }
+  });
+
+  it('breathes within subtle idle bounds', () => {
+    for (let elapsedMs = 0; elapsedMs <= 4000; elapsedMs += 13) {
+      const scale = idleShadowScaleX(elapsedMs);
+      const alpha = idleShadowAlpha(elapsedMs);
+
+      expect(scale).toBeGreaterThanOrEqual(0.985 - EPSILON);
+      expect(scale).toBeLessThanOrEqual(1.015 + EPSILON);
+      expect(alpha).toBeGreaterThanOrEqual(0.94 - EPSILON);
+      expect(alpha).toBeLessThanOrEqual(1 + EPSILON);
+    }
+  });
+
+  it('repeats the idle breath every IDLE_SHADOW_BREATH_MS', () => {
+    for (let elapsedMs = 0; elapsedMs <= 1000; elapsedMs += 37) {
+      const nextScale = idleShadowScaleX(elapsedMs + IDLE_SHADOW_BREATH_MS);
+      const nextAlpha = idleShadowAlpha(elapsedMs + IDLE_SHADOW_BREATH_MS);
+
+      expect(idleShadowScaleX(elapsedMs)).toBeCloseTo(nextScale, 9);
+      expect(idleShadowAlpha(elapsedMs)).toBeCloseTo(nextAlpha, 9);
+    }
   });
 });

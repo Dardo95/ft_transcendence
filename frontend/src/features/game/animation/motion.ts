@@ -184,3 +184,82 @@ export function itemPhase(index: number): number {
 
   return (fraction - Math.floor(fraction)) * HOP_DURATION_MS;
 }
+
+/* --- Jugadores (solo canvas): caminar y sombra de suelo --- */
+
+/** Duración de cada frame del ciclo de caminar (≈7.7 fps). */
+export const WALK_FRAME_MS = 130;
+
+/**
+ * Forma del ciclo de caminar. `full` recorre las tres poses en
+ * ping-pong (1→2→3→2→…); `legs` alterna solo la primera y la
+ * última (1→3→1→3), las que dejan el torso quieto.
+ */
+export type WalkCycle = 'full' | 'legs';
+
+/**
+ * Índice de frame del ciclo de caminar. En `full` hace ping-pong
+ * sobre todas las poses; en `legs` salta la intermedia, que en
+ * las vistas laterales mueve el torso con la zancada y se leía
+ * como rebote. Con un solo frame devuelve 0.
+ */
+export function walkFrameIndex(
+  step: number,
+  frameCount: number,
+  cycle: WalkCycle
+): number {
+  if (frameCount <= 1) {
+    return 0;
+  }
+
+  if (cycle === 'legs') {
+    return step % 2 === 0 ? 0 : frameCount - 1;
+  }
+
+  const period = 2 * (frameCount - 1);
+  const position = step % period;
+
+  return position < frameCount ? position : period - position;
+}
+
+/**
+ * Offset Y de la sombra de los jugadores: el centro de la elipse
+ * queda a +27.5 px, justo en los pies del arte (+24..26 px), para
+ * que el personaje apoye en el suelo y no parezca flotar. Los
+ * power-ups conservan `SHADOW_OFFSET_Y_RATIO`: saltan por encima.
+ */
+export const PLAYER_SHADOW_OFFSET_Y_RATIO = 0.43;
+
+/** Periodo del pulso de la sombra al caminar (2 frames por paso). */
+export const WALK_SHADOW_PULSE_MS = WALK_FRAME_MS * 2;
+
+/** Periodo de la respiración de la sombra en reposo. */
+export const IDLE_SHADOW_BREATH_MS = 1800;
+
+/** Ángulo de la onda con el periodo dado (escala y alfa en fase). */
+function waveAngle(periodMs: number, elapsedMs: number): number {
+  return (2 * Math.PI * elapsedMs) / periodMs;
+}
+
+/**
+ * Escala X de la sombra al caminar: 1 en el contacto del paso y
+ * 0.90 en la mitad, en fase con el ciclo de frames.
+ */
+export function walkShadowScaleX(elapsedMs: number): number {
+  return 0.95 + 0.05 * Math.cos(waveAngle(WALK_SHADOW_PULSE_MS, elapsedMs));
+}
+
+/** Alfa de la sombra al caminar: 1 a 0.85, en fase con la escala. */
+export function walkShadowAlpha(elapsedMs: number): number {
+  return 0.925 + 0.075 * Math.cos(waveAngle(WALK_SHADOW_PULSE_MS, elapsedMs));
+}
+
+/** Escala X de la sombra en reposo: respiración de ±1.5%. */
+export function idleShadowScaleX(elapsedMs: number): number {
+  return 1 + 0.015 * Math.sin(waveAngle(IDLE_SHADOW_BREATH_MS, elapsedMs));
+}
+
+/** Alfa de la sombra en reposo: respiración muy sutil (0.94..1). */
+export function idleShadowAlpha(elapsedMs: number): number {
+  return 0.97 + 0.03 * Math.sin(waveAngle(IDLE_SHADOW_BREATH_MS, elapsedMs));
+}
