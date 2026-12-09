@@ -43,7 +43,7 @@ export const HOP_KEYFRAMES: readonly HopKeyframe[] = [
 export const SHADOW_OFFSET_Y_RATIO = 0.5625;
 export const SHADOW_RX_RATIO = 0.40625;
 export const SHADOW_RY_RATIO = 0.09375;
-export const SHADOW_COLOR = 0x1C53CA;
+export const SHADOW_COLOR = 0x1c53ca;
 /** Aproximación del radial-gradient del lobby (radio y alfa). */
 export const SHADOW_RING_RADII: readonly number[] = [1, 0.7, 0.45];
 export const SHADOW_RING_ALPHAS: readonly number[] = [0.25, 0.5, 0.85];
