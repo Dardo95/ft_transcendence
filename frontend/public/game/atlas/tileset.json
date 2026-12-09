@@ -80,7 +80,7 @@
         "h": 64
       }
     },
-    "tile_floor.png": {
+    "the-wall-up.png": {
       "frame": {
         "x": 265,
         "y": 1,
@@ -100,7 +100,7 @@
         "h": 64
       }
     },
-    "tile_floor_dirty.png": {
+    "tile_floor.png": {
       "frame": {
         "x": 331,
         "y": 1,
@@ -120,7 +120,7 @@
         "h": 64
       }
     },
-    "tile_table.png": {
+    "tile_floor_dirty.png": {
       "frame": {
         "x": 397,
         "y": 1,
@@ -140,10 +140,30 @@
         "h": 64
       }
     },
-    "tile_wall.png": {
+    "tile_table.png": {
       "frame": {
         "x": 463,
         "y": 1,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "tile_wall.png": {
+      "frame": {
+        "x": 1,
+        "y": 67,
         "w": 64,
         "h": 64
       },
@@ -168,7 +188,7 @@
     "format": "RGBA8888",
     "size": {
       "w": 528,
-      "h": 66
+      "h": 132
     },
     "scale": "1"
   }
