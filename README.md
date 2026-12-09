@@ -75,7 +75,7 @@ A second `make` with no changes does nothing. Other targets:
 | --- | --- |
 | `make down` | Stops the containers. |
 | `make clean-db` | Deletes the database volume. |
-| `make clean` | Deletes containers, images and volumes. |
+| `make clean` | Stops and removes containers and volumes; keeps images. |
 | `make fclean` | Deletes containers, images, volumes, certificates and local builds. |
 | `make re` | `clean` then `make`. |
 | `make dev` | Development mode with hot reload, without nginx: http://\<your-ip\>:5173. |
@@ -342,7 +342,7 @@ Design decisions were taken by the team. Every change was reviewed, tested and u
 | **Name**               | **GitHub**                                      | **42 Login** |
 | ---------------------- | ----------------------------------------------- | ------------ |
 | **Oliver King Zamora** | [OliverKingz](https://github.com/OliverKingz)   | **ozamora-** |
-| **Brenda Rivera**      | [briveraarg](https://github.com/briveraarg)     | **brivera-** |
+| **Brenda Rivera**      | [briveraarg](https://github.com/briveraarg)     | **brivera**  |
 | **Raúl Pérez**         | [RaulPerezDEV](https://github.com/RaulPerezDEV) | **raperez-** |
 | **Eduardo Nogueira**   | [Dardo95](https://github.com/Dardo95)           | **enogueir** |
 
