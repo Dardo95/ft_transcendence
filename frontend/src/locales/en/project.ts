@@ -26,6 +26,7 @@ export const projectEn = {
   extraOrigins: {
     subject: 'From SUBJECT',
     custom: 'Custom',
+    claimableMinor: 'Claimable (1 pt)',
   },
   pointsLabel: 'Points Claimed',
   pts: 'pts',
@@ -169,26 +170,27 @@ export const projectEn = {
     gamification: {
       title: 'A gamification system to reward users for their actions',
       highlights: [
-        'Implement at least 3 of the following: achievements, badges, leaderboards, XP/level system, daily challenges, rewards (partial: XP/level system).',
-        'System must be persistent (stored in database) (XP and levels stored in PostgreSQL).',
-        'Visual feedback for users (notifications, progress bars, etc.) (level progress bar on private and public profiles).',
-        'Clear rules and progression mechanics (XP awarded upon finishing matches).',
+        'Implement at least 3 of the following: achievements, badges, leaderboards, XP/level system, daily challenges, rewards (partial: persistent XP/level system and global Top 10 leaderboard with podium rank badges).',
+        'System must be persistent (stored in database) (XP, levels, and match results stored in PostgreSQL).',
+        'Visual feedback for users (notifications, progress bars, etc.) (level progress bars on profiles, highlighted self-row on the leaderboard, and toast notifications).',
+        'Clear rules and progression mechanics (WIN +40 XP, DRAW +20 XP, LOSS +5 XP awarded automatically upon finishing matches).',
       ],
     },
     gameStats: {
       title: 'Game statistics and match history',
       highlights: [
-        'Track user game statistics (wins, losses, ranking, level, etc.) (partial: wins, losses, kills, matches, and level persisted via API).',
-        'Display match history (1v1 games, dates, results, opponents) (partial: finished matches, placements, results, and kills persisted in PostgreSQL via API).',
-        'Show achievements and progression (partial: XP and level progression displayed on profiles).',
+        'Track user game statistics (wins, losses, ranking, level, etc.) (wins, losses, draws, eliminations, win rate, matches, and level on profiles and /stats; extra: global arena overview with total players, matches, eliminations, and top map).',
+        'Display match history (1v1 games, dates, results, opponents) (paginated history on /stats with date, mode, map, duration, result, placement, eliminations, and clickable opponent profiles for 2–4 player matches).',
+        'Show achievements and progression (XP/level progress bars on profiles, visual win/draw/loss bar, and leaderboard levels; no separate achievements).',
+        'Leaderboard integration (live Top 10 global leaderboard on /stats with podium rank badges and highlighted self-row).',
       ],
     },
     themeTokens: {
-      title: 'Custom Dark Theme & Design Tokens',
+      title: 'Custom-made design system with reusable components',
       highlights: [
-        'Custom Dark Theme driven by semantic RGBA CSS variables in index.css.',
-        'Centralized Tailwind design tokens in layoutStyles.ts shared across pages, modals, overlays, and the in-match HUD.',
-        'Responsive layout adapted across desktop, tablet, and mobile viewports.',
+        'Custom-made design system with reusable components, including a proper color palette, typography, and icons (semantic RGBA dark theme in index.css with duotone orange/cyan accents, heading/body typography, Lucide icons, and centralized layoutStyles.ts tokens; base UI primitives use Radix/shadcn, which is why we kept it unclaimed).',
+        'Minimum: 10 reusable components (15+ app-built reusable components across lobby, profiles, stats, modals, overlays, and the in-match HUD, including Keycap, ConfirmDialog, LevelProgress, StatsSummary, Leaderboard, MatchHistory, EndScreenOverlay, GameTopBar, GameSidebar, LobbyGroupCard, GameSettingsCard, and MapSelector).',
+        'Extra: equalized two-column layouts in Lobby (with collapsible panel presets) and /game, plus global white keyboard focus rings across desktop, tablet, and mobile.',
       ],
     },
     artDirection: {
@@ -202,16 +204,16 @@ export const projectEn = {
     botsAndDemo: {
       title: 'Practice Mode Bots & Interactive Rules Demo',
       highlights: [
-        'Static server-side bots for solo practice matches (1 vs bots) with zero matchmaking wait.',
-        'Playable local demo with basic bots embedded directly on the Rules page.',
-        'Interactive keycap guide to test movement, bombs, blast radius, and power-ups before joining live matches.',
+        'Configurable server-side bots (1–3, static or active) for solo practice matches with zero matchmaking wait.',
+        'Shared pure bomb-evading bot AI (shared/src/bot-ai.ts) and unified physics engine (shared/src/physics.ts) powering both Practice matches and the local Rules demo.',
+        'Interactive keycap guide and playable demo with frozen end-screen results to test movement, bombs, blast radius, and power-ups before joining live matches.',
       ],
     },
     lobbyChatUx: {
       title: 'Enhanced Lobby & Global Chat Experience',
       highlights: [
-        '4-slot animated group card with host/guest roles and live character color selection.',
-        'Active-match recovery banner and an instant "Start now" override during public matchmaking countdowns.',
+        '4-slot animated group card with host/guest roles, live character color selection, quick online-friend invites, and live online / in-game / offline presence.',
+        '6 live-synced match settings with 4 presets + Reset, collapsible workspace presets (Compact / Balanced / Expanded), fixed notification board, active-match recovery, and instant "Start now" override.',
         'Live join/leave system notices in Global Chat paired with server-side message rate limiting.',
       ],
     },

@@ -49,7 +49,7 @@ export function AppLayout() {
       />
 
       {/* Main view container rendered by React Router */}
-      <main className="flex w-full grow flex-col items-center justify-center px-4 py-3 md:px-8 md:py-5">
+      <main className={UI.chrome.appMain}>
         <Outlet />
       </main>
 

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
+  Gamepad2,
   Loader2,
   TriangleAlert,
 } from 'lucide-react';
@@ -55,23 +56,38 @@ function formatDuration(createdAt: string, finishedAt: string): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
-export function MatchHistory() {
+interface MatchHistoryProps {
+  onTotalChange?: (total: number | null) => void;
+}
+
+export function MatchHistory({ onTotalChange }: MatchHistoryProps = {}) {
   const { t, language } = useLanguage();
   const me = useAuthStore((state) => state.user?.username);
   const [page, setPage] = useState(1);
   const [state, setState] = useState<HistoryState>({ status: 'loading' });
   // Bumping this token re-runs the request after a retry.
   const [retryToken, setRetryToken] = useState(0);
+  const onTotalChangeRef = useRef(onTotalChange);
+
+  useEffect(() => {
+    onTotalChangeRef.current = onTotalChange;
+  }, [onTotalChange]);
 
   useEffect(() => {
     let cancelled = false;
 
     fetchMyMatches(page)
       .then((history) => {
-        if (!cancelled) setState({ status: 'success', history });
+        if (!cancelled) {
+          setState({ status: 'success', history });
+          onTotalChangeRef.current?.(history.total);
+        }
       })
       .catch(() => {
-        if (!cancelled) setState({ status: 'error' });
+        if (!cancelled) {
+          setState({ status: 'error' });
+          onTotalChangeRef.current?.(null);
+        }
       });
 
     return () => {
@@ -142,10 +158,16 @@ export function MatchHistory() {
 
   if (data.length === 0) {
     return (
-      <div
-        className={`text-muted-foreground mt-4 text-xs ${UI.card.innerPadded}`}
-      >
-        {t('app.general.statsEmpty') || 'No matches recorded yet.'}
+      <div className={UI.stats.emptyState}>
+        <p className={UI.text.small}>
+          {t('app.general.statsEmpty') || 'No matches recorded yet.'}
+        </p>
+        <Button asChild size="sm">
+          <Link to="/lobby">
+            <Gamepad2 className={UI.icon.xs} aria-hidden="true" />
+            <span>{t('app.stats.goToLobby') || 'Go to lobby'}</span>
+          </Link>
+        </Button>
       </div>
     );
   }

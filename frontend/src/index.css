@@ -176,6 +176,52 @@
       transparent 70%
     ),
     linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
+  --header-card-bg:
+    radial-gradient(
+      ellipse 38% 75% at 10% 18%,
+      var(--banner-glow-orange),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 38% 75% at 90% 18%,
+      var(--banner-glow-cyan),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 32% 65% at 86% 90%,
+      color-mix(in srgb, var(--banner-glow-orange) 65%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 32% 65% at 14% 90%,
+      color-mix(in srgb, var(--banner-glow-cyan) 65%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
+  --game-topbar-bg:
+    radial-gradient(
+      ellipse 42% 130% at 8% 15%,
+      color-mix(in srgb, var(--banner-glow-orange) 85%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 120% at 92% 85%,
+      color-mix(in srgb, var(--banner-glow-cyan) 70%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
+  --game-topbar-spectator-bg:
+    radial-gradient(
+      ellipse 42% 130% at 8% 15%,
+      color-mix(in srgb, var(--banner-glow-cyan) 85%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 120% at 92% 85%,
+      color-mix(in srgb, var(--banner-glow-orange) 55%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
   --banner-art-glow: linear-gradient(
     105deg,
     rgba(249, 115, 22, 0.44) 0%,

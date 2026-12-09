@@ -20,6 +20,8 @@ import { nextDemoGate, type DemoGateState } from '../bombs/demoGate';
 import {
   deriveDemoEndScreen,
   deriveEndScreen,
+  isTerminalEndScreen,
+  type EndScreenResult,
   type EndScreenState,
 } from '../hud/endScreen';
 import {
@@ -254,6 +256,7 @@ export class GameEngine {
   private demoPaused: boolean;
   private demoCountdownRemainingMs: number;
   private demoElapsedMs = 0;
+  private demoFinished: EndScreenResult | null = null;
 
   constructor(options: GameEngineOptions) {
     this.container = options.container;
@@ -384,7 +387,7 @@ export class GameEngine {
       onMovement: (movement) => {
         if (this.currentMode === 'server') {
           this.connection.sendMovement(movement);
-        } else if (this.currentMode === 'demo') {
+        } else if (this.currentMode === 'demo' && !this.demoFinished) {
           this.pilot.setMovement(movement);
         }
       },
@@ -392,7 +395,7 @@ export class GameEngine {
         if (this.currentMode === 'server') {
           this.connection.sendBomb();
         } else if (this.currentMode === 'demo') {
-          if (this.demoCountdownRemainingMs > 0) {
+          if (this.demoCountdownRemainingMs > 0 || this.demoFinished !== null) {
             return;
           }
 
@@ -959,6 +962,15 @@ export class GameEngine {
       isOvertime = false;
       hudLocalId = LOCAL_PLAYER_ID;
       nextEndScreen = 'playing';
+    } else if (this.demoFinished) {
+      this.setCountdownStep(null);
+      sceneBombs = this.pilot.getBombs();
+      scenePlayers = this.players;
+      elapsedMs = this.demoElapsedMs;
+      isOvertime = this.demoOvertime.isOvertime;
+      hudLocalId = LOCAL_PLAYER_ID;
+      nextEndScreen = this.demoFinished.state;
+      nextWinnerName = this.demoFinished.winnerName;
     } else {
       if (this.goRemainingMs > 0) {
         this.goRemainingMs = Math.max(0, this.goRemainingMs - ticker.deltaMS);
@@ -988,21 +1000,42 @@ export class GameEngine {
 
       // Bots: brain → teclas → movimiento. Las explosiones se resolverán
       // después de mover también al último bot.
+      const allDemoBombs = [
+        ...this.pilot.getBombs(),
+        ...this.bots.flatMap((entry) => entry.pilot.getBombs()),
+      ];
+      const activeExplosions = [
+        ...fixture.explosions,
+        ...this.pilot.getExplosions(),
+        ...this.bots.flatMap((entry) => entry.pilot.getExplosions()),
+      ];
+
       for (const bot of this.bots) {
+        const enemies = this.players
+          .filter((other) => other.id !== bot.player.id && other.alive)
+          .map((other) => other.position);
         const brain = nextBotDecision(bot.state, {
           nowMs: scene.timeMs,
           map: this.activeMap,
           position: bot.player.position,
           alive: bot.player.alive,
           blocked: isMoving(bot.asked) && !bot.movedLast,
+          bombs: allDemoBombs,
+          explosions: activeExplosions,
+          enemies,
+          blastRadius: bot.player.blastRadius,
+          canPlaceBomb: bot.pilot.getBombs().length < bot.player.bombCapacity,
+          allowWallBombing: false,
           rng: Math.random,
         });
         bot.state = brain.state;
         bot.asked = brain.decision.movement;
         bot.pilot.setMovement(brain.decision.movement);
 
-        if (brain.decision.placeBomb) {
-          bot.pilot.placeBomb(scene.timeMs);
+        if (brain.decision.placeBomb && bot.pilot.placeBomb(scene.timeMs)) {
+          const placed = bot.pilot.getBombs();
+          const newest = placed[placed.length - 1];
+          if (newest) allDemoBombs.push(newest);
         }
 
         bot.pilot.move(ticker.deltaMS);
@@ -1093,7 +1126,17 @@ export class GameEngine {
       elapsedMs = this.demoElapsedMs;
       isOvertime = this.demoOvertime.isOvertime;
       hudLocalId = LOCAL_PLAYER_ID;
-      const demoEnd = deriveDemoEndScreen(this.players, LOCAL_PLAYER_ID);
+      const demoEnd = deriveDemoEndScreen(
+        this.players,
+        LOCAL_PLAYER_ID,
+        this.demoFinished ?? undefined
+      );
+
+      if (isTerminalEndScreen(demoEnd.state)) {
+        this.demoFinished = demoEnd;
+        this.setCountdownStep(null);
+      }
+
       nextEndScreen = demoEnd.state;
       nextWinnerName = demoEnd.winnerName;
     }

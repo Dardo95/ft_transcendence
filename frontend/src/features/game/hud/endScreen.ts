@@ -71,15 +71,26 @@ export function deriveEndScreen(
   return { state: 'playing', winnerName: null };
 }
 
+/** True once the match has a final outcome that must not mutate further. */
+export function isTerminalEndScreen(state: EndScreenState): boolean {
+  return state === 'victory' || state === 'defeat' || state === 'draw';
+}
+
 /**
  * Resultado de la demo local (GAME-F-13): último en pie.
  * Comparte el mismo contrato (`EndScreenResult`) que partida real
- * y espectador.
+ * y espectador. Una vez alcanzado un resultado final (`victory`,
+ * `defeat` o `draw`), queda bloqueado para que no mute después.
  */
 export function deriveDemoEndScreen(
   players: readonly GamePlayerSnapshot[],
-  localId: string
+  localId: string,
+  previous?: EndScreenResult
 ): EndScreenResult {
+  if (previous && isTerminalEndScreen(previous.state)) {
+    return previous;
+  }
+
   const opponents = players.filter((player) => player.id !== localId);
   const local = players.find((player) => player.id === localId);
 

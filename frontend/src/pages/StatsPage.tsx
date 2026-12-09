@@ -1,32 +1,33 @@
 import { useEffect, useState } from 'react';
-import { Loader2, TriangleAlert } from 'lucide-react';
+import { Globe, History, Loader2, TriangleAlert, Trophy } from 'lucide-react';
 import { useLanguage } from '../locales/useLanguage';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
-import { LevelProgress } from '../features/auth/components/LevelProgress';
+import { GlobalStatsOverview } from '../features/stats/components/GlobalStatsOverview';
+import { Leaderboard } from '../features/stats/components/Leaderboard';
 import { MatchHistory } from '../features/stats/components/MatchHistory';
-import { StatsSummary } from '../features/stats/components/StatsSummary';
 import {
-  fetchMyStats,
-  type UserStats,
+  fetchGlobalStats,
+  type GlobalStats,
 } from '../features/stats/service/statsService';
 
-type StatsState =
+type GlobalStatsState =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'success'; stats: UserStats };
+  | { status: 'success'; stats: GlobalStats };
 
 export function StatsPage() {
   const { t } = useLanguage();
-  const [state, setState] = useState<StatsState>({ status: 'loading' });
+  const [state, setState] = useState<GlobalStatsState>({ status: 'loading' });
+  const [historyTotal, setHistoryTotal] = useState<number | null>(null);
   // Bumping this token re-runs the request after a retry.
   const [retryToken, setRetryToken] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
-    fetchMyStats()
+    fetchGlobalStats()
       .then((stats) => {
         if (!cancelled) setState({ status: 'success', stats });
       })
@@ -48,24 +49,35 @@ export function StatsPage() {
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
         <Card className={UI.card.header}>
+          <div className={UI.badge.header}>
+            <Trophy className={UI.icon.xs} aria-hidden="true" />
+            <span>{t('app.stats.badge') || 'ARENA STATS'}</span>
+          </div>
+
           <h1 className={UI.text.pageTitle}>
             {t('app.general.stats') || 'Game Statistics'}
           </h1>
           <p className={UI.text.pageSubtitle}>
             {t('app.general.statsSubtitle') ||
-              'Track your matches, results and progression over time.'}
+              'Explore global arena metrics, the player leaderboard and your match history.'}
           </p>
-          {state.status === 'success' && (
-            <div className={`mt-5 text-left ${UI.card.innerPadded}`}>
-              <LevelProgress xp={state.stats.xp} />
-            </div>
-          )}
         </Card>
 
         <Card className={UI.card.section}>
-          <h2 className={UI.text.sectionTitle}>
-            {t('app.stats.summary') || 'Summary'}
-          </h2>
+          <div className={UI.row.header}>
+            <h2 className={UI.text.friendTitleProfile}>
+              <Globe
+                className={`text-secondary ${UI.icon.sm}`}
+                aria-hidden="true"
+              />
+              <span>{t('app.stats.globalOverview') || 'Arena overview'}</span>
+            </h2>
+            {state.status === 'success' && (
+              <span className={UI.badge.pillSecondary}>
+                {state.stats.totalMatches} {t('app.stats.matches') || 'Matches'}
+              </span>
+            )}
+          </div>
 
           {state.status === 'loading' && (
             <div
@@ -92,8 +104,7 @@ export function StatsPage() {
               <div className="flex items-center gap-2 font-semibold">
                 <TriangleAlert className={UI.icon.sm} aria-hidden="true" />
                 <span>
-                  {t('app.stats.loadErrorTitle') ||
-                    'Could not load your statistics'}
+                  {t('app.stats.loadErrorTitle') || 'Could not load statistics'}
                 </span>
               </div>
               <p>
@@ -111,14 +122,47 @@ export function StatsPage() {
             </div>
           )}
 
-          {state.status === 'success' && <StatsSummary stats={state.stats} />}
+          {state.status === 'success' && (
+            <GlobalStatsOverview stats={state.stats} />
+          )}
         </Card>
 
+        {state.status === 'success' && (
+          <Card className={UI.card.section}>
+            <div className={UI.row.header}>
+              <h2 className={UI.text.friendTitleProfile}>
+                <Trophy
+                  className={`text-primary ${UI.icon.sm}`}
+                  aria-hidden="true"
+                />
+                <span>{t('app.stats.leaderboard') || 'Leaderboard'}</span>
+              </h2>
+              {state.stats.leaderboard.length > 0 && (
+                <span className={UI.badge.pill}>
+                  Top {state.stats.leaderboard.length}
+                </span>
+              )}
+            </div>
+            <Leaderboard entries={state.stats.leaderboard} />
+          </Card>
+        )}
+
         <Card className={UI.card.section}>
-          <h2 className={UI.text.sectionTitle}>
-            {t('app.general.matchHistory') || 'Match history'}
-          </h2>
-          <MatchHistory />
+          <div className={UI.row.header}>
+            <h2 className={UI.text.friendTitleProfile}>
+              <History
+                className={`text-secondary ${UI.icon.sm}`}
+                aria-hidden="true"
+              />
+              <span>{t('app.general.matchHistory') || 'Match history'}</span>
+            </h2>
+            {historyTotal !== null && (
+              <span className={UI.badge.pillSecondary}>
+                {historyTotal} {t('app.stats.matches') || 'Matches'}
+              </span>
+            )}
+          </div>
+          <MatchHistory onTotalChange={setHistoryTotal} />
         </Card>
       </div>
     </div>

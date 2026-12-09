@@ -178,19 +178,25 @@ export function createGameSession(
   }));
 
   if (mode === 'PRACTICE') {
-    const botId = `${id}:bot`;
+    for (let botIndex = 1; botIndex <= settings.botCount; botIndex++) {
+      const botId =
+        settings.botCount === 1 ? `${id}:bot` : `${id}:bot:${botIndex}`;
 
-    if (participantIds.includes(botId)) {
-      throw new Error('Bot ID conflicts with a player ID');
+      if (participantIds.includes(botId)) {
+        throw new Error('Bot ID conflicts with a player ID');
+      }
+
+      roster.push({
+        input: {
+          id: botId,
+          displayName:
+            settings.botCount === 1
+              ? BOT_DISPLAY_NAME
+              : `${BOT_DISPLAY_NAME} ${botIndex}`,
+        },
+        isBot: true,
+      });
     }
-
-    roster.push({
-      input: {
-        id: botId,
-        displayName: BOT_DISPLAY_NAME,
-      },
-      isBot: true,
-    });
   }
 
   const spawnOrder = getSpawnOrder(roster.length);

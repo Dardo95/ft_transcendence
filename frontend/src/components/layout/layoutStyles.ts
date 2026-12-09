@@ -12,6 +12,8 @@
 /* Shared base primitives (reused across multiple tokens) */
 const APP_FRAME =
   'flex min-h-screen flex-col justify-between overflow-x-clip bg-app-tiles font-sans text-foreground';
+const MAIN_FRAME =
+  'flex w-full grow flex-col items-center px-4 py-3 md:px-8 md:py-5';
 const DRAWER_PANEL =
   'relative z-10 flex w-72 max-w-[80vw] flex-col justify-between border-r border-border bg-background p-6 shadow-2xl';
 const NAV_LINK =
@@ -23,6 +25,7 @@ const OVERLAY_BACKDROP =
 
 const CARD_BASE =
   'rounded-2xl border border-border bg-card/90 text-card-foreground shadow-lg backdrop-blur-sm';
+const HEADER_CARD_BASE = `relative ${CARD_BASE} [background:var(--header-card-bg)] text-center shadow-xl`;
 const SECTION_CARD = `${CARD_BASE} p-4 transition-colors hover:border-input sm:p-6`;
 const INNER_BOX = 'rounded-xl border border-border/80 bg-background/60';
 
@@ -89,6 +92,8 @@ const LOBBY_STATUS_SLOT_BASE =
   'flex min-h-20 min-w-0 items-center gap-2.5 rounded-xl px-3 py-1.5';
 
 const HUD_PANEL = 'rounded-lg border border-border bg-card/90 shadow-lg';
+const GAME_TOPBAR_BASE =
+  'shrink-0 rounded-xl border px-3 py-2.5 text-foreground shadow-xl sm:px-4 sm:py-3';
 const HUD_PLAYER_CARD_BASE = `px-3 py-2 text-foreground ${HUD_PANEL}`;
 const HUD_BUTTON =
   'h-9 gap-2 rounded-md border-1 border-border bg-card px-3 font-black text-muted-foreground transition-none hover:border-border hover:bg-muted hover:text-foreground focus:ring-0 focus-visible:ring-0 sm:px-4';
@@ -99,8 +104,7 @@ const HUD_VALUE = 'font-mono font-bold text-foreground uppercase';
  */
 export const UI = {
   shell: {
-    page: 'flex w-full justify-center py-2 sm:px-4 sm:py-4',
-    pageTight: 'flex w-full justify-center py-0 sm:px-4 sm:py-1',
+    page: 'flex w-full justify-center sm:px-4',
     centeredPage:
       'flex min-h-screen w-full items-center justify-center bg-app-tiles px-4 py-8 font-sans text-foreground',
     container: 'w-full max-w-5xl space-y-8',
@@ -128,7 +132,7 @@ export const UI = {
     header:
       'sticky top-0 z-40 flex w-full items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-2 backdrop-blur-md md:px-4',
     headerPublic:
-      'relative z-10 flex w-full items-center justify-between gap-4 bg-transparent px-4 py-3 sm:px-6 md:px-8',
+      'relative z-10 flex w-full items-center justify-between gap-4 bg-transparent px-4 py-2 sm:px-6 md:px-8',
     headerPublicFloating:
       'pointer-events-none absolute top-0 right-0 left-0 z-20 flex w-full items-center justify-end bg-transparent px-4 py-3 [&>*]:pointer-events-auto',
     headerPublicLogoWrap: 'flex min-w-0 items-center',
@@ -142,8 +146,8 @@ export const UI = {
       'border-border flex items-center justify-center border-b pt-5 pb-4',
     drawerCloseBtn: `absolute top-3 right-3 ${NAV_ICON_BTN}`,
     drawerLogoLine: 'block h-[28.8px] w-auto max-w-full object-contain',
-    publicMain:
-      'flex w-full grow flex-col items-center justify-center p-4 md:p-8',
+    appMain: MAIN_FRAME,
+    publicMain: MAIN_FRAME,
     publicMainFullBleed:
       'relative flex w-full grow flex-col items-center justify-center',
     footer:
@@ -183,8 +187,8 @@ export const UI = {
   },
   card: {
     base: CARD_BASE,
-    header: `relative ${CARD_BASE} p-5 text-center shadow-xl sm:p-8`,
-    headerCompact: `relative ${CARD_BASE} px-5 py-3 text-center shadow-xl sm:px-6 sm:py-3.5`,
+    header: `${HEADER_CARD_BASE} p-5 sm:p-8`,
+    headerCompact: `${HEADER_CARD_BASE} px-5 py-3 sm:px-6 sm:py-3.5`,
     headerCornerAction:
       'mt-3 gap-2 self-center sm:absolute sm:right-4 sm:bottom-4 sm:mt-0 hover:border-secondary/60 hover:bg-secondary/10 dark:hover:border-secondary/60 dark:hover:bg-secondary/10 hover:[&_svg]:text-secondary [&_svg]:transition-colors',
     section: SECTION_CARD,
@@ -434,9 +438,9 @@ export const UI = {
   },
   game: {
     viewportCompactLayout: GAME_VIEWPORT_COMPACT_LAYOUT,
-    viewportLayout: `${GAME_VIEWPORT_COMPACT_LAYOUT} p-0 sm:p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:overflow-hidden`,
+    viewportLayout: `${GAME_VIEWPORT_COMPACT_LAYOUT} p-0 sm:p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:items-stretch lg:overflow-hidden`,
     viewportColumn: 'flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0',
-    viewportSidebar: `${GAME_VIEWPORT_COMPACT_SIDEBAR} lg:h-full lg:w-72 lg:overflow-y-auto`,
+    viewportSidebar: `${GAME_VIEWPORT_COMPACT_SIDEBAR} lg:relative lg:w-72 lg:self-stretch`,
     viewportCompactSidebar: GAME_VIEWPORT_COMPACT_SIDEBAR,
     viewportFullscreenLayout:
       'fixed inset-0 z-50 flex h-dvh w-screen flex-col gap-3 overflow-auto bg-background p-3 lg:flex-row lg:overflow-hidden',
@@ -444,7 +448,7 @@ export const UI = {
     viewportFullscreenSidebar: 'w-full shrink-0 lg:w-72 lg:overflow-y-auto',
     viewportFrame: 'relative overflow-hidden bg-background',
     viewportCompact: GAME_VIEWPORT_COMPACT,
-    viewportMatch: `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-0 lg:flex-1`,
+    viewportMatch: `${GAME_VIEWPORT_COMPACT} lg:h-auto lg:min-h-[520px] lg:flex-1`,
     viewportSpectator:
       'rounded-xl border-2 border-secondary/50 shadow-[var(--game-viewport-spectator-shadow)] h-[70vh] min-h-[320px] lg:h-auto lg:min-h-0 lg:flex-1',
     viewportFullscreen: 'min-h-0 min-w-0 flex-1 rounded-none border-0',
@@ -480,42 +484,64 @@ export const UI = {
     sidebarStack: 'flex min-w-0 flex-col gap-3',
     sidebarPanel: `${CARD_BASE} p-3`,
     sidebarGrid: GAME_SIDEBAR_GRID,
-    sidebarResponsiveGrid: `${GAME_SIDEBAR_GRID} lg:flex lg:flex-col lg:gap-3`,
-    sidebarGridPanel: `${CARD_BASE} min-w-0 overflow-hidden p-3 sm:p-4`,
+    sidebarResponsiveGrid: `${GAME_SIDEBAR_GRID} lg:absolute lg:inset-0 lg:flex lg:flex-col lg:gap-3 lg:overflow-y-auto`,
+    sidebarGridPanel: `${CARD_BASE} flex min-w-0 flex-col overflow-hidden p-3 sm:p-4`,
+    sidebarResponsivePanel: `${CARD_BASE} min-w-0 overflow-hidden p-3 sm:p-4 lg:shrink-0 lg:p-3.5`,
+    sidebarResponsiveLegendPanel: `${CARD_BASE} min-w-0 overflow-hidden p-3 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-3.5`,
     sidebarHeader: 'flex items-center justify-between',
     sidebarHeading: `flex items-center gap-2 ${SECTION_SUBLABEL}`,
     sidebarGridHeading:
       'flex min-w-0 items-center gap-1 text-[9px] font-semibold tracking-wider text-muted-foreground uppercase',
+    sidebarResponsiveHeading:
+      'flex min-w-0 items-center gap-1 text-[9px] font-semibold tracking-wider text-muted-foreground uppercase lg:gap-2 lg:text-xs',
     sidebarCount: 'font-mono text-sm font-bold text-primary',
     sidebarGridCount: 'font-mono text-[10px] font-bold text-primary',
+    sidebarResponsiveCount:
+      'font-mono text-[10px] font-bold text-primary lg:text-sm',
     rosterRow: `${INNER_BOX} flex items-center gap-2.5 px-2.5 py-2`,
     sidebarGridRosterRow: `${INNER_BOX} flex min-w-0 items-center gap-1 px-1 py-1`,
+    sidebarResponsiveRosterRow: `${INNER_BOX} flex min-w-0 items-center gap-1 px-1 py-1 lg:gap-2.5 lg:px-2.5 lg:py-1.5`,
     playerName: 'block truncate text-xs font-semibold',
     sidebarGridPlayerAvatar:
       'size-7 shrink-0 overflow-hidden rounded-full border-4',
+    sidebarResponsivePlayerAvatar:
+      'size-7 shrink-0 overflow-hidden rounded-full border-4 lg:size-8',
     localPlayer:
       'text-primary text-[10px] font-semibold tracking-wider uppercase',
     statsGrid: 'mt-2 grid grid-cols-3 gap-2',
-    sidebarGridStats: 'mt-2 grid grid-cols-1 gap-2',
+    sidebarGridStats: 'mt-2 grid flex-1 grid-cols-1 gap-2',
+    sidebarResponsiveStats: 'mt-2 grid grid-cols-1 gap-2 lg:grid-cols-3',
     statCard: `${INNER_BOX} px-1 py-2 text-center`,
-    sidebarGridStatCard: `${INNER_BOX} flex flex-col items-center gap-0.5 px-2 py-2 text-center`,
+    sidebarGridStatCard: `${INNER_BOX} flex flex-col items-center justify-center gap-0.5 px-2 py-2 text-center`,
     statFlash: 'ring-2 ring-primary',
     statValue: 'font-mono text-lg leading-tight font-bold text-primary',
     sidebarGridStatValue:
       'font-mono text-sm leading-tight font-bold text-primary',
+    sidebarResponsiveStatValue:
+      'font-mono text-sm leading-tight font-bold text-primary lg:text-lg',
     statLabel:
       'text-muted-foreground text-[9px] font-semibold tracking-wider uppercase',
     sidebarGridStatLabel:
       'text-muted-foreground text-[8px] font-semibold tracking-wider uppercase',
+    sidebarResponsiveStatLabel:
+      'text-muted-foreground text-[8px] font-semibold tracking-wider uppercase lg:text-[9px]',
     legendItem: 'flex items-center gap-2.5 text-xs',
     sidebarGridLegendItem: 'flex min-w-0 items-center gap-1.5 text-[10px]',
+    sidebarResponsiveLegendItem:
+      'flex min-w-0 items-center gap-1.5 text-[10px] lg:gap-2.5 lg:text-xs',
     legendIcon: 'h-5 w-5 shrink-0 rounded-sm border border-input object-cover',
     sidebarGridLegendIcon:
       'h-4 w-4 shrink-0 rounded-sm border border-input object-cover',
+    sidebarResponsiveLegendIcon:
+      'h-4 w-4 shrink-0 rounded-sm border border-input object-cover lg:h-5 lg:w-5',
+    sidebarControlsBlock: 'mt-auto border-t border-border/80 pt-3',
+    sidebarKeycap:
+      'inline-flex items-center rounded border border-input bg-tertiary px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground',
   },
   hud: {
     surface: {
-      topbar: `shrink-0 px-3 py-2.5 text-foreground sm:px-4 sm:py-3 ${HUD_PANEL}`,
+      topbar: `${GAME_TOPBAR_BASE} border-primary/25 [background:var(--game-topbar-bg)]`,
+      topbarSpectator: `${GAME_TOPBAR_BASE} border-secondary/30 [background:var(--game-topbar-spectator-bg)]`,
       playerCard: `w-40 sm:w-56 ${HUD_PLAYER_CARD_BASE}`,
       /** Fluid variant for grid layouts (spectator scoreboard). */
       playerCardFluid: `w-full min-w-0 ${HUD_PLAYER_CARD_BASE}`,
@@ -524,7 +550,7 @@ export const UI = {
         'min-w-0 rounded-md border border-border bg-background/70 px-1 py-1 text-center',
       statGridTight: 'mt-2 grid grid-cols-3 gap-1.5',
       divider:
-        'mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-3 sm:gap-x-8',
+        'mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-foreground/25 pt-3 sm:gap-x-8',
     },
     button: {
       base: HUD_BUTTON,
@@ -561,7 +587,7 @@ export const UI = {
   spectator: {
     pageLayout: 'flex w-full flex-col gap-3 p-0 sm:p-3 lg:min-h-0 lg:flex-1',
     headerCard:
-      'flex-row flex-wrap items-center justify-between gap-3 px-4 py-3',
+      'flex-row flex-wrap items-center justify-between gap-3 border-secondary/30 [background:var(--header-card-bg)] px-4 py-3 shadow-xl',
     headerTitle:
       'flex items-center gap-2 font-heading text-base font-bold text-foreground sm:text-lg',
     bodyLayout: 'flex min-h-0 flex-1 flex-col gap-3 lg:flex-row',
@@ -752,6 +778,11 @@ export const UI = {
     slidersGrid: 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3',
     sliderCard: `block px-3 py-2.5 ${INNER_BOX}`,
     sliderInput: `accent-primary mt-2 w-full rounded-sm disabled:cursor-not-allowed ${FOCUS_RING}`,
+    segmentedGroup:
+      'mt-2 grid auto-cols-fr grid-flow-col gap-1 rounded-lg border border-border/80 bg-background/50 p-1',
+    segmentedOption: `text-muted-foreground hover:text-foreground cursor-pointer rounded-md border border-transparent px-2 py-1 text-center text-[0.68rem] font-bold tracking-wider transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`,
+    segmentedOptionActive:
+      'border-foreground/40 bg-tertiary text-foreground shadow-sm',
     colorRow: `mt-2.5 flex flex-wrap items-center justify-between gap-3 px-3 py-2 ${INNER_BOX}`,
     colorLabel:
       'text-tertiary-foreground text-[0.68rem] font-bold tracking-wider',
@@ -770,6 +801,16 @@ export const UI = {
     chatName: `font-semibold underline-offset-2 hover:underline ${LINK_HOVER}`,
     chatAvatar: `block shrink-0 rounded-full ${LINK_HOVER}`,
     inline: `font-semibold underline-offset-2 hover:underline ${LINK_HOVER}`,
+  },
+  stats: {
+    overviewGrid: 'mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4',
+    breakdownTrack:
+      'mt-4 flex h-2 w-full overflow-hidden rounded-full bg-tertiary',
+    breakdownWin: 'h-full bg-success transition-all duration-300',
+    breakdownDraw: 'h-full bg-secondary transition-all duration-300',
+    breakdownLoss: 'h-full bg-destructive transition-all duration-300',
+    emptyState: `${INNER_BOX} mt-4 flex flex-col items-center gap-3 p-6 text-center`,
+    leaderboardRowMe: 'bg-primary/10',
   },
   ui: {
     card: `group/card flex flex-col overflow-hidden ${CARD_BASE} text-sm`,

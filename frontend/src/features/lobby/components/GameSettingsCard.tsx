@@ -2,6 +2,8 @@ import { useId } from 'react';
 import {
   DEFAULT_GAME_SETTINGS,
   GAME_SETTINGS_LIMITS,
+  PRACTICE_BOT_BEHAVIORS,
+  PRACTICE_BOT_COUNTS,
 } from '@transcendence/shared';
 
 import { useLanguage } from '@/locales/useLanguage';
@@ -9,6 +11,7 @@ import { useCollapsibleState } from '@/lib/useCollapsibleState';
 
 import {
   Bomb,
+  Bot,
   ChevronDown,
   Clock,
   Flame,
@@ -35,6 +38,7 @@ interface Props {
   onChange: (settings: GameSettings) => void;
   isHost: boolean;
   isPublicMode: boolean;
+  isPracticeMode?: boolean;
   disabled?: boolean;
 }
 
@@ -84,6 +88,7 @@ export function GameSettingsCard({
   onChange,
   isHost,
   isPublicMode,
+  isPracticeMode = false,
   disabled = false,
 }: Props) {
   const { t } = useLanguage();
@@ -96,7 +101,11 @@ export function GameSettingsCard({
   // Public matches always enforce fixed server rules, so auto-collapse to the summary pill.
   const isExpanded = !isPublicMode && userOpen;
   const isSlidersDisabled = disabled || isPublicMode || !isHost;
-  const isModified = !settingsEqual(settings, DEFAULT_GAME_SETTINGS);
+  const botBehavior = settings.botBehavior ?? 'static';
+  const botCount = settings.botCount ?? 1;
+  const isModified =
+    !settingsEqual(settings, DEFAULT_GAME_SETTINGS) ||
+    (isPracticeMode && (botBehavior !== 'static' || botCount !== 1));
 
   const bombsLabel = t('app.lobby.initialBombsLabel') || 'Initial bombs';
   const blastLabel = t('app.lobby.initialBlastRadiusLabel') || 'Initial blast';
@@ -104,6 +113,11 @@ export function GameSettingsCard({
   const fuseLabel = t('app.lobby.fuseTimeLabel') || 'Fuse';
   const dropRateLabel = t('app.lobby.powerUpDropRateLabel') || 'Power-up rate';
   const durationLabel = t('app.lobby.matchDurationLabel') || 'Match time';
+  const botBehaviorLabel =
+    t('app.lobby.practiceBotBehaviorLabel') || 'Practice bots';
+  const botCountLabel = t('app.lobby.practiceBotCountLabel') || 'Bot count';
+  const botStaticLabel = t('app.lobby.botStatic') || 'Static';
+  const botActiveLabel = t('app.lobby.botActive') || 'Active';
   const fixedPublicLabel =
     t('app.lobby.fixedPublicLabel') || 'Fixed values in public';
   const expandedHint = !isHost
@@ -161,6 +175,24 @@ export function GameSettingsCard({
         <Clock className="text-primary size-3.5 shrink-0" aria-hidden="true" />
         {formatDurationSeconds(settings.matchDurationSeconds)}
       </span>
+      {isPracticeMode && (
+        <>
+          <span className="text-muted-foreground/50" aria-hidden="true">
+            ·
+          </span>
+          <span
+            className="inline-flex items-center gap-1 font-sans"
+            title={botBehaviorLabel}
+          >
+            <Bot
+              className="text-primary size-3.5 shrink-0"
+              aria-hidden="true"
+            />
+            {botCount} ·{' '}
+            {botBehavior === 'active' ? botActiveLabel : botStaticLabel}
+          </span>
+        </>
+      )}
     </span>
   );
 
@@ -245,7 +277,17 @@ export function GameSettingsCard({
                     type="button"
                     disabled={isSlidersDisabled}
                     aria-pressed={isActive}
-                    onClick={() => onChange({ ...preset.values })}
+                    onClick={() =>
+                      onChange({
+                        ...preset.values,
+                        ...(settings.botBehavior
+                          ? { botBehavior: settings.botBehavior }
+                          : {}),
+                        ...(settings.botCount
+                          ? { botCount: settings.botCount }
+                          : {}),
+                      })
+                    }
                     className={`${UI.lobbySettings.presetButton} ${
                       isActive ? UI.lobbySettings.presetButtonActive : ''
                     }`}
@@ -347,6 +389,100 @@ export function GameSettingsCard({
               }
             />
           </div>
+
+          {isPracticeMode && (
+            <div className={`mt-2.5 ${UI.shell.grid2Tight}`}>
+              <div className={UI.lobbySettings.sliderCard}>
+                <span className="text-tertiary-foreground flex items-center justify-between gap-2 text-[0.68rem] font-bold tracking-wider">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                    <Bot
+                      className={`${UI.icon.xs} text-primary shrink-0`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{botCountLabel}</span>
+                  </span>
+                  <b className="text-primary shrink-0">{botCount}</b>
+                </span>
+
+                <div
+                  role="radiogroup"
+                  aria-label={botCountLabel}
+                  className={UI.lobbySettings.segmentedGroup}
+                >
+                  {PRACTICE_BOT_COUNTS.map((count) => {
+                    const isSelected = botCount === count;
+
+                    return (
+                      <button
+                        key={count}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        disabled={isSlidersDisabled}
+                        onClick={() =>
+                          onChange({ ...settings, botCount: count })
+                        }
+                        className={`${UI.lobbySettings.segmentedOption} ${
+                          isSelected
+                            ? UI.lobbySettings.segmentedOptionActive
+                            : ''
+                        }`}
+                      >
+                        {count}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className={UI.lobbySettings.sliderCard}>
+                <span className="text-tertiary-foreground flex items-center justify-between gap-2 text-[0.68rem] font-bold tracking-wider">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                    <Bot
+                      className={`${UI.icon.xs} text-primary shrink-0`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{botBehaviorLabel}</span>
+                  </span>
+                  <b className="text-primary shrink-0">
+                    {botBehavior === 'active' ? botActiveLabel : botStaticLabel}
+                  </b>
+                </span>
+
+                <div
+                  role="radiogroup"
+                  aria-label={botBehaviorLabel}
+                  className={UI.lobbySettings.segmentedGroup}
+                >
+                  {PRACTICE_BOT_BEHAVIORS.map((behavior) => {
+                    const isSelected = botBehavior === behavior;
+
+                    return (
+                      <button
+                        key={behavior}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        disabled={isSlidersDisabled}
+                        onClick={() =>
+                          onChange({ ...settings, botBehavior: behavior })
+                        }
+                        className={`${UI.lobbySettings.segmentedOption} ${
+                          isSelected
+                            ? UI.lobbySettings.segmentedOptionActive
+                            : ''
+                        }`}
+                      >
+                        {behavior === 'active'
+                          ? botActiveLabel
+                          : botStaticLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </Card>

@@ -89,6 +89,7 @@ export function LobbyWorkspace({
           onChange={onSettingsChange}
           isHost={canEditSettings}
           isPublicMode={selectedMode === 'public'}
+          isPracticeMode={selectedMode === 'practice'}
           disabled={controlsDisabled}
         />
 

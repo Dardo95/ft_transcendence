@@ -32,7 +32,10 @@ export const GAME_SETTINGS_LIMITS = {
   fuseTime: { min: 1, max: 5, step: 1 },
   powerUpDropRate: { min: 0, max: 100, step: 10 },
   matchDurationSeconds: { min: 30, max: 300, step: 30 },
-} as const satisfies Record<keyof GameSettings, { min: number; max: number; step: number }>;
+} as const satisfies Record<
+  keyof Omit<GameSettings, "botBehavior" | "botCount">,
+  { min: number; max: number; step: number }
+>;
 
 /** Ajustes iniciales comunes al lobby y al servidor. */
 export const DEFAULT_GAME_SETTINGS: GameSettings = {

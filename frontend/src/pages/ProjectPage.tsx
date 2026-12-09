@@ -191,9 +191,28 @@ interface ExtraFeatureItem {
   titleKey: string;
   defaultTitle: string;
   highlightsKey: string;
+  claimableMinor?: boolean;
 }
 
 const EXTRA_FEATURES: ExtraFeatureItem[] = [
+  {
+    id: 'ef-game-stats',
+    origin: 'subject',
+    icon: Database,
+    titleKey: 'project.extraFeatures.gameStats.title',
+    defaultTitle: 'Game statistics and match history',
+    highlightsKey: 'project.extraFeatures.gameStats.highlights',
+    claimableMinor: true,
+  },
+  {
+    id: 'ef-theme-tokens',
+    origin: 'subject',
+    icon: Palette,
+    titleKey: 'project.extraFeatures.themeTokens.title',
+    defaultTitle: 'Custom-made design system with reusable components',
+    highlightsKey: 'project.extraFeatures.themeTokens.highlights',
+    claimableMinor: true,
+  },
   {
     id: 'ef-advanced-chat',
     origin: 'subject',
@@ -209,22 +228,6 @@ const EXTRA_FEATURES: ExtraFeatureItem[] = [
     titleKey: 'project.extraFeatures.gamification.title',
     defaultTitle: 'A gamification system to reward users for their actions',
     highlightsKey: 'project.extraFeatures.gamification.highlights',
-  },
-  {
-    id: 'ef-game-stats',
-    origin: 'subject',
-    icon: Database,
-    titleKey: 'project.extraFeatures.gameStats.title',
-    defaultTitle: 'Game statistics and match history',
-    highlightsKey: 'project.extraFeatures.gameStats.highlights',
-  },
-  {
-    id: 'ef-theme-tokens',
-    origin: 'custom',
-    icon: Palette,
-    titleKey: 'project.extraFeatures.themeTokens.title',
-    defaultTitle: 'Custom Dark Theme & Design Tokens',
-    highlightsKey: 'project.extraFeatures.themeTokens.highlights',
   },
   {
     id: 'ef-art-direction',
@@ -387,11 +390,19 @@ function ExtraFeaturesGrid() {
                 </h3>
               </div>
 
-              <span
-                className={`${UI.badge.type} shrink-0 ${ORIGIN_BADGE_CLASSES[feature.origin]}`}
-              >
-                {originLabel}
-              </span>
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                {feature.claimableMinor && (
+                  <span className={`${UI.badge.type} ${UI.badge.typeSuccess}`}>
+                    {t('project.extraOrigins.claimableMinor') ||
+                      'Claimable · Minor (1 pt)'}
+                  </span>
+                )}
+                <span
+                  className={`${UI.badge.type} ${ORIGIN_BADGE_CLASSES[feature.origin]}`}
+                >
+                  {originLabel}
+                </span>
+              </div>
             </div>
 
             {highlights.length > 0 && (

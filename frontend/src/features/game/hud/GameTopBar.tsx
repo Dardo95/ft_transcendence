@@ -91,7 +91,11 @@ export function GameTopBar({
   ];
 
   return (
-    <header className={UI.hud.surface.topbar}>
+    <header
+      className={
+        spectatorZoom ? UI.hud.surface.topbarSpectator : UI.hud.surface.topbar
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className={UI.hud.text.eyebrow}>

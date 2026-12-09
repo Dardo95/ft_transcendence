@@ -40,6 +40,27 @@ export interface MatchHistoryPage {
   limit: number;
 }
 
+export interface LeaderboardEntry {
+  rank: number;
+  username: string;
+  avatarUrl: string | null;
+  xp: number;
+  matches: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  kills: number;
+  winRate: number; // 0..1
+}
+
+export interface GlobalStats {
+  totalPlayers: number;
+  totalMatches: number;
+  totalKills: number;
+  topMapId: string | null;
+  leaderboard: LeaderboardEntry[];
+}
+
 export const MATCH_HISTORY_PAGE_SIZE = 10;
 
 export async function fetchMyStats(): Promise<UserStats> {
@@ -50,6 +71,10 @@ export async function fetchUserStats(username: string): Promise<UserStats> {
   return apiFetch(`/users/${encodeURIComponent(username)}/stats`, {
     method: 'GET',
   });
+}
+
+export async function fetchGlobalStats(): Promise<GlobalStats> {
+  return apiFetch('/stats/global', { method: 'GET' });
 }
 
 export async function fetchMyMatches(
