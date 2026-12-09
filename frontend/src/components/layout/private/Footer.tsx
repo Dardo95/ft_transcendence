@@ -10,6 +10,7 @@
  * - Contain application business logic.
  */
 
+import type { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../../locales/useLanguage';
 import { useGuardedLink } from '../../../features/game/store/useGuardedLink';
@@ -19,6 +20,11 @@ import { APP_COPYRIGHT } from '@/lib/brand';
 export function Footer() {
   const { t } = useLanguage();
   const guardLink = useGuardedLink();
+  const handleLinkClick =
+    (to: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+      guardLink(to)(event);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
 
   return (
     <footer className={UI.chrome.footer}>
@@ -33,7 +39,7 @@ export function Footer() {
         {/* Links to legal pages */}
         <Link
           to="/terms"
-          onClick={guardLink('/terms')}
+          onClick={handleLinkClick('/terms')}
           className={UI.nav.footerLink}
         >
           {t('app.general.termsOfService') || 'Terms of Service'}
@@ -45,7 +51,7 @@ export function Footer() {
 
         <Link
           to="/privacy"
-          onClick={guardLink('/privacy')}
+          onClick={handleLinkClick('/privacy')}
           className={UI.nav.footerLink}
         >
           {t('app.general.privacyPolicy') || 'Privacy Policy'}
