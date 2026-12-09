@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../../locales/useLanguage';
 
 import type {
@@ -13,14 +13,7 @@ import type {
 
 import { UI } from '@/components/layout/layoutStyles';
 import { useAutoDismiss } from '@/lib/useAutoDismiss';
-import {
-  Check,
-  CheckCircle2,
-  Pencil,
-  Trophy,
-  UserRound,
-  X,
-} from 'lucide-react';
+import { Check, CheckCircle2, Pencil, UserRound, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
 import { FieldError } from '../../../components/ui/field';
@@ -29,7 +22,7 @@ import { AvatarUpload } from './AvatarUpload';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { LevelProgress } from './LevelProgress';
 import { PasswordInput } from './PasswordInput';
-import { PlayerStatsSummary } from '../../stats/components/PlayerStatsSummary';
+import { ProfileStatsSection } from './ProfileStatsSection';
 import { FriendList } from '../../friends/components/FriendListCard';
 import { BlockedUsersCard } from '../../friends/components/BlockedUsersCard';
 
@@ -323,22 +316,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     },
   ];
 
-  // Define the read-only fields for rendering, including labels, values, and text tone.
-  const readOnlyFields = [
-    {
-      label: t('profile.joined') || 'Registered on',
-      value: registrationDate,
-      tone: 'text-foreground',
-      fullWidth: true,
-    },
-    // Already included in the access badge above, so this field is commented out for now.
-    // {
-    //   label: t('profile.authentication') || 'Authentication',
-    //   value: authenticationMethod,
-    //   tone: 'text-foreground',
-    //   fullWidth: false,
-    // },
-  ];
+  const level = Math.floor(user.xp / 100);
 
   return (
     <div className={UI.shell.page}>
@@ -346,10 +324,12 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
         {/* Editable profile details */}
         <Card className={UI.card.header}>
           <div className={UI.row.header}>
-            <h2 className={UI.text.sectionTitle}>
-              {t('profile.myProfile') || 'My Profile'}
-              <span className={`ml-3 ${UI.badge.tag}`}>#{user.id}</span>
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={UI.badge.tag}>#{user.id}</span>
+              <span className={UI.badge.tag}>
+                {t('profile.joined') || 'Registered on'}: {registrationDate}
+              </span>
+            </div>
             <span className={UI.badge.pill}>
               <UserRound className={UI.icon.xs} aria-hidden="true" />
               {t('profile.privateProfileBadge') || 'Editable Data'}
@@ -367,7 +347,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
             </div>
 
             {/* Editable username, email and password */}
-            <div className={UI.form.stack}>
+            <div className={`text-left ${UI.form.stack}`}>
               {editableFields.map((field) => {
                 const isEditing = editingField === field.key;
                 const fieldError = fieldErrors[field.key];
@@ -507,7 +487,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                         </div>
                       </form>
                     ) : (
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className={UI.text.fieldLabel}>{field.label}</p>
                           <p className="text-foreground mt-1 text-sm font-medium break-all">
@@ -515,7 +495,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                           </p>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-2 self-end">
+                        <div className="flex shrink-0 items-center gap-2">
                           {field.key === 'email' && (
                             <span className={UI.badge.tag}>{accessBadge}</span>
                           )}
@@ -552,7 +532,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                       onSuccess={handlePasswordSuccess}
                     />
                   ) : (
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className={UI.text.fieldLabel}>
                           {t('app.common.password') || 'Password'}
@@ -573,7 +553,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                         aria-label={editLabel(
                           t('app.common.password') || 'Password'
                         )}
-                        className={`${UI.btn.iconGhostSecondary} self-end`}
+                        className={`shrink-0 ${UI.btn.iconGhostSecondary}`}
                       >
                         <Pencil className={UI.icon.xs} aria-hidden="true" />
                       </Button>
@@ -605,56 +585,15 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
               {t('profile.accountInformation') || 'Account information'}
             </h2>
             <span className={UI.badge.pillSecondary}>
-              {t('profile.authentication') || 'Authentication'}
+              {t('profile.level') || 'Level'} {level}
             </span>
           </div>
 
           <div className={`mt-5 ${UI.card.innerPadded}`}>
-            <LevelProgress xp={user.xp} />
+            <LevelProgress xp={user.xp} variant="secondary" />
           </div>
 
-          <dl className={UI.shell.detailGrid}>
-            {readOnlyFields.map((field) => (
-              <div
-                key={field.label}
-                className={`${UI.card.innerPadded} ${
-                  field.fullWidth ? UI.shell.detailGridFull : ''
-                }`}
-              >
-                <dt className={UI.text.sublabel}>{field.label}</dt>
-                <dd
-                  className={`text-foreground ${field.tone} ${UI.text.value}`}
-                >
-                  {field.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="border-border/80 mt-6 border-t pt-5">
-            <div className={UI.row.header}>
-              <h3 className={UI.text.sublabel}>
-                {t('profile.statistics') || 'Statistics'}
-              </h3>
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className={UI.btn.tertiary}
-              >
-                <Link to="/stats">
-                  <Trophy
-                    className={`text-primary ${UI.icon.xs}`}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {t('app.stats.viewFullStats') || 'View full stats'}
-                  </span>
-                </Link>
-              </Button>
-            </div>
-            <PlayerStatsSummary username={user.username} />
-          </div>
+          <ProfileStatsSection username={user.username} />
         </Card>
 
         {/* Friends and social management */}

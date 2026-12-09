@@ -3,24 +3,28 @@ import { UI } from '@/components/layout/layoutStyles';
 
 interface LevelProgressProps {
   xp: number;
+  variant?: 'primary' | 'secondary';
 }
 
 /**
  * Shared XP/level bar used by both the private and the public profile.
  * Every 100 XP grants a new level.
  */
-export function LevelProgress({ xp }: LevelProgressProps) {
+export function LevelProgress({ xp, variant = 'primary' }: LevelProgressProps) {
   const { t } = useLanguage();
   const level = Math.floor(xp / 100);
   const progress = xp % 100;
   const remaining = 100 - progress;
+  const levelTextClass =
+    variant === 'secondary' ? 'text-secondary' : 'text-primary';
+  const barFillClass = variant === 'secondary' ? 'bg-secondary' : 'bg-primary';
 
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={UI.text.sublabel}>
           {t('profile.level') || 'Level'}{' '}
-          <span className="text-primary font-extrabold">{level}</span>
+          <span className={`${levelTextClass} font-extrabold`}>{level}</span>
         </span>
         <span className="text-tertiary-foreground text-xs font-semibold">
           {xp} {t('profile.totalXp') || 'XP'}
@@ -36,7 +40,7 @@ export function LevelProgress({ xp }: LevelProgressProps) {
         aria-label={`${t('profile.level') || 'Level'} ${level}`}
       >
         <div
-          className="bg-primary h-full rounded-full transition-all duration-300"
+          className={`${barFillClass} h-full rounded-full transition-all duration-300`}
           style={{ width: `${progress}%` }}
         />
       </div>
