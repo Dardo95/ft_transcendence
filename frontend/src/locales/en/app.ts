@@ -48,7 +48,6 @@ export const appEn = {
     sessionReplaced:
       'This account was signed in on another browser or device. This browser has been disconnected.',
     reloadSession: 'Recover session',
-    underConstruction: 'Under construction.',
     logoAlt: `${APP_NAME} logo`,
     avatarAlt: 'Avatar',
     openMenu: 'Open navigation menu',
@@ -57,19 +56,19 @@ export const appEn = {
     statsSubtitle: 'Track your matches, results and progression over time.',
     matchHistory: 'Match history',
     statsEmpty: 'No matches recorded yet.',
-    match: 'Match',
-    result: 'Result',
-    date: 'Date',
   },
   lobby: {
     lobbyTitle: 'Lobby',
-    yourLobby: 'Your lobby',
+    yourLobby: 'Your group',
+    clickToInvite: 'Click to invite',
+    quickInviteTitle: 'Invite online friend',
+    noOnlineFriendsToInvite: 'No online friends available',
     host: 'Host',
     guest: 'Guest',
     leaveGroup: 'Leave group',
     preparingGroup: 'Preparing your group...',
-    syncingLobby: 'We are syncing your lobby with the server.',
-    invitesYou: 'invites you to their lobby.',
+    syncingLobby: 'We are syncing your group with the server.',
+    invitesYou: 'invites you to their group.',
     leaveBeforeAccept:
       'Leave your current group before accepting another invitation.',
     globalChat: 'Global Chat',
@@ -81,23 +80,32 @@ export const appEn = {
     acceptButton: 'Accept',
 
     // Mode selector
-    modeLabel: 'Mode of Game',
+    gameModuleLabel: 'Game setup',
+    socialModuleLabel: 'Social',
+    modeLabel: 'Game Mode',
     modePracticeTitle: 'Practice',
     modePracticeSub: '1 vs Bot',
     modePrivateTitle: 'Private Match',
-    modePrivateSub: 'Room members only',
+    modePrivateSub: 'Group members only',
     modePublicTitle: 'Public Match',
     modePublicSub: 'Open matchmaking',
 
     // Map selector
     mapLabel: 'Selected Map',
-    activeLabel: 'Active',
 
     // Settings card
     settingsLabel: 'Settings',
     initialBombsLabel: 'Initial bombs',
+    initialBlastRadiusLabel: 'Initial blast',
     initialSpeedLabel: 'Base speed',
     fuseTimeLabel: 'Fuse',
+    powerUpDropRateLabel: 'Power-up rate',
+    matchDurationLabel: 'Match time',
+    presetClassic: 'Classic',
+    presetChaos: 'Chaos',
+    presetPure: 'Pure',
+    presetQuick: 'Quick',
+    resetSettings: 'Reset',
     fixedPublicLabel: 'Fixed values in public',
     hostOnlyLabel: 'Host only',
     characterColorLabel: 'Character color',
@@ -107,12 +115,19 @@ export const appEn = {
     matchmakingPrivateHostText: 'Start Private Match',
     matchmakingPrivateGuestText: 'Waiting for host...',
     matchmakingPublicText: 'Search Players for Match Start',
+    matchmakingPublicHint: 'Fixed classic server rules with open matchmaking.',
+    matchmakingPracticeHint:
+      'Solo match against a bot using your current settings.',
+    matchmakingPrivateReadyHint:
+      'Private match with your group members and custom settings.',
     searchingText: 'Searching players...',
 
     // Notices
-    noticeLobbyCreated: 'Lobby created successfully',
-    noticeJoinedLobby: 'You joined the lobby',
-    noticeLeftLobby: 'You left the lobby',
+    notificationBoardTitle: 'Notifications',
+    noNotifications: 'No pending notifications.',
+    noticeLobbyCreated: 'Group created successfully',
+    noticeJoinedLobby: 'You joined the group',
+    noticeLeftLobby: 'You left the group',
     noticeInvitationSent: 'Invitation sent to',
 
     // Error texts
@@ -121,19 +136,25 @@ export const appEn = {
     lobbyErrorUsernameRequired: 'Enter a username to send an invitation.',
     lobbyErrorUserNotFound: 'We could not find that player.',
     lobbyErrorNotFriends: 'You can only invite players on your friends list.',
-    lobbyErrorOnlyHostCanInvite: 'Only the lobby host can invite players.',
+    lobbyErrorOnlyHostCanInvite: 'Only the group host can invite players.',
     lobbyErrorCannotInviteSelf: 'You cannot invite yourself.',
-    lobbyErrorInviteeInGroup: 'That player is already in another lobby.',
-    lobbyErrorLobbyFull: 'This lobby is full.',
+    lobbyErrorInviteeInGroup: 'That player is already in another group.',
+    lobbyErrorLobbyFull: 'This group is full.',
     lobbyErrorInvitationExists: 'You already invited that player.',
     lobbyErrorInvitationNotFound: 'That invitation is no longer available.',
     lobbyErrorLobbyGone:
-      'This lobby no longer exists. We refreshed your lobby.',
-    lobbyErrorNotInLobby: 'You are not in a lobby right now.',
-    lobbyErrorAlreadyInLobby: 'You are already in a lobby.',
+      'This group no longer exists. We refreshed your group.',
+    lobbyErrorNotInLobby: 'You are not in a group right now.',
+    lobbyErrorAlreadyInLobby: 'You are already in a group.',
     lobbyErrorInvitationIdRequired: 'The invitation is missing its identifier.',
+    lobbyErrorColorTaken:
+      'That color is already taken by another player in the group.',
+    lobbyErrorInvalidColor: 'Invalid character color selected.',
+    lobbyErrorOnlyHostCanConfigure:
+      'Only the group host can change match settings.',
+    lobbyErrorInvalidConfig: 'Invalid match configuration.',
     lobbyErrorGeneric:
-      'The lobby action could not be completed. Please try again.',
+      'The group action could not be completed. Please try again.',
     chatErrorInvalidMessage:
       'Messages must contain between 1 and {chatMax} characters.',
     chatErrorRateLimit:
@@ -142,17 +163,21 @@ export const appEn = {
 
     // Info texts
     needPrivateText:
-      'At least {playerMin} players are needed in the room to start a private match.',
+      'At least {playerMin} players are needed in the group to start a private match.',
     matchmakingFailed: 'The match could not be started. Try again.',
     matchmakingActiveGame:
       'You already have a match in progress. Finish it before starting another one.',
     matchmakingPrivatePlayers:
       'A private match needs between {playerMin} and {playerMax} players.',
     matchmakingDifferentMap:
-      'Your lobby is already searching on another map. Cancel that search before choosing a new one.',
+      'Your group is already searching on another map. Cancel that search before choosing a new one.',
     matchmakingNotInLobby:
-      'You are no longer in a lobby. Rejoin a group and try again.',
-    matchmakingHostOnly: 'Only the lobby host can start a private match.',
+      'You are no longer in a group. Rejoin a group and try again.',
+    matchmakingHostOnly: 'Only the group host can start a private match.',
+    matchmakingAlreadyQueued:
+      'A player in your group is already queued for another match.',
+    matchmakingLobbyChanged:
+      'The group members changed during matchmaking. Cancel and try again.',
     matchmakingTimeout:
       'The match is taking too long to open. Please try again.',
     connectingToMatchHint: 'Hold on while the arena opens.',
@@ -166,7 +191,7 @@ export const appEn = {
     socketOffline: 'SOCKET OFFLINE',
     enterLobbyPrefix: 'Welcome to the Lobby, ',
     bannerDescription:
-      'Configure your match. The server controls movement, bombs, explosions, power-ups, and victory.',
+      'Play solo or with a group, tune the arena rules, and let the battle begin.',
 
     // Additional UI labels
     playerFallback: 'Player',
@@ -194,17 +219,20 @@ export const appEn = {
     searchingPlayers: 'Searching for players...',
     startNow: 'Start now',
     settingsHint: 'Customize the match',
+    expandSection: 'Expand section',
+    collapseSection: 'Collapse section',
+    layoutPresetGroupLabel: 'Lobby layout',
+    layoutCompact: 'Compact',
+    layoutBalanced: 'Balanced',
+    layoutExpanded: 'Expanded',
+    unreadMessages: '{count} new',
+    onlineCount: '{count} online',
   },
   friends: {
     friendList: 'Friend List',
     addFriendPlaceholder: 'Add friend: enter the username',
     addFriendButton: 'Send',
     friendRequestText: 'sent you a friend request.',
-    inviteLobbyTitle: 'Invite friend to lobby',
-    inviteLobbyButton: 'Invite',
-    lobbyFull: 'The lobby is full.',
-    inviteOnlyFriends:
-      'You can only invite friends with an accepted friendship.',
     noFriendsYet: 'You have no friends added yet.',
     deleteFriendTitle: 'Delete friend',
     deleteFriendConfirm: 'Are you sure you want to remove',
@@ -212,7 +240,7 @@ export const appEn = {
     rejectButton: 'Reject',
     removeButton: 'Remove',
     spectateTitle: 'Spectate game',
-    inviteToLobby: 'Invite to lobby',
+    inviteToLobby: 'Invite to your group',
     inGameStatus: 'In game',
     sent: 'Sent',
     add: '+ Add',
@@ -234,6 +262,9 @@ export const appEn = {
     friendSelfRequest: 'You cannot add yourself as a friend',
     friendBlocked: 'You cannot interact with this user',
     sendRequestError: 'Error sending request',
+    acceptRequestError: 'Could not accept the friend request. Try again.',
+    rejectRequestError: 'Could not reject the friend request. Try again.',
+    removeFriendError: 'Could not remove this friend. Try again.',
   },
   aboutUs: {
     title: 'About Us',
@@ -253,13 +284,13 @@ export const appEn = {
     },
     contributions: {
       member1:
-        'Frontend implementation, client-side routing and page development, i18n multi-language engine, User/friendship management interface and Chat',
+        'Frontend architecture & design system, dark/orange/cyan theme tokens, routing, error recovery and responsive views; lobby redesign with configurable match settings, live host sync, quick invites & notification board; spectator UX, global toast notifications, accessibility, multi-language i18n engine (EN/ES/IT), social/chat, profile & project pages, session resilience, and project management & QA.',
       member2:
-        'Frontend architecture, illustration creation, page development, i18n multi-language engine and game frontend design.',
+        'Product vision, branding & frontend architecture; original sprites and illustrations (Adobe Illustrator) with directional character animations, bombs, directional explosions, power-ups, wall borders, table decor and map previews; PixiJS game viewport with interpolated rendering, dynamic camera, in-match & fullscreen HUD, Rules page and its integrated interactive demo, i18n support, and visual art direction.',
       member3:
-        'User authentication + JWT and Google, WebSocket implementation, chat functionality, live matchmaking and game engine',
+        'User authentication (JWT HttpOnly cookies & Google OAuth 2.0), WebSocket real-time gateways with payload validation, authoritative multiplayer game engine (movement correction, bomb chains, power-ups, spiral sudden-death overtime, abandon & disconnect grace), live matchmaking, synced lobby groups, active-match recovery, global chat, last-key keyboard input, and shared types & limits architecture.',
       member4:
-        'Docker Compose deployment orchestration, Nginx reverse proxy, prisma ORM with seed, user authentification, friend relationship management, and avatar management.',
+        'Docker Compose orchestration, Makefile automation & Nginx security hardening (HTTPS/WSS, upload limits & healthchecks); Prisma ORM & PostgreSQL schema, cleanup and seeding; backend domain architecture & unified HTTP/WS error handling, password & session security, live socket presence registry, users, friendship/blocking & avatar APIs, match history, kills & XP persistence, and WebSocket event docs.',
     },
   },
   aboutGame: {
@@ -299,7 +330,7 @@ export const appEn = {
       multiplayer: {
         label: 'Multiplayer',
         description:
-          'Compete online with friends or other players. Choose a solo practice match, a private lobby match, or open matchmaking.',
+          'Compete online with friends or other players. Choose a solo practice match, a private group match, or open matchmaking.',
       },
     },
     matchModesTitle: 'Choose a game mode',
@@ -312,7 +343,7 @@ export const appEn = {
       private: {
         label: 'Private match',
         description:
-          'Play with {playerMin}–{playerMax} players from your current lobby in a private match.',
+          'Play with {playerMin}–{playerMax} players from your current group in a private match.',
       },
       public: {
         label: 'Public matchmaking',
@@ -350,6 +381,13 @@ export const appEn = {
       yes: 'Yes',
       no: 'No',
     },
+    reconnecting: {
+      title: 'Reconnecting...',
+      subtitle: 'Connection lost. Trying to resume the match...',
+    },
+    rendererErrorTitle: 'Could not start the game renderer',
+    rendererErrorSubtitle:
+      'Check that WebGL or hardware acceleration is enabled and try again.',
   },
 
   spectator: {
@@ -386,7 +424,7 @@ export const appEn = {
   endScreen: {
     deadTitle: 'You are dead',
     victoryTitle: 'You win',
-    winnerTitle: '{name} wins',
+    winnerTitle: 'The winner is {name}',
     defeatTitle: 'You lose',
     drawTitle: 'Draw',
     keepWatching: 'Keep watching',
@@ -408,5 +446,36 @@ export const appEn = {
     powerUpSpeed: '+1 Speed',
     powerUpRange: '+1 Range',
     powerUpBomb: '+1 Bomb',
+  },
+  notifications: {
+    newFriendRequest: 'You received a new friend request.',
+    viewInLobby: 'View in lobby',
+  },
+  stats: {
+    summary: 'Summary',
+    matches: 'Matches',
+    wins: 'Wins',
+    losses: 'Losses',
+    draws: 'Draws',
+    winRate: 'Win rate',
+    kills: 'Kills',
+    loading: 'Loading statistics...',
+    loadErrorTitle: 'Could not load your statistics',
+    loadError: 'We could not reach the server. Please try again.',
+    date: 'Date',
+    mode: 'Mode',
+    map: 'Map',
+    duration: 'Duration',
+    result: 'Result',
+    position: 'Position',
+    opponents: 'Opponents',
+    resultWin: 'Win',
+    resultDraw: 'Draw',
+    resultLoss: 'Loss',
+    previous: 'Previous',
+    next: 'Next',
+    pageOf: 'Page {page} of {total}',
+    historyLoadError: 'Could not load your match history',
+    versus: 'vs',
   },
 } as const;

@@ -89,7 +89,7 @@ export function LandingPage() {
                   onClick={() => handleTabChange('register')}
                   className={`${UI.btn.tab} ${
                     authTab === 'register'
-                      ? UI.btn.tabActive
+                      ? UI.btn.tabActiveSecondary
                       : UI.btn.tabInactive
                   }`}
                 >
@@ -126,7 +126,7 @@ export function LandingPage() {
                       type="button"
                       variant="link"
                       onClick={() => handleTabChange('register')}
-                      className={UI.btn.link}
+                      className={`${UI.btn.link} text-secondary`}
                     >
                       {t('auth.login.registerInstead') || 'Sign up'}
                     </Button>

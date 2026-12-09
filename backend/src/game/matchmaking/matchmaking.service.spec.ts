@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  DEFAULT_LOBBY_CONFIG,
   PLAYER_COLORS,
   TIMING_DEFAULTS,
   type MatchmakingRequest,
@@ -32,6 +33,10 @@ function createLobby(id: string, userIds: number[]): LobbySnapshot {
     id,
     hostUserId: userIds[0],
     createdAt: new Date(0).toISOString(),
+    config: {
+      ...DEFAULT_LOBBY_CONFIG,
+      settings: { ...DEFAULT_LOBBY_CONFIG.settings },
+    },
     members: userIds.map((userId, index) => ({
       userId,
       username: `player-${userId}`,
@@ -359,7 +364,10 @@ describe('MatchmakingService', () => {
     const settings = {
       initialBombs: 2,
       initialSpeed: 3,
+      initialBlastRadius: 4,
       fuseTime: 4,
+      powerUpDropRate: 80,
+      matchDurationSeconds: 180,
     };
 
     service.requestMatchmaking(user(1), {
@@ -386,7 +394,10 @@ describe('MatchmakingService', () => {
         settings: {
           initialBombs: 8,
           initialSpeed: 1,
+          initialBlastRadius: 1,
           fuseTime: 3,
+          powerUpDropRate: 60,
+          matchDurationSeconds: 150,
         },
       })
     ).toThrow(/initialBombs/);

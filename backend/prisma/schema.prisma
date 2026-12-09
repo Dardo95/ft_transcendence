@@ -45,7 +45,6 @@ model MatchPlayer {
   id        Int     @id @default(autoincrement())
   matchId   Int
   userId    Int
-  score     Int     @default(0)
   kills     Int     @default(0)
   position  Int?
   result    MatchPlayerResult?

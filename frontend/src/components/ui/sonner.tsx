@@ -36,7 +36,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: 'cn-toast',
+          toast: `cn-toast ${UI.feedback.toastBase}`,
+          actionButton: UI.feedback.toastAction,
+          closeButton: UI.feedback.toastClose,
         },
       }}
       {...props}

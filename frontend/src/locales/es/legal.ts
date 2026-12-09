@@ -23,7 +23,7 @@ export const legalEs = {
       account: {
         title: '3. Registro y Seguridad de la Cuenta',
         content:
-          'Para acceder al lobby, al chat y a las partidas multijugador es necesario crear una cuenta mediante correo electrónico y contraseña o autenticación OAuth 2.0 (Google). El usuario se compromete a proporcionar datos veraces, a mantener la confidencialidad de sus credenciales y a responder de toda la actividad realizada con su cuenta. Si sospechas un acceso no autorizado, cambia tu contraseña y contacta con el equipo. Podemos suspender o eliminar cuentas que incumplan estas condiciones.',
+          'Para acceder a la sala de espera, al chat y a las partidas multijugador es necesario crear una cuenta mediante correo electrónico y contraseña o autenticación OAuth 2.0 (Google). El usuario se compromete a proporcionar datos veraces, a mantener la confidencialidad de sus credenciales y a responder de toda la actividad realizada con su cuenta. Si sospechas un acceso no autorizado, cambia tu contraseña y contacta con el equipo. Podemos suspender o eliminar cuentas que incumplan estas condiciones.',
       },
       conduct: {
         title: '4. Uso Aceptable y Normas de Conducta',
@@ -60,7 +60,7 @@ export const legalEs = {
       availability: {
         title: '8. Disponibilidad, Cambios y Cancelación',
         content:
-          'Esta plataforma es un prototipo académico que se ofrece "tal cual" (as is). Podemos modificar, interrumpir o retirar funcionalidades, partidas o el servicio completo por mantenimiento, evaluación o al finalizar el proyecto, sin previo aviso y sin responsabilidad. Podemos suspender o cancelar cuentas que incumplan estas condiciones, y tú puedes dejar de usar el servicio y solicitar la eliminación en cualquier momento.',
+          'Esta plataforma es un prototipo académico que se ofrece "tal cual". Podemos modificar, interrumpir o retirar funcionalidades, partidas o el servicio completo por mantenimiento, evaluación o al finalizar el proyecto, sin previo aviso y sin responsabilidad. Podemos suspender o cancelar cuentas que incumplan estas condiciones, y tú puedes dejar de usar el servicio y solicitar la eliminación en cualquier momento.',
       },
       liability: {
         title: '9. Exclusión de Garantías y Limitación de Responsabilidad',

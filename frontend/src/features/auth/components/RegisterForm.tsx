@@ -151,7 +151,7 @@ export function RegisterForm() {
             <UserIcon className={UI.form.inputIcon} aria-hidden="true" />
             <Input
               id="register-username"
-              className={UI.form.inputWithIcon}
+              className={`${UI.form.inputWithIcon} ${UI.ui.inputSecondary}`}
               type="text"
               autoComplete="username"
               value={username}
@@ -183,7 +183,7 @@ export function RegisterForm() {
             <MailIcon className={UI.form.inputIcon} aria-hidden="true" />
             <Input
               id="register-email"
-              className={UI.form.inputWithIcon}
+              className={`${UI.form.inputWithIcon} ${UI.ui.inputSecondary}`}
               type="email"
               autoComplete="email"
               value={email}
@@ -221,6 +221,7 @@ export function RegisterForm() {
             describedBy={
               fieldErrors.password ? 'register-password-error' : undefined
             }
+            secondary
           />
           {fieldErrors.password && (
             <FieldError id="register-password-error">
@@ -249,6 +250,7 @@ export function RegisterForm() {
                 ? 'register-confirm-password-error'
                 : undefined
             }
+            secondary
           />
           {fieldErrors.confirmPassword && (
             <FieldError id="register-confirm-password-error">
@@ -260,6 +262,7 @@ export function RegisterForm() {
         <Field orientation="horizontal" className="mt-2">
           <Button
             type="submit"
+            variant="secondary"
             disabled={isSubmitting}
             className={UI.btn.submit}
           >

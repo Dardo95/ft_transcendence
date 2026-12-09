@@ -3,6 +3,7 @@ import { LegalPageLayout } from '@/features/legal/components/LegalPageLayout';
 import type { LegalPageContent } from '@/features/legal/types';
 
 const TERMS_PAGE: LegalPageContent = {
+  tone: 'secondary',
   badgeIcon: Scale,
   badgeKey: 'legal.terms.badge',
   defaultBadge: 'Legal & Usage Terms',

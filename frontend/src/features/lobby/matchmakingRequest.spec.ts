@@ -1,8 +1,9 @@
+import { DEFAULT_GAME_SETTINGS } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import { toServerMatchmakingRequest } from './matchmakingRequest';
 
-const settings = { initialBombs: 1, initialSpeed: 1, fuseTime: 3 };
+const settings = DEFAULT_GAME_SETTINGS;
 
 describe('toServerMatchmakingRequest', () => {
   it('maps practice to the server protocol', () => {

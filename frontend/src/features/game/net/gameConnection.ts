@@ -32,6 +32,7 @@ export interface GameConnectionCallbacks {
   onJoined: (snapshot: GameSnapshot) => void;
   onState: (snapshot: GameSnapshot) => void;
   onFailed: (reason: GameJoinFailure) => void;
+  onDisconnected?: () => void;
   onInputRejected?: (rejected: GameInputRejected) => void;
 }
 
@@ -113,6 +114,8 @@ export class GameConnection {
 
   private gameId: string | null = null;
   private joined = false;
+  /** Al menos un `game:joined` llegó en esta sesión (distingue join inicial de reconexión). */
+  private hasJoined = false;
   private spectator = false;
   private gameFinished = false;
   /** El intento actual terminó (éxito o fallo): evita dobles avisos. */
@@ -136,6 +139,7 @@ export class GameConnection {
     this.removeListeners();
     this.gameId = gameId;
     this.joined = false;
+    this.hasJoined = false;
     this.spectator = options.spectator === true;
     this.gameFinished = false;
     this.active = true;
@@ -147,6 +151,22 @@ export class GameConnection {
     }
 
     this.requestJoin();
+  }
+
+  /**
+   * Fuerza un intento inmediato de reconexión si la sesión quedó pendiente
+   * de re-join (por ejemplo, cuando el navegador recupera red antes del
+   * siguiente backoff de socket.io).
+   */
+  reconnectIfNeeded(): void {
+    if (
+      this.active &&
+      !this.gameFinished &&
+      this.needsRejoin &&
+      !this.socket.connected
+    ) {
+      this.socket.connect();
+    }
   }
 
   sendMovement(movement: MovementPriorityInput | MovementInput): void {
@@ -198,6 +218,7 @@ export class GameConnection {
     this.clearTimer();
     this.gameId = null;
     this.joined = false;
+    this.hasJoined = false;
     this.spectator = false;
     this.gameFinished = false;
     this.active = false;
@@ -255,6 +276,7 @@ export class GameConnection {
 
     this.settled = true;
     this.joined = true;
+    this.hasJoined = true;
     this.gameFinished = snapshot.status === 'FINISHED';
     this.clearTimer();
     this.callbacks.onJoined(snapshot);
@@ -307,7 +329,7 @@ export class GameConnection {
     // Solo re-entrar tras una desconexión real: si el socket
     // estaba caído al hacer `join()`, socket.io ya bufferizó y
     // envió ese mismo `game:join` al conectar.
-    if (this.gameId && this.needsRejoin) {
+    if (this.gameId && this.needsRejoin && !this.gameFinished) {
       this.needsRejoin = false;
       this.requestJoin();
     }
@@ -315,7 +337,21 @@ export class GameConnection {
 
   private readonly handleDisconnect = (): void => {
     this.joined = false;
+
+    if (!this.active || this.gameFinished) {
+      this.needsRejoin = false;
+      this.clearTimer();
+      return;
+    }
+
     this.needsRejoin = true;
+
+    if (this.hasJoined) {
+      // Cancela cualquier timeout de re-join en vuelo para no
+      // disparar un fallo prematuro si el socket vuelve a caer.
+      this.clearTimer();
+      this.callbacks.onDisconnected?.();
+    }
   };
 
   private addListeners(): void {

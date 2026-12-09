@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
 import { TIMING_DEFAULTS } from '@transcendence/shared';
 
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { resolveLobbyErrorKey } from '@/features/lobby/lobbyErrorMessage';
 
 interface Props {
@@ -15,20 +15,7 @@ interface Props {
   onDismissGameError: () => void;
   onDismissNotice: () => void;
   onRetryGameError?: () => void;
-}
-
-function useAutoDismiss(
-  message: string | null,
-  onDismiss: () => void,
-  delay = TIMING_DEFAULTS.lobbyNotificationAutoDismissMs
-): void {
-  useEffect(() => {
-    if (!message) return;
-
-    const timer = window.setTimeout(onDismiss, delay);
-
-    return () => window.clearTimeout(timer);
-  }, [message, onDismiss, delay]);
+  embedded?: boolean;
 }
 
 function localizeLobbyError(error: string, t: (key: string) => string): string {
@@ -44,12 +31,25 @@ export function LobbyNotifications({
   onDismissGameError,
   onDismissNotice,
   onRetryGameError,
+  embedded = false,
 }: Props) {
   const { t } = useLanguage();
 
-  useAutoDismiss(error, onDismissError);
-  useAutoDismiss(gameError, onDismissGameError);
-  useAutoDismiss(notice, onDismissNotice);
+  useAutoDismiss(
+    error,
+    onDismissError,
+    TIMING_DEFAULTS.lobbyNotificationAutoDismissMs
+  );
+  useAutoDismiss(
+    gameError,
+    onDismissGameError,
+    TIMING_DEFAULTS.lobbyNotificationAutoDismissMs
+  );
+  useAutoDismiss(
+    notice,
+    onDismissNotice,
+    TIMING_DEFAULTS.lobbyNotificationAutoDismissMs
+  );
 
   const dismissLabel = t('app.common.dismissNotification') || 'Dismiss';
   const retryLabel = t('app.common.retry') || 'Retry';
@@ -58,33 +58,22 @@ export function LobbyNotifications({
     return null;
   }
 
-  return (
-    <div className="mb-4 grid gap-2" aria-live="polite">
-      {error && (
-        <div
-          role="alert"
-          className={`${UI.feedback.error} flex items-start justify-between gap-3`}
-        >
-          <span className="min-w-0 flex-1 break-words">
-            {localizeLobbyError(error, t)}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            className={UI.btn.iconDanger}
-            aria-label={dismissLabel}
-            onClick={onDismissError}
-          >
-            ×
-          </Button>
-        </div>
-      )}
+  const errorClass = embedded
+    ? UI.lobbyNotifications.itemError
+    : UI.feedback.error;
+  const successClass = embedded
+    ? UI.lobbyNotifications.itemSuccess
+    : UI.feedback.success;
 
+  return (
+    <div
+      className={embedded ? 'grid gap-2' : 'mb-4 grid gap-2'}
+      aria-live={embedded ? undefined : 'polite'}
+    >
       {gameError && (
         <div
           role="alert"
-          className={`${UI.feedback.error} flex flex-wrap items-start justify-between gap-3`}
+          className={`${errorClass} flex flex-wrap items-start justify-between gap-2.5`}
         >
           <span className="min-w-0 flex-1 break-words">{gameError}</span>
           <div className="flex items-center gap-1">
@@ -113,12 +102,48 @@ export function LobbyNotifications({
         </div>
       )}
 
+      {error && (
+        <div
+          role="alert"
+          className={`${errorClass} flex items-start justify-between gap-2.5`}
+        >
+          <span className="min-w-0 flex-1 break-words">
+            {localizeLobbyError(error, t)}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className={UI.btn.iconDanger}
+            aria-label={dismissLabel}
+            onClick={onDismissError}
+          >
+            ×
+          </Button>
+        </div>
+      )}
+
       {notice && (
-        <div role="status" className={UI.feedback.success}>
-          {t(`app.lobby.${notice}`) || notice}
-          {notice === 'noticeInvitationSent' && noticeData && (
-            <span className="ms-2 text-sm">{noticeData}</span>
-          )}
+        <div
+          role="status"
+          className={`${successClass} flex items-center justify-between gap-2`}
+        >
+          <span className="min-w-0 flex-1 break-words">
+            {t(`app.lobby.${notice}`) || notice}
+            {notice === 'noticeInvitationSent' && noticeData && (
+              <span className="ms-2 font-semibold">{noticeData}</span>
+            )}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className="text-success/80 hover:text-success h-6 w-6 shrink-0 cursor-pointer p-0 text-xs"
+            aria-label={dismissLabel}
+            onClick={onDismissNotice}
+          >
+            ×
+          </Button>
         </div>
       )}
     </div>

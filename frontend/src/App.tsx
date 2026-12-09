@@ -15,7 +15,12 @@
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+
 import { useAuthStore } from './features/auth/store/useAuthStore';
+import { useChatStore } from './features/chat/store/useChatStore';
+import { useFriendsStore } from './features/friends/store/useFriendsStore';
+import { useSocketStore } from './stores/useSocketStore';
+import { useGlobalNotifications } from './components/layout/private/useGlobalNotifications';
 
 import { DynamicLayout } from './components/layout/DynamicLayout';
 import { RouteErrorBoundary } from './components/ErrorBoundary';
@@ -48,11 +53,11 @@ const ProfilePage = lazy(() =>
     default: module.ProfilePage,
   }))
 );
-// const StatsPage = lazy(() =>
-//   import('./pages/StatsPage').then((module) => ({
-//     default: module.StatsPage,
-//   }))
-// );
+const StatsPage = lazy(() =>
+  import('./pages/StatsPage').then((module) => ({
+    default: module.StatsPage,
+  }))
+);
 const RulesPage = lazy(() =>
   import('./pages/RulesPage').then((module) => ({
     default: module.RulesPage,
@@ -84,6 +89,43 @@ const NotFoundPage = lazy(() =>
   }))
 );
 
+/**
+ * Keeps the authenticated WebSocket connection, chat listeners, and global
+ * notification toasts mounted once across all route groups so navigating
+ * between private and shared layouts never drops and reconnects the sockets.
+ */
+function AuthenticatedSessionBridge() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const connect = useSocketStore((state) => state.connect);
+  const disconnect = useSocketStore((state) => state.disconnect);
+  const initChatListeners = useChatStore((state) => state.initChatListeners);
+  const initFriendsListeners = useFriendsStore((state) => state.initListeners);
+
+  useGlobalNotifications(isAuthenticated);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const cleanupChatListeners = initChatListeners();
+    const cleanupFriendsListeners = initFriendsListeners();
+    connect();
+
+    return () => {
+      disconnect();
+      cleanupFriendsListeners();
+      cleanupChatListeners();
+    };
+  }, [
+    isAuthenticated,
+    connect,
+    disconnect,
+    initChatListeners,
+    initFriendsListeners,
+  ]);
+
+  return null;
+}
+
 export default function App() {
   const checkAuth = useAuthStore((state) => state.checkAuth);
   const [ready, setReady] = useState(false);
@@ -98,7 +140,8 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Toaster theme="dark" position="top-center" />
+      <AuthenticatedSessionBridge />
+      <Toaster theme="dark" position="bottom-right" closeButton />
       <RouteErrorBoundary>
         <Suspense fallback={<div className="bg-background fixed inset-0" />}>
           <Routes>
@@ -126,7 +169,7 @@ export default function App() {
                 <Route path="/lobby" element={<LobbyPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/profile/:username" element={<ProfilePage />} />
-                {/* <Route path="/stats" element={<StatsPage />} /> */}
+                <Route path="/stats" element={<StatsPage />} />
                 <Route path="/game/:id?" element={<GamePage />} />
               </Route>
             </Route>

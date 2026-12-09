@@ -1,13 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   DEFAULT_GAME_SETTINGS,
   PLAYER_LIMITS,
   TIMING_DEFAULTS,
+  type GameMode as SharedGameMode,
 } from '@transcendence/shared';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
-import { useFriendsStore } from '@/features/friends/store/useFriendsStore';
 import { FriendList } from '@/features/friends/components/FriendListCard';
 import { GlobalChat } from '@/features/chat/components/GlobalChat';
 import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
@@ -24,15 +30,13 @@ import {
 import { resolveMatchmakingErrorKey } from '@/features/lobby/matchmakingErrorMessage';
 import { toServerMatchmakingRequest } from '@/features/lobby/matchmakingRequest';
 
-import { ActiveMatchBanner } from '@/features/lobby/components/ActiveMatchBanner';
-import { ConnectingToMatchBanner } from '@/features/lobby/components/ConnectingToMatchBanner';
-import { GameConfig } from '@/features/lobby/components/GameConfig';
-import { LobbyNotifications } from '@/features/lobby/components/LobbyNotifications';
+import { LobbyNotificationBoard } from '@/features/lobby/components/LobbyNotificationBoard';
 import { LobbyTopBanner } from '@/features/lobby/components/LobbyTopBanner';
-import { MatchmakingStatusBanner } from '@/features/lobby/components/MatchmakingStatusBanner';
+import { LobbyWorkspace } from '@/features/lobby/components/LobbyWorkspace';
 
 import { getSavedCharacterColor } from '../features/game/hud/rosterColors';
 import {
+  QUICK_GAME_SETTINGS,
   type GameMode,
   type GameSettings,
   type MapId,
@@ -47,6 +51,34 @@ interface MatchmakingStatusPayload {
   playerCount?: number;
   playersInCurrentMatch?: number;
   countdownEndsAt?: number;
+}
+
+function toClientGameMode(mode?: SharedGameMode): GameMode {
+  if (mode === 'PRIVATE') return 'private';
+  if (mode === 'PRACTICE') return 'practice';
+  return 'public';
+}
+
+function toServerGameMode(mode: GameMode): SharedGameMode {
+  if (mode === 'private') return 'PRIVATE';
+  if (mode === 'practice') return 'PRACTICE';
+  return 'PUBLIC';
+}
+
+// The banner reads the socket's own state, so a connection made before the
+// lobby subscribed is never missed.
+function subscribeToGameSocketStatus(onChange: () => void) {
+  gameSocket.on('connect', onChange);
+  gameSocket.on('disconnect', onChange);
+
+  return () => {
+    gameSocket.off('connect', onChange);
+    gameSocket.off('disconnect', onChange);
+  };
+}
+
+function getGameSocketConnected() {
+  return gameSocket.connected;
 }
 
 /**
@@ -67,31 +99,57 @@ export function LobbyPage() {
 
   const lobbyListeners = useLobbyStore((state) => state.initListeners);
   const setMemberColor = useLobbyStore((state) => state.setMemberColor);
-  const friendsListeners = useFriendsStore((state) => state.initListeners);
+  const setLobbyConfig = useLobbyStore((state) => state.setLobbyConfig);
   const syncedColorLobbyIdRef = useRef<string | null>(null);
 
   // Matchmaking state
-  const [isGameConnected, setIsGameConnected] = useState(gameSocket.connected);
+  const isGameConnected = useSyncExternalStore(
+    subscribeToGameSocketStatus,
+    getGameSocketConnected
+  );
   const [matchmaking, setMatchmaking] = useState<MatchmakingState | null>(null);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [gameError, setGameError] = useState<string | null>(null);
-  const [canRetryGameError, setCanRetryGameError] = useState(false);
+  const [retryAction, setRetryAction] = useState<
+    'matchmaking' | 'activeMatch' | null
+  >(null);
   const [isConnectingRequested, setIsConnectingRequested] = useState(false);
   const [activeGameId, setActiveGameId] = useState<string | null>(null);
   const navigatedGameId = useRef<string | null>(null);
-  const requestedMap = useRef<MapId>('map1');
+  const requestedMap = useRef<MapId>('map3');
   const lastMatchmakingPayload = useRef<MatchmakingPayload | null>(null);
+  const activeTransitionRef = useRef(false);
 
-  // Game settings state
-  const [selectedMode, setSelectedMode] = useState<GameMode>('practice');
-  const [selectedMap, setSelectedMap] = useState<MapId>('map1');
-  const [settings, setSettings] = useState<GameSettings>(DEFAULT_GAME_SETTINGS);
+  // Local fallback / guest-practice settings state
+  const [localMode, setLocalMode] = useState<GameMode>('public');
+  const [localMap, setLocalMap] = useState<MapId>('map3');
+  const [localSettings, setLocalSettings] = useState<GameSettings>(
+    DEFAULT_GAME_SETTINGS
+  );
+  const [guestPracticeMode, setGuestPracticeMode] = useState(false);
 
   // Host and player count in lobby
   const user = useAuthStore((state) => state.user);
   const isHost =
     !!lobby?.hostUserId && !!user?.id && lobby.hostUserId === user.id;
+  const isGuest = Boolean(lobby) && !isHost;
+  const useGuestPractice = isGuest && guestPracticeMode;
   const playersCount = lobby?.members?.length ?? 1;
+
+  // Derive active configuration from the server-synced lobby snapshot so guests
+  // mirror the host live, while still allowing a guest to run local Practice.
+  const selectedMode: GameMode = useGuestPractice
+    ? 'practice'
+    : lobby?.config
+      ? toClientGameMode(lobby.config.mode)
+      : localMode;
+  const selectedMap: MapId = useGuestPractice
+    ? localMap
+    : (lobby?.config?.mapId ?? localMap);
+  const settings: GameSettings = useGuestPractice
+    ? localSettings
+    : (lobby?.config?.settings ?? localSettings);
+  const canEditConfig = !lobby || isHost || useGuestPractice;
 
   const isSearching = matchmaking !== null;
   const canStartPrivate =
@@ -99,7 +157,7 @@ export function LobbyPage() {
 
   const dismissGameError = useCallback(() => {
     setGameError(null);
-    setCanRetryGameError(false);
+    setRetryAction(null);
   }, []);
 
   useEffect(() => {
@@ -119,6 +177,7 @@ export function LobbyPage() {
   }, [lobby, setMemberColor, user?.id]);
 
   const reportActiveGameCheckFailure = useCallback(() => {
+    setRetryAction('activeMatch');
     setGameError(
       t('app.lobby.activeMatchCheckFailed') ||
         'Could not check whether you have an active match. Refresh the lobby and try again.'
@@ -129,6 +188,7 @@ export function LobbyPage() {
     try {
       const gameId = await fetchActiveGameId();
       setActiveGameId(gameId);
+      setRetryAction((current) => (current === 'activeMatch' ? null : current));
     } catch {
       reportActiveGameCheckFailure();
     }
@@ -148,28 +208,37 @@ export function LobbyPage() {
 
   useEffect(() => {
     const cleanupLobbyListeners = lobbyListeners();
-    const cleanupFriendsListeners = friendsListeners();
 
     return () => {
       cleanupLobbyListeners();
-      cleanupFriendsListeners();
     };
-  }, [lobbyListeners, friendsListeners]);
+  }, [lobbyListeners]);
+
+  // Track whether the player is actively searching or launching a match so a
+  // socket drop can surface a translated error without re-subscribing listeners.
+  useEffect(() => {
+    activeTransitionRef.current = isSearching || isConnectingRequested;
+  }, [isSearching, isConnectingRequested]);
 
   // Keep the game namespace ready while the player configures a match.
   useEffect(() => {
     const handleConnect = () => {
-      setIsGameConnected(true);
       setGameError(null);
-      setCanRetryGameError(false);
+      setRetryAction(null);
       void refreshActiveGame();
     };
 
     const handleDisconnect = () => {
-      setIsGameConnected(false);
       setMatchmaking(null);
       // Never leave the player on an infinite connecting screen.
       setIsConnectingRequested(false);
+      if (activeTransitionRef.current) {
+        setRetryAction(null);
+        setGameError(
+          t('app.lobby.errorNotConnected') ||
+            'You are not connected to the server.'
+        );
+      }
     };
 
     gameSocket.on('connect', handleConnect);
@@ -188,7 +257,7 @@ export function LobbyPage() {
         gameSocket.disconnect();
       }
     };
-  }, [refreshActiveGame]);
+  }, [refreshActiveGame, t]);
 
   // Recover an already running match after mounting or reloading the lobby.
   useEffect(() => {
@@ -298,7 +367,7 @@ export function LobbyPage() {
 
     const handleException = (payload: unknown) => {
       setGameError(t(resolveMatchmakingErrorKey(payload)));
-      setCanRetryGameError(Boolean(lastMatchmakingPayload.current));
+      setRetryAction(lastMatchmakingPayload.current ? 'matchmaking' : null);
       setMatchmaking(null);
       // Recoverable: release the transition state so the player can retry.
       setIsConnectingRequested(false);
@@ -349,7 +418,7 @@ export function LobbyPage() {
     const timer = window.setTimeout(() => {
       setIsConnectingRequested(false);
       setMatchmaking(null);
-      setCanRetryGameError(Boolean(lastMatchmakingPayload.current));
+      setRetryAction(lastMatchmakingPayload.current ? 'matchmaking' : null);
       setGameError(
         t('app.lobby.matchmakingTimeout') ||
           'The match is taking too long to open. Please try again.'
@@ -360,12 +429,65 @@ export function LobbyPage() {
   }, [isConnectingToMatch, t]);
 
   const handleModeChange = (mode: GameMode) => {
-    setSelectedMode(mode);
+    if (isGuest) {
+      if (mode === 'practice') {
+        if (!guestPracticeMode) {
+          setLocalSettings({ ...QUICK_GAME_SETTINGS });
+        }
+        setGuestPracticeMode(true);
+      } else {
+        setGuestPracticeMode(false);
+      }
+      return;
+    }
 
-    // Public matches always use the server-fixed values. Keep the UI in sync
-    // with what the backend will actually apply.
-    if (mode === 'public') {
-      setSettings({ ...DEFAULT_GAME_SETTINGS });
+    // Public matches always use the server-fixed values. Switching from public
+    // to practice/private loads the Quick preset while preserving user edits
+    // when toggling between practice and private.
+    const nextSettings =
+      mode === 'public'
+        ? { ...DEFAULT_GAME_SETTINGS }
+        : selectedMode === 'public'
+          ? { ...QUICK_GAME_SETTINGS }
+          : { ...settings };
+
+    setLocalMode(mode);
+    setLocalSettings(nextSettings);
+
+    if (isHost && lobby) {
+      setLobbyConfig({
+        mode: toServerGameMode(mode),
+        mapId: selectedMap,
+        settings: nextSettings,
+      });
+    }
+  };
+
+  const handleMapChange = (mapId: MapId) => {
+    if (!canEditConfig) return;
+
+    setLocalMap(mapId);
+
+    if (isHost && lobby) {
+      setLobbyConfig({
+        mode: toServerGameMode(selectedMode),
+        mapId,
+        settings,
+      });
+    }
+  };
+
+  const handleSettingsChange = (nextSettings: GameSettings) => {
+    if (!canEditConfig) return;
+
+    setLocalSettings(nextSettings);
+
+    if (isHost && lobby) {
+      setLobbyConfig({
+        mode: toServerGameMode(selectedMode),
+        mapId: selectedMap,
+        settings: nextSettings,
+      });
     }
   };
 
@@ -375,6 +497,7 @@ export function LobbyPage() {
     }
 
     if (!gameSocket.connected) {
+      setRetryAction(null);
       setGameError(
         t('app.lobby.errorNotConnected') ||
           'You are not connected to the server.'
@@ -388,7 +511,7 @@ export function LobbyPage() {
 
     lastMatchmakingPayload.current = payload;
     setGameError(null);
-    setCanRetryGameError(false);
+    setRetryAction(null);
     navigatedGameId.current = null;
     requestedMap.current = payload.mapId;
     setMatchmaking({
@@ -415,7 +538,14 @@ export function LobbyPage() {
     gameSocket.emit('game:startMatchmakingNow');
   };
 
-  const handleRetryMatchmaking = () => {
+  const handleRetryGameError = () => {
+    if (retryAction === 'activeMatch') {
+      setGameError(null);
+      setRetryAction(null);
+      void refreshActiveGame();
+      return;
+    }
+
     const payload = lastMatchmakingPayload.current;
 
     if (payload) {
@@ -424,47 +554,18 @@ export function LobbyPage() {
   };
 
   return (
-    <div className="text-foreground mx-auto w-full max-w-[1440px]">
+    <div className="text-foreground mx-auto mb-auto w-full max-w-[1440px]">
       <LobbyTopBanner isGameConnected={isGameConnected} />
 
-      <LobbyNotifications
-        error={error}
-        gameError={gameError}
-        notice={notice}
-        noticeData={noticeData}
-        onDismissError={clearError}
-        onDismissGameError={dismissGameError}
-        onDismissNotice={clearNotice}
-        onRetryGameError={
-          canRetryGameError ? handleRetryMatchmaking : undefined
-        }
-      />
-
-      {isConnectingToMatch ? (
-        <ConnectingToMatchBanner />
-      ) : (
-        matchmaking && (
-          <MatchmakingStatusBanner
-            matchmaking={matchmaking}
-            countdown={countdown}
-            onCancel={handleCancelSearch}
-            onStartNow={handleStartNow}
-          />
-        )
-      )}
-
-      {!isConnectingToMatch && activeGameId && (
-        <ActiveMatchBanner gameId={activeGameId} />
-      )}
-
-      <GameConfig
+      <LobbyWorkspace
         selectedMode={selectedMode}
         onModeChange={handleModeChange}
         selectedMap={selectedMap}
-        onMapChange={setSelectedMap}
+        onMapChange={handleMapChange}
         settings={settings}
-        onSettingsChange={setSettings}
+        onSettingsChange={handleSettingsChange}
         isHost={isHost}
+        canEditConfig={canEditConfig}
         playersCount={playersCount}
         isSearching={isSearching}
         disabled={isConnectingToMatch || isSearching || Boolean(activeGameId)}
@@ -472,6 +573,23 @@ export function LobbyPage() {
         onStart={handleStartMatchmaking}
         onCancelSearch={handleCancelSearch}
       >
+        <LobbyNotificationBoard
+          error={error}
+          gameError={gameError}
+          notice={notice}
+          noticeData={noticeData}
+          onDismissError={clearError}
+          onDismissGameError={dismissGameError}
+          onDismissNotice={clearNotice}
+          onRetryGameError={retryAction ? handleRetryGameError : undefined}
+          isConnectingToMatch={isConnectingToMatch}
+          matchmaking={matchmaking}
+          countdown={countdown}
+          onCancelSearch={handleCancelSearch}
+          onStartNow={handleStartNow}
+          activeGameId={activeGameId}
+        />
+
         <FriendList
           onSpectate={(gameId) => {
             navigate(`/game/${gameId}?mode=spectator`);
@@ -479,7 +597,7 @@ export function LobbyPage() {
         />
 
         <GlobalChat />
-      </GameConfig>
+      </LobbyWorkspace>
     </div>
   );
 }

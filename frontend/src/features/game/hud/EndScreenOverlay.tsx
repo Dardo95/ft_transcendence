@@ -1,9 +1,9 @@
 import { CrownIcon, ScaleIcon, SkullIcon, type LucideIcon } from 'lucide-react';
 
+import { UI } from '@/components/layout/layoutStyles';
 import { Button } from '../../../components/ui/button';
 import { useLanguage } from '../../../locales/useLanguage';
 import type { EndScreenState } from './endScreen';
-import { HUD } from './hudStyles';
 
 interface EndScreenOverlayProps {
   state: Exclude<EndScreenState, 'playing'>;
@@ -37,7 +37,7 @@ export function EndScreenOverlay({
   const { t } = useLanguage();
 
   const resolvedTitle = winnerName
-    ? (t('app.endScreen.winnerTitle') || '{name} wins').replace(
+    ? (t('app.endScreen.winnerTitle') || 'The winner is {name}').replace(
         '{name}',
         winnerName
       )
@@ -61,42 +61,48 @@ export function EndScreenOverlay({
     defeat: SkullIcon,
     draw: ScaleIcon,
   };
-  const Icon = winnerName ? CrownIcon : ICONS[state];
+  const Icon =
+    state === 'victory' || (Boolean(subtitle) && Boolean(winnerName))
+      ? CrownIcon
+      : ICONS[state];
 
   return (
-    <div className="bg-overlay absolute inset-0 z-20 flex flex-col items-center justify-center gap-5">
-      <div className={HUD.surface.alert} role="status">
-        {resolvedSubtitle && (
-          <p className={HUD.text.eyebrow}>{resolvedSubtitle}</p>
-        )}
-        <div className={HUD.text.alertTitleRow}>
-          <Icon className={HUD.icon.alert} aria-hidden="true" />
-          <p className={HUD.text.alertTitle}>{resolvedTitle}</p>
+    <div className={UI.game.overlayBackdrop}>
+      <div className={UI.game.overlayCardWide} role="status">
+        <div className={UI.game.overlayIconWrap} aria-hidden="true">
+          <Icon className={UI.icon.md} />
         </div>
-      </div>
 
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button
-          type="button"
-          size="lg"
-          onClick={onRestart ?? onReturnToLobby}
-          className="font-black"
-        >
-          {onRestart
-            ? t('app.endScreen.restart') || 'Restart'
-            : t('app.common.backToLobby') || 'Back to lobby'}
-        </Button>
+        <div className="space-y-1.5">
+          {resolvedSubtitle && (
+            <p className={UI.game.overlayEyebrow}>{resolvedSubtitle}</p>
+          )}
+          <p className={UI.game.overlayHeroTitle}>{resolvedTitle}</p>
+        </div>
 
-        {state === 'dead' && onKeepWatching && (
+        <div className={UI.game.overlayActions}>
           <Button
             type="button"
-            variant="outline"
             size="lg"
-            onClick={onKeepWatching}
+            onClick={onRestart ?? onReturnToLobby}
+            className="font-black"
           >
-            {t('app.endScreen.keepWatching') || 'Keep watching'}
+            {onRestart
+              ? t('app.endScreen.restart') || 'Restart'
+              : t('app.common.backToLobby') || 'Back to lobby'}
           </Button>
-        )}
+
+          {state === 'dead' && onKeepWatching && (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={onKeepWatching}
+            >
+              {t('app.endScreen.keepWatching') || 'Keep watching'}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

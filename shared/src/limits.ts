@@ -1,5 +1,5 @@
-import { GAME_DEFAULTS } from "./defaults.js";
-import type { GameSettings } from "./game.js";
+import { GAME_DEFAULTS, MAX_SPEED_LEVEL } from "./defaults.js";
+import type { GameSettings, LobbyConfig } from "./game.js";
 
 /** Longitud máxima de un mensaje enviado al chat. */
 export const CHAT_LIMITS = {
@@ -12,18 +12,43 @@ export const PLAYER_LIMITS = {
   maxPlayersPerMatch: 4,
 } as const;
 
-/** Rangos de los ajustes seleccionables desde el lobby. */
+/** Rangos y pasos de los ajustes seleccionables desde el lobby. */
 export const GAME_SETTINGS_LIMITS = {
-  initialBombs: { min: 1, max: 3 },
-  initialSpeed: { min: 1, max: 3 },
-  fuseTime: { min: 2, max: 5 },
-} as const satisfies Record<keyof GameSettings, { min: number; max: number }>;
+  initialBombs: {
+    min: GAME_DEFAULTS.defaultBombCapacity,
+    max: GAME_DEFAULTS.maxBombCapacity,
+    step: 1,
+  },
+  initialSpeed: {
+    min: GAME_DEFAULTS.defaultSpeedLevel,
+    max: MAX_SPEED_LEVEL,
+    step: 1,
+  },
+  initialBlastRadius: {
+    min: GAME_DEFAULTS.defaultBlastRadius,
+    max: GAME_DEFAULTS.maxBlastRadius,
+    step: 1,
+  },
+  fuseTime: { min: 1, max: 5, step: 1 },
+  powerUpDropRate: { min: 0, max: 100, step: 10 },
+  matchDurationSeconds: { min: 30, max: 300, step: 30 },
+} as const satisfies Record<keyof GameSettings, { min: number; max: number; step: number }>;
 
 /** Ajustes iniciales comunes al lobby y al servidor. */
 export const DEFAULT_GAME_SETTINGS: GameSettings = {
   initialBombs: GAME_DEFAULTS.defaultBombCapacity,
   initialSpeed: GAME_DEFAULTS.defaultSpeedLevel,
+  initialBlastRadius: GAME_DEFAULTS.defaultBlastRadius,
   fuseTime: GAME_DEFAULTS.defaultFuseTime,
+  powerUpDropRate: Math.round(GAME_DEFAULTS.powerUpDropChance * 100),
+  matchDurationSeconds: Math.round(GAME_DEFAULTS.matchDurationMs / 1000),
+};
+
+/** Configuración inicial de un grupo recién creado en el lobby. */
+export const DEFAULT_LOBBY_CONFIG: LobbyConfig = {
+  mode: "PUBLIC",
+  mapId: "map3",
+  settings: DEFAULT_GAME_SETTINGS,
 };
 
 /** Límites compartidos de los datos de cuenta. */

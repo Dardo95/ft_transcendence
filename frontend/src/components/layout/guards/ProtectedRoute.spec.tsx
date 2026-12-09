@@ -352,18 +352,26 @@ describe('ProtectedRoute and ?redirect= auth flow', () => {
     expect(profileTrigger).not.toBeNull();
 
     act(() => {
-      profileTrigger!.click();
+      profileTrigger!.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+        })
+      );
     });
 
-    const logoutButton = Array.from(container.querySelectorAll('button')).find(
-      (btn) =>
-        btn.textContent?.includes('Logout') ||
-        btn.textContent?.includes('Cerrar sesión')
+    const logoutItem = Array.from(
+      document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')
+    ).find(
+      (item) =>
+        item.textContent?.includes('Logout') ||
+        item.textContent?.includes('Cerrar sesión')
     );
-    expect(logoutButton).toBeDefined();
+    expect(logoutItem).toBeDefined();
 
     act(() => {
-      logoutButton!.click();
+      logoutItem!.click();
     });
 
     await act(async () => {

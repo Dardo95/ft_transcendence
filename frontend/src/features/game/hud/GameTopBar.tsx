@@ -10,13 +10,14 @@ import {
   ZoomOutIcon,
 } from 'lucide-react';
 
+import { UI } from '../../../components/layout/layoutStyles';
 import { Button } from '../../../components/ui/button';
 import { useLanguage } from '../../../locales/useLanguage';
 import { formatMatchClock, type HudModel } from './hudModel';
-import { HUD } from './hudStyles';
 
 interface TopBarStat {
   icon: LucideIcon;
+  iconClassName?: string;
   label: string;
   value: string;
 }
@@ -60,9 +61,12 @@ export function GameTopBar({
       : t('app.topbar.zoomIn') || 'Zoom in';
   const ZoomIcon = spectatorZoom || isZoomedIn ? ZoomOutIcon : ZoomInIcon;
 
+  const statIconTone = spectatorZoom ? 'text-secondary' : 'text-primary';
+
   const stats: TopBarStat[] = [
     {
       icon: ClockIcon,
+      iconClassName: statIconTone,
       label: model.isOvertime
         ? t('app.topbar.overtime') || 'Overtime'
         : t('app.topbar.time') || 'Time',
@@ -70,6 +74,7 @@ export function GameTopBar({
     },
     {
       icon: UsersIcon,
+      iconClassName: statIconTone,
       label: t('app.topbar.survivors') || 'Survivors',
       value: `${model.playersRemaining}/${totalPlayers}`,
     },
@@ -77,6 +82,7 @@ export function GameTopBar({
       ? [
           {
             icon: MapIcon,
+            iconClassName: statIconTone,
             label: t('app.topbar.map') || 'Map',
             value: model.mapId,
           },
@@ -85,15 +91,23 @@ export function GameTopBar({
   ];
 
   return (
-    <header className={HUD.surface.topbar}>
+    <header className={UI.hud.surface.topbar}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className={HUD.text.eyebrow}>
+        <div className="min-w-0">
+          <p className={UI.hud.text.eyebrow}>
             {t('app.topbar.practiceMatch') || 'Practice match'}
           </p>
-          <p className={HUD.text.meta}>
+          <p className={UI.hud.text.meta}>
             {model.mapWidth} × {model.mapHeight} ·{' '}
-            <span className={HUD.text.metaAccent}>{model.gameId}</span>
+            <span
+              className={
+                spectatorZoom
+                  ? UI.hud.text.metaSecondary
+                  : UI.hud.text.metaAccent
+              }
+            >
+              {model.gameId}
+            </span>
           </p>
         </div>
 
@@ -108,11 +122,21 @@ export function GameTopBar({
               disabled={spectatorZoom && !isZoomedIn}
               aria-label={zoomLabel}
               title={zoomLabel}
-              className={isZoomedIn ? HUD.button.zoomActive : HUD.button.base}
+              className={
+                isZoomedIn
+                  ? spectatorZoom
+                    ? UI.hud.button.zoomActiveSecondary
+                    : UI.hud.button.zoomActive
+                  : UI.hud.button.base
+              }
             >
               <ZoomIcon
                 className={
-                  isZoomedIn ? HUD.icon.topbarActive : HUD.icon.topbarAccent
+                  spectatorZoom
+                    ? UI.hud.icon.topbarSecondary
+                    : isZoomedIn
+                      ? UI.hud.icon.topbarActive
+                      : UI.hud.icon.topbarAccent
                 }
                 aria-hidden="true"
               />
@@ -128,10 +152,14 @@ export function GameTopBar({
               onClick={onLeave}
               aria-label={t('app.topbar.leave') || 'Leave'}
               title={t('app.topbar.leave') || 'Leave'}
-              className={HUD.button.base}
+              className={UI.hud.button.base}
             >
               <LogOutIcon
-                className={HUD.icon.topbarAccent}
+                className={
+                  spectatorZoom
+                    ? UI.hud.icon.topbarSecondary
+                    : UI.hud.icon.topbarAccent
+                }
                 aria-hidden="true"
               />
               <span>{t('app.topbar.leave') || 'Leave'}</span>
@@ -154,16 +182,28 @@ export function GameTopBar({
                 ? t('app.topbar.exitFullscreen') || 'Exit fullscreen'
                 : t('app.topbar.enterFullscreen') || 'Enter fullscreen'
             }
-            className={HUD.button.active}
+            className={
+              spectatorZoom
+                ? UI.hud.button.activeSecondary
+                : UI.hud.button.active
+            }
           >
             {isFullscreen ? (
               <Minimize2Icon
-                className={HUD.icon.topbarActive}
+                className={
+                  spectatorZoom
+                    ? UI.hud.icon.topbarActiveSecondary
+                    : UI.hud.icon.topbarActive
+                }
                 aria-hidden="true"
               />
             ) : (
               <Maximize2Icon
-                className={HUD.icon.topbarAccent}
+                className={
+                  spectatorZoom
+                    ? UI.hud.icon.topbarSecondary
+                    : UI.hud.icon.topbarAccent
+                }
                 aria-hidden="true"
               />
             )}
@@ -171,14 +211,17 @@ export function GameTopBar({
         </div>
       </div>
 
-      <div className={HUD.surface.divider}>
-        {stats.map(({ icon: Icon, label, value }) => (
+      <div className={UI.hud.surface.divider}>
+        {stats.map(({ icon: Icon, iconClassName, label, value }) => (
           <div key={label}>
-            <p className={HUD.text.statLabelIcon}>
-              <Icon className={HUD.icon.xs} aria-hidden="true" />
+            <p className={UI.hud.text.statLabelIcon}>
+              <Icon
+                className={`${UI.hud.icon.xs} ${iconClassName ?? ''}`}
+                aria-hidden="true"
+              />
               {label}
             </p>
-            <p className={HUD.text.valueTopbar}>{value}</p>
+            <p className={UI.hud.text.valueTopbar}>{value}</p>
           </div>
         ))}
       </div>

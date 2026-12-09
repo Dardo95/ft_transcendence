@@ -69,7 +69,7 @@ function ErrorFallback({ onReset }: ErrorFallbackProps) {
               size="lg"
               variant="outline"
               onClick={onReset}
-              className={UI.btn.secondary}
+              className={UI.btn.tertiary}
             >
               <RotateCcw className={UI.icon.sm} aria-hidden="true" />
               <span>{t('app.common.retry') || 'Retry'}</span>

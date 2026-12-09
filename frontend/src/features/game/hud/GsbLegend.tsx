@@ -41,7 +41,7 @@ export function GsbLegend({ gridLayout }: GsbLegendProps) {
         }
       >
         <InfoIcon
-          className={gridLayout ? 'h-3 w-3 shrink-0' : 'h-4 w-4'}
+          className={`${gridLayout ? 'h-3 w-3 shrink-0' : UI.icon.sm} text-primary`}
           aria-hidden="true"
         />
         {t('app.legend.title')}

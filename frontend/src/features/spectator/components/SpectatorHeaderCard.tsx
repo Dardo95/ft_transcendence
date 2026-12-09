@@ -13,17 +13,20 @@ export function SpectatorHeaderCard() {
   return (
     <Card className={UI.spectator.headerCard}>
       <h1 className={UI.spectator.headerTitle}>
-        <EyeIcon className={`${UI.icon.md} text-primary`} aria-hidden="true" />
+        <EyeIcon
+          className={`${UI.icon.md} text-secondary`}
+          aria-hidden="true"
+        />
         {t('app.spectator.spectatorMode') || 'Spectator mode'}
       </h1>
 
       <span
         role="status"
         aria-live="polite"
-        className={`${UI.badge.pill} ${UI.spectator.liveBadge}`}
+        className={`${UI.badge.pillSecondary} ${UI.spectator.liveBadge}`}
       >
         <span
-          className={`${UI.feedback.dot} bg-success animate-pulse`}
+          className={`${UI.feedback.dot} bg-secondary animate-pulse`}
           aria-hidden="true"
         />
         <span className={UI.spectator.liveText}>

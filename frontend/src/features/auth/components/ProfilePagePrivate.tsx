@@ -12,6 +12,7 @@ import type {
 } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { Check, CheckCircle2, Pencil, UserRound, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
@@ -71,6 +72,9 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  useAutoDismiss(error, () => setError(null));
+  useAutoDismiss(success, () => setSuccess(null));
 
   const onAvatarUpload = async (blob: Blob) => {
     await updateMyAvatar(blob);
@@ -338,7 +342,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
               {t('profile.myProfile') || 'My Profile'}
               <span className={`ml-3 ${UI.badge.tag}`}>#{user.id}</span>
             </h2>
-            <span className={UI.badge.pill}>
+            <span className={UI.badge.pillSecondary}>
               <UserRound className={UI.icon.xs} aria-hidden="true" />
               {t('profile.privateProfileBadge') || 'Editable Data'}
             </span>
@@ -516,7 +520,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                               onClick={() => startEditing(field.key)}
                               title={editLabel(field.label)}
                               aria-label={editLabel(field.label)}
-                              className={UI.btn.iconGhost}
+                              className={UI.btn.iconGhostSecondary}
                             >
                               <Pencil
                                 className={UI.icon.xs}
@@ -561,7 +565,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                         aria-label={editLabel(
                           t('app.common.password') || 'Password'
                         )}
-                        className={`${UI.btn.iconGhost} self-end`}
+                        className={`${UI.btn.iconGhostSecondary} self-end`}
                       >
                         <Pencil className={UI.icon.xs} aria-hidden="true" />
                       </Button>
@@ -592,7 +596,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
             <h2 className={UI.text.sectionTitle}>
               {t('profile.accountInformation') || 'Account information'}
             </h2>
-            <span className={UI.badge.pill}>
+            <span className={UI.badge.pillSecondary}>
               {t('profile.authentication') || 'Authentication'}
             </span>
           </div>
@@ -621,7 +625,12 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
         </Card>
 
         {/* Friends and social management */}
-        <FriendList variant="profile" />
+        <FriendList
+          variant="profile"
+          onSpectate={(gameId) => {
+            navigate(`/game/${gameId}?mode=spectator`);
+          }}
+        />
 
         {/* Blocked users management */}
         <BlockedUsersCard />

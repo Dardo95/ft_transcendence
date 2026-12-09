@@ -14,7 +14,7 @@ export const appEs = {
   common: {
     retry: 'Reintentar',
     cancel: 'Cancelar',
-    backToLobby: 'Volver al lobby',
+    backToLobby: 'Volver a la sala',
     dismissNotification: 'Descartar notificación',
     online: 'En línea',
     offline: 'Desconectado',
@@ -53,7 +53,6 @@ export const appEs = {
     sessionReplaced:
       'Esta cuenta se ha iniciado en otro navegador o dispositivo. Este navegador ha quedado desconectado.',
     reloadSession: 'Recuperar sesión',
-    underConstruction: 'En construcción.',
     logoAlt: `Logotipo de ${APP_NAME}`,
     avatarAlt: 'Avatar',
     openMenu: 'Abrir menú de navegación',
@@ -63,19 +62,19 @@ export const appEs = {
       'Consulta tus partidas, resultados y progreso a lo largo del tiempo.',
     matchHistory: 'Historial de partidas',
     statsEmpty: 'Todavía no hay partidas registradas.',
-    match: 'Partida',
-    result: 'Resultado',
-    date: 'Fecha',
   },
   lobby: {
-    lobbyTitle: 'Lobby',
-    yourLobby: 'Tu lobby',
+    lobbyTitle: 'Sala de espera',
+    yourLobby: 'Tu grupo',
+    clickToInvite: 'Pulsa para invitar',
+    quickInviteTitle: 'Invitar amigo en línea',
+    noOnlineFriendsToInvite: 'No hay amigos en línea disponibles',
     host: 'Anfitrión',
     guest: 'Invitado',
     leaveGroup: 'Abandonar grupo',
     preparingGroup: 'Preparando tu grupo...',
-    syncingLobby: 'Estamos sincronizando tu lobby con el servidor.',
-    invitesYou: 'te invita a su lobby.',
+    syncingLobby: 'Estamos sincronizando tu grupo con el servidor.',
+    invitesYou: 'te invita a su grupo.',
     leaveBeforeAccept:
       'Abandona tu grupo actual antes de aceptar otra invitación.',
     globalChat: 'Chat Global',
@@ -86,21 +85,30 @@ export const appEs = {
     sendButton: 'Enviar',
     acceptButton: 'Aceptar',
 
+    gameModuleLabel: 'Configuración de partida',
+    socialModuleLabel: 'Social',
     modeLabel: 'Modo de Juego',
     modePracticeTitle: 'Práctica',
     modePracticeSub: '1 vs Bot',
     modePrivateTitle: 'Partida Privada',
-    modePrivateSub: 'Solo miembros de la sala',
+    modePrivateSub: 'Solo miembros del grupo',
     modePublicTitle: 'Partida Pública',
-    modePublicSub: 'Matchmaking abierto',
+    modePublicSub: 'Emparejamiento abierto',
 
     mapLabel: 'Mapa Seleccionado',
-    activeLabel: 'Activo',
 
     settingsLabel: 'Ajustes',
     initialBombsLabel: 'Bombas iniciales',
+    initialBlastRadiusLabel: 'Alcance inicial',
     initialSpeedLabel: 'Velocidad base',
     fuseTimeLabel: 'Mecha',
+    powerUpDropRateLabel: 'Potenciadores',
+    matchDurationLabel: 'Tiempo de partida',
+    presetClassic: 'Clásico',
+    presetChaos: 'Caos',
+    presetPure: 'Puro',
+    presetQuick: 'Rápida',
+    resetSettings: 'Restablecer',
     fixedPublicLabel: 'Valores fijos en público',
     hostOnlyLabel: 'Solo anfitrión',
     characterColorLabel: 'Color del personaje',
@@ -109,12 +117,20 @@ export const appEs = {
     matchmakingPrivateHostText: 'Empezar Partida Privada',
     matchmakingPrivateGuestText: 'Esperando al anfitrión...',
     matchmakingPublicText: 'Buscar jugadores para empezar partida',
+    matchmakingPublicHint:
+      'Reglas clásicas fijas del servidor con emparejamiento abierto.',
+    matchmakingPracticeHint:
+      'Partida individual contra un bot con tus ajustes actuales.',
+    matchmakingPrivateReadyHint:
+      'Partida privada con los miembros de tu grupo y ajustes personalizados.',
     searchingText: 'Buscando jugadores...',
 
     // Notices
-    noticeLobbyCreated: 'Lobby creado correctamente',
-    noticeJoinedLobby: 'Te has unido al lobby',
-    noticeLeftLobby: 'Has salido del lobby',
+    notificationBoardTitle: 'Notificaciones',
+    noNotifications: 'Sin notificaciones pendientes.',
+    noticeLobbyCreated: 'Grupo creado correctamente',
+    noticeJoinedLobby: 'Te has unido al grupo',
+    noticeLeftLobby: 'Has salido del grupo',
     noticeInvitationSent: 'Invitación enviada a',
 
     // Error texts
@@ -126,19 +142,25 @@ export const appEs = {
     lobbyErrorNotFriends:
       'Solo puedes invitar a jugadores de tu lista de amigos.',
     lobbyErrorOnlyHostCanInvite:
-      'Solo el anfitrión del lobby puede invitar jugadores.',
+      'Solo el anfitrión del grupo puede invitar jugadores.',
     lobbyErrorCannotInviteSelf: 'No puedes invitarte a ti mismo.',
-    lobbyErrorInviteeInGroup: 'Ese jugador ya está en otro lobby.',
-    lobbyErrorLobbyFull: 'Este lobby está lleno.',
+    lobbyErrorInviteeInGroup: 'Ese jugador ya está en otro grupo.',
+    lobbyErrorLobbyFull: 'Este grupo está lleno.',
     lobbyErrorInvitationExists: 'Ya has invitado a ese jugador.',
     lobbyErrorInvitationNotFound: 'Esa invitación ya no está disponible.',
-    lobbyErrorLobbyGone: 'Este lobby ya no existe. Hemos actualizado tu lobby.',
-    lobbyErrorNotInLobby: 'Ahora mismo no estás en un lobby.',
-    lobbyErrorAlreadyInLobby: 'Ya estás en un lobby.',
+    lobbyErrorLobbyGone: 'Este grupo ya no existe. Hemos actualizado tu grupo.',
+    lobbyErrorNotInLobby: 'Ahora mismo no estás en un grupo.',
+    lobbyErrorAlreadyInLobby: 'Ya estás en un grupo.',
     lobbyErrorInvitationIdRequired:
       'A la invitación le falta su identificador.',
+    lobbyErrorColorTaken:
+      'Ese color ya está ocupado por otro jugador del grupo.',
+    lobbyErrorInvalidColor: 'El color de personaje seleccionado no es válido.',
+    lobbyErrorOnlyHostCanConfigure:
+      'Solo el anfitrión del grupo puede cambiar los ajustes de la partida.',
+    lobbyErrorInvalidConfig: 'La configuración de la partida no es válida.',
     lobbyErrorGeneric:
-      'No se pudo completar la acción del lobby. Inténtalo de nuevo.',
+      'No se pudo completar la acción del grupo. Inténtalo de nuevo.',
     chatErrorInvalidMessage:
       'Los mensajes deben tener entre 1 y {chatMax} caracteres.',
     chatErrorRateLimit:
@@ -147,18 +169,22 @@ export const appEs = {
 
     // Info texts
     needPrivateText:
-      'Se necesita al menos {playerMin} jugadores en la sala para empezar en modo privado.',
+      'Se necesitan al menos {playerMin} jugadores en el grupo para empezar en modo privado.',
     matchmakingFailed: 'No se pudo iniciar la partida. Inténtalo de nuevo.',
     matchmakingActiveGame:
       'Ya tienes una partida en curso. Termínala antes de empezar otra.',
     matchmakingPrivatePlayers:
       'Una partida privada necesita entre {playerMin} y {playerMax} jugadores.',
     matchmakingDifferentMap:
-      'Tu lobby ya está buscando en otro mapa. Cancela esa búsqueda antes de elegir otro.',
+      'Tu grupo ya está buscando en otro mapa. Cancela esa búsqueda antes de elegir otro.',
     matchmakingNotInLobby:
-      'Ya no estás en un lobby. Vuelve a unirte a un grupo e inténtalo de nuevo.',
+      'Ya no estás en un grupo. Vuelve a unirte a un grupo e inténtalo de nuevo.',
     matchmakingHostOnly:
-      'Solo el anfitrión del lobby puede iniciar una partida privada.',
+      'Solo el anfitrión del grupo puede iniciar una partida privada.',
+    matchmakingAlreadyQueued:
+      'Un jugador de tu grupo ya está buscando otra partida.',
+    matchmakingLobbyChanged:
+      'Los miembros del grupo cambiaron durante la búsqueda. Cancela e inténtalo de nuevo.',
     matchmakingTimeout:
       'La partida está tardando demasiado en abrirse. Inténtalo de nuevo.',
     connectingToMatchHint: 'Espera mientras se abre la arena.',
@@ -167,12 +193,12 @@ export const appEs = {
       'Ya tienes una partida en curso. Vuelve a ella para seguir jugando.',
     returnToActiveMatch: 'Ir a partida en curso',
     activeMatchCheckFailed:
-      'No se pudo comprobar si tienes una partida en curso. Actualiza el lobby e inténtalo de nuevo.',
-    socketOnline: 'SOCKET ONLINE',
-    socketOffline: 'SOCKET OFFLINE',
-    enterLobbyPrefix: 'Bienvenido al Lobby, ',
+      'No se pudo comprobar si tienes una partida en curso. Actualiza la sala e inténtalo de nuevo.',
+    socketOnline: 'SOCKET CONECTADO',
+    socketOffline: 'SOCKET DESCONECTADO',
+    enterLobbyPrefix: 'Bienvenido a la sala, ',
     bannerDescription:
-      'Configura tu partida. El servidor controla movimiento, bombas, explosiones, mejoras y victoria.',
+      'Juega solo o en grupo, ajusta las reglas de la arena y que empiece la batalla.',
 
     // Additional UI labels
     playerFallback: 'Jugador',
@@ -200,16 +226,20 @@ export const appEs = {
     searchingPlayers: 'Buscando jugadores...',
     startNow: 'Empezar ya',
     settingsHint: 'Personaliza la partida',
+    expandSection: 'Desplegar sección',
+    collapseSection: 'Minimizar sección',
+    layoutPresetGroupLabel: 'Vista del lobby',
+    layoutCompact: 'Compacto',
+    layoutBalanced: 'Equilibrado',
+    layoutExpanded: 'Expandido',
+    unreadMessages: '{count} nuevos',
+    onlineCount: '{count} en línea',
   },
   friends: {
     friendList: 'Lista de Amigos',
     addFriendPlaceholder: 'Añadir amigo: introducir nombre de usuario',
     addFriendButton: 'Enviar',
     friendRequestText: 'te envió una solicitud de amistad.',
-    inviteLobbyTitle: 'Invitar amigo a lobby',
-    inviteLobbyButton: 'Invitar',
-    lobbyFull: 'El lobby está completo.',
-    inviteOnlyFriends: 'Solo puedes invitar a amigos con una amistad aceptada.',
     noFriendsYet: 'No tienes amigos añadidos aún.',
     deleteFriendTitle: 'Eliminar amigo',
     deleteFriendConfirm: '¿Estás seguro de que deseas eliminar a',
@@ -217,7 +247,7 @@ export const appEs = {
     rejectButton: 'Rechazar',
     removeButton: 'Eliminar',
     spectateTitle: 'Espectar partida',
-    inviteToLobby: 'Invitar a lobby',
+    inviteToLobby: 'Invitar a tu grupo',
     inGameStatus: 'En partida',
     add: '+ Añadir',
     sent: 'Enviada',
@@ -239,6 +269,11 @@ export const appEs = {
     friendSelfRequest: 'No puedes añadirte a ti mismo como amigo',
     friendBlocked: 'No puedes interactuar con este usuario',
     sendRequestError: 'Error al enviar solicitud',
+    acceptRequestError:
+      'No se pudo aceptar la solicitud de amistad. Inténtalo de nuevo.',
+    rejectRequestError:
+      'No se pudo rechazar la solicitud de amistad. Inténtalo de nuevo.',
+    removeFriendError: 'No se pudo eliminar a este amigo. Inténtalo de nuevo.',
   },
   aboutUs: {
     title: 'Sobre Nosotros',
@@ -251,27 +286,29 @@ export const appEs = {
     bombermanAccountAria: 'Cuenta de Bomberman de {name}',
     school42ProfileAria: 'Perfil de 42 School de {name}',
     roles: {
-      frontendLead: 'Project Manager QA & Líder de Desarrollo Frontend',
-      frontendArchitect: 'Product Owner y Arquitecto/Diseñador Frontend',
-      backendLead: 'Líder Backend y Motor en Tiempo Real',
-      devopsLead: 'Arquitecto Técnico y Ingeniero de DevOps',
+      frontendLead:
+        'Responsable de Proyecto, Calidad (QA) y Desarrollo Frontend',
+      frontendArchitect:
+        'Responsable de Producto y Arquitectura/Diseño Frontend',
+      backendLead: 'Líder de Backend y Motor en Tiempo Real',
+      devopsLead: 'Arquitecto Técnico e Ingeniero DevOps',
     },
     contributions: {
       member1:
-        'Implementación de diseño frontend, enrutamiento del lado del cliente y desarrollo de páginas, motor i18n multilenguaje, interfaz de gestión de usuarios/amistades y chat.',
+        'Arquitectura frontend y sistema de diseño, tema oscuro/naranja/cian, enrutamiento, recuperación de errores y vistas adaptables; rediseño del lobby con reglas configurables, sincronización en vivo del anfitrión, invitaciones rápidas y panel de avisos; modo espectador, notificaciones globales, accesibilidad, motor i18n (EN/ES/IT), interfaz social/chat, perfil y página de proyecto, resiliencia de sesión, gestión y QA.',
       member2:
-        'Arquitectura frontend, creación de ilustraciones, desarrollo de páginas, motor i18n multilenguaje y diseño frontend del juego.',
+        'Visión de producto, identidad de marca y arquitectura frontend; sprites e ilustraciones originales (Adobe Illustrator) con animaciones direccionales, bombas, explosiones, potenciadores, bordes de pared, decoración de mesas y vistas previas de mapas; lienzo PixiJS con renderizado interpolado, cámara dinámica, HUD de partida y pantalla completa, página de Reglas con su demo interactiva integrada, i18n y dirección visual.',
       member3:
-        'Autenticación de usuarios + JWT y Google, implementación de WebSocket, funcionalidad de chat, matchmaking en vivo y motor del juego.',
+        'Autenticación de usuarios (cookies JWT HttpOnly y Google OAuth 2.0), pasarelas WebSocket en tiempo real con validación de mensajes, motor multijugador autoritativo (corrección de movimiento, cadenas de bombas, potenciadores, muerte súbita en espiral, abandono y gracia de reconexión), emparejamiento, grupos sincronizados, recuperación de partida activa, chat global, entrada de teclado y arquitectura compartida.',
       member4:
-        'Despliegue y orquestación de contenedores Docker, nginx, prisma ORM con seed, gestión de relaciones de amistad, autenticación de usuarios y gestión de avatares.',
+        'Orquestación con Docker Compose, automatización Makefile y seguridad Nginx (HTTPS/WSS, límites de subida y healthchecks); esquema, limpieza y datos iniciales con Prisma ORM y PostgreSQL; arquitectura backend y formato unificado de errores HTTP/WS, seguridad de contraseñas y sesión, registro de presencia de sockets, APIs de usuarios, amistades/bloqueos y avatares, persistencia de historial, eliminaciones y XP, y contrato WS.',
     },
   },
   aboutGame: {
     badge: `Guía para jugar a ${APP_NAME}`,
     title: 'Sobre el Juego',
     subtitle:
-      'Recorre laberintos con bloques destructibles, coloca bombas, recoge mejoras y sobrevive a tus rivales en esta arena multijugador online.',
+      'Recorre laberintos con bloques destructibles, coloca bombas, recoge potenciadores y sobrevive a tus rivales en esta arena multijugador en línea.',
     controlsTitle: 'Controles',
     controlsSpace: 'ESPACIO',
     movementTitle: 'Movimiento',
@@ -297,14 +334,14 @@ export const appEs = {
           'Coloca bombas para destruir bloques y atrapar a tus rivales en la explosión. Vigila la mecha y aléjate antes de que detone.',
       },
       powerUps: {
-        label: 'Power-ups',
+        label: 'Potenciadores',
         description:
-          'Rompe bloques para encontrar mejoras de alcance de explosión, cantidad de bombas simultáneas y velocidad de movimiento.',
+          'Rompe bloques para encontrar potenciadores de alcance de explosión, cantidad de bombas simultáneas y velocidad de movimiento.',
       },
       multiplayer: {
         label: 'Multijugador',
         description:
-          'Compite online con amigos u otros jugadores. Elige práctica individual, una partida privada en tu lobby o emparejamiento abierto.',
+          'Compite en línea con amigos u otros jugadores. Elige práctica individual, una partida privada en tu grupo o emparejamiento abierto.',
       },
     },
     matchModesTitle: 'Elige un modo de juego',
@@ -317,7 +354,7 @@ export const appEs = {
       private: {
         label: 'Partida privada',
         description:
-          'Juega con entre {playerMin} y {playerMax} participantes de tu lobby actual en una partida privada.',
+          'Juega con entre {playerMin} y {playerMax} participantes de tu grupo actual en una partida privada.',
       },
       public: {
         label: 'Emparejamiento público',
@@ -354,6 +391,13 @@ export const appEs = {
       yes: 'Sí',
       no: 'No',
     },
+    reconnecting: {
+      title: 'Reconectando...',
+      subtitle: 'Se perdió la conexión. Intentando retomar la partida...',
+    },
+    rendererErrorTitle: 'No se pudo iniciar el motor gráfico',
+    rendererErrorSubtitle:
+      'Comprueba que WebGL o la aceleración por hardware estén activados e inténtalo de nuevo.',
   },
 
   spectator: {
@@ -390,7 +434,7 @@ export const appEs = {
   endScreen: {
     deadTitle: 'Has muerto',
     victoryTitle: '¡Ganaste!',
-    winnerTitle: 'Ganó {name}',
+    winnerTitle: 'El ganador es {name}',
     defeatTitle: 'Perdiste',
     drawTitle: 'Empate',
     keepWatching: 'Seguir viendo',
@@ -412,5 +456,36 @@ export const appEs = {
     powerUpSpeed: '+1 Velocidad',
     powerUpRange: '+1 Alcance',
     powerUpBomb: '+1 Bomba',
+  },
+  notifications: {
+    newFriendRequest: 'Has recibido una nueva solicitud de amistad.',
+    viewInLobby: 'Ver en la sala',
+  },
+  stats: {
+    summary: 'Resumen',
+    matches: 'Partidas',
+    wins: 'Victorias',
+    losses: 'Derrotas',
+    draws: 'Empates',
+    winRate: '% de victorias',
+    kills: 'Eliminaciones',
+    loading: 'Cargando estadísticas...',
+    loadErrorTitle: 'No se pudieron cargar tus estadísticas',
+    loadError: 'No se pudo conectar con el servidor. Inténtalo de nuevo.',
+    date: 'Fecha',
+    mode: 'Modo',
+    map: 'Mapa',
+    duration: 'Duración',
+    result: 'Resultado',
+    position: 'Posición',
+    opponents: 'Rivales',
+    resultWin: 'Victoria',
+    resultDraw: 'Empate',
+    resultLoss: 'Derrota',
+    previous: 'Anterior',
+    next: 'Siguiente',
+    pageOf: 'Página {page} de {total}',
+    historyLoadError: 'No se pudo cargar tu historial de partidas',
+    versus: 'vs',
   },
 } as const;

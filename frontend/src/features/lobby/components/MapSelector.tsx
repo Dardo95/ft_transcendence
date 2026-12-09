@@ -1,96 +1,194 @@
+import { useId } from 'react';
+import { Check, ChevronDown, Map as MapIcon } from 'lucide-react';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
+import { useCollapsibleState } from '@/lib/useCollapsibleState';
 
 import map1Url from '@/assets/map1_lobby.png';
 import map2Url from '@/assets/map2_lobby.png';
 import map3Url from '@/assets/map3_lobby.png';
 
 import type { MapId } from '../types';
+import { MAP_NAMES } from '@/features/game/map/mapNames';
 
 interface Props {
   selectedMap: MapId;
   onChange: (map: MapId) => void;
+  isHost?: boolean;
   disabled?: boolean;
 }
 
 interface MapOption {
   id: MapId;
   name: string;
-  subtitle: string;
+  dimensions: string;
+  sizeCode: 'S' | 'M' | 'L';
+  sizeLabel: string;
   art: string;
 }
 
-export function MapSelector({ selectedMap, onChange, disabled }: Props) {
+export function MapSelector({
+  selectedMap,
+  onChange,
+  isHost = true,
+  disabled,
+}: Props) {
   const { t } = useLanguage();
+  const panelId = useId();
+  const [isOpen, setIsOpen] = useCollapsibleState('lobby_panel_map', true);
 
   // Cada arena muestra su propio arte. El id que se envía al backend
   // sigue siendo map1, map2 o map3 y determina el .txt cargado.
   const maps: MapOption[] = [
     {
       id: 'map1',
-      name: 'Classic Arena',
-      subtitle: `13 × 11 · ${t('app.lobby.mapSizeSmall') || 'Small'}`,
+      name: MAP_NAMES.map1,
+      dimensions: '13 × 11',
+      sizeCode: 'S',
+      sizeLabel: t('app.lobby.mapSizeSmall') || 'Small',
       art: map1Url,
     },
     {
       id: 'map2',
-      name: 'Maze Arena',
-      subtitle: `17 × 13 · ${t('app.lobby.mapSizeMedium') || 'Medium'}`,
+      name: MAP_NAMES.map2,
+      dimensions: '17 × 13',
+      sizeCode: 'M',
+      sizeLabel: t('app.lobby.mapSizeMedium') || 'Medium',
       art: map2Url,
     },
     {
       id: 'map3',
-      name: 'Four Sections Arena',
-      subtitle: `25 × 17 · ${t('app.lobby.mapSizeLarge') || 'Large'}`,
+      name: MAP_NAMES.map3,
+      dimensions: '25 × 17',
+      sizeCode: 'L',
+      sizeLabel: t('app.lobby.mapSizeLarge') || 'Large',
       art: map3Url,
     },
   ];
 
+  const activeMap = maps.find((map) => map.id === selectedMap) ?? maps[2];
+  const toggleLabel = isOpen
+    ? t('app.lobby.collapseSection') || 'Collapse section'
+    : t('app.lobby.expandSection') || 'Expand section';
+
   return (
-    <Card className="min-w-0 p-4">
-      <div className={UI.row.sectionLabel}>
-        <span>02 / {t('app.lobby.mapLabel') || 'MAP'}</span>
-        <small className={UI.text.hint}>
-          {t('app.lobby.mapHint') || 'Choose a map'}
-        </small>
-      </div>
+    <Card className="min-w-0 p-3">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        title={toggleLabel}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={`group focus-visible:ring-foreground/50 flex w-full cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md text-left focus-visible:ring-2 focus-visible:outline-none ${
+          isOpen ? 'mb-2.5' : ''
+        }`}
+      >
+        <span className={UI.row.sectionTitleGroup}>
+          <MapIcon
+            className={`${UI.icon.sm} text-primary`}
+            aria-hidden="true"
+          />
+          <span>{t('app.lobby.mapLabel') || 'Selected Map'}</span>
+        </span>
 
-      <div className={UI.shell.grid3Tight}>
-        {maps.map((map) => {
-          const isSelected = selectedMap === map.id;
+        <span className="flex min-w-0 items-center gap-2">
+          {isOpen ? (
+            <small className={UI.text.hint}>
+              {!isHost
+                ? t('app.lobby.hostOnlyLabel') || 'Host only'
+                : t('app.lobby.mapHint') || 'Choose a map'}
+            </small>
+          ) : (
+            <span className={`${UI.lobbySettings.summaryChip} font-sans`}>
+              <span
+                className="bg-primary/15 text-primary border-primary/40 inline-flex size-4 shrink-0 items-center justify-center rounded border text-[10px] leading-none font-black"
+                title={activeMap.sizeLabel}
+                aria-label={activeMap.sizeLabel}
+              >
+                {activeMap.sizeCode}
+              </span>
+              <span className="text-foreground truncate text-xs font-bold">
+                {activeMap.name}
+              </span>
+              <span
+                className="text-muted-foreground hidden sm:inline"
+                aria-hidden="true"
+              >
+                ·
+              </span>
+              <span className="text-muted-foreground hidden font-mono text-[11px] font-medium sm:inline">
+                {activeMap.dimensions}
+              </span>
+            </span>
+          )}
 
-          return (
-            <button
-              key={map.id}
-              type="button"
-              disabled={disabled}
-              onClick={() => onChange(map.id)}
-              className={`${UI.btn.option} p-2.5 ${
-                isSelected ? UI.btn.optionActive : UI.card.inner
+          <span
+            className="text-muted-foreground group-hover:bg-muted group-hover:text-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-md transition-colors"
+            aria-hidden="true"
+          >
+            <ChevronDown
+              className={`${UI.icon.sm} transition-transform duration-200 ${
+                isOpen ? 'rotate-180' : ''
               }`}
-            >
-              <span className="bg-secondary relative mb-2 block aspect-[1.5] overflow-hidden rounded-[0.4rem]">
-                <img
-                  src={map.art}
-                  alt={map.name}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <span className="from-background/55 via-background/5 absolute inset-0 bg-gradient-to-t to-transparent" />
+            />
+          </span>
+        </span>
+      </button>
+
+      {isOpen && (
+        <div
+          id={panelId}
+          role="radiogroup"
+          aria-label={t('app.lobby.mapLabel') || 'Selected Map'}
+          className={UI.shell.grid3Tight}
+        >
+          {maps.map((map) => {
+            const isSelected = selectedMap === map.id;
+
+            return (
+              <button
+                key={map.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                disabled={disabled || !isHost}
+                onClick={() => onChange(map.id)}
+                className={`${UI.lobbyMap.option} ${
+                  isSelected
+                    ? UI.btn.optionActive
+                    : `${UI.card.inner} opacity-65 hover:opacity-100`
+                }`}
+              >
                 {isSelected && (
-                  <span className="bg-primary/90 text-primary-foreground absolute top-1.5 right-1.5 rounded px-1.5 py-0.5 text-[0.52rem] font-black tracking-wider">
-                    {t('app.lobby.activeLabel') || 'ACTIVE'}
+                  <span
+                    className={`${UI.lobbyMode.activeBadge} z-10`}
+                    aria-hidden="true"
+                  >
+                    <Check className="size-2.5 stroke-[3]" />
                   </span>
                 )}
-              </span>
-              <strong className="block text-[0.72rem] font-black tracking-wider">
-                {map.name}
-              </strong>
-              <small className={UI.text.optionHint}>{map.subtitle}</small>
-            </button>
-          );
-        })}
-      </div>
+                <span className={UI.lobbyMap.artFrame}>
+                  <img
+                    src={map.art}
+                    alt={map.name}
+                    decoding="async"
+                    draggable={false}
+                    className={UI.lobbyMap.artImage}
+                  />
+                  <span className={UI.lobbyMap.artScrim} aria-hidden="true" />
+                </span>
+                <span className={UI.lobbyMap.info}>
+                  <strong className={UI.lobbyMap.title}>{map.name}</strong>
+                  <small className={UI.lobbyMap.subtitle}>
+                    {`${map.dimensions} · ${map.sizeLabel}`}
+                  </small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </Card>
   );
 }

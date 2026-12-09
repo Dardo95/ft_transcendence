@@ -70,6 +70,34 @@ const LOBBY_ERROR_RULES: LobbyErrorRule[] = [
     key: 'app.lobby.lobbyErrorInvitationIdRequired',
   },
   {
+    marker: 'leave your current lobby',
+    key: 'app.lobby.leaveBeforeAccept',
+  },
+  {
+    marker: 'color is already taken',
+    key: 'app.lobby.lobbyErrorColorTaken',
+  },
+  {
+    marker: 'invalid character color',
+    key: 'app.lobby.lobbyErrorInvalidColor',
+  },
+  {
+    marker: 'only the host can update group settings',
+    key: 'app.lobby.lobbyErrorOnlyHostCanConfigure',
+  },
+  {
+    marker: 'invalid lobby configuration',
+    key: 'app.lobby.lobbyErrorInvalidConfig',
+  },
+  {
+    marker: 'invalid game mode',
+    key: 'app.lobby.lobbyErrorInvalidConfig',
+  },
+  {
+    marker: 'invalid map selected',
+    key: 'app.lobby.lobbyErrorInvalidConfig',
+  },
+  {
     marker: `between 1 and ${CHAT_LIMITS.maxMessageLength} characters`,
     key: 'app.lobby.chatErrorInvalidMessage',
   },
@@ -84,6 +112,8 @@ const STALE_LOBBY_MARKERS = [
   'lobby no longer exists',
   'lobby is full',
   'invitation not found',
+  'color is already taken',
+  'only the host can update group settings',
 ];
 
 function normalize(message: string): string {

@@ -54,10 +54,10 @@ export function BlockedUsersCard() {
     <Card className={UI.card.friendProfile}>
       <div className={UI.row.friendHeaderProfile}>
         <h4 className={UI.text.friendTitleProfile}>
-          <Ban className={UI.icon.md} aria-hidden="true" />
+          <Ban className={`${UI.icon.md} text-secondary`} aria-hidden="true" />
           <span>{t('profile.blockedUsers') || 'Blocked-users List'}</span>
         </h4>
-        <span className={UI.badge.pill}>
+        <span className={UI.badge.pillSecondary}>
           <Ban className={UI.icon.xs} aria-hidden="true" />
           {blockedUsers.length}
         </span>
@@ -101,10 +101,7 @@ export function BlockedUsersCard() {
           aria-live="polite"
           className="flex min-h-24 flex-col items-center justify-center gap-2 py-6 text-center"
         >
-          <span
-            className={`${UI.icon.spinner} border-primary/30 border-t-primary size-6 shrink-0 rounded-full border-2`}
-            aria-hidden="true"
-          />
+          <span className={UI.icon.spinnerSecondary} aria-hidden="true" />
           <p className={UI.text.small}>
             {t('app.friends.loadingBlockedUsers') || 'Loading blocked users...'}
           </p>

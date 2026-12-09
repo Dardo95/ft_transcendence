@@ -310,7 +310,7 @@ describe('SpectatorPage', () => {
 
     expect(overlayStatus).not.toBeNull();
     expect(overlayStatus?.textContent).toContain('Match result');
-    expect(overlayStatus?.textContent).toContain('Alice wins');
+    expect(overlayStatus?.textContent).toContain('The winner is Alice');
 
     const backButtons = Array.from(container.querySelectorAll('button')).filter(
       (button) => button.textContent?.includes('Back to lobby')
@@ -363,7 +363,7 @@ describe('SpectatorPage', () => {
     ).toBe(true);
   });
 
-  it('shows a retry action when the join times out', () => {
+  it('shows a retry action when the join times out and recovers on retry', () => {
     harness.failure = 'timeout';
 
     const container = renderSpectator();
@@ -374,11 +374,21 @@ describe('SpectatorPage', () => {
     });
 
     expect(container.textContent).toContain('Could not connect to the server');
-    expect(
-      Array.from(container.querySelectorAll('button')).some((button) =>
-        button.textContent?.includes('Retry')
-      )
-    ).toBe(true);
+    expect(container.querySelector('aside')?.textContent).not.toContain(
+      'Connecting to match...'
+    );
+
+    const retryButton = Array.from(container.querySelectorAll('button')).find(
+      (button) => button.textContent?.includes('Retry')
+    );
+    expect(retryButton).toBeDefined();
+
+    act(() => retryButton?.click());
+
+    expect(container.querySelector('[data-testid="arena"]')).not.toBeNull();
+    expect(container.querySelector('aside')?.textContent).toContain(
+      'Connecting to match...'
+    );
   });
 
   it('zooms in on a player panel and zooms out to the whole map with the topbar button', () => {

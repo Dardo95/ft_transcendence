@@ -1,8 +1,12 @@
 // @vitest-environment happy-dom
 
-import { PLAYER_LIMITS } from '@transcendence/shared';
+import {
+  DEFAULT_GAME_SETTINGS,
+  PLAYER_LIMITS,
+  type GameSettings,
+} from '@transcendence/shared';
 
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -67,8 +71,21 @@ vi.mock('@/features/lobby/activeMatch', () => ({
 
 vi.mock('@/features/friends/store/useFriendsStore', () => ({
   useFriendsStore: (
-    selector: (state: { initListeners: () => () => void }) => unknown
-  ) => selector({ initListeners: () => () => undefined }),
+    selector?: (state: {
+      initListeners: () => () => void;
+      incomingFriendRequests: unknown[];
+      acceptFriendRequest: () => Promise<void>;
+      rejectFriendRequest: () => Promise<void>;
+    }) => unknown
+  ) => {
+    const state = {
+      initListeners: () => () => undefined,
+      incomingFriendRequests: [],
+      acceptFriendRequest: async () => undefined,
+      rejectFriendRequest: async () => undefined,
+    };
+    return selector ? selector(state) : state;
+  },
 }));
 
 vi.mock('@/features/friends/components/FriendListCard', () => ({
@@ -83,33 +100,33 @@ vi.mock('@/locales/useLanguage', () => ({
   useLanguage: () => ({ t: () => '' }),
 }));
 
-vi.mock('@/features/lobby/components/GameConfig', () => ({
-  GameConfig: (props: {
+vi.mock('@/features/lobby/components/LobbyWorkspace', () => ({
+  LobbyWorkspace: (props: {
     disabled?: boolean;
+    children?: ReactNode;
     onStart: (payload: {
       mode: 'practice';
       mapId: 'map1';
-      settings: {
-        initialBombs: number;
-        initialSpeed: number;
-        fuseTime: number;
-      };
+      settings: GameSettings;
     }) => void;
   }) => (
-    <button
-      type="button"
-      data-testid="start-practice"
-      disabled={props.disabled}
-      onClick={() =>
-        props.onStart({
-          mode: 'practice',
-          mapId: 'map1',
-          settings: { initialBombs: 1, initialSpeed: 1, fuseTime: 3 },
-        })
-      }
-    >
-      Start practice
-    </button>
+    <>
+      {props.children}
+      <button
+        type="button"
+        data-testid="start-practice"
+        disabled={props.disabled}
+        onClick={() =>
+          props.onStart({
+            mode: 'practice',
+            mapId: 'map1',
+            settings: DEFAULT_GAME_SETTINGS,
+          })
+        }
+      >
+        Start practice
+      </button>
+    </>
   ),
 }));
 
@@ -214,7 +231,7 @@ describe('LobbyPage connecting-to-match transition', () => {
     expect(start?.disabled).toBe(false);
   });
 
-  it('resets the connecting state when the game socket disconnects', () => {
+  it('resets the connecting state and shows an error when the game socket disconnects', () => {
     const container = renderLobby();
 
     const start = container.querySelector<HTMLButtonElement>(
@@ -228,6 +245,9 @@ describe('LobbyPage connecting-to-match transition', () => {
 
     expect(container.textContent).not.toContain('Connecting to match...');
     expect(start?.disabled).toBe(false);
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+      'You are not connected to the server.'
+    );
   });
 
   it('switches to connecting when the server creates the match', () => {
@@ -256,5 +276,40 @@ describe('LobbyPage connecting-to-match transition', () => {
     expect(
       container.querySelector('[data-testid="start-practice"]')
     ).not.toBeNull();
+  });
+});
+
+describe('LobbyPage game socket status label', () => {
+  afterEach(() => {
+    // Restore the plain `connected` flag replaced by the race test.
+    Object.defineProperty(socket.gameSocket, 'connected', {
+      configurable: true,
+      writable: true,
+      value: true,
+    });
+  });
+
+  it('shows ONLINE when the socket connected before the lobby listened', () => {
+    // First read (initial state) sees it offline; it connects before the
+    // effect subscribes, so the 'connect' event is never received.
+    let reads = 0;
+    Object.defineProperty(socket.gameSocket, 'connected', {
+      configurable: true,
+      get: () => reads++ > 0,
+    });
+
+    const container = renderLobby();
+
+    expect(container.textContent).toContain('SOCKET ONLINE');
+  });
+
+  it('shows OFFLINE after the game socket disconnects', () => {
+    const container = renderLobby();
+    expect(container.textContent).toContain('SOCKET ONLINE');
+
+    socket.gameSocket.connected = false;
+    emitGameEvent('disconnect');
+
+    expect(container.textContent).toContain('SOCKET OFFLINE');
   });
 });

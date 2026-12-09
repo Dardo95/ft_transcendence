@@ -38,10 +38,16 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
 
   const [snapshot, setSnapshot] = useState<GameSnapshot | null>(null);
   const [joinFailure, setJoinFailure] = useState<GameJoinFailure | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
   const [focusedPlayerId, setFocusedPlayerId] = useState<string | null>(null);
 
   const goToLobby = () => navigate('/lobby');
-  const retry = () => window.location.reload();
+  const retry = () => {
+    setJoinFailure(null);
+    setSnapshot(null);
+    setFocusedPlayerId(null);
+    setRetryKey((current) => current + 1);
+  };
 
   const players: GamePlayerSnapshot[] = snapshot?.players ?? [];
   const mapId = (searchParams.get('map') ?? DEFAULT_MAP_ID).toUpperCase();
@@ -52,6 +58,9 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
         null,
         snapshot.elapsedMs,
         {
+          ...(snapshot.matchDurationMs !== undefined
+            ? { durationMs: snapshot.matchDurationMs }
+            : {}),
           mapWidth: snapshot.board.width,
           mapHeight: snapshot.board.height,
           mapId,
@@ -90,6 +99,7 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
             />
           ) : (
             <GameViewport
+              key={retryKey}
               spectator
               viewportRef={viewportRef}
               onSnapshotUpdate={setSnapshot}
@@ -112,6 +122,7 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
           players={players}
           bombs={snapshot?.bombs ?? []}
           hasSnapshot={snapshot !== null}
+          hasError={joinFailure !== null}
           focusedPlayerId={focusedPlayerId}
           onFocusPlayer={setFocusedPlayerId}
         />

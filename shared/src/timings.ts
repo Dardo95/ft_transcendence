@@ -10,13 +10,15 @@ export const TIMING_DEFAULTS = {
 
   // Presencia y reconexión
   disconnectGraceMs: 30_000,
-  presenceDisconnectGraceMs: 1_000,
+  presenceDisconnectGraceMs: 3_000,
 
   // Chat y feedback de interfaz
   chatCooldownMs: 500,
   lobbyNotificationAutoDismissMs: 5_000,
   chatErrorAutoDismissMs: 5_000,
+  feedbackAutoDismissMs: 5_000,
   toastDurationMs: 4_000,
+  notificationToastDurationMs: 15_000,
 
   // Búsqueda y avisos breves
   friendSearchDebounceMs: 300,

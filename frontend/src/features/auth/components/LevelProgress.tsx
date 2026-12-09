@@ -22,13 +22,13 @@ export function LevelProgress({ xp }: LevelProgressProps) {
           {t('profile.level') || 'Level'}{' '}
           <span className="text-primary font-extrabold">{level}</span>
         </span>
-        <span className="text-secondary-foreground text-xs font-semibold">
+        <span className="text-tertiary-foreground text-xs font-semibold">
           {xp} {t('profile.totalXp') || 'XP'}
         </span>
       </div>
 
       <div
-        className="bg-secondary h-2.5 w-full overflow-hidden rounded-full"
+        className="bg-tertiary h-2.5 w-full overflow-hidden rounded-full"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
