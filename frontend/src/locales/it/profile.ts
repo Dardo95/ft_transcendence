@@ -9,7 +9,6 @@ export const profileIt = {
   loadError: 'Impossibile raggiungere il server. Riprova.',
   sessionMissingTitle: 'Sessione non disponibile',
   sessionMissing: 'Accedi di nuovo per visualizzare il tuo profilo.',
-  myProfile: 'Il mio profilo',
   userNotFound: 'Utente non trovato',
   userNotFoundSubtitle:
     "Il profilo che stai cercando non è stato trovato. Controlla l'URL o torna alla sala.",
@@ -39,7 +38,6 @@ export const profileIt = {
   totalXp: 'XP totali',
   xpToNextLevel: '{xp} XP al livello successivo',
   accountInformation: 'Informazioni account',
-  authentication: 'Autenticazione',
   localAccount: 'Account locale',
   managedByGoogle: 'Gestito da Google',
   googleLinked: 'Collegato a Google',

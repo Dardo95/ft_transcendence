@@ -2,6 +2,7 @@
 
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UserPublic } from '@transcendence/shared';
 
@@ -31,7 +32,7 @@ vi.mock('../../../locales/useLanguage', () => ({
   useLanguage: () => ({ t: () => '' }),
 }));
 // The stats block fetches from the API; it has its own tests.
-vi.mock('../../stats/components/PlayerStatsSummary', () => ({
+vi.mock('@/features/stats/components/PlayerStatsSummary', () => ({
   PlayerStatsSummary: () => null,
 }));
 
@@ -69,7 +70,13 @@ describe('ProfilePagePublic live presence', () => {
   });
 
   it('updates presence live across Offline, Online, and In game via friend:status and store', () => {
-    act(() => root.render(<ProfilePagePublic user={ALICE} />));
+    act(() =>
+      root.render(
+        <MemoryRouter>
+          <ProfilePagePublic user={ALICE} />
+        </MemoryRouter>
+      )
+    );
     expect(container.textContent).toContain('Offline');
 
     act(() => socket.emit('friend:status', { userId: 7, isOnline: true }));
@@ -81,8 +88,46 @@ describe('ProfilePagePublic live presence', () => {
       })
     );
     expect(container.textContent).toContain('In game');
+    expect(container.textContent).toContain('Friends');
+    expect(container.textContent).toContain('Delete friend');
 
     act(() => socket.emit('friend:status', { userId: 7, isOnline: false }));
     expect(container.textContent).toContain('Offline');
+  });
+
+  it('calls deleteFriend after confirming Delete friend dialog', async () => {
+    const deleteFriend = vi.fn(async () => undefined);
+    useFriendsStore.setState({
+      friends: [{ ...ALICE, isOnline: true, status: 'online' }],
+      deleteFriend,
+    });
+
+    act(() =>
+      root.render(
+        <MemoryRouter>
+          <ProfilePagePublic user={ALICE} />
+        </MemoryRouter>
+      )
+    );
+
+    const deleteButton = Array.from(container.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.includes('Delete friend')
+    );
+    expect(deleteButton).toBeTruthy();
+
+    act(() => {
+      deleteButton?.click();
+    });
+
+    const confirmButton = Array.from(
+      document.body.querySelectorAll('button')
+    ).find((btn) => btn.textContent?.trim() === 'Remove');
+    expect(confirmButton).toBeTruthy();
+
+    await act(async () => {
+      confirmButton?.click();
+    });
+
+    expect(deleteFriend).toHaveBeenCalledWith('alice');
   });
 });

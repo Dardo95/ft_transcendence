@@ -9,7 +9,6 @@ export const profileEn = {
   loadError: 'We could not reach the server. Please try again.',
   sessionMissingTitle: 'Session not available',
   sessionMissing: 'Please sign in again to view your profile.',
-  myProfile: 'My Profile',
   userNotFound: 'User Not Found',
   userNotFoundSubtitle:
     'The profile you are looking for could not be found. Check the URL or return to the lobby.',
@@ -38,7 +37,6 @@ export const profileEn = {
   totalXp: 'Total XP',
   xpToNextLevel: '{xp} XP to next level',
   accountInformation: 'Account information',
-  authentication: 'Authentication',
   localAccount: 'Local Account',
   managedByGoogle: 'Managed by Google',
   googleLinked: 'Google linked',

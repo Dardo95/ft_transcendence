@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ProfilePagePrivate } from '../features/auth/components/ProfilePagePrivate';
 import { ProfilePagePublic } from '../features/auth/components/ProfilePagePublic';
-import { ProfilePageUnkown } from '../features/auth/components/ProfilePageUnkown';
+import { ProfilePageUnknown } from '../features/auth/components/ProfilePageUnknown';
 
 type PublicProfileStatus = 'success' | 'notFound' | 'error';
 
@@ -206,7 +206,7 @@ export function ProfilePage() {
     profileForCurrentUsername?.status === 'notFound' ||
     !profileForCurrentUsername?.user
   ) {
-    return <ProfilePageUnkown />;
+    return <ProfilePageUnknown />;
   }
 
   return <ProfilePagePublic user={profileForCurrentUsername.user} />;
