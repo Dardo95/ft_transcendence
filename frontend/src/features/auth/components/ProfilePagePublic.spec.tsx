@@ -95,11 +95,11 @@ describe('ProfilePagePublic live presence', () => {
     expect(container.textContent).toContain('Offline');
   });
 
-  it('calls removeFriend after confirming Delete friend dialog', async () => {
-    const removeFriend = vi.fn(async () => undefined);
+  it('calls deleteFriend after confirming Delete friend dialog', async () => {
+    const deleteFriend = vi.fn(async () => undefined);
     useFriendsStore.setState({
       friends: [{ ...ALICE, isOnline: true, status: 'online' }],
-      removeFriend,
+      deleteFriend,
     });
 
     act(() =>
@@ -128,6 +128,6 @@ describe('ProfilePagePublic live presence', () => {
       confirmButton?.click();
     });
 
-    expect(removeFriend).toHaveBeenCalledWith('alice');
+    expect(deleteFriend).toHaveBeenCalledWith('alice');
   });
 });

@@ -50,7 +50,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
   const friends = useFriendsStore((state) => state.friends);
   const blockedUsers = useFriendsStore((state) => state.blockedUsers);
   const sendRequest = useFriendsStore((state) => state.sendFriendRequest);
-  const removeFriend = useFriendsStore((state) => state.removeFriend);
+  const deleteFriend = useFriendsStore((state) => state.deleteFriend);
   const blockUser = useFriendsStore((state) => state.blockUser);
   const unblockUser = useFriendsStore((state) => state.unblockUser);
   const loadFriendsData = useFriendsStore((state) => state.loadFriendsData);
@@ -157,7 +157,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
     setIsPending(true);
     setActionError(null);
     try {
-      await removeFriend(user.username);
+      await deleteFriend(user.username);
     } catch {
       setActionError(
         t('app.friends.removeFriendError') ||
