@@ -56,7 +56,7 @@ export function RulesPage() {
 
   return (
     <div className={UI.shell.page}>
-      <div className={UI.shell.container}>
+      <div className={UI.shell.containerMedium}>
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
             <Gamepad2 className={UI.icon.xs} aria-hidden="true" />

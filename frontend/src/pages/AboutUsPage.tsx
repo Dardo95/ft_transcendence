@@ -126,7 +126,7 @@ export function AboutUsPage() {
         </Card>
 
         {/* Team Members Grid */}
-        <section className={UI.shell.grid2Tight}>
+        <section className={UI.shell.grid2Medium}>
           {TEAM_MEMBERS.map((member) => (
             <Card
               key={member.id}
