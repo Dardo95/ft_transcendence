@@ -1,7 +1,7 @@
 import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '@/locales/useLanguage';
 
-import type { CountdownStep } from './countdown';
+import type { CountdownStep } from '../hud/countdown';
 
 interface CountdownOverlayProps {
   step: CountdownStep | null;

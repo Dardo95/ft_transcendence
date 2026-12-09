@@ -6,7 +6,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { countdownNumberFromMs, type CountdownStep } from './countdown';
+import { countdownNumberFromMs, type CountdownStep } from '../hud/countdown';
 import { CountdownOverlay } from './CountdownOverlay';
 
 vi.mock('@/locales/useLanguage', () => ({

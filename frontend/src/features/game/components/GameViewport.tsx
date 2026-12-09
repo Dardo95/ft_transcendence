@@ -15,10 +15,10 @@ import { TIMING_DEFAULTS, type GameSnapshot } from '@transcendence/shared';
 import { GameEngine, type ViewMode } from '../engine/GameEngine';
 import type { GameJoinFailure } from '../net/gameConnection';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
-import { DemoStartOverlay } from '../hud/DemoStartOverlay';
-import { EndScreenOverlay } from '../hud/EndScreenOverlay';
+import { DemoStartOverlay } from '../overlays/DemoStartOverlay';
+import { EndScreenOverlay } from '../overlays/EndScreenOverlay';
 import type { EndScreenState } from '../hud/endScreen';
-import { GameErrorOverlay } from '../hud/GameErrorOverlay';
+import { GameErrorOverlay } from '../overlays/GameErrorOverlay';
 import { GameSidebar } from '../hud/GameSidebar';
 import {
   showFinalSecondsAlert,
@@ -28,11 +28,11 @@ import {
 } from '../hud/hudModel';
 import { GameTopBar } from '../hud/GameTopBar';
 import { FullscreenHud } from '../hud/FullscreenHud';
-import { CountdownOverlay } from '../hud/CountdownOverlay';
+import { CountdownOverlay } from '../overlays/CountdownOverlay';
 import type { CountdownStep } from '../hud/countdown';
-import { LastSecondsOverlay } from '../hud/LastSecondsOverlay';
-import { LoadingOverlay } from '../hud/LoadingOverlay';
-import { ReconnectingOverlay } from '../hud/ReconnectingOverlay';
+import { LastSecondsOverlay } from '../overlays/LastSecondsOverlay';
+import { LoadingOverlay } from '../overlays/LoadingOverlay';
+import { ReconnectingOverlay } from '../overlays/ReconnectingOverlay';
 import { UI } from '../../../components/layout/layoutStyles';
 
 /**

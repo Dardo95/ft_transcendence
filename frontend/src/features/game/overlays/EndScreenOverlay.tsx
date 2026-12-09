@@ -3,7 +3,7 @@ import { CrownIcon, ScaleIcon, SkullIcon, type LucideIcon } from 'lucide-react';
 import { UI } from '@/components/layout/layoutStyles';
 import { Button } from '../../../components/ui/button';
 import { useLanguage } from '../../../locales/useLanguage';
-import type { EndScreenState } from './endScreen';
+import type { EndScreenState } from '../hud/endScreen';
 
 interface EndScreenOverlayProps {
   state: Exclude<EndScreenState, 'playing'>;
