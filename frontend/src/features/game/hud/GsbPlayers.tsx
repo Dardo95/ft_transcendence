@@ -36,6 +36,7 @@ interface GsbPlayersProps {
   playersRemaining: number;
   demo: boolean;
   gridLayout: boolean;
+  responsive?: boolean;
 }
 
 export function GsbPlayers({
@@ -44,6 +45,7 @@ export function GsbPlayers({
   playersRemaining,
   demo,
   gridLayout,
+  responsive = false,
 }: GsbPlayersProps) {
   const { t } = useLanguage();
   const localAvatarUrl = useAuthStore((state) => state.user?.avatarUrl ?? null);
@@ -112,7 +114,7 @@ export function GsbPlayers({
   const roster: RosterEntry[] = [
     {
       id: local.id,
-      name: local.isBot ? 'Bot' : local.name,
+      name: local.isBot ? local.name || 'Bot' : local.name,
       color: local.color,
       avatarUrl: demo || local.isBot ? null : localAvatarUrl,
       isBot: local.isBot,
@@ -121,7 +123,7 @@ export function GsbPlayers({
     },
     ...rivals.map((rival) => ({
       id: rival.id,
-      name: rival.isBot ? 'Bot' : rival.name,
+      name: rival.isBot ? rival.name || 'Bot' : rival.name,
       color: rival.color,
       avatarUrl: demo || rival.isBot ? null : (rivalAvatars[rival.id] ?? null),
       isBot: rival.isBot,
@@ -134,45 +136,73 @@ export function GsbPlayers({
 
   return (
     <section
-      className={gridLayout ? UI.game.sidebarGridPanel : UI.game.sidebarPanel}
+      className={
+        responsive
+          ? UI.game.sidebarResponsivePanel
+          : gridLayout
+            ? UI.game.sidebarGridPanel
+            : UI.game.sidebarPanel
+      }
     >
       {/* Jugadores de la partida */}
       <div className={UI.game.sidebarHeader}>
         <h2
           className={
-            gridLayout ? UI.game.sidebarGridHeading : UI.game.sidebarHeading
+            responsive
+              ? UI.game.sidebarResponsiveHeading
+              : gridLayout
+                ? UI.game.sidebarGridHeading
+                : UI.game.sidebarHeading
           }
         >
           <Users
-            className={`${gridLayout ? 'h-3 w-3 shrink-0' : UI.icon.sm} text-primary`}
+            className={`${
+              responsive
+                ? 'h-3 w-3 shrink-0 lg:size-4'
+                : gridLayout
+                  ? 'h-3 w-3 shrink-0'
+                  : UI.icon.sm
+            } text-primary`}
             aria-hidden="true"
           />
           {t('app.sidebar.players') || 'Players'}
         </h2>
         <span
           className={
-            gridLayout ? UI.game.sidebarGridCount : UI.game.sidebarCount
+            responsive
+              ? UI.game.sidebarResponsiveCount
+              : gridLayout
+                ? UI.game.sidebarGridCount
+                : UI.game.sidebarCount
           }
         >
           {playersRemaining}/{totalPlayers}
         </span>
       </div>
 
-      <ul className="mt-2 flex flex-col gap-1.5">
+      <ul
+        className={`mt-2 flex flex-col gap-1.5${demo ? 'flex-1 justify-between' : ''}`}
+      >
         {rosterWithColor.map((entry) => (
           <li
             key={entry.id}
             className={`${
-              gridLayout ? UI.game.sidebarGridRosterRow : UI.game.rosterRow
+              responsive
+                ? UI.game.sidebarResponsiveRosterRow
+                : gridLayout
+                  ? UI.game.sidebarGridRosterRow
+                  : UI.game.rosterRow
             } border-b-2 ${
               PLAYER_COLOR_UNDERLINE_CLASSES[entry.color]
             } ${entry.alive ? '' : 'opacity-60'}`}
           >
             <div
               className={`${
-                gridLayout
-                  ? UI.game.sidebarGridPlayerAvatar
-                  : 'size-9 shrink-0 overflow-hidden rounded-full border-4'
+                responsive
+                  ? UI.game.sidebarResponsivePlayerAvatar
+                  : gridLayout
+                    ? UI.game.sidebarGridPlayerAvatar
+                    : 'size-9 shrink-0 overflow-hidden rounded-full border-4'
               } ${PLAYER_COLOR_CLASSES[entry.color]}`}
             >
               <img

@@ -45,7 +45,8 @@ export function placeBomb(
   session: GameSession,
   playerId: string,
   bombId: string,
-  nowMs: number = monotonicNowMs()
+  nowMs: number = monotonicNowMs(),
+  options?: { allowBot?: boolean }
 ): PlaceBombResult {
   const player = session.players.get(playerId);
 
@@ -61,8 +62,8 @@ export function placeBomb(
     return { success: false, reason: 'GAME_NOT_RUNNING' };
   }
 
-  // El bot permanece quieto y no realiza acciones.
-  if (player.isBot) {
+  // Los clientes externos nunca pueden colocar bombas en nombre de un bot.
+  if (player.isBot && !options?.allowBot) {
     return { success: false, reason: 'BOT_CONTROLLED' };
   }
 

@@ -1,4 +1,5 @@
 import type {
+  BotBrainState,
   GameMode,
   GameStatus,
   MovementInput,
@@ -44,6 +45,11 @@ export interface GamePlayer {
   movementInput: MovementInput;
   /** Teclas mantenidas, de la más prioritaria a la menos prioritaria. */
   movementPriorities: MovementPriorityInput;
+
+  /** Estado interno del piloto de servidor para bots activos en práctica. */
+  botBrainState?: BotBrainState;
+  botLastPosition?: WorldPosition;
+  botBombSeq?: number;
 }
 
 export interface BombState {

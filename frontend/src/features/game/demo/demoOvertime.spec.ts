@@ -88,12 +88,14 @@ describe('DemoOvertime', () => {
     expect(world.consumeMapChanged()).toBe(true);
   });
 
-  it('keeps the border intact while closing every interior tile', () => {
-    const world = new DemoWorld(roomMap());
+  it('keeps the border intact while closing every interior tile including indestructible ones', () => {
+    const map = roomMap();
+    map[2][2] = TileType.INDESTRUCTIBLE;
+    const world = new DemoWorld(map);
     const overtime = new DemoOvertime(world, MAP_ID);
 
-    // Mucho después del último due: todo el interior cerrado y
-    // el borde (ya muro) intacto.
+    // Mucho después del último due: todo el interior cerrado (incluso
+    // INDESTRUCTIBLE) y el borde (ya muro) intacto.
     overtime.update(DURATION_AT_MS + 10_000, []);
 
     for (let y = 0; y < world.map.length; y++) {

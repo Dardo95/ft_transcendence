@@ -191,7 +191,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
         {/* Public identity */}
-        <Card className={UI.card.sectionLarge}>
+        <Card className={UI.card.header}>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
               <div className="relative size-28 shrink-0">

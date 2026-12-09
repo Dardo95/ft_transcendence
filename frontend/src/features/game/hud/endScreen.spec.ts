@@ -259,4 +259,49 @@ describe('deriveDemoEndScreen', () => {
       winnerName: null,
     });
   });
+
+  it('locks a terminal result so later deaths never overwrite victory or defeat with draw', () => {
+    const allDead = [
+      playerAlive('bren', false),
+      playerAlive('eduardo', false, 'Eduardo'),
+    ];
+
+    expect(
+      deriveDemoEndScreen(allDead, 'bren', {
+        state: 'defeat',
+        winnerName: 'Eduardo',
+      })
+    ).toEqual({
+      state: 'defeat',
+      winnerName: 'Eduardo',
+    });
+
+    expect(
+      deriveDemoEndScreen(allDead, 'bren', {
+        state: 'victory',
+        winnerName: null,
+      })
+    ).toEqual({
+      state: 'victory',
+      winnerName: null,
+    });
+  });
+
+  it('transitions from dead to defeat once only one rival remains', () => {
+    const players = [
+      playerAlive('bren', false),
+      playerAlive('eduardo', true, 'Eduardo'),
+      playerAlive('oliver', false),
+    ];
+
+    expect(
+      deriveDemoEndScreen(players, 'bren', {
+        state: 'dead',
+        winnerName: null,
+      })
+    ).toEqual({
+      state: 'defeat',
+      winnerName: 'Eduardo',
+    });
+  });
 });
