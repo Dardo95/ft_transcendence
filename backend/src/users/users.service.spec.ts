@@ -6,7 +6,14 @@ import {
 } from '@nestjs/common';
 import type { PrismaService } from '../database/prisma.service.js';
 import type { SocketRegistryService } from '../realtime/socket-registry.service.js';
-import { UsersService } from './users.service.js';
+import { unlink, writeFile } from 'node:fs/promises';
+import { isOwnUploadedAvatar, UsersService } from './users.service.js';
+
+// updateAvatar writes and deletes files: keep the tests off the disk.
+vi.mock('node:fs/promises', () => ({
+  writeFile: vi.fn().mockResolvedValue(undefined),
+  unlink: vi.fn().mockResolvedValue(undefined),
+}));
 
 const CURRENT = 'current-password';
 const NEW = 'new-password-123';
@@ -128,7 +135,6 @@ const PRIVATE_ROW = {
   id: 1,
   username: 'brivera',
   xp: 0,
-  isOnline: false,
   avatarUrl: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   email: 'new@example.com',
@@ -232,5 +238,70 @@ describe('UsersService.updatePrivate (email change)', () => {
 
     expect(result.outcome).toBe('updated');
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
+  });
+});
+
+const UUID = '13d4bfef-1372-471d-a23c-b4d090061567';
+
+describe('isOwnUploadedAvatar', () => {
+  it.each(['png', 'jpg', 'webp'])(
+    'accepts an upload of the same user (.%s)',
+    (ext) => {
+      expect(isOwnUploadedAvatar(6, `6-${UUID}.${ext}`)).toBe(true);
+    }
+  );
+
+  it.each([
+    ['the shared default avatar', 'default.jpg'],
+    ['a team member seed avatar', 'member4.jpg'],
+    ['an upload of another user', `7-${UUID}.jpg`],
+    ['an upload of a user whose id starts the same', `66-${UUID}.jpg`],
+    ['a path traversal', `../6-${UUID}.jpg`],
+    ['an unexpected extension', `6-${UUID}.svg`],
+    ['an empty name', ''],
+  ])('rejects %s', (_label, filename) => {
+    expect(isOwnUploadedAvatar(6, filename)).toBe(false);
+  });
+});
+
+describe('UsersService.updateAvatar (old file cleanup)', () => {
+  const FILE = { buffer: Buffer.from('img'), mimetype: 'image/jpeg' };
+  let prisma: ReturnType<typeof createPrismaMock>;
+  let service: UsersService;
+
+  beforeEach(() => {
+    vi.mocked(unlink).mockClear();
+    vi.mocked(writeFile).mockClear();
+    prisma = createPrismaMock();
+    prisma.user.update.mockResolvedValue(PRIVATE_ROW);
+    service = new UsersService(
+      prisma as unknown as PrismaService,
+      { isOnline: vi.fn() } as unknown as SocketRegistryService
+    );
+  });
+
+  it.each([
+    '/api/uploads/avatars/default.jpg',
+    '/api/uploads/avatars/member4.jpg',
+  ])('keeps the shared seed file %s', async (avatarUrl) => {
+    prisma.user.findUnique.mockResolvedValue({ avatarUrl });
+
+    await service.updateAvatar(6, FILE);
+
+    expect(writeFile).toHaveBeenCalledTimes(1);
+    expect(unlink).not.toHaveBeenCalled();
+  });
+
+  it('deletes the previous upload of the same user', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      avatarUrl: `/api/uploads/avatars/6-${UUID}.jpg`,
+    });
+
+    await service.updateAvatar(6, FILE);
+
+    expect(unlink).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(unlink).mock.calls[0][0]).toMatch(
+      new RegExp(`/uploads/avatars/6-${UUID}\\.jpg$`)
+    );
   });
 });

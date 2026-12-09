@@ -11,11 +11,11 @@ import { DemoWorld } from './demoWorld';
 function roomMap(): number[][] {
   const wall = TileType.WALL;
   const floor = TileType.FLOOR;
-  const block = TileType.BLOCK;
+  const destructible = TileType.DESTRUCTIBLE;
   return [
     [wall, wall, wall, wall, wall],
     [wall, floor, floor, floor, wall],
-    [wall, floor, block, floor, wall],
+    [wall, floor, destructible, floor, wall],
     [wall, floor, floor, floor, wall],
     [wall, wall, wall, wall, wall],
   ];
@@ -37,7 +37,7 @@ function playerAt(
     alive: true,
     bombCapacity: 1,
     blastRadius: 2,
-    speed: 4,
+    speed: 1,
     ...overrides,
   };
 }
@@ -53,7 +53,7 @@ describe('DemoWorld', () => {
     world.map[2][2] = TileType.FLOOR;
 
     expect(world.map).not.toBe(source);
-    expect(source[2][2]).toBe(TileType.BLOCK);
+    expect(source[2][2]).toBe(TileType.DESTRUCTIBLE);
   });
 
   it('burns a crate reached by the blast', () => {
@@ -131,14 +131,14 @@ describe('DemoWorld', () => {
     expect(bren.bombCapacity).toBe(5);
   });
 
-  it('increments speed by 0.5', () => {
+  it('increments speed level by 1', () => {
     const world = new DemoWorld(roomMap(), { random: seqRng([0, 0.9]) });
     world.detonate(BOMB);
     const bren = playerAt();
 
     world.collect([bren], [], 1_000);
 
-    expect(bren.speed).toBe(4.5);
+    expect(bren.speed).toBe(2);
   });
 
   it('ignores dead players', () => {
@@ -171,7 +171,7 @@ describe('DemoWorld', () => {
     expect(bren.bombCapacity).toBe(2);
   });
 
-  it('collects when the hitbox touches a neighboring flame tile', () => {
+  it('does not collect when the hitbox touches a neighboring flame tile', () => {
     const world = new DemoWorld(roomMap(), { random: () => 0 });
     world.detonate(BOMB);
     const bren = playerAt({ position: { x: 2.2, y: 2.5 } });
@@ -183,8 +183,41 @@ describe('DemoWorld', () => {
 
     world.collect([bren], [neighboringFlame], 1_000);
 
-    expect(world.getPowerUps()).toHaveLength(0);
-    expect(bren.bombCapacity).toBe(2);
+    expect(world.getPowerUps()).toHaveLength(1);
+    expect(bren.bombCapacity).toBe(1);
+  });
+
+  it('triggers bombs owned by different pilots in one shared chain', () => {
+    const world = new DemoWorld(roomMap(), { random: () => 0.99 });
+
+    world.registerBomb(
+      {
+        id: 'alice-bomb',
+        ownerId: 'alice',
+        position: { x: 1, y: 1 },
+        detonateAt: 100,
+        blastRadius: 2,
+      },
+      []
+    );
+    world.registerBomb(
+      {
+        id: 'bob-bomb',
+        ownerId: 'bob',
+        position: { x: 2, y: 1 },
+        detonateAt: 5_000,
+        blastRadius: 1,
+      },
+      []
+    );
+
+    world.updateBombsAndExplosions(100);
+
+    expect(world.getBombsForOwner('alice')).toEqual([]);
+    expect(world.getBombsForOwner('bob')).toEqual([]);
+    expect(
+      world.getActiveExplosions().map((explosion) => explosion.ownerId)
+    ).toEqual(['alice', 'bob']);
   });
 
   describe('bomb solidity', () => {

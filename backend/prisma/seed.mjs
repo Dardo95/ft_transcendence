@@ -5,12 +5,19 @@ const prisma = new PrismaClient();
 
 const DEMO_PASSWORD = 'Demo1234!';
 
+// Mirrors MATCH_XP in backend/src/stats/match-recorder.service.ts so every
+// seeded account's XP matches the exact sum of its seeded matches.
+const MATCH_XP = {
+  WIN: 40,
+  DRAW: 20,
+  LOSS: 5,
+};
+
 const demoUsers = [
   {
     username: 'ozamora-',
     email: 'ozamora-@example.com',
     legacyEmail: 'demo2@example.com',
-    xp: 720,
     avatarUrl: '/api/uploads/avatars/member1.jpg',
     oauthProvider: null,
     oauthId: null,
@@ -20,7 +27,6 @@ const demoUsers = [
     username: 'brivera',
     email: 'brivera@example.com',
     legacyEmail: 'demo1@example.com',
-    xp: 0,
     avatarUrl: '/api/uploads/avatars/member2.png',
     oauthProvider: null,
     oauthId: null,
@@ -30,7 +36,6 @@ const demoUsers = [
     username: 'raperez-',
     email: 'raperez-@example.com',
     legacyEmail: 'demo3@example.com',
-    xp: 340,
     avatarUrl: '/api/uploads/avatars/member3.jpg',
     oauthProvider: null,
     oauthId: null,
@@ -40,7 +45,6 @@ const demoUsers = [
     username: 'enogueir',
     email: 'enogueir@example.com',
     legacyEmail: 'demo4@example.com',
-    xp: 75,
     avatarUrl: '/api/uploads/avatars/member4.jpg',
     oauthProvider: null,
     oauthId: null,
@@ -50,7 +54,6 @@ const demoUsers = [
     username: 'nsantand',
     email: 'nsantand@example.com',
     legacyEmail: 'demo5@example.com',
-    xp: 0,
     avatarUrl: '/api/uploads/avatars/default.jpg',
     oauthProvider: null,
     oauthId: null,
@@ -60,7 +63,6 @@ const demoUsers = [
     username: 'testuser',
     email: 'testuser@example.com',
     legacyEmail: 'demo6@example.com',
-    xp: 0,
     avatarUrl: '/api/uploads/avatars/default.jpg',
     oauthProvider: null,
     oauthId: null,
@@ -70,7 +72,6 @@ const demoUsers = [
     username: 'testuser2',
     email: 'testuser2@example.com',
     legacyEmail: 'demo6@example.com',
-    xp: 0,
     avatarUrl: '/api/uploads/avatars/default.jpg',
     oauthProvider: null,
     oauthId: null,
@@ -94,75 +95,168 @@ const demoFriendships = [
   ['enogueir', 'testuser'],
 ];
 
-// Fixed dates so the seed is reproducible.
+const p = (username, result, position, kills) => ({
+  username,
+  result,
+  position,
+  kills,
+});
+
+// Fixed dates and realistic 2-4 player outcomes so the seed is reproducible
+// and every player's XP matches their match history (testuser/testuser2 stay at 0).
 const demoMatches = [
   {
+    gameMode: 'PUBLIC',
     mapId: 'map1',
     legacyMapId: 'seed-demo-1',
     finishedAt: new Date('2026-10-20T18:00:00.000Z'),
-    winner: 'brivera',
-    loser: 'ozamora-',
-    winnerScore: 120,
-    loserScore: 80,
-    winnerKills: 5,
-    loserKills: 3,
+    durationSec: 95,
+    players: [p('brivera', 'WIN', 1, 1), p('ozamora-', 'LOSS', 2, 0)],
   },
   {
+    gameMode: 'PUBLIC',
     mapId: 'map2',
     legacyMapId: 'seed-demo-2',
     finishedAt: new Date('2026-10-21T18:00:00.000Z'),
-    winner: 'brivera',
-    loser: 'raperez-',
-    winnerScore: 100,
-    loserScore: 60,
-    winnerKills: 4,
-    loserKills: 2,
+    durationSec: 142,
+    players: [
+      p('brivera', 'WIN', 1, 2),
+      p('raperez-', 'LOSS', 2, 1),
+      p('enogueir', 'LOSS', 3, 0),
+      p('nsantand', 'LOSS', 4, 0),
+    ],
   },
   {
+    gameMode: 'PRIVATE',
     mapId: 'map3',
     legacyMapId: 'seed-demo-3',
     finishedAt: new Date('2026-10-22T18:00:00.000Z'),
-    winner: 'ozamora-',
-    loser: 'brivera',
-    winnerScore: 120,
-    loserScore: 90,
-    winnerKills: 6,
-    loserKills: 4,
+    durationSec: 78,
+    players: [
+      p('ozamora-', 'WIN', 1, 2),
+      p('brivera', 'LOSS', 2, 1),
+      p('raperez-', 'LOSS', 3, 0),
+    ],
   },
   {
+    gameMode: 'PUBLIC',
     mapId: 'map1',
     legacyMapId: 'seed-demo-4',
     finishedAt: new Date('2026-10-23T18:00:00.000Z'),
-    winner: 'ozamora-',
-    loser: 'enogueir',
-    winnerScore: 110,
-    loserScore: 70,
-    winnerKills: 5,
-    loserKills: 2,
+    durationSec: 168,
+    players: [
+      p('ozamora-', 'WIN', 1, 3),
+      p('enogueir', 'LOSS', 2, 0),
+      p('brivera', 'LOSS', 3, 0),
+      p('raperez-', 'LOSS', 4, 0),
+    ],
   },
   {
+    gameMode: 'PUBLIC',
     mapId: 'map2',
     legacyMapId: 'seed-demo-5',
     finishedAt: new Date('2026-10-24T18:00:00.000Z'),
-    winner: 'raperez-',
-    loser: 'enogueir',
-    winnerScore: 100,
-    loserScore: 90,
-    winnerKills: 3,
-    loserKills: 4,
+    durationSec: 121,
+    players: [
+      p('raperez-', 'WIN', 1, 2),
+      p('enogueir', 'LOSS', 2, 1),
+      p('ozamora-', 'LOSS', 3, 0),
+    ],
   },
   {
+    gameMode: 'PRIVATE',
     mapId: 'map3',
     legacyMapId: 'seed-demo-6',
     finishedAt: new Date('2026-10-25T18:00:00.000Z'),
-    winner: 'enogueir',
-    loser: 'brivera',
-    winnerScore: 130,
-    loserScore: 80,
-    winnerKills: 6,
-    loserKills: 2,
+    durationSec: 186,
+    players: [
+      p('enogueir', 'WIN', 1, 2),
+      p('brivera', 'LOSS', 2, 1),
+      p('nsantand', 'LOSS', 3, 0),
+    ],
+  },
+  {
+    gameMode: 'PUBLIC',
+    mapId: 'map1',
+    finishedAt: new Date('2026-10-26T18:15:00.000Z'),
+    durationSec: 154,
+    players: [
+      p('ozamora-', 'WIN', 1, 2),
+      p('raperez-', 'LOSS', 2, 1),
+      p('enogueir', 'LOSS', 3, 0),
+    ],
+  },
+  {
+    gameMode: 'PUBLIC',
+    mapId: 'map1',
+    finishedAt: new Date('2026-10-27T19:00:00.000Z'),
+    durationSec: 192,
+    players: [
+      p('ozamora-', 'DRAW', 1, 1),
+      p('brivera', 'DRAW', 1, 1),
+      p('raperez-', 'LOSS', 3, 1),
+      p('enogueir', 'LOSS', 4, 0),
+    ],
+  },
+  {
+    gameMode: 'PRIVATE',
+    mapId: 'map2',
+    finishedAt: new Date('2026-10-28T20:10:00.000Z'),
+    durationSec: 134,
+    players: [
+      p('raperez-', 'WIN', 1, 2),
+      p('ozamora-', 'LOSS', 2, 1),
+      p('brivera', 'LOSS', 3, 0),
+    ],
+  },
+  {
+    gameMode: 'PUBLIC',
+    mapId: 'map1',
+    finishedAt: new Date('2026-10-29T18:45:00.000Z'),
+    durationSec: 112,
+    players: [
+      p('brivera', 'WIN', 1, 2),
+      p('enogueir', 'LOSS', 2, 1),
+      p('raperez-', 'LOSS', 3, 0),
+    ],
+  },
+  {
+    gameMode: 'PUBLIC',
+    mapId: 'map3',
+    finishedAt: new Date('2026-10-30T17:30:00.000Z'),
+    durationSec: 164,
+    players: [
+      p('ozamora-', 'WIN', 1, 2),
+      p('brivera', 'LOSS', 2, 1),
+      p('enogueir', 'LOSS', 3, 0),
+      p('nsantand', 'LOSS', 4, 0),
+    ],
+  },
+  {
+    gameMode: 'PRIVATE',
+    mapId: 'map2',
+    finishedAt: new Date('2026-11-01T19:20:00.000Z'),
+    durationSec: 147,
+    players: [
+      p('enogueir', 'WIN', 1, 2),
+      p('raperez-', 'LOSS', 2, 1),
+      p('ozamora-', 'LOSS', 3, 0),
+    ],
   },
 ];
+
+function computeSeedXpByUsername(matches) {
+  const totals = new Map();
+
+  for (const match of matches) {
+    for (const player of match.players) {
+      const earned = MATCH_XP[player.result] ?? 0;
+      totals.set(player.username, (totals.get(player.username) ?? 0) + earned);
+    }
+  }
+
+  return totals;
+}
 
 async function upsertUser({
   username,
@@ -172,7 +266,7 @@ async function upsertUser({
   avatarUrl,
   oauthProvider,
   oauthId,
-  createdAt
+  createdAt,
 }) {
   const password = await argon2.hash(DEMO_PASSWORD);
 
@@ -189,13 +283,31 @@ async function upsertUser({
   if (existing) {
     return prisma.user.update({
       where: { id: existing.id },
-      data: { username, email, password, avatarUrl, xp, oauthProvider, oauthId, createdAt },
+      data: {
+        username,
+        email,
+        password,
+        avatarUrl,
+        xp,
+        oauthProvider,
+        oauthId,
+        createdAt,
+      },
       select: { id: true, username: true },
     });
   }
 
   return prisma.user.create({
-    data: { username, email, password, xp, avatarUrl, oauthProvider, oauthId, createdAt },
+    data: {
+      username,
+      email,
+      password,
+      xp,
+      avatarUrl,
+      oauthProvider,
+      oauthId,
+      createdAt,
+    },
     select: { id: true, username: true },
   });
 }
@@ -226,6 +338,16 @@ async function ensureFriendship(requesterId, addresseeId) {
 }
 
 async function ensureMatch(match, idByUsername) {
+  const createdAt = new Date(
+    match.finishedAt.getTime() - match.durationSec * 1000
+  );
+  const playerRows = match.players.map((player) => ({
+    userId: idByUsername.get(player.username),
+    kills: player.kills,
+    position: player.position,
+    result: player.result,
+  }));
+
   const existing = await prisma.match.findFirst({
     where: {
       OR: [
@@ -237,29 +359,19 @@ async function ensureMatch(match, idByUsername) {
   });
 
   if (existing) {
-    // Matches seeded before we used real map ids still carry the placeholder.
+    // Re-sync metadata and player rows so re-running `make seed` updates
+    // older 2-player demo rows cleanly without duplicating matches.
     await prisma.match.update({
       where: { id: existing.id },
-      data: { mapId: match.mapId },
-    });
-    await prisma.matchPlayer.updateMany({
-      where: {
-        matchId: existing.id,
-        userId: idByUsername.get(match.winner),
-      },
       data: {
-        result: 'WIN',
-        isWinner: true,
-      },
-    });
-    await prisma.matchPlayer.updateMany({
-      where: {
-        matchId: existing.id,
-        userId: idByUsername.get(match.loser),
-      },
-      data: {
-        result: 'LOSS',
-        isWinner: false,
+        gameMode: match.gameMode,
+        mapId: match.mapId,
+        createdAt,
+        finishedAt: match.finishedAt,
+        players: {
+          deleteMany: {},
+          create: playerRows,
+        },
       },
     });
     return;
@@ -267,41 +379,28 @@ async function ensureMatch(match, idByUsername) {
 
   await prisma.match.create({
     data: {
-      status: 'FINISHED',
-      gameMode: 'CLASSIC',
-      maxPlayers: 2,
+      gameMode: match.gameMode,
       mapId: match.mapId,
-      createdAt: match.finishedAt,
+      createdAt,
       finishedAt: match.finishedAt,
       players: {
-        create: [
-          {
-            userId: idByUsername.get(match.winner),
-            score: match.winnerScore,
-            kills: match.winnerKills,
-            position: 1,
-            result: 'WIN',
-            isWinner: true,
-          },
-          {
-            userId: idByUsername.get(match.loser),
-            score: match.loserScore,
-            kills: match.loserKills,
-            position: 2,
-            result: 'LOSS',
-            isWinner: false,
-          },
-        ],
+        create: playerRows,
       },
     },
   });
 }
 
 async function main() {
+  const xpByUsername = computeSeedXpByUsername(demoMatches);
   const users = [];
 
   for (const demo of demoUsers) {
-    users.push(await upsertUser(demo));
+    users.push(
+      await upsertUser({
+        ...demo,
+        xp: xpByUsername.get(demo.username) ?? 0,
+      })
+    );
   }
 
   const idByUsername = new Map(users.map((user) => [user.username, user.id]));

@@ -18,7 +18,6 @@ import {
   PLAYER_COLOR_RING_CLASSES,
   PLAYER_COLOR_UNDERLINE_CLASSES,
 } from './rosterColors';
-import { HUD } from './hudStyles';
 
 export interface PlayerPanelStat {
   label: string;
@@ -76,18 +75,18 @@ export function PlayerPanel({
       ? [
           {
             key: 'capacity',
-            label: t('app.sidebar.bombs') || 'Bombs',
+            label: t('app.common.bombs') || 'Bombs',
             value: String(local.availableBombs),
           },
           {
             key: 'blast',
-            label: t('app.sidebar.blast') || 'Blast',
+            label: t('app.common.blast') || 'Blast',
             value: String(local.blastRadius),
           },
           {
             key: 'speed',
-            label: t('app.sidebar.speed') || 'Speed',
-            value: local.speed.toFixed(1),
+            label: t('app.common.speed') || 'Speed',
+            value: String(Math.round(local.speed)),
           },
         ]
       : []);
@@ -133,18 +132,18 @@ export function PlayerPanel({
       </div>
 
       {statEntries.length > 0 && (
-        <div className={HUD.surface.statGridTight}>
+        <div className={UI.hud.surface.statGridTight}>
           {statEntries.map(({ key, label, value }) => (
             <div
               key={label}
-              className={`${HUD.surface.statBoxTight}${
+              className={`${UI.hud.surface.statBoxTight}${
                 key !== undefined && isStatHighlighted(flash, key)
                   ? ` ${UI.game.statFlash}`
                   : ''
               }`}
             >
-              <p className={HUD.text.valueSmall}>{value}</p>
-              <p className={HUD.text.statLabelCompact}>{label}</p>
+              <p className={UI.hud.text.valueSmall}>{value}</p>
+              <p className={UI.hud.text.statLabelCompact}>{label}</p>
             </div>
           ))}
         </div>
@@ -153,8 +152,8 @@ export function PlayerPanel({
   );
 
   const cardSurface = fullWidth
-    ? HUD.surface.playerCardFluid
-    : HUD.surface.playerCard;
+    ? UI.hud.surface.playerCardFluid
+    : UI.hud.surface.playerCard;
   const className = `${cardSurface} ${
     alive ? '' : 'opacity-60'
   } ${focused ? `ring-2 ${PLAYER_COLOR_RING_CLASSES[color]}` : ''}`;
@@ -201,6 +200,7 @@ export function FullscreenHud({
       ? model.players.map((player) => ({
           id: player.id,
           name: player.name,
+          color: player.color,
           alive: player.alive,
           isLocal: model.local?.id === player.id,
           playerHud: player,
@@ -209,6 +209,7 @@ export function FullscreenHud({
           {
             id: model.local.id,
             name: model.local.name,
+            color: model.local.color,
             alive: model.local.alive,
             isLocal: true,
             playerHud: model.local,
@@ -216,6 +217,7 @@ export function FullscreenHud({
           ...model.rivals.map((rival) => ({
             id: rival.id,
             name: rival.name,
+            color: rival.color,
             alive: rival.alive,
             isLocal: false,
             playerHud: undefined,
@@ -240,13 +242,13 @@ export function FullscreenHud({
       {/* Caja de tiempo centrada arriba, con el chasis y la
           tipografía del resto del HUD. */}
       <div
-        className={`${HUD.surface.timerBox} absolute top-3 left-1/2 -translate-x-1/2`}
+        className={`${UI.hud.surface.timerBox} absolute top-3 left-1/2 -translate-x-1/2`}
         role="timer"
         aria-label={
           model.isOvertime ? t('app.topbar.overtime') : t('app.topbar.time')
         }
       >
-        <p className={HUD.text.valueTimer}>{formatMatchClock(model)}</p>
+        <p className={UI.hud.text.valueTimer}>{formatMatchClock(model)}</p>
       </div>
 
       {/* Single column on the right: up to four compact player cards. */}

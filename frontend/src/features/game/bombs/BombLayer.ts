@@ -34,13 +34,17 @@ export class BombLayer extends Container {
         continue;
       }
 
-      const texture = this.textures.bomb;
+      const frames = this.textures.bombFrames?.length
+        ? [...this.textures.bombFrames]
+        : this.textures.bomb
+          ? [this.textures.bomb]
+          : [];
 
-      if (!texture) {
+      if (frames.length === 0) {
         continue;
       }
 
-      const sprite = new BombSprite(bomb, texture);
+      const sprite = new BombSprite(bomb, frames);
       this.sprites.set(bomb.id, sprite);
       this.addChild(sprite);
     }

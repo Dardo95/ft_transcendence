@@ -5,7 +5,10 @@ import { useFriendsStore } from '../../friends/store/useFriendsStore';
 import type { UserPublic } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
+import { chatSocket } from '@/lib/socket';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { LevelProgress } from './LevelProgress';
+import { ProfileStatsSection } from './ProfileStatsSection';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
 import { toast } from 'sonner';
@@ -19,9 +22,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
+  ConfirmDialog,
 } from '../../../components/ui/alert-dialog';
 
-import { Ban, Unlock, UserCheck, UserPlus, UserRound } from 'lucide-react';
+import {
+  Ban,
+  Unlock,
+  UserCheck,
+  UserMinus,
+  UserPlus,
+  UserRound,
+} from 'lucide-react';
 import defaultAvatar from '../../../assets/default.jpg';
 
 interface ProfilePagePublicProps {
@@ -39,19 +50,52 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
   const friends = useFriendsStore((state) => state.friends);
   const blockedUsers = useFriendsStore((state) => state.blockedUsers);
   const sendRequest = useFriendsStore((state) => state.sendFriendRequest);
+  const deleteFriend = useFriendsStore((state) => state.deleteFriend);
   const blockUser = useFriendsStore((state) => state.blockUser);
   const unblockUser = useFriendsStore((state) => state.unblockUser);
-  const fetchBlockedUsers = useFriendsStore((state) => state.fetchBlockedUsers);
-  const isFriend = friends.some((f) => f.username === user.username);
-  const isBlocked = blockedUsers.some((u) => u.username === user.username);
+  const loadFriendsData = useFriendsStore((state) => state.loadFriendsData);
+  const friendEntry = friends.find(
+    (f) => f.id === user.id || f.username === user.username
+  );
+  const isFriend = Boolean(friendEntry);
+  const isBlocked = blockedUsers.some(
+    (u) => u.id === user.id || u.username === user.username
+  );
 
+  const [livePresence, setLivePresence] = useState<{
+    userId: number;
+    isOnline: boolean;
+  } | null>(null);
   const [isBlockOpen, setIsBlockOpen] = useState(false);
+  const [isRemoveOpen, setIsRemoveOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  useAutoDismiss(actionError, () => setActionError(null));
+
   useEffect(() => {
-    void fetchBlockedUsers();
-  }, [fetchBlockedUsers]);
+    void loadFriendsData();
+  }, [loadFriendsData]);
+
+  useEffect(() => {
+    const handleFriendStatus = (payload?: {
+      userId?: number;
+      isOnline?: boolean;
+    }) => {
+      if (
+        payload &&
+        payload.userId === user.id &&
+        typeof payload.isOnline === 'boolean'
+      ) {
+        setLivePresence({ userId: user.id, isOnline: payload.isOnline });
+      }
+    };
+
+    chatSocket.on('friend:status', handleFriendStatus);
+    return () => {
+      chatSocket.off('friend:status', handleFriendStatus);
+    };
+  }, [user.id]);
 
   const level = Math.floor(user.xp / 100);
   const registrationDate = user.createdAt
@@ -61,18 +105,38 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
         day: 'numeric',
       })
     : '—';
-  const statusLabel = user.isOnline
-    ? t('profile.statusOnline') || 'Online'
-    : t('profile.statusOffline') || 'Offline';
-
-  const details = [
-    {
-      label: t('profile.joined') || 'Registered on',
-      value: registrationDate,
-      tone: 'text-foreground',
-      fullWidth: true,
-    },
-  ];
+  const friendStatus = friendEntry?.status?.toLowerCase();
+  const liveIsOnline =
+    livePresence?.userId === user.id ? livePresence.isOnline : undefined;
+  const resolvedStatus: 'in_game' | 'online' | 'offline' =
+    liveIsOnline === false
+      ? 'offline'
+      : friendStatus === 'in_game'
+        ? 'in_game'
+        : friendStatus === 'online' || liveIsOnline === true
+          ? 'online'
+          : friendStatus === 'offline'
+            ? 'offline'
+            : user.isOnline
+              ? 'online'
+              : 'offline';
+  const isPlaying = resolvedStatus === 'in_game';
+  const isOnline = resolvedStatus === 'online';
+  const statusLabel = isPlaying
+    ? t('app.friends.inGameStatus') || 'In game'
+    : isOnline
+      ? t('app.common.online') || 'Online'
+      : t('app.common.offline') || 'Offline';
+  const statusDotClass = isPlaying
+    ? 'bg-accent'
+    : isOnline
+      ? 'bg-success'
+      : 'bg-muted-foreground';
+  const statusBadgeClass = isPlaying
+    ? UI.badge.statusInGame
+    : isOnline
+      ? UI.badge.statusOnline
+      : UI.badge.statusOffline;
 
   const handleSendRequest = async () => {
     setIsPending(true);
@@ -86,6 +150,22 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
       );
     } finally {
       setIsPending(false);
+    }
+  };
+
+  const handleRemoveFriend = async () => {
+    setIsPending(true);
+    setActionError(null);
+    try {
+      await deleteFriend(user.username);
+    } catch {
+      setActionError(
+        t('app.friends.removeFriendError') ||
+          'Could not remove this friend. Try again.'
+      );
+    } finally {
+      setIsPending(false);
+      setIsRemoveOpen(false);
     }
   };
 
@@ -128,67 +208,76 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
         {/* Public identity */}
-        <Card className={UI.card.sectionLarge}>
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
-              <div className="relative size-28 shrink-0">
-                <div className="border-primary/40 bg-secondary size-28 overflow-hidden rounded-2xl border-2 shadow-lg">
-                  <img
-                    src={user.avatarUrl || defaultAvatar}
-                    alt={user.username}
-                    className={UI.avatar.full}
-                  />
-                </div>
-                {!isBlocked && (
-                  <span
-                    className={`${UI.avatar.statusDot} right-1.5 bottom-1.5 size-3.5 ${
-                      user.isOnline ? 'bg-success' : 'bg-muted-foreground'
-                    }`}
-                    aria-hidden="true"
-                  />
-                )}
+        <Card className={UI.card.header}>
+          <div className="flex flex-col items-center gap-5 text-center lg:flex-row lg:items-center lg:text-left">
+            <div className="relative size-28 shrink-0">
+              <div className="border-secondary/40 bg-tertiary size-28 overflow-hidden rounded-2xl border-2 shadow-lg">
+                <img
+                  src={user.avatarUrl || defaultAvatar}
+                  alt={user.username}
+                  className={UI.avatar.full}
+                />
               </div>
-
-              <div className="min-w-0">
-                <span className={UI.badge.pill}>
-                  <UserRound className={UI.icon.xs} aria-hidden="true" />
-                  {t('profile.publicProfileBadge') || 'Player Profile'}
-                </span>
-
-                <h1 className="text-foreground mt-3 text-2xl font-extrabold md:text-3xl">
-                  {user.username}
-                </h1>
-
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  <span className={UI.badge.tag}>#{user.id}</span>
-                  {isBlocked ? (
-                    <span
-                      className={`${UI.badge.status} ${UI.badge.statusBlocked}`}
-                    >
-                      <Ban className={UI.icon.xs} aria-hidden="true" />
-                      {t('profile.blockedUser') || 'Blocked user'}
-                    </span>
-                  ) : (
-                    <span
-                      className={`${UI.badge.status} ${
-                        user.isOnline
-                          ? UI.badge.statusOnline
-                          : UI.badge.statusOffline
-                      }`}
-                    >
-                      <span
-                        className={`${UI.feedback.dot} ${
-                          user.isOnline ? 'bg-success' : 'bg-muted-foreground'
-                        }`}
-                      />
-                      {statusLabel}
-                    </span>
-                  )}
-                </div>
-              </div>
+              {!isBlocked && (
+                <span
+                  className={`${UI.avatar.statusDot} right-1.5 bottom-1.5 size-3.5 ${statusDotClass}`}
+                  aria-hidden="true"
+                />
+              )}
             </div>
 
-            <div className="flex flex-col items-stretch gap-2 self-center sm:items-end sm:self-auto">
+            <span
+              className={`order-first lg:order-last lg:ml-auto lg:self-start ${UI.badge.pillSecondary}`}
+            >
+              <UserRound className={UI.icon.xs} aria-hidden="true" />
+              {t('profile.publicProfileBadge') || 'Player Profile'}
+            </span>
+
+            <div className="min-w-0">
+              <h1 className="text-foreground text-2xl font-extrabold md:text-3xl">
+                {user.username}
+              </h1>
+
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                <span className={UI.badge.tag}>#{user.id}</span>
+                <span className={UI.badge.tag}>
+                  {t('profile.joined') || 'Registered on'}: {registrationDate}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-border/80 mt-5 flex flex-col items-center justify-between gap-3 border-t pt-4 sm:flex-row">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              {isBlocked ? (
+                <span
+                  className={`${UI.badge.status} ${UI.badge.statusBlocked}`}
+                >
+                  <Ban className={UI.icon.xs} aria-hidden="true" />
+                  {t('profile.blockedUser') || 'Blocked user'}
+                </span>
+              ) : (
+                <>
+                  <span className={`${UI.badge.status} ${statusBadgeClass}`}>
+                    <span className={`${UI.feedback.dot} ${statusDotClass}`} />
+                    {statusLabel}
+                  </span>
+                  {isFriend && (
+                    <span
+                      className={`${UI.badge.status} ${UI.badge.statusOnline}`}
+                    >
+                      <UserCheck
+                        className="size-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                      {t('profile.alreadyFriends') || 'Friends'}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+
+            <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:justify-end">
               {isBlocked ? (
                 <Button
                   type="button"
@@ -203,16 +292,46 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
               ) : (
                 <>
                   {isFriend ? (
-                    <Button
-                      disabled
-                      variant="secondary"
-                      className={`${UI.badge.statusOnline} gap-2 border text-xs font-semibold`}
-                    >
-                      <UserCheck className={UI.icon.sm} aria-hidden="true" />
-                      {t('profile.alreadyFriends') || 'Friends'}
-                    </Button>
+                    <ConfirmDialog
+                      open={isRemoveOpen}
+                      onOpenChange={setIsRemoveOpen}
+                      trigger={
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={isPending}
+                          className={UI.btn.block}
+                        >
+                          <UserMinus
+                            className={UI.icon.sm}
+                            aria-hidden="true"
+                          />
+                          {t('app.friends.deleteFriendTitle') ||
+                            'Delete friend'}
+                        </Button>
+                      }
+                      title={
+                        t('app.friends.deleteFriendTitle') || 'Delete friend'
+                      }
+                      description={`${
+                        t('app.friends.deleteFriendConfirm') ||
+                        'Are you sure you want to remove'
+                      } ${user.username} ${
+                        t('app.friends.deleteFriendConfirm2') ||
+                        'from your friend list?'
+                      }`}
+                      confirmLabel={
+                        isPending
+                          ? '...'
+                          : t('app.friends.removeButton') || 'Remove'
+                      }
+                      cancelLabel={t('app.common.cancel') || 'Cancel'}
+                      pending={isPending}
+                      onConfirm={() => void handleRemoveFriend()}
+                    />
                   ) : (
                     <Button
+                      variant="secondary"
                       disabled={isPending}
                       onClick={() => void handleSendRequest()}
                       className="gap-2 text-xs font-semibold"
@@ -237,7 +356,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
                     <AlertDialogContent>
                       <AlertDialogHeader>
                         <AlertDialogTitle>
-                          {t('profile.blockUserTitle') || 'Block user'}
+                          {t('profile.blockUser') || 'Block user'}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
                           {(
@@ -250,7 +369,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
                       </AlertDialogHeader>
                       <AlertDialogFooter className="flex items-center justify-end gap-2">
                         <AlertDialogCancel>
-                          {t('profile.cancel') || 'Cancel'}
+                          {t('app.common.cancel') || 'Cancel'}
                         </AlertDialogCancel>
                         <AlertDialogAction
                           variant="destructive"
@@ -263,21 +382,21 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
                   </AlertDialog>
                 </>
               )}
-
-              {actionError && (
-                <p className={UI.feedback.inlineError} role="alert">
-                  {actionError}
-                </p>
-              )}
             </div>
           </div>
+
+          {actionError && (
+            <p className={`mt-3 ${UI.feedback.inlineError}`} role="alert">
+              {actionError}
+            </p>
+          )}
         </Card>
 
         {/* Statistics and public properties */}
         <Card className={UI.card.sectionLarge}>
           <div className={UI.row.header}>
             <h2 className={UI.text.sectionTitle}>
-              {t('profile.statistics') || 'Statistics'}
+              {t('profile.accountInformation') || 'Account information'}
             </h2>
             <span className={UI.badge.pill}>
               {t('profile.level') || 'Level'} {level}
@@ -288,23 +407,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
             <LevelProgress xp={user.xp} />
           </div>
 
-          <dl className={UI.shell.detailGrid}>
-            {details.map((field) => (
-              <div
-                key={field.label}
-                className={`${UI.card.innerPadded} ${
-                  field.fullWidth ? UI.shell.detailGridFull : ''
-                }`}
-              >
-                <dt className={UI.text.sublabel}>{field.label}</dt>
-                <dd
-                  className={`text-foreground ${field.tone} ${UI.text.value}`}
-                >
-                  {field.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <ProfileStatsSection username={user.username} />
         </Card>
       </div>
     </div>

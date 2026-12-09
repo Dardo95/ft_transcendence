@@ -8,6 +8,7 @@ import {
   Loader2Icon,
 } from 'lucide-react';
 
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 import { UI } from '@/components/layout/layoutStyles';
 
 const Toaster = ({ ...props }: ToasterProps) => {
@@ -15,6 +16,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
+      duration={TIMING_DEFAULTS.toastDurationMs}
       theme={theme as ToasterProps['theme']}
       className="toaster group"
       icons={{
@@ -34,7 +36,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: 'cn-toast',
+          toast: `cn-toast ${UI.feedback.toastBase}`,
+          actionButton: UI.feedback.toastAction,
+          closeButton: UI.feedback.toastClose,
         },
       }}
       {...props}

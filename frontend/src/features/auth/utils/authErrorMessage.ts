@@ -20,5 +20,5 @@ export function resolveAuthErrorKey(
     return mode === 'login' ? 'auth.errors.login' : 'auth.errors.register';
   }
 
-  return 'auth.errors.network';
+  return 'app.common.networkError';
 }

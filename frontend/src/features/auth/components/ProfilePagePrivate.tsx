@@ -12,6 +12,7 @@ import type {
 } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { Check, CheckCircle2, Pencil, UserRound, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
@@ -21,6 +22,7 @@ import { AvatarUpload } from './AvatarUpload';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { LevelProgress } from './LevelProgress';
 import { PasswordInput } from './PasswordInput';
+import { ProfileStatsSection } from './ProfileStatsSection';
 import { FriendList } from '../../friends/components/FriendListCard';
 import { BlockedUsersCard } from '../../friends/components/BlockedUsersCard';
 
@@ -31,6 +33,7 @@ import {
 } from '../service/authService';
 import { useAuthStore } from '../store/useAuthStore';
 import {
+  EMAIL_MAX_LENGTH,
   validateEmail,
   validateLoginPassword,
   validateUsername,
@@ -71,6 +74,9 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  useAutoDismiss(error, () => setError(null));
+  useAutoDismiss(success, () => setSuccess(null));
+
   const onAvatarUpload = async (blob: Blob) => {
     await updateMyAvatar(blob);
     await checkAuth();
@@ -109,10 +115,6 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
         day: 'numeric',
       })
     : '—';
-  // Two-factor authentication status is currently not going to be implemented, so this field is commented out for now.
-  // const twoFactorStatus = user.twoFaEnabled
-  //   ? t('profile.twoFactorEnabled') || 'Enabled'
-  //   : t('profile.twoFactorDisabled') || 'Disabled';
 
   const outcomeMessage = (outcome: UpdateProfileOutcome): string => {
     switch (outcome) {
@@ -122,11 +124,13 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
         return t('profile.emailTaken') || 'That email is already registered.';
       case 'invalid_username':
         return (
-          t('profile.invalidUsername') ||
+          t('auth.validation.usernameInvalid') ||
           'Username must be 3-20 characters with no spaces.'
         );
       case 'invalid_email':
-        return t('profile.invalidEmail') || 'Enter a valid email address.';
+        return (
+          t('auth.validation.emailInvalid') || 'Enter a valid email address.'
+        );
       default:
         return '';
     }
@@ -292,7 +296,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
   const editableFields = [
     {
       key: 'username' as const,
-      label: t('profile.username') || 'Username',
+      label: t('app.common.username') || 'Username',
       value: user.username,
       canEdit: true,
       draft: usernameDraft,
@@ -302,52 +306,30 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     },
     {
       key: 'email' as const,
-      label: t('profile.email') || 'Email',
+      label: t('app.common.email') || 'Email',
       value: user.email,
       canEdit: user.hasPassword,
       draft: emailDraft,
       setDraft: setEmailDraft,
       type: 'email' as const,
-      maxLength: 254,
+      maxLength: EMAIL_MAX_LENGTH,
     },
   ];
 
-  // Define the read-only fields for rendering, including labels, values, and text tone.
-  const readOnlyFields = [
-    {
-      label: t('profile.joined') || 'Registered on',
-      value: registrationDate,
-      tone: 'text-foreground',
-      fullWidth: true,
-    },
-    // Already included in the access badge above, so this field is commented out for now.
-    // {
-    //   label: t('profile.authentication') || 'Authentication',
-    //   value: authenticationMethod,
-    //   tone: 'text-foreground',
-    //   fullWidth: false,
-    // },
-    // Two-factor authentication status is currently not going to be implemented, so this field is commented out for now.
-    // {
-    //   label: t('profile.twoFactor') || 'Two-factor authentication',
-    //   value: twoFactorStatus,
-    //   tone: user.twoFaEnabled
-    //     ? 'text-success-foreground'
-    //     : 'text-muted-foreground',
-    //   fullWidth: false,
-    // },
-  ];
+  const level = Math.floor(user.xp / 100);
 
   return (
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
         {/* Editable profile details */}
-        <Card className={UI.card.sectionLarge}>
+        <Card className={UI.card.header}>
           <div className={UI.row.header}>
-            <h2 className={UI.text.sectionTitle}>
-              {t('profile.myProfile') || 'My Profile'}
-              <span className={`ml-3 ${UI.badge.tag}`}>#{user.id}</span>
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={UI.badge.tag}>#{user.id}</span>
+              <span className={UI.badge.tag}>
+                {t('profile.joined') || 'Registered on'}: {registrationDate}
+              </span>
+            </div>
             <span className={UI.badge.pill}>
               <UserRound className={UI.icon.xs} aria-hidden="true" />
               {t('profile.privateProfileBadge') || 'Editable Data'}
@@ -365,7 +347,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
             </div>
 
             {/* Editable username, email and password */}
-            <div className={UI.form.stack}>
+            <div className={`text-left ${UI.form.stack}`}>
               {editableFields.map((field) => {
                 const isEditing = editingField === field.key;
                 const fieldError = fieldErrors[field.key];
@@ -467,7 +449,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                               ? t('profile.usernameHint') ||
                                 '3-20 characters, no spaces.'
                               : t('profile.emailHint') ||
-                                'Enter a valid email address (254 characters max).'}
+                                `Enter a valid email address (${EMAIL_MAX_LENGTH} characters max).`}
                           </p>
 
                           {field.key === 'email' && (
@@ -500,12 +482,12 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                             className={UI.btn.smGhost}
                           >
                             <X className={UI.icon.xs} aria-hidden="true" />
-                            {t('profile.cancel') || 'Cancel'}
+                            {t('app.common.cancel') || 'Cancel'}
                           </Button>
                         </div>
                       </form>
                     ) : (
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className={UI.text.fieldLabel}>{field.label}</p>
                           <p className="text-foreground mt-1 text-sm font-medium break-all">
@@ -513,7 +495,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                           </p>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-2 self-end">
+                        <div className="flex shrink-0 items-center gap-2">
                           {field.key === 'email' && (
                             <span className={UI.badge.tag}>{accessBadge}</span>
                           )}
@@ -526,7 +508,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                               onClick={() => startEditing(field.key)}
                               title={editLabel(field.label)}
                               aria-label={editLabel(field.label)}
-                              className={UI.btn.iconGhost}
+                              className={UI.btn.iconGhostSecondary}
                             >
                               <Pencil
                                 className={UI.icon.xs}
@@ -550,10 +532,10 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                       onSuccess={handlePasswordSuccess}
                     />
                   ) : (
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className={UI.text.fieldLabel}>
-                          {t('profile.password') || 'Password'}
+                          {t('app.common.password') || 'Password'}
                         </p>
                         <p className="text-foreground mt-1 text-sm font-medium break-all">
                           **********
@@ -565,11 +547,13 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                         variant="outline"
                         size="icon-sm"
                         onClick={() => startEditing('password')}
-                        title={editLabel(t('profile.password') || 'Password')}
-                        aria-label={editLabel(
-                          t('profile.password') || 'Password'
+                        title={editLabel(
+                          t('app.common.password') || 'Password'
                         )}
-                        className={`${UI.btn.iconGhost} self-end`}
+                        aria-label={editLabel(
+                          t('app.common.password') || 'Password'
+                        )}
+                        className={`shrink-0 ${UI.btn.iconGhostSecondary}`}
                       >
                         <Pencil className={UI.icon.xs} aria-hidden="true" />
                       </Button>
@@ -600,36 +584,25 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
             <h2 className={UI.text.sectionTitle}>
               {t('profile.accountInformation') || 'Account information'}
             </h2>
-            <span className={UI.badge.pill}>
-              {t('profile.authentication') || 'Authentication'}
+            <span className={UI.badge.pillSecondary}>
+              {t('profile.level') || 'Level'} {level}
             </span>
           </div>
 
           <div className={`mt-5 ${UI.card.innerPadded}`}>
-            <LevelProgress xp={user.xp} />
+            <LevelProgress xp={user.xp} variant="secondary" />
           </div>
 
-          <dl className={UI.shell.detailGrid}>
-            {readOnlyFields.map((field) => (
-              <div
-                key={field.label}
-                className={`${UI.card.innerPadded} ${
-                  field.fullWidth ? UI.shell.detailGridFull : ''
-                }`}
-              >
-                <dt className={UI.text.sublabel}>{field.label}</dt>
-                <dd
-                  className={`text-foreground ${field.tone} ${UI.text.value}`}
-                >
-                  {field.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <ProfileStatsSection username={user.username} />
         </Card>
 
         {/* Friends and social management */}
-        <FriendList variant="profile" />
+        <FriendList
+          variant="profile"
+          onSpectate={(gameId) => {
+            navigate(`/game/${gameId}?mode=spectator`);
+          }}
+        />
 
         {/* Blocked users management */}
         <BlockedUsersCard />

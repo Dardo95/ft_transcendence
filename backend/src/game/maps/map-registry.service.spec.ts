@@ -1,3 +1,4 @@
+import { MAP_LIMITS } from '@transcendence/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
@@ -124,5 +125,120 @@ describe('MapRegistryService', () => {
     await expect(registry.loadFromDirectory(directory)).rejects.toThrow(
       /Duplicate map ID/
     );
+  });
+
+  it('loads larger maps within MAP_LIMITS', async () => {
+    const buildMap = (width: number, height: number): string => {
+      const border = '#'.repeat(width);
+      const top = `#1${'.'.repeat(width - 4)}2#`;
+      const middle = `#${'.'.repeat(width - 2)}#`;
+      const bottom = `#3${'.'.repeat(width - 4)}4#`;
+      return [
+        border,
+        top,
+        ...Array.from({ length: height - 4 }, () => middle),
+        bottom,
+        border,
+      ].join('\n');
+    };
+
+    await writeFile(join(directory, 'large.txt'), buildMap(27, 17));
+
+    const registry = new MapRegistryService();
+    await registry.loadFromDirectory(directory);
+
+    expect(registry.getAvailableMaps()).toEqual([
+      { id: 'large', width: 27, height: 17, spawnPointCount: 4 },
+    ]);
+  });
+
+  it('rejects maps exceeding MAP_LIMITS.maxWidth or MAP_LIMITS.maxHeight', async () => {
+    const buildMap = (width: number, height: number): string => {
+      const border = '#'.repeat(width);
+      const top = `#1${'.'.repeat(width - 4)}2#`;
+      const middle = `#${'.'.repeat(width - 2)}#`;
+      const bottom = `#3${'.'.repeat(width - 4)}4#`;
+      return [
+        border,
+        top,
+        ...Array.from({ length: height - 4 }, () => middle),
+        bottom,
+        border,
+      ].join('\n');
+    };
+
+    await writeFile(
+      join(directory, 'too-wide.txt'),
+      buildMap(MAP_LIMITS.maxWidth + 1, 5)
+    );
+
+    const registryWide = new MapRegistryService();
+    await expect(registryWide.loadFromDirectory(directory)).rejects.toThrow(
+      /exceeds maximum/
+    );
+
+    await rm(join(directory, 'too-wide.txt'));
+    await writeFile(
+      join(directory, 'too-tall.txt'),
+      buildMap(7, MAP_LIMITS.maxHeight + 1)
+    );
+
+    const registryTall = new MapRegistryService();
+    await expect(registryTall.loadFromDirectory(directory)).rejects.toThrow(
+      /exceeds maximum/
+    );
+  });
+
+  it('distinguishes outer WALL (#), interior INDESTRUCTIBLE (X), and DESTRUCTIBLE (O) tiles', async () => {
+    const symbolMap = [
+      '#######',
+      '#1.O.2#',
+      '#.X.X.#',
+      '#3...4#',
+      '#######',
+    ].join('\n');
+
+    await writeFile(join(directory, 'symbols.txt'), symbolMap);
+
+    const registry = new MapRegistryService();
+    await registry.loadFromDirectory(directory);
+
+    const loaded = registry.getMap('symbols');
+    expect(loaded.tiles[0][0]).toBe('WALL');
+    expect(loaded.tiles[2][2]).toBe('INDESTRUCTIBLE');
+    expect(loaded.tiles[1][3]).toBe('DESTRUCTIBLE');
+    expect(loaded.tiles[1][1]).toBe('FLOOR');
+  });
+
+  it('loads the shipped backend/maps files with three distinct sizes and WALL perimeters', async () => {
+    const registry = new MapRegistryService();
+    await registry.loadFromDirectory();
+
+    expect(registry.getAvailableMaps()).toEqual([
+      { id: 'map1', width: 13, height: 11, spawnPointCount: 4 },
+      { id: 'map2', width: 17, height: 13, spawnPointCount: 4 },
+      { id: 'map3', width: 25, height: 17, spawnPointCount: 4 },
+    ]);
+
+    for (const id of ['map1', 'map2', 'map3']) {
+      const map = registry.getMap(id);
+      for (let x = 0; x < map.width; x++) {
+        expect(map.tiles[0][x]).toBe('WALL');
+        expect(map.tiles[map.height - 1][x]).toBe('WALL');
+      }
+      for (let y = 0; y < map.height; y++) {
+        expect(map.tiles[y][0]).toBe('WALL');
+        expect(map.tiles[y][map.width - 1]).toBe('WALL');
+      }
+    }
+
+    // Four Sections Arena: players spawn in the middle of each quadrant, not the outer corners.
+    const fourSections = registry.getMap('map3');
+    expect(fourSections.spawnPoints).toEqual({
+      1: { x: 5, y: 4 },
+      2: { x: 19, y: 4 },
+      3: { x: 5, y: 12 },
+      4: { x: 19, y: 12 },
+    });
   });
 });

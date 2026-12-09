@@ -1,6 +1,13 @@
 import type { Position } from '@transcendence/shared';
 
-export type ExplosionCellKind = 'center' | 'horizontal' | 'vertical';
+export type ExplosionCellKind =
+  | 'center'
+  | 'horizontalLeft'
+  | 'horizontalBetween'
+  | 'horizontalRight'
+  | 'verticalUp'
+  | 'verticalBetween'
+  | 'verticalDown';
 
 export interface ClassifiedExplosionCell extends Position {
   kind: ExplosionCellKind;
@@ -17,10 +24,12 @@ function tileKey(x: number, y: number): string {
  * sin indicar dónde estaba la bomba ni la orientación, así que se
  * infiere de la geometría:
  * - vecinos en ambos ejes → centro
- * - solo vecinos horizontales → brazo horizontal
- * - solo vecinos verticales → brazo vertical
+ * - brazo horizontal → extremo izquierdo, medio o extremo derecho
+ *   según los vecinos presentes en el eje
+ * - brazo vertical → extremo superior, medio o extremo inferior
  * - sin centro aparente (línea recta, muros a los lados) → se
  *   promueve la celda con más vecinos
+ * - celda aislada sin vecinos → centro
  */
 
 export function classifyExplosionCells(
@@ -65,9 +74,31 @@ export function classifyExplosionCells(
     if (index === promotedIndex || (horizontal > 0 && vertical > 0)) {
       kind = 'center';
     } else if (vertical > 0) {
-      kind = 'vertical';
+      const up = present.has(tileKey(cell.x, cell.y - 1));
+      const down = present.has(tileKey(cell.x, cell.y + 1));
+
+      if (up && down) {
+        kind = 'verticalBetween';
+      } else if (down) {
+        kind = 'verticalUp';
+      } else {
+        kind = 'verticalDown';
+      }
+    } else if (horizontal > 0) {
+      const left = present.has(tileKey(cell.x - 1, cell.y));
+      const right = present.has(tileKey(cell.x + 1, cell.y));
+
+      if (left && right) {
+        kind = 'horizontalBetween';
+      } else if (right) {
+        kind = 'horizontalLeft';
+      } else {
+        kind = 'horizontalRight';
+      }
     } else {
-      kind = 'horizontal';
+      // Celda sin vecinos (entrada degenerada): explosión de una
+      // sola casilla → centro.
+      kind = 'center';
     }
 
     return { x: cell.x, y: cell.y, kind };

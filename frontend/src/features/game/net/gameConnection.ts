@@ -1,4 +1,10 @@
-import type { GameSnapshot, MovementInput } from '@transcendence/shared';
+import { TIMING_DEFAULTS } from '@transcendence/shared';
+import type {
+  GameSnapshot,
+  MovementDirection,
+  MovementInput,
+  MovementPriorityInput,
+} from '@transcendence/shared';
 
 /**
  * Conexión de la partida con el backend.
@@ -14,9 +20,6 @@ import type { GameSnapshot, MovementInput } from '@transcendence/shared';
  * - Gestionar el ciclo de vida del socket (lo hace `useSocketStore`).
  */
 
-/** Segundos de espera del snapshot inicial antes de rendirse. */
-export const JOIN_TIMEOUT_MS = 3000;
-
 export type GameJoinFailure = 'timeout' | 'rejected';
 
 /** Payload de `game:inputRejected`: qué input y por qué. */
@@ -29,6 +32,7 @@ export interface GameConnectionCallbacks {
   onJoined: (snapshot: GameSnapshot) => void;
   onState: (snapshot: GameSnapshot) => void;
   onFailed: (reason: GameJoinFailure) => void;
+  onDisconnected?: () => void;
   onInputRejected?: (rejected: GameInputRejected) => void;
 }
 
@@ -72,12 +76,46 @@ function extractJoinedSnapshot(payload: unknown): GameSnapshot | null {
   return isGameSnapshot(snapshot) ? snapshot : null;
 }
 
+const MOVEMENT_DIRECTIONS: readonly MovementDirection[] = [
+  'up',
+  'down',
+  'left',
+  'right',
+];
+
+function toMovementPriorities(
+  movement: MovementPriorityInput | MovementInput
+): MovementPriorityInput {
+  if (Array.isArray(movement)) {
+    if (
+      movement.length > MOVEMENT_DIRECTIONS.length ||
+      movement.some(
+        (direction) =>
+          !MOVEMENT_DIRECTIONS.includes(direction as MovementDirection)
+      ) ||
+      new Set(movement).size !== movement.length
+    ) {
+      return [];
+    }
+
+    return [...movement];
+  }
+
+  const directions = MOVEMENT_DIRECTIONS.filter(
+    (direction) => movement[direction] === true
+  );
+
+  return directions.length > 1 ? [] : directions;
+}
+
 export class GameConnection {
   private readonly socket: GameSocketLike;
   private readonly callbacks: GameConnectionCallbacks;
 
   private gameId: string | null = null;
   private joined = false;
+  /** Al menos un `game:joined` llegó en esta sesión (distingue join inicial de reconexión). */
+  private hasJoined = false;
   private spectator = false;
   private gameFinished = false;
   /** El intento actual terminó (éxito o fallo): evita dobles avisos. */
@@ -101,6 +139,7 @@ export class GameConnection {
     this.removeListeners();
     this.gameId = gameId;
     this.joined = false;
+    this.hasJoined = false;
     this.spectator = options.spectator === true;
     this.gameFinished = false;
     this.active = true;
@@ -114,12 +153,31 @@ export class GameConnection {
     this.requestJoin();
   }
 
-  sendMovement(movement: MovementInput): void {
+  /**
+   * Fuerza un intento inmediato de reconexión si la sesión quedó pendiente
+   * de re-join (por ejemplo, cuando el navegador recupera red antes del
+   * siguiente backoff de socket.io).
+   */
+  reconnectIfNeeded(): void {
+    if (
+      this.active &&
+      !this.gameFinished &&
+      this.needsRejoin &&
+      !this.socket.connected
+    ) {
+      this.socket.connect();
+    }
+  }
+
+  sendMovement(movement: MovementPriorityInput | MovementInput): void {
     if (!this.joined || this.spectator) {
       return;
     }
 
-    this.socket.emit('game:input', { action: 'movement', input: movement });
+    this.socket.emit('game:input', {
+      action: 'movement',
+      input: toMovementPriorities(movement),
+    });
   }
 
   sendBomb(): void {
@@ -160,6 +218,7 @@ export class GameConnection {
     this.clearTimer();
     this.gameId = null;
     this.joined = false;
+    this.hasJoined = false;
     this.spectator = false;
     this.gameFinished = false;
     this.active = false;
@@ -192,7 +251,10 @@ export class GameConnection {
         ? { gameId: this.gameId, spectator: true }
         : { gameId: this.gameId }
     );
-    this.timer = setTimeout(() => this.fail('timeout'), JOIN_TIMEOUT_MS);
+    this.timer = setTimeout(
+      () => this.fail('timeout'),
+      TIMING_DEFAULTS.gameJoinTimeoutMs
+    );
   }
 
   private fail(reason: GameJoinFailure): void {
@@ -214,6 +276,7 @@ export class GameConnection {
 
     this.settled = true;
     this.joined = true;
+    this.hasJoined = true;
     this.gameFinished = snapshot.status === 'FINISHED';
     this.clearTimer();
     this.callbacks.onJoined(snapshot);
@@ -266,7 +329,7 @@ export class GameConnection {
     // Solo re-entrar tras una desconexión real: si el socket
     // estaba caído al hacer `join()`, socket.io ya bufferizó y
     // envió ese mismo `game:join` al conectar.
-    if (this.gameId && this.needsRejoin) {
+    if (this.gameId && this.needsRejoin && !this.gameFinished) {
       this.needsRejoin = false;
       this.requestJoin();
     }
@@ -274,7 +337,21 @@ export class GameConnection {
 
   private readonly handleDisconnect = (): void => {
     this.joined = false;
+
+    if (!this.active || this.gameFinished) {
+      this.needsRejoin = false;
+      this.clearTimer();
+      return;
+    }
+
     this.needsRejoin = true;
+
+    if (this.hasJoined) {
+      // Cancela cualquier timeout de re-join en vuelo para no
+      // disparar un fallo prematuro si el socket vuelve a caer.
+      this.clearTimer();
+      this.callbacks.onDisconnected?.();
+    }
   };
 
   private addListeners(): void {

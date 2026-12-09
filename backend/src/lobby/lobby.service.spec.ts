@@ -1,4 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import {
+  DEFAULT_GAME_SETTINGS,
+  DEFAULT_LOBBY_CONFIG,
+} from '@transcendence/shared';
 
 import {
   LobbyService,
@@ -107,5 +111,66 @@ describe('LobbyService.renameMember', () => {
 
   it('returns null when the user is not in a lobby', () => {
     expect(new LobbyService().renameMember(1, 'new_name')).toBeNull();
+  });
+});
+
+describe('LobbyService.setConfig', () => {
+  it('initializes new lobbies with DEFAULT_LOBBY_CONFIG and lets the host update it', () => {
+    const service = new LobbyService();
+    const initial = service.createLobby(user(1));
+
+    expect(initial.config).toEqual(DEFAULT_LOBBY_CONFIG);
+
+    const updated = service.setConfig(1, {
+      mode: 'PRIVATE',
+      mapId: 'map2',
+      settings: {
+        initialBombs: 3,
+        initialSpeed: 4,
+        initialBlastRadius: 5,
+        fuseTime: 2,
+        powerUpDropRate: 80,
+        matchDurationSeconds: 90,
+      },
+    });
+
+    expect(updated.config).toEqual({
+      mode: 'PRIVATE',
+      mapId: 'map2',
+      settings: {
+        initialBombs: 3,
+        initialSpeed: 4,
+        initialBlastRadius: 5,
+        fuseTime: 2,
+        powerUpDropRate: 80,
+        matchDurationSeconds: 90,
+      },
+    });
+
+    // Switching back to PUBLIC enforces fixed default settings.
+    const backToPublic = service.setConfig(1, { mode: 'PUBLIC' });
+    expect(backToPublic.config.mode).toBe('PUBLIC');
+    expect(backToPublic.config.mapId).toBe('map2');
+    expect(backToPublic.config.settings).toEqual(DEFAULT_GAME_SETTINGS);
+  });
+
+  it('rejects non-host members and invalid config payloads', () => {
+    const service = new LobbyService();
+    const host = user(1);
+    const guest = user(2);
+
+    service.createLobby(host);
+    const invitation = service.createInvitation(host, guest);
+    service.acceptInvitation(invitation.id, guest);
+
+    expect(() => service.setConfig(guest.id, { mapId: 'map1' })).toThrow(
+      'Only the host can update group settings'
+    );
+    expect(() => service.setConfig(host.id, { mapId: 'map99' })).toThrow(
+      'Invalid map selected'
+    );
+    expect(() => service.setConfig(host.id, { mode: 'RANKED' })).toThrow(
+      'Invalid game mode'
+    );
   });
 });

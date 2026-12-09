@@ -5,7 +5,8 @@ import type { GamePlayerSnapshot, GameSnapshot } from '@transcendence/shared';
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
 import { GameViewport } from '@/features/game';
-import { EndScreenOverlay } from '../../game/components/EndScreenOverlay';
+import { EndScreenOverlay } from '../../game/hud/EndScreenOverlay';
+import { deriveEndScreen } from '../../game/hud/endScreen';
 import { useFullscreen } from '../../game/hooks/useFullscreen';
 import { GameTopBar } from '../../game/hud/GameTopBar';
 import { buildHudModel } from '../../game/hud/hudModel';
@@ -37,10 +38,16 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
 
   const [snapshot, setSnapshot] = useState<GameSnapshot | null>(null);
   const [joinFailure, setJoinFailure] = useState<GameJoinFailure | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
   const [focusedPlayerId, setFocusedPlayerId] = useState<string | null>(null);
 
   const goToLobby = () => navigate('/lobby');
-  const retry = () => window.location.reload();
+  const retry = () => {
+    setJoinFailure(null);
+    setSnapshot(null);
+    setFocusedPlayerId(null);
+    setRetryKey((current) => current + 1);
+  };
 
   const players: GamePlayerSnapshot[] = snapshot?.players ?? [];
   const mapId = (searchParams.get('map') ?? DEFAULT_MAP_ID).toUpperCase();
@@ -51,6 +58,9 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
         null,
         snapshot.elapsedMs,
         {
+          ...(snapshot.matchDurationMs !== undefined
+            ? { durationMs: snapshot.matchDurationMs }
+            : {}),
           mapWidth: snapshot.board.width,
           mapHeight: snapshot.board.height,
           mapId,
@@ -60,13 +70,7 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
       )
     : null;
 
-  const isFinished = snapshot?.status === 'FINISHED';
-  const isDraw = isFinished && snapshot.winnerId === null;
-  const winnerName =
-    isFinished && snapshot.winnerId !== null
-      ? (players.find((player) => player.id === snapshot.winnerId)
-          ?.displayName ?? snapshot.winnerId)
-      : null;
+  const endScreen = snapshot ? deriveEndScreen(snapshot, null) : null;
 
   return (
     <div className={UI.spectator.pageLayout} data-game-id={gameId}>
@@ -95,21 +99,18 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
             />
           ) : (
             <GameViewport
+              key={retryKey}
               spectator
               viewportRef={viewportRef}
               onSnapshotUpdate={setSnapshot}
               onJoinFailure={setJoinFailure}
               focusedPlayerId={focusedPlayerId}
             >
-              {isFinished && (
+              {endScreen && endScreen.state !== 'playing' && (
                 <EndScreenOverlay
-                  state={isDraw ? 'draw' : 'victory'}
+                  state={endScreen.state}
+                  winnerName={endScreen.winnerName}
                   subtitle={t('app.spectator.resultTitle') || 'Match result'}
-                  title={
-                    isDraw
-                      ? t('app.spectator.matchDraw') || 'Draw'
-                      : `${t('app.spectator.matchWinner') || 'Winner'}: ${winnerName}`
-                  }
                   onReturnToLobby={goToLobby}
                 />
               )}
@@ -121,6 +122,7 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
           players={players}
           bombs={snapshot?.bombs ?? []}
           hasSnapshot={snapshot !== null}
+          hasError={joinFailure !== null}
           focusedPlayerId={focusedPlayerId}
           onFocusPlayer={setFocusedPlayerId}
         />

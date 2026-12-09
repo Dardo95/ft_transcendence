@@ -14,10 +14,14 @@ import {
   WebSocketServer,
   WsException,
 } from '@nestjs/websockets';
-import type {
-  GameSnapshot,
-  MatchmakingRequest,
-  MovementInput,
+import {
+  tilesPerSecondToSpeedLevel,
+  type GameSnapshot,
+  type MatchmakingRequest,
+  type MovementDirection,
+  type MovementInput,
+  type MovementPriorityInput,
+  TIMING_DEFAULTS,
 } from '@transcendence/shared';
 import { randomUUID } from 'node:crypto';
 import type { Namespace, Socket } from 'socket.io';
@@ -27,6 +31,7 @@ import { ChatGateway } from '../chat/chat.gateway.js';
 import { WsExceptionsFilter } from '../common/filters/ws-exception.filter.js';
 import { websocketOptions } from '../realtime/websocket-options.js';
 
+import { GAME_DEFAULTS } from './config/game-defaults.js';
 import { placeBomb } from './engine/bomb-system.js';
 import type { GameTickResult } from './engine/game-engine.js';
 import type { GameSession } from './engine/game-state.js';
@@ -46,23 +51,14 @@ type GameSocketData = {
   spectator?: boolean;
 };
 
-type Direction = 'up' | 'down' | 'left' | 'right';
+type Direction = MovementDirection;
 
 type GameInput =
   | { action: 'move'; direction: Direction }
-  | { action: 'movement'; input: MovementInput }
+  | { action: 'movement'; input: MovementPriorityInput }
   | { action: 'stop' }
   | { action: 'place-bomb' }
   | { action: 'place-pot' };
-
-const STOPPED_MOVEMENT: MovementInput = {
-  up: false,
-  down: false,
-  left: false,
-  right: false,
-};
-
-const DEFAULT_DISCONNECT_GRACE_MS = 30_000;
 
 @WebSocketGateway({
   namespace: '/game',
@@ -98,7 +94,7 @@ export class GameGateway
     this.disconnectGraceMs =
       Number.isSafeInteger(configuredGraceMs) && configuredGraceMs > 0
         ? configuredGraceMs
-        : DEFAULT_DISCONNECT_GRACE_MS;
+        : TIMING_DEFAULTS.disconnectGraceMs;
   }
 
   afterInit(server: Namespace): void {
@@ -182,6 +178,12 @@ export class GameGateway
     client.emit('game:matchmakingCancelled', {
       cancelled,
     });
+  }
+
+  @SubscribeMessage('game:startMatchmakingNow')
+  handleStartMatchmakingNow(@ConnectedSocket() client: Socket): void {
+    const user = this.getAuthenticatedUser(client);
+    this.matchmaking.startPublicMatchNow(user.id);
   }
 
   // --------------------------------------------------
@@ -368,19 +370,14 @@ export class GameGateway
     }
 
     // Movimiento continuo.
-    let movement: MovementInput;
+    let movement: MovementPriorityInput;
 
     if (input.action === 'movement') {
       movement = input.input;
     } else if (input.action === 'stop') {
-      movement = STOPPED_MOVEMENT;
+      movement = [];
     } else {
-      movement = {
-        up: input.direction === 'up',
-        down: input.direction === 'down',
-        left: input.direction === 'left',
-        right: input.direction === 'right',
-      };
+      movement = [input.direction];
     }
 
     const result = setPlayerMovementInput(session, player.id, movement);
@@ -536,6 +533,10 @@ export class GameGateway
 
   private toGameSnapshot(session: GameSession): GameSnapshot {
     const nowMs = this.gameManager.getNowMs();
+    const countdownRemainingMs =
+      session.status === 'COUNTDOWN'
+        ? Math.max(0, session.createdAtMs + GAME_DEFAULTS.countdownMs - nowMs)
+        : undefined;
 
     return {
       gameId: session.id,
@@ -546,6 +547,8 @@ export class GameGateway
         session.startedAtMs === null
           ? 0
           : Math.max(0, nowMs - session.startedAtMs),
+      matchDurationMs: session.settings.matchDurationMs,
+      ...(countdownRemainingMs !== undefined ? { countdownRemainingMs } : {}),
 
       board: {
         width: session.board.width,
@@ -556,12 +559,13 @@ export class GameGateway
       players: [...session.players.values()].map((player) => ({
         id: player.id,
         displayName: player.displayName,
+        color: player.color,
         isBot: player.isBot,
         position: { ...player.position },
         alive: player.alive,
         bombCapacity: player.bombCapacity,
         blastRadius: player.blastRadius,
-        speed: player.speedTilesPerSecond,
+        speed: tilesPerSecondToSpeedLevel(player.speedTilesPerSecond),
       })),
 
       bombs: [...session.bombs.values()].map((bomb) => ({
@@ -724,7 +728,13 @@ export class GameGateway
     const player = this.findHumanPlayer(session, userId);
 
     if (player) {
-      player.movementInput = { ...STOPPED_MOVEMENT };
+      player.movementInput = {
+        up: false,
+        down: false,
+        left: false,
+        right: false,
+      };
+      player.movementPriorities = [];
     }
   }
 
@@ -791,30 +801,47 @@ export class GameGateway
       };
     }
 
-    // Movimiento continuo con las cuatro teclas.
+    // Movimiento continuo: lista de direcciones mantenidas, de la
+    // más prioritaria a la menos prioritaria. Se acepta también el
+    // objeto antiguo para clientes que aún no hayan actualizado.
     if (value.action === 'movement') {
       const movement = value.input;
+      const directions: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
-      if (
+      if (Array.isArray(movement)) {
+        if (
+          movement.length <= directions.length &&
+          movement.every((direction) =>
+            directions.includes(direction as Direction)
+          ) &&
+          new Set(movement).size === movement.length
+        ) {
+          return {
+            action: 'movement',
+            input: movement as MovementPriorityInput,
+          };
+        }
+      } else if (
         typeof movement === 'object' &&
         movement !== null &&
         !Array.isArray(movement) &&
-        ['up', 'down', 'left', 'right'].every(
-          (key) =>
-            typeof (movement as Record<string, unknown>)[key] === 'boolean'
+        directions.every(
+          (direction) =>
+            typeof (movement as Record<string, unknown>)[direction] ===
+            'boolean'
         )
       ) {
-        const input = movement as Record<string, boolean>;
+        const legacyInput = movement as MovementInput;
+        const activeDirections = directions.filter(
+          (direction) => legacyInput[direction]
+        );
 
-        return {
-          action: 'movement',
-          input: {
-            up: input.up,
-            down: input.down,
-            left: input.left,
-            right: input.right,
-          },
-        };
+        if (activeDirections.length <= 1) {
+          return {
+            action: 'movement',
+            input: activeDirections,
+          };
+        }
       }
     }
 

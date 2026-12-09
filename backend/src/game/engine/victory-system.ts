@@ -42,6 +42,14 @@ export function checkGameOutcome(
     };
   }
 
+  // Apunta cuándo cae cada jugador, sea cual sea la causa (explosión,
+  // muerte súbita o desconexión). Sirve para el empate y las posiciones.
+  for (const player of session.players.values()) {
+    if (!player.alive && player.eliminatedAtMs === undefined) {
+      player.eliminatedAtMs = nowMs;
+    }
+  }
+
   // No se puede ganar o empatar durante la cuenta atrás.
   if (session.status !== 'RUNNING' && session.status !== 'OVERTIME') {
     return {

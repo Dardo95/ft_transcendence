@@ -3,47 +3,42 @@ import type {
   ExplosionSnapshot,
   GamePlayerSnapshot,
   MovementInput,
+  MovementPriorityInput,
 } from '@transcendence/shared';
-import { GAME_DEFAULTS, PLAYER_HALF_SIZE } from '@transcendence/shared';
+import {
+  findPlayersHitByExplosions,
+  GAME_DEFAULTS,
+  movePlayerWithCollisions,
+  normalizeMovementPriorities,
+  speedLevelToTilesPerSecond,
+} from '@transcendence/shared';
 
-import { EXPLOSION_MS, FUSE_MS } from '../bombs/demoBombs';
+import { FUSE_MS } from '../bombs/demoBombs';
 import { DemoWorld } from '../demo/demoWorld';
-import { TileType } from '../map/types';
 
-// El piloto lee `player.speed` en cada paso: los power-ups SPEED
-// lo incrementan en el mundo de la demo. La hitbox es la de
-// `shared` (PLAYER_HALF_SIZE), la misma que usa el backend.
-// Tope de delta para que una pestaña suspendida no atraviese
-// muros: un tick de `tickRateHz` (50 ms a 20 Hz).
+// Tope de delta para que una pestaña suspendida no atraviese muros: un tick
+// de `tickRateHz` (50 ms a 20 Hz), igual que el paso fijo del backend.
 const MAX_STEP_MS = 1000 / GAME_DEFAULTS.tickRateHz;
-
-const STOPPED: MovementInput = {
-  up: false,
-  down: false,
-  left: false,
-  right: false,
-};
+const STOPPED: MovementPriorityInput = [];
 
 /**
- * Controla un jugador local en el demo: aplica el estado de
- * teclas del `KeyboardController` con movimiento cardinal y
- * gestiona sus bombas. Es la costura futura del socket: cuando llegue
- * `game:input`, el controller hablará con el servidor en lugar
- * de con este piloto.
+ * Controla un jugador local de la demo. El movimiento, las colisiones y la
+ * resolución de explosiones se delegan a @transcendence/shared a través del
+ * mundo común, también compartido por los pilotos de los bots.
  */
 export class DemoPilot {
   private readonly world: DemoWorld;
-  /** Todos los jugadores del fixture: con ellos se registran las bombas. */
   private readonly players: GamePlayerSnapshot[];
   private readonly localPlayer: GamePlayerSnapshot;
 
-  private movement: MovementInput = STOPPED;
+  private movement: MovementPriorityInput = STOPPED;
   private bombs: BombSnapshot[] = [];
   private explosions: ExplosionSnapshot[] = [];
   private lastNowMs = 0;
   private moved = false;
   private changed = false;
   private nextBombIndex = 0;
+  private visualSignature = '';
 
   constructor(
     world: DemoWorld,
@@ -51,7 +46,6 @@ export class DemoPilot {
     localPlayerId: string
   ) {
     const localPlayer = players.find((player) => player.id === localPlayerId);
-
     if (!localPlayer) {
       throw new Error(`[DemoPilot] Local player not found: ${localPlayerId}`);
     }
@@ -59,76 +53,57 @@ export class DemoPilot {
     this.world = world;
     this.players = players;
     this.localPlayer = localPlayer;
+    this.syncVisualState(false);
   }
 
-  setMovement(movement: MovementInput): void {
-    const activeDirections =
-      Number(movement.up) +
-      Number(movement.down) +
-      Number(movement.left) +
-      Number(movement.right);
+  setMovement(movement: MovementPriorityInput | MovementInput): void {
+    this.movement = normalizeMovementPriorities(movement) ?? [];
+  }
 
-    // La demo aplica la misma regla que el servidor: una o ninguna
-    // dirección activa. Un input diagonal se descarta por completo.
-    this.movement =
-      activeDirections > 1
-        ? STOPPED
-        : {
-            up: movement.up,
-            down: movement.down,
-            left: movement.left,
-            right: movement.right,
-          };
+  /** Mantiene el reloj interno alineado durante fases pausadas (p. ej. countdown). */
+  syncTime(nowMs: number): void {
+    this.lastNowMs = nowMs;
   }
 
   /**
-   * Coloca una bomba en la casilla actual. Devuelve false si la
-   * rechaza (muerte, casilla ocupada o capacidad agotada), las
-   * mismas reglas que el servidor, para que el HUD pueda avisar.
+   * Coloca una bomba en la casilla actual. Devuelve false si la rechaza por
+   * muerte, terreno, ocupación o capacidad agotada.
    */
-  placeBomb(): boolean {
-    if (!this.localPlayer.alive) {
+  placeBomb(nowMs: number = this.lastNowMs): boolean {
+    if (!this.localPlayer.alive || !Number.isFinite(nowMs)) {
       return false;
     }
+
+    this.lastNowMs = nowMs;
 
     const tile = {
       x: Math.floor(this.localPlayer.position.x),
       y: Math.floor(this.localPlayer.position.y),
     };
 
-    const occupied = this.bombs.some(
-      (bomb) => bomb.position.x === tile.x && bomb.position.y === tile.y
-    );
-
-    if (occupied) {
+    if (
+      this.world.getTerrain()[tile.y]?.[tile.x] !== 'FLOOR' ||
+      this.world.isBombAt(tile)
+    ) {
       return false;
     }
 
-    const active = this.bombs.filter(
-      (bomb) => bomb.ownerId === this.localPlayer.id
-    ).length;
-
-    if (active >= this.localPlayer.bombCapacity) {
+    const activeBombs = this.world.getBombsForOwner(this.localPlayer.id);
+    if (activeBombs.length >= this.localPlayer.bombCapacity) {
       return false;
     }
 
     const bomb: BombSnapshot = {
-      // Id acotado al dueño: los pilotos de la demo (Bren y
-      // cada bot) comparten mundo y las capas de pixi keyean
-      // por id, así que no pueden pisarse entre sí.
       id: `${this.localPlayer.id}-bomb-${this.nextBombIndex++}`,
       ownerId: this.localPlayer.id,
       position: tile,
-      detonateAt: this.lastNowMs + FUSE_MS,
+      detonateAt: nowMs + FUSE_MS,
       blastRadius: this.localPlayer.blastRadius,
     };
 
-    this.bombs.push(bomb);
-    // La bomba es sólida: quien la pisa al colocarla puede
-    // salir, pero nadie más puede cruzarla (backend).
     this.world.registerBomb(bomb, this.players);
+    this.syncVisualState();
     this.changed = true;
-
     return true;
   }
 
@@ -146,168 +121,121 @@ export class DemoPilot {
     return moved;
   }
 
-  /**
-   * true si desde el último consumo cambió alguna de las listas
-   * (colocación, detonación o expiración): permite a la vista
-   * repintar solo cuando hay algo nuevo.
-   */
+  /** true si cambió la lista de bombas/explosiones de este piloto. */
   consumeChanged(): boolean {
     const changed = this.changed;
     this.changed = false;
     return changed;
   }
 
+  /** Fase de movimiento; el llamador puede mover a todos antes de detonar. */
+  move(deltaMs: number): void {
+    if (this.localPlayer.alive) {
+      this.moveLocalPlayer(Math.min(deltaMs, MAX_STEP_MS));
+    }
+
+    this.world.releasePassThrough(
+      this.localPlayer.id,
+      this.localPlayer.position
+    );
+  }
+
+  /** Fase de efectos: detonaciones globales, sincronización visual y daño. */
+  resolve(
+    nowMs: number,
+    externalExplosions: readonly ExplosionSnapshot[] = []
+  ): void {
+    this.lastNowMs = nowMs;
+    // DemoWorld lo procesa una sola vez por timestamp: las bombas de todos
+    // los pilotos participan en las mismas cadenas.
+    this.world.updateBombsAndExplosions(nowMs);
+    this.syncVisualState();
+    this.checkDeath(nowMs, externalExplosions);
+  }
+
+  /** API cómoda para tests y usos aislados: mueve y resuelve en un paso. */
   update(
     nowMs: number,
     deltaMs: number,
     externalExplosions: readonly ExplosionSnapshot[] = []
   ): void {
-    this.lastNowMs = nowMs;
-
-    if (this.localPlayer.alive) {
-      this.moveLocalPlayer(Math.min(deltaMs, MAX_STEP_MS));
-    }
-
-    // Tras cada intento de movimiento: el pase se suelta en
-    // cuanto el jugador deja de pisar la bomba (como
-    // `releaseBombPassThrough` del backend).
-    this.world.releasePassThrough(
-      this.localPlayer.id,
-      this.localPlayer.position
-    );
-
-    this.processBombs(nowMs);
-    this.checkDeath(nowMs, externalExplosions);
+    this.move(deltaMs);
+    this.resolve(nowMs, externalExplosions);
   }
 
   private moveLocalPlayer(deltaMs: number): void {
-    if (!this.localPlayer.alive) {
+    if (!this.localPlayer.alive || this.movement.length === 0) {
       return;
     }
 
-    const { movement, localPlayer } = this;
+    const result = movePlayerWithCollisions({
+      playerId: this.localPlayer.id,
+      position: this.localPlayer.position,
+      speedTilesPerSecond: speedLevelToTilesPerSecond(this.localPlayer.speed),
+      priorities: this.movement,
+      deltaSeconds: deltaMs / 1000,
+      tiles: this.world.getTerrain(),
+      bombs: this.world.getCollisionBombs(),
+    });
 
-    const directionX = Number(movement.right) - Number(movement.left);
-    const directionY = Number(movement.down) - Number(movement.up);
-
-    // La demo tampoco permite diagonales, incluso si recibe un input
-    // que no procede del KeyboardController.
-    if (
-      (directionX !== 0 && directionY !== 0) ||
-      (directionX === 0 && directionY === 0)
-    ) {
-      return;
-    }
-
-    const distance = (localPlayer.speed * deltaMs) / 1000;
-    const dx = directionX * distance;
-    const dy = directionY * distance;
-
-    const position = localPlayer.position;
-
-    // Eje por eje: si un eje está bloqueado, el otro se
-    // desliza junto al muro (como hace el servidor).
-    if (dx !== 0 && !this.collides(position.x + dx, position.y)) {
-      position.x += dx;
-      this.moved = true;
-    }
-
-    if (dy !== 0 && !this.collides(position.x, position.y + dy)) {
-      position.y += dy;
-      this.moved = true;
-    }
+    this.localPlayer.position.x = result.position.x;
+    this.localPlayer.position.y = result.position.y;
+    this.moved = this.moved || result.moved;
   }
 
-  // Una explosión activa sobre la casilla del jugador local
-  // lo elimina (igual que el backend resuelve el daño).
   private checkDeath(
     nowMs: number,
     externalExplosions: readonly ExplosionSnapshot[]
   ): void {
-    const { localPlayer } = this;
-
-    if (!localPlayer.alive) {
+    if (!this.localPlayer.alive) {
       return;
     }
 
-    const tile = {
-      x: Math.floor(localPlayer.position.x),
-      y: Math.floor(localPlayer.position.y),
-    };
+    const allExplosions = [
+      ...this.world.getActiveExplosions(),
+      ...externalExplosions.map((explosion) => ({
+        id: explosion.id,
+        ownerId: 'environment',
+        cells: explosion.cells,
+        expiresAtMs: explosion.expiresAt,
+      })),
+    ];
+    const hits = findPlayersHitByExplosions(
+      [this.localPlayer],
+      allExplosions,
+      nowMs
+    );
 
-    const coversTile = (cells: readonly { x: number; y: number }[]): boolean =>
-      cells.some((cell) => cell.x === tile.x && cell.y === tile.y);
-
-    const hit =
-      this.explosions.some(
-        (explosion) =>
-          nowMs < explosion.expiresAt && coversTile(explosion.cells)
-      ) ||
-      externalExplosions.some(
-        (explosion) =>
-          nowMs < explosion.expiresAt && coversTile(explosion.cells)
-      );
-
-    if (hit) {
-      localPlayer.alive = false;
-      this.movement = STOPPED;
+    if (hits.length > 0) {
+      this.localPlayer.alive = false;
+      this.movement = [];
       this.moved = true;
     }
   }
 
-  private collides(x: number, y: number): boolean {
-    const minTileX = Math.floor(x - PLAYER_HALF_SIZE);
-    const maxTileX = Math.floor(x + PLAYER_HALF_SIZE);
-    const minTileY = Math.floor(y - PLAYER_HALF_SIZE);
-    const maxTileY = Math.floor(y + PLAYER_HALF_SIZE);
-
-    for (let tileY = minTileY; tileY <= maxTileY; tileY++) {
-      for (let tileX = minTileX; tileX <= maxTileX; tileX++) {
-        // Fuera del mapa también colisiona (undefined !== FLOOR).
-        if (this.world.map[tileY]?.[tileX] !== TileType.FLOOR) {
-          return true;
-        }
-      }
-    }
-
-    // Las bombas registradas en el mundo también son sólidas.
-    return this.world.blocksPlayer(this.localPlayer.id, x, y);
-  }
-
-  private processBombs(nowMs: number): void {
-    const detonated: BombSnapshot[] = [];
-
-    this.bombs = this.bombs.filter((bomb) => {
-      if (nowMs >= bomb.detonateAt) {
-        detonated.push(bomb);
-        return false;
-      }
-
-      return true;
+  private syncVisualState(markChanged = true): void {
+    const nextBombs = this.world.getBombsForOwner(this.localPlayer.id);
+    const nextExplosions = this.world.getExplosionsForOwner(
+      this.localPlayer.id
+    );
+    const signature = JSON.stringify({
+      bombs: nextBombs.map((bomb) => [
+        bomb.id,
+        bomb.position.x,
+        bomb.position.y,
+        bomb.detonateAt,
+      ]),
+      explosions: nextExplosions.map((explosion) => [
+        explosion.id,
+        explosion.expiresAt,
+      ]),
     });
 
-    if (detonated.length > 0) {
-      this.changed = true;
-    }
-
-    for (const bomb of detonated) {
-      // La bomba deja de bloquear y el mundo quema las cajas.
-      this.world.forgetBomb(bomb.id);
-      this.explosions.push({
-        id: `${bomb.id}:explosion`,
-        cells: this.world.detonate(bomb),
-        expiresAt: bomb.detonateAt + EXPLOSION_MS,
-      });
-    }
-
-    const explosionsBefore = this.explosions.length;
-
-    this.explosions = this.explosions.filter(
-      (explosion) => nowMs < explosion.expiresAt
-    );
-
-    if (this.explosions.length < explosionsBefore) {
-      this.changed = true;
+    if (signature !== this.visualSignature) {
+      this.bombs = nextBombs;
+      this.explosions = nextExplosions;
+      this.visualSignature = signature;
+      this.changed = markChanged;
     }
   }
 }

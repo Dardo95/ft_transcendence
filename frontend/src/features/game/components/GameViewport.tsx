@@ -11,13 +11,14 @@ import { useLanguage } from '../../../locales/useLanguage';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useGameParams } from '../hooks/useGameParams';
 
-import type { GameSnapshot } from '@transcendence/shared';
+import { TIMING_DEFAULTS, type GameSnapshot } from '@transcendence/shared';
 import { GameEngine, type ViewMode } from '../engine/GameEngine';
 import type { GameJoinFailure } from '../net/gameConnection';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
-import { Button } from '../../../components/ui/button';
-import { EndScreenOverlay } from './EndScreenOverlay';
-import type { EndScreenState } from '../endScreen';
+import { DemoStartOverlay } from '../hud/DemoStartOverlay';
+import { EndScreenOverlay } from '../hud/EndScreenOverlay';
+import type { EndScreenState } from '../hud/endScreen';
+import { GameErrorOverlay } from '../hud/GameErrorOverlay';
 import { GameSidebar } from '../hud/GameSidebar';
 import {
   showFinalSecondsAlert,
@@ -27,11 +28,12 @@ import {
 } from '../hud/hudModel';
 import { GameTopBar } from '../hud/GameTopBar';
 import { FullscreenHud } from '../hud/FullscreenHud';
-import { MatchAlertBanner } from '../hud/MatchAlertBanner';
+import { CountdownOverlay } from '../hud/CountdownOverlay';
+import type { CountdownStep } from '../hud/countdown';
+import { LastSecondsOverlay } from '../hud/LastSecondsOverlay';
+import { LoadingOverlay } from '../hud/LoadingOverlay';
+import { ReconnectingOverlay } from '../hud/ReconnectingOverlay';
 import { UI } from '../../../components/layout/layoutStyles';
-
-// Duración del aviso breve del HUD (power-up / bomba rechazada).
-const HUD_FLASH_MS = 600;
 
 /**
  * Shell React de la partida: crea/destruye el `GameEngine`,
@@ -94,12 +96,25 @@ export function GameViewport({
   // Fallo del join inicial (GAME-F-13): sin sala o sin
   // servidor. La demo ya no es el fallback de /game.
   const [joinFailure, setJoinFailure] = useState<GameJoinFailure | null>(null);
+  // Fallo al inicializar el renderer Pixi/WebGL (FE-05): también cubre la demo de Rules.
+  const [rendererError, setRendererError] = useState(false);
+  // Caída temporal de red o socket durante una partida activa (GAME-F-11).
+  const [isReconnecting, setIsReconnecting] = useState(false);
+  // En RulesPage (`demo`), el tablero empieza visible pero pausado
+  // hasta pulsar "Empezar demo" (GAME-F-29). La ref evita recrear
+  // el motor al iniciar y mantiene arrancada la demo al reiniciar.
+  const [demoStarted, setDemoStarted] = useState(!demo);
+  const demoStartedRef = useRef(!demo);
+
   // Id de montaje del motor: incrementarlo lo recrea entero
   // (botón "Reiniciar" de la demo en Rules).
   const [runId, setRunId] = useState(0);
   // Aviso breve del HUD (power-up recogido / bomba rechazada):
   // se limpia solo para no dejar la clase de resalte pegada.
   const [hudFlash, setHudFlash] = useState<HudFlash | null>(null);
+  const [countdownStep, setCountdownStep] = useState<CountdownStep | null>(
+    null
+  );
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigate = useNavigate();
 
@@ -129,7 +144,7 @@ export function GameViewport({
     flashTimerRef.current = setTimeout(() => {
       flashTimerRef.current = null;
       setHudFlash(null);
-    }, HUD_FLASH_MS);
+    }, TIMING_DEFAULTS.hudFlashMs);
   }, []);
 
   // Limpia el temporizador del flash al desmontar.
@@ -146,6 +161,7 @@ export function GameViewport({
     !demo &&
     !spectator &&
     !joinFailure &&
+    !rendererError &&
     viewMode === 'server' &&
     endScreenState === 'playing';
 
@@ -180,6 +196,7 @@ export function GameViewport({
       gameIdRef,
       mapIdRef,
       server: !demo,
+      demoPaused: demo && !demoStartedRef.current,
       spectator,
       callbacks: {
         onHud: setHudModel,
@@ -193,13 +210,20 @@ export function GameViewport({
         },
         onFps: setDebugFps,
         onJoinFailed: (reason) => {
+          setIsReconnecting(false);
           setJoinFailure(reason);
           onJoinFailureRef.current?.(reason);
+        },
+        onReconnecting: setIsReconnecting,
+        onRendererFailed: () => {
+          setIsReconnecting(false);
+          setRendererError(true);
         },
         onSnapshotUpdate: (snapshot) => {
           onSnapshotUpdateRef.current?.(snapshot);
         },
         onHudFlash: triggerHudFlash,
+        onCountdown: setCountdownStep,
       },
     });
     engineRef.current = engine;
@@ -243,14 +267,80 @@ export function GameViewport({
     engine.setFitWholeMap(spectator ? !focusedPlayerId : !isZoomedIn);
   }, [focusedPlayerId, isZoomedIn, localPlayerId, runId, spectator]);
 
+  // Arranque explícito de la demo en RulesPage (GAME-F-29).
+  const handleStartDemo = (): void => {
+    demoStartedRef.current = true;
+    setDemoStarted(true);
+    engineRef.current?.startDemo();
+  };
+
+  // Reintento limpio dentro de la SPA (sin recargar la página completa).
+  const retryEngine = (): void => {
+    setJoinFailure(null);
+    setRendererError(false);
+    setIsReconnecting(false);
+    setViewMode(demo ? 'demo' : 'connecting');
+    setCountdownStep(null);
+    setRunId((id) => id + 1);
+  };
+
   // Reinicio de la demo: limpia los avisos y recrea el motor
   // (el nuevo empieza con todos los jugadores en pie).
   const restartDemo = (): void => {
+    demoStartedRef.current = true;
+    setDemoStarted(true);
     setEndScreenState('playing');
     setEndWinnerName(null);
     setEndDismissed(false);
     setJoinFailure(null);
+    setRendererError(false);
+    setIsReconnecting(false);
+    setCountdownStep(null);
     setRunId((id) => id + 1);
+  };
+
+  const goToLobby = (): void => {
+    navigate('/lobby');
+  };
+
+  const renderRendererErrorOverlay = () => (
+    <GameErrorOverlay
+      title={
+        t('app.game.rendererErrorTitle') || 'Could not start the game renderer'
+      }
+      description={
+        t('app.game.rendererErrorSubtitle') ||
+        'Check that WebGL or hardware acceleration is enabled and try again.'
+      }
+      onRetry={retryEngine}
+      onReturnToLobby={demo ? undefined : goToLobby}
+    />
+  );
+
+  const renderJoinFailureOverlay = (showActions: boolean) => {
+    if (!joinFailure) return null;
+
+    const isRejected = joinFailure === 'rejected';
+
+    return (
+      <GameErrorOverlay
+        title={
+          isRejected
+            ? t('app.joinFailure.notFoundTitle') || 'Match not found'
+            : t('app.common.connectionLostTitle') ||
+              'Could not connect to the server'
+        }
+        description={
+          isRejected
+            ? t('app.common.matchUnavailableSubtitle') ||
+              'This match does not exist or has already ended.'
+            : t('app.common.connectionLostSubtitle') ||
+              'The server did not respond in time.'
+        }
+        onRetry={showActions && !isRejected ? retryEngine : undefined}
+        onReturnToLobby={showActions ? goToLobby : undefined}
+      />
+    );
   };
 
   // Spectator mode: the canvas is the engine's only piece; the
@@ -260,46 +350,31 @@ export function GameViewport({
       <div
         ref={containerRef}
         className={`${UI.game.viewportFrame} ${
-          isFullscreen ? UI.game.viewportFullscreen : UI.game.viewportMatch
+          isFullscreen ? UI.game.viewportFullscreen : UI.game.viewportSpectator
         }`}
         style={{ imageRendering: 'pixelated' }}
         aria-label={t('app.game.viewportLabel') || 'Game viewport'}
       >
-        {viewMode === 'connecting' && !joinFailure && (
-          <div className={UI.game.loadingOverlay}>
-            <span className={UI.game.loadingText}>
-              {t('app.general.connecting') || 'Connecting...'}
-            </span>
-          </div>
+        {viewMode === 'connecting' && !joinFailure && !rendererError && (
+          <LoadingOverlay />
         )}
-        {joinFailure && (
-          <div className={UI.game.failureOverlay}>
-            <p className={UI.game.failureTitle}>
-              {joinFailure === 'rejected'
-                ? t('app.joinFailure.notFoundTitle') || 'Match not found'
-                : t('app.joinFailure.connectionLostTitle') ||
-                  'Could not connect to the server'}
-            </p>
-            <p className={UI.game.failureDescription}>
-              {joinFailure === 'rejected'
-                ? t('app.joinFailure.notFoundSubtitle') ||
-                  'This match does not exist or has already ended.'
-                : t('app.joinFailure.connectionLostSubtitle') ||
-                  'The server did not respond in time.'}
-            </p>
-          </div>
-        )}
+        {rendererError && renderRendererErrorOverlay()}
+        {joinFailure && !rendererError && renderJoinFailureOverlay(false)}
         {debugEnabled && debugFps !== null && (
           <div className={UI.game.debugBadge}>FPS {debugFps}</div>
         )}
         {hudModel && showFinalSecondsAlert(hudModel) && (
-          <MatchAlertBanner kind="finalSeconds" />
+          <LastSecondsOverlay kind="finalSeconds" />
         )}
         {hudModel && showSuddenDeathAlert(hudModel) && (
-          <MatchAlertBanner kind="suddenDeath" />
+          <LastSecondsOverlay kind="suddenDeath" />
         )}
+        <CountdownOverlay step={countdownStep} />
         {isFullscreen && hudModel && (
           <FullscreenHud model={hudModel} showAllStats />
+        )}
+        {isReconnecting && !joinFailure && !rendererError && (
+          <ReconnectingOverlay />
         )}
         {children}
       </div>
@@ -331,6 +406,7 @@ export function GameViewport({
             onToggleZoom={() => setIsZoomedIn((value) => !value)}
             zoomMode="game"
             isZoomedIn={isZoomedIn}
+            showMap={!demo}
             onLeave={
               demo
                 ? undefined
@@ -359,45 +435,13 @@ export function GameViewport({
           style={{ imageRendering: 'pixelated' }}
           aria-label={t('app.game.viewportLabel') || 'Game viewport'}
         >
-          {viewMode === 'connecting' && !joinFailure && (
-            <div className={UI.game.loadingOverlay}>
-              <span className={UI.game.loadingText}>
-                {t('app.general.connecting') || 'Connecting...'}
-              </span>
-            </div>
+          {viewMode === 'connecting' && !joinFailure && !rendererError && (
+            <LoadingOverlay />
           )}
-          {joinFailure && (
-            <div className={UI.game.failureOverlay}>
-              <p className={UI.game.failureTitle}>
-                {joinFailure === 'rejected'
-                  ? t('app.joinFailure.notFoundTitle')
-                  : t('app.joinFailure.connectionLostTitle')}
-              </p>
-              <p className={UI.game.failureDescription}>
-                {joinFailure === 'rejected'
-                  ? t('app.joinFailure.notFoundSubtitle')
-                  : t('app.joinFailure.connectionLostSubtitle')}
-              </p>
-              <div className="flex flex-wrap justify-center gap-3">
-                {joinFailure === 'timeout' && (
-                  <Button
-                    type="button"
-                    size="lg"
-                    onClick={() => window.location.reload()}
-                  >
-                    {t('app.joinFailure.retry')}
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  onClick={() => navigate('/lobby')}
-                >
-                  {t('app.endScreen.returnLobby')}
-                </Button>
-              </div>
-            </div>
+          {rendererError && renderRendererErrorOverlay()}
+          {joinFailure && !rendererError && renderJoinFailureOverlay(true)}
+          {demo && !demoStarted && !rendererError && (
+            <DemoStartOverlay onStart={handleStartDemo} />
           )}
           {endScreenState !== 'playing' && !endDismissed && (
             <EndScreenOverlay
@@ -408,6 +452,12 @@ export function GameViewport({
               onRestart={demo ? restartDemo : undefined}
             />
           )}
+          {isReconnecting &&
+            !joinFailure &&
+            !rendererError &&
+            (endScreenState === 'playing' || endDismissed) && (
+              <ReconnectingOverlay />
+            )}
           {debugEnabled && debugFps !== null && (
             <div className={UI.game.debugBadge}>FPS {debugFps}</div>
           )}
@@ -417,11 +467,12 @@ export function GameViewport({
               Dentro del viewport para verse en modo ventana y
               fullscreen; z-10 < EndScreenOverlay (z-20). */}
           {hudModel && showFinalSecondsAlert(hudModel) && (
-            <MatchAlertBanner kind="finalSeconds" />
+            <LastSecondsOverlay kind="finalSeconds" />
           )}
           {hudModel && showSuddenDeathAlert(hudModel) && (
-            <MatchAlertBanner kind="suddenDeath" />
+            <LastSecondsOverlay kind="suddenDeath" />
           )}
+          <CountdownOverlay step={countdownStep} />
           {/* HUD superpuesto solo en pantalla completa: el
               topbar y el sidebar quedan fuera del elemento
               fullscreen, así que este overlay es la única UI.

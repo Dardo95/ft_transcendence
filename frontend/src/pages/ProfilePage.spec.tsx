@@ -43,8 +43,8 @@ vi.mock('../features/auth/components/ProfilePagePublic', () => ({
   ),
 }));
 
-vi.mock('../features/auth/components/ProfilePageUnkown', () => ({
-  ProfilePageUnkown: () => <div>User Not Found</div>,
+vi.mock('../features/auth/components/ProfilePageUnknown', () => ({
+  ProfilePageUnknown: () => <div>User Not Found</div>,
 }));
 
 vi.mock('../locales/useLanguage', () => {
@@ -52,7 +52,7 @@ vi.mock('../locales/useLanguage', () => {
     'profile.loading': 'Loading profile...',
     'profile.loadErrorTitle': 'Could not load this profile',
     'profile.loadError': 'We could not reach the server. Please try again.',
-    'profile.retry': 'Retry',
+    'app.common.retry': 'Retry',
   };
 
   return {

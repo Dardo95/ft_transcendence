@@ -17,6 +17,7 @@ interface PasswordInputProps {
   disabled?: boolean;
   invalid?: boolean;
   describedBy?: string;
+  secondary?: boolean;
 }
 
 /**
@@ -33,6 +34,7 @@ export function PasswordInput({
   disabled,
   invalid,
   describedBy,
+  secondary = false,
 }: PasswordInputProps) {
   const [isVisible, setIsVisible] = useState(false);
   const { t } = useLanguage();
@@ -42,7 +44,7 @@ export function PasswordInput({
       <LockIcon className={UI.form.inputIcon} aria-hidden="true" />
       <Input
         id={id}
-        className={UI.form.inputWithIcons}
+        className={`${UI.form.inputWithIcons} ${secondary ? UI.ui.inputSecondary : ''}`}
         type={isVisible ? 'text' : 'password'}
         autoComplete={autoComplete}
         value={value}

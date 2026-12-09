@@ -133,7 +133,7 @@ describe('updateOvertime', () => {
     const result = updateOvertime(session, firstWallAt());
 
     expect(result.closedTiles).toEqual([{ x: 1, y: 1 }]);
-    expect(session.board.tiles[1][1]).toBe('INDESTRUCTIBLE');
+    expect(session.board.tiles[1][1]).toBe('WALL');
     expect(session.overtime?.nextTileIndex).toBe(1);
   });
 
@@ -155,7 +155,7 @@ describe('updateOvertime', () => {
     );
 
     expect(next.closedTiles).toEqual([{ x: 2, y: 1 }]);
-    expect(session.board.tiles[1][2]).toBe('INDESTRUCTIBLE');
+    expect(session.board.tiles[1][2]).toBe('WALL');
   });
 
   it('catches up all tiles that became due while preserving spiral order', () => {
@@ -180,6 +180,7 @@ describe('updateOvertime', () => {
     const alice = session.players.get('alice')!;
 
     alice.movementInput.right = true;
+    alice.movementPriorities = ['right'];
 
     updateOvertime(session, overtimeAt());
 
@@ -193,6 +194,7 @@ describe('updateOvertime', () => {
       left: false,
       right: false,
     });
+    expect(alice.movementPriorities).toEqual([]);
   });
 
   it('removes bombs and power-ups trapped in a closing tile', () => {
@@ -224,17 +226,28 @@ describe('updateOvertime', () => {
     expect(session.powerUps.has('power-up-1')).toBe(false);
   });
 
-  it('does not schedule tiles that were already indestructible', () => {
+  it('schedules and overwrites tiles that were already indestructible', () => {
     const session = createRunningSession();
+    const position = { x: 2, y: 2 };
 
-    session.board.tiles[2][2] = 'INDESTRUCTIBLE';
+    session.board.tiles[position.y][position.x] = 'INDESTRUCTIBLE';
 
     updateOvertime(session, overtimeAt());
 
-    expect(session.overtime?.tileOrder).not.toContainEqual({
-      x: 2,
-      y: 2,
-    });
+    const tileIndex = session.overtime?.tileOrder.findIndex(
+      (tile) => tile.x === position.x && tile.y === position.y
+    );
+
+    expect(tileIndex).toBeGreaterThanOrEqual(0);
+    if (tileIndex === undefined || tileIndex < 0) return;
+
+    const result = updateOvertime(
+      session,
+      firstWallAt() + tileIndex * GAME_DEFAULTS.overtimeWallIntervalMs
+    );
+
+    expect(result.closedTiles).toContainEqual(position);
+    expect(session.board.tiles[position.y][position.x]).toBe('WALL');
   });
 
   it('rejects a non-finite timestamp', () => {

@@ -151,7 +151,7 @@ export function RegisterForm() {
             <UserIcon className={UI.form.inputIcon} aria-hidden="true" />
             <Input
               id="register-username"
-              className={UI.form.inputWithIcon}
+              className={`${UI.form.inputWithIcon} ${UI.ui.inputSecondary}`}
               type="text"
               autoComplete="username"
               value={username}
@@ -177,19 +177,19 @@ export function RegisterForm() {
 
         <Field>
           <FieldLabel htmlFor="register-email">
-            {t('auth.register.email') || 'Email'}
+            {t('app.common.email') || 'Email'}
           </FieldLabel>
           <div className="relative">
             <MailIcon className={UI.form.inputIcon} aria-hidden="true" />
             <Input
               id="register-email"
-              className={UI.form.inputWithIcon}
+              className={`${UI.form.inputWithIcon} ${UI.ui.inputSecondary}`}
               type="email"
               autoComplete="email"
               value={email}
               onChange={(e) => updateEmail(e.target.value)}
               placeholder={
-                t('auth.register.emailPlaceholder') || 'Enter your email'
+                t('app.common.emailPlaceholder') || 'Enter your email'
               }
               aria-invalid={Boolean(fieldErrors.email) || undefined}
               aria-describedby={
@@ -208,19 +208,20 @@ export function RegisterForm() {
 
         <Field>
           <FieldLabel htmlFor="register-password">
-            {t('auth.register.password') || 'Password'}
+            {t('app.common.password') || 'Password'}
           </FieldLabel>
           <PasswordInput
             id="register-password"
             value={password}
             onChange={updatePassword}
             autoComplete="new-password"
-            placeholder={t('auth.register.passwordPlaceholder') || '********'}
+            placeholder="********"
             disabled={isSubmitting}
             invalid={Boolean(fieldErrors.password)}
             describedBy={
               fieldErrors.password ? 'register-password-error' : undefined
             }
+            secondary
           />
           {fieldErrors.password && (
             <FieldError id="register-password-error">
@@ -249,6 +250,7 @@ export function RegisterForm() {
                 ? 'register-confirm-password-error'
                 : undefined
             }
+            secondary
           />
           {fieldErrors.confirmPassword && (
             <FieldError id="register-confirm-password-error">
@@ -260,6 +262,7 @@ export function RegisterForm() {
         <Field orientation="horizontal" className="mt-2">
           <Button
             type="submit"
+            variant="secondary"
             disabled={isSubmitting}
             className={UI.btn.submit}
           >

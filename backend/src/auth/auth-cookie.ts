@@ -2,6 +2,9 @@ import type { CookieOptions } from 'express';
 
 export const ACCESS_TOKEN_COOKIE = 'access_token';
 
+// Session lifetime: shared by the JWT expiry and the cookie maxAge.
+export const ACCESS_TOKEN_TTL_SECONDS = 24 * 60 * 60;
+
 // Single definition shared by login, register, Google and profile updates.
 export function accessTokenCookieOptions(): CookieOptions {
   return {
@@ -9,6 +12,6 @@ export function accessTokenCookieOptions(): CookieOptions {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: 24 * 60 * 60 * 1000,
+    maxAge: ACCESS_TOKEN_TTL_SECONDS * 1000,
   };
 }

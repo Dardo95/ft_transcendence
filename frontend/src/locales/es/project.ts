@@ -11,7 +11,6 @@
 
 export const projectEs = {
   title: 'Sobre el Proyecto',
-  versionBadge: '42 Transcendence v21.2',
   repository: 'Repositorio',
   repositoryAria: 'Repositorio de GitHub del proyecto',
   subtitle:
@@ -20,9 +19,15 @@ export const projectEs = {
   summaryBonus: 'Bonus',
   mandatoryHeading: 'Módulos Obligatorios de Base',
   bonusHeading: 'Módulos Bonus (Máx 5 pts)',
-  extraHeading: 'Módulos extra',
+  extraHeading: 'Funcionalidades extra',
   extraDesc:
-    'Módulos o funcionalidades adicionales que no forman parte de los criterios obligatorios ni del bonus, pero que pueden mejorar el proyecto.',
+    'Funcionalidades seleccionadas de otros módulos del subject junto con mejoras propias pensadas para elevar el proyecto más allá de los puntos evaluados.',
+  extraCountLabel: 'Funcionalidades',
+  extraOrigins: {
+    subject: 'Del subject',
+    custom: 'Propia',
+    claimableMinor: 'Reclamable (1 pt)',
+  },
   pointsLabel: 'Puntos Declarados',
   pts: 'pts',
   minPoints: 'Mín 14 pts',
@@ -122,7 +127,7 @@ export const projectEs = {
     customization: {
       title: 'Opciones de personalización del juego',
       requirements: [
-        'Power-ups, ataques o habilidades especiales.',
+        'Potenciadores, ataques o habilidades especiales.',
         'Mapas o temas diferentes.',
         'Ajustes del juego personalizables.',
         'Deben estar disponibles las opciones por defecto.',
@@ -151,6 +156,74 @@ export const projectEs = {
       requirements: [
         'OAuth 2.0 es una forma segura de que las aplicaciones accedan a tu información en otro servicio, permitiéndote iniciar sesión directamente con ese servicio en lugar de darle tu contraseña a la aplicación.',
         'Se ha elegido implementar Google OAuth 2.0.',
+      ],
+    },
+  },
+  extraFeatures: {
+    advancedChat: {
+      title: 'Funcionalidades avanzadas de chat',
+      highlights: [
+        'Capacidad de bloquear usuarios para que no te envíen mensajes (parcial: bloqueo social desde la lista de amigos y perfiles públicos — cancela amistades/solicitudes, oculta el estado en línea e impide invitaciones de grupo; el chat global sigue siendo público).',
+        'Acceso a perfiles de usuario desde la interfaz de chat (nombres de usuario y avatares clicables en el chat global).',
+      ],
+    },
+    gamification: {
+      title:
+        'Un sistema de gamificación para recompensar a los usuarios por sus acciones',
+      highlights: [
+        'Implementar al menos 3 de los siguientes: logros, insignias, tablas de clasificación, sistema de XP/niveles, retos diarios, recompensas (parcial: sistema persistente de XP/niveles y clasificación global Top 10 con insignias de podio).',
+        'El sistema debe ser persistente (guardado en base de datos) (XP, niveles y resultados de partidas guardados en PostgreSQL).',
+        'Respuesta visual para los usuarios (notificaciones, barras de progreso, etc.) (barras de nivel en perfiles, fila propia resaltada en la clasificación y notificaciones emergentes).',
+        'Reglas claras y mecánicas de progresión (victoria +40 XP, empate +20 XP, derrota +5 XP otorgados automáticamente al finalizar cada partida).',
+      ],
+    },
+    gameStats: {
+      title: 'Estadísticas del juego e historial de partidas',
+      highlights: [
+        'Registrar estadísticas de juego del usuario (victorias, derrotas, clasificación, nivel, etc.) (victorias, derrotas, empates, eliminaciones, % de victorias, partidas y nivel en perfiles y /stats; extra: resumen global de la arena con jugadores, partidas, eliminaciones y mapa más jugado).',
+        'Mostrar el historial de partidas (partidas 1v1, fechas, resultados, rivales) (historial paginado en /stats con fecha, modo, mapa, duración, resultado, posición, eliminaciones y perfiles rivales clicables en partidas de 2–4 jugadores).',
+        'Mostrar logros y progresión (barras de XP/nivel en perfiles, barra visual de resultados y niveles en la clasificación; sin logros separados).',
+        'Integración de tabla de clasificación (clasificación global Top 10 en vivo en /stats con insignias de podio y fila propia resaltada).',
+      ],
+    },
+    themeTokens: {
+      title: 'Sistema de diseño propio con componentes reutilizables',
+      highlights: [
+        'Sistema de diseño propio con componentes reutilizables, paleta de colores, tipografía e iconos (tema oscuro semántico en RGBA en index.css con acentos bitono naranja/cian, tipografía propia, iconos Lucide y tokens centralizados en layoutStyles.ts; la UI base usa primitivos de Radix/shadcn, motivo por el que no se reclama).',
+        'Mínimo: 10 componentes reutilizables (más de 15 componentes propios en sala, perfiles, estadísticas, modales, capas superpuestas y panel de partida, como Keycap, ConfirmDialog, LevelProgress, StatsSummary, Leaderboard, MatchHistory, EndScreenOverlay, GameTopBar, GameSidebar, LobbyGroupCard, GameSettingsCard y MapSelector).',
+        'Extra: dos columnas igualadas en altura en la sala (con vistas plegables) y en /game, más foco de teclado blanco global en escritorio, tablet y móvil.',
+      ],
+    },
+    artDirection: {
+      title: 'Sprites originales en Illustrator y arte asistido por IA',
+      highlights: [
+        'Personajes, casillas, bombas y potenciadores originales creados por el equipo en Adobe Illustrator.',
+        'Arte e ilustraciones de interfaz generados con IA directamente a partir de nuestros propios sprites originales de Illustrator para mantener coherencia visual.',
+        'Escenarios animados de personajes en la sala de espera con variantes de color por jugador, sombras y brillo.',
+      ],
+    },
+    botsAndDemo: {
+      title: 'Bots de práctica y demo interactiva en Reglas',
+      highlights: [
+        'Bots configurables en servidor (1–3, estáticos o activos) para partidas individuales de práctica sin espera de emparejamiento.',
+        'IA pura compartida con evasión de bombas (shared/src/bot-ai.ts) y motor de físicas unificado (shared/src/physics.ts) usados tanto en Práctica como en la demo de Reglas.',
+        'Guía interactiva de teclas y demo jugable con resultado final congelado para probar movimiento, bombas, alcance y mejoras antes de jugar en vivo.',
+      ],
+    },
+    lobbyChatUx: {
+      title: 'Experiencia mejorada de sala y chat global',
+      highlights: [
+        'Tarjeta de grupo animada de 4 plazas con roles de anfitrión/invitado, selector de color en vivo, invitaciones rápidas desde plazas vacías y presencia en directo (en línea / en partida / desconectado).',
+        '6 ajustes de partida sincronizados con 4 perfiles rápidos y reinicio, vistas plegables (Compacto / Equilibrado / Expandido), tablón fijo de notificaciones, recuperación de partida activa y botón "Empezar ya".',
+        'Avisos de sistema en tiempo real al entrar/salir en el chat global con limitación de frecuencia en el servidor.',
+      ],
+    },
+    resilience: {
+      title: 'Resiliencia de sesión y partida',
+      highlights: [
+        'Control de sesión única entre pestañas y navegadores mediante SessionReplacedDialog.',
+        'Diálogo de confirmación al abandonar partida con aviso al cerrar la página del navegador.',
+        'Ventana de reconexión de 30 s con aviso de reconexión en directo y un ErrorBoundary global de rutas.',
       ],
     },
   },

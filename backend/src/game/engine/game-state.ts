@@ -1,7 +1,10 @@
 import type {
+  BotBrainState,
   GameMode,
   GameStatus,
   MovementInput,
+  MovementPriorityInput,
+  PlayerColor,
   Position,
   PowerUpType,
   TerrainType,
@@ -22,10 +25,15 @@ export interface GamePlayer {
   id: string;
   userId?: string;
   displayName: string;
+  color: PlayerColor;
   isBot: boolean;
 
   position: WorldPosition;
   alive: boolean;
+  /** Engine time when the player died; set by the victory system. */
+  eliminatedAtMs?: number;
+  /** Other players killed with this player's bombs (suicides do not count). */
+  kills: number;
 
   speedTilesPerSecond: number;
   bombCapacity: number;
@@ -33,7 +41,15 @@ export interface GamePlayer {
 
   activeBombIds: Set<string>;
 
+  /** Dirección efectiva del último subpaso (compatibilidad/diagnóstico). */
   movementInput: MovementInput;
+  /** Teclas mantenidas, de la más prioritaria a la menos prioritaria. */
+  movementPriorities: MovementPriorityInput;
+
+  /** Estado interno del piloto de servidor para bots activos en práctica. */
+  botBrainState?: BotBrainState;
+  botLastPosition?: WorldPosition;
+  botBombSeq?: number;
 }
 
 export interface BombState {
@@ -54,6 +70,8 @@ export interface BombState {
 
 export interface ActiveExplosionState {
   id: string;
+  /** Player who placed the bomb: the owner of any kill. */
+  ownerId: string;
   cells: Position[];
   expiresAtMs: number;
 }

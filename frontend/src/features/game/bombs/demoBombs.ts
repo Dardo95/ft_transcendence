@@ -17,7 +17,7 @@ interface DemoSpot {
   cells: Position[];
 }
 
-// Casillas libres del testMap (sin muros ni cajas) con su explosión en cruz.
+// Casillas libres de `demoMap` (sin muros ni cajas) con su explosión en cruz.
 const SPOTS: readonly DemoSpot[] = [
   {
     bomb: { x: 10, y: 1 },

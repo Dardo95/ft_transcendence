@@ -1,4 +1,4 @@
-import { UsersIcon } from 'lucide-react';
+import { Loader2Icon, UsersIcon } from 'lucide-react';
 import type { BombSnapshot, GamePlayerSnapshot } from '@transcendence/shared';
 
 import { UI } from '../../../components/layout/layoutStyles';
@@ -10,6 +10,7 @@ interface SpectatorScoreboardProps {
   players: readonly GamePlayerSnapshot[];
   bombs: readonly BombSnapshot[];
   hasSnapshot: boolean;
+  hasError?: boolean;
   focusedPlayerId: string | null;
   onFocusPlayer: (playerId: string | null) => void;
 }
@@ -22,6 +23,7 @@ export function SpectatorScoreboard({
   players,
   bombs,
   hasSnapshot,
+  hasError = false,
   focusedPlayerId,
   onFocusPlayer,
 }: SpectatorScoreboardProps) {
@@ -46,20 +48,40 @@ export function SpectatorScoreboard({
     >
       <div className={UI.game.sidebarHeader}>
         <h2 className={UI.game.sidebarHeading}>
-          <UsersIcon className={UI.icon.sm} aria-hidden="true" />
+          <UsersIcon
+            className={`${UI.icon.sm} text-secondary`}
+            aria-hidden="true"
+          />
           {t('app.spectator.playersScoreboard') || 'Live players scoreboard'}
         </h2>
         {hasSnapshot && (
-          <span className={UI.game.sidebarCount}>
+          <span className={UI.spectator.scoreboardCount}>
             {aliveCount}/{players.length}
           </span>
         )}
       </div>
 
       {!hasSnapshot ? (
-        <p className={`${UI.text.muted} mt-2`}>
-          {t('app.spectator.loading') || 'Connecting to match...'}
-        </p>
+        hasError ? (
+          <p className={`${UI.text.muted} mt-2`}>
+            {t('app.spectator.matchUnavailable') || 'Match unavailable'}
+          </p>
+        ) : (
+          <div
+            className={UI.spectator.scoreboardLoading}
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <Loader2Icon
+              className={UI.spectator.scoreboardSpinner}
+              aria-hidden="true"
+            />
+            <span>
+              {t('app.common.connectingToMatch') || 'Connecting to match...'}
+            </span>
+          </div>
+        )
       ) : (
         <>
           <ul className={UI.spectator.scoreboardGrid}>
@@ -80,16 +102,16 @@ export function SpectatorScoreboard({
                     fullWidth
                     stats={[
                       {
-                        label: t('app.spectator.bombs') || 'Bombs',
+                        label: t('app.common.bombs') || 'Bombs',
                         value: String(availableBombs),
                       },
                       {
-                        label: t('app.spectator.blast') || 'Blast',
+                        label: t('app.common.blast') || 'Blast',
                         value: String(player.blastRadius),
                       },
                       {
-                        label: t('app.spectator.speed') || 'Speed',
-                        value: player.speed.toFixed(1),
+                        label: t('app.common.speed') || 'Speed',
+                        value: String(Math.round(player.speed)),
                       },
                     ]}
                     onClick={() => onFocusPlayer(player.id)}

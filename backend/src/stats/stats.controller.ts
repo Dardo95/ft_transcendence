@@ -27,3 +27,14 @@ export class StatsController {
     return this.stats.getByUsername(username);
   }
 }
+
+@Controller('stats')
+@UseGuards(JwtAuthGuard)
+export class GlobalStatsController {
+  constructor(private readonly stats: StatsService) {}
+
+  @Get('global')
+  global() {
+    return this.stats.getGlobalStats();
+  }
+}

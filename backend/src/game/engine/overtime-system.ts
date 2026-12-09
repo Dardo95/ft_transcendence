@@ -24,7 +24,7 @@ const STOPPED_MOVEMENT = {
 export interface OvertimeUpdateResult {
   /** True only on the tick that changes RUNNING to OVERTIME. */
   started: boolean;
-  /** Tiles converted into indestructible walls during this update. */
+  /** Tiles converted into closing walls during this update. */
   closedTiles: Position[];
   /** Players eliminated because a wall closed on their hitbox. */
   killedPlayerIds: string[];
@@ -38,16 +38,13 @@ function createOvertimeState(
   session: GameSession,
   startedAtMs: number
 ): OvertimeState {
+  // Todas las casillas forman parte de la espiral, independientemente
+  // del terreno que tengan inicialmente.
   const tileOrder = createOvertimeSpiral(
     session.board.width,
     session.board.height,
     pickOvertimeCorner(session.id)
-  )
-    // Existing indestructible tiles already form part of the closing barrier.
-    .filter(
-      (position) =>
-        getTerrainAt(session.board, position.x, position.y) !== 'INDESTRUCTIBLE'
-    );
+  );
 
   return {
     startedAtMs,
@@ -60,14 +57,15 @@ function closeTile(session: GameSession, position: Position): string[] {
   const { x, y } = position;
   const terrain = getTerrainAt(session.board, x, y);
 
-  if (terrain === null || terrain === 'INDESTRUCTIBLE') {
+  if (terrain === null) {
     return [];
   }
 
-  // Closing walls are authoritative terrain, not destructible blocks.
-  session.board.tiles[y][x] = 'INDESTRUCTIBLE';
+  // Sobrescribimos SIEMPRE el terreno con WALL.
+  // Esto también sustituye muros destructibles e indestructibles.
+  session.board.tiles[y][x] = 'WALL';
 
-  // A wall consumes bombs and power-ups on its tile.
+  // El muro consume bombas y power-ups presentes en su casilla.
   for (const [bombId, bomb] of session.bombs) {
     if (bomb.position.x === x && bomb.position.y === y) {
       session.bombs.delete(bombId);
@@ -81,7 +79,7 @@ function closeTile(session: GameSession, position: Position): string[] {
     }
   }
 
-  // The newly closed wall also extinguishes any flame on its tile.
+  // El nuevo muro también extingue cualquier llama de su casilla.
   for (const [explosionId, explosion] of session.explosions) {
     explosion.cells = explosion.cells.filter(
       (cell) => cell.x !== x || cell.y !== y
@@ -94,10 +92,12 @@ function closeTile(session: GameSession, position: Position): string[] {
 
   const killedPlayerIds: string[] = [];
 
+  // El muro elimina a cualquier jugador cuya hitbox se solape con él.
   for (const player of session.players.values()) {
     if (player.alive && overlapsTile(player.position, position)) {
       player.alive = false;
       player.movementInput = { ...STOPPED_MOVEMENT };
+      player.movementPriorities = [];
       killedPlayerIds.push(player.id);
     }
   }
@@ -109,6 +109,9 @@ function closeTile(session: GameSession, position: Position): string[] {
  * Starts overtime when the authoritative match duration expires and closes
  * one interior tile after the warning delay, then one tile per interval.
  * If a tick is late, all tiles already due are processed in order.
+ *
+ * Every tile in the spiral is overwritten with WALL, regardless of its
+ * previous terrain type.
  */
 export function updateOvertime(
   session: GameSession,
@@ -123,10 +126,10 @@ export function updateOvertime(
   if (
     session.status === 'RUNNING' &&
     session.startedAtMs !== null &&
-    nowMs >= session.startedAtMs + GAME_DEFAULTS.matchDurationMs
+    nowMs >= session.startedAtMs + session.settings.matchDurationMs
   ) {
     const overtimeStartedAtMs =
-      session.startedAtMs + GAME_DEFAULTS.matchDurationMs;
+      session.startedAtMs + session.settings.matchDurationMs;
 
     session.status = 'OVERTIME';
     session.overtime = createOvertimeState(session, overtimeStartedAtMs);
@@ -159,12 +162,12 @@ export function updateOvertime(
       position.x,
       position.y
     );
+
     const killed = closeTile(session, position);
 
-    if (
-      terrainBeforeClose !== null &&
-      terrainBeforeClose !== 'INDESTRUCTIBLE'
-    ) {
+    // Notificamos también las casillas que ya tenían algún tipo de muro.
+    // Es importante para que el frontend actualice su representación.
+    if (terrainBeforeClose !== null) {
       closedTiles.push({ ...position });
     }
 

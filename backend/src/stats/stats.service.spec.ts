@@ -1,11 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
-import { MatchStatus } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service.js';
 import { StatsService } from './stats.service.js';
 
 function createPrismaMock() {
   return {
-    user: { findUnique: vi.fn() },
+    user: { findUnique: vi.fn(), findMany: vi.fn() },
     matchPlayer: { findMany: vi.fn() },
     match: { count: vi.fn(), findMany: vi.fn() },
   };
@@ -40,27 +39,19 @@ describe('StatsService', () => {
 
       prisma.matchPlayer.findMany.mockResolvedValue([
         {
-          score: 120,
           kills: 5,
-          isWinner: true,
           result: 'WIN',
         },
         {
-          score: 100,
           kills: 4,
-          isWinner: false,
           result: 'DRAW',
         },
         {
-          score: 90,
           kills: 4,
-          isWinner: false,
           result: 'LOSS',
         },
         {
-          score: 80,
           kills: 2,
-          isWinner: false,
           result: null,
         },
       ]);
@@ -73,52 +64,16 @@ describe('StatsService', () => {
         losses: 2,
         draws: 1,
         kills: 15,
-        score: 390,
         winRate: 0.25,
         xp: 0,
       });
 
       expect(prisma.matchPlayer.findMany).toHaveBeenCalledWith({
-        where: {
-          userId: 1,
-          match: { status: MatchStatus.FINISHED },
-        },
+        where: { userId: 1 },
         select: {
-          score: true,
           kills: true,
           result: true,
-          isWinner: true,
         },
-      });
-    });
-
-    it('uses isWinner for legacy records without an explicit result', async () => {
-      prisma.user.findUnique.mockResolvedValue({
-        id: 1,
-        username: 'brivera',
-        xp: 0,
-      });
-
-      prisma.matchPlayer.findMany.mockResolvedValue([
-        {
-          score: 100,
-          kills: 3,
-          isWinner: true,
-          result: null,
-        },
-        {
-          score: 80,
-          kills: 1,
-          isWinner: false,
-          result: null,
-        },
-      ]);
-
-      await expect(service.getByUserId(1)).resolves.toMatchObject({
-        matches: 2,
-        wins: 1,
-        losses: 1,
-        draws: 0,
       });
     });
 
@@ -137,7 +92,6 @@ describe('StatsService', () => {
         losses: 0,
         draws: 0,
         kills: 0,
-        score: 0,
         winRate: 0,
       });
     });
@@ -166,27 +120,23 @@ describe('StatsService', () => {
       prisma.match.findMany.mockResolvedValue([
         {
           id: 3,
-          gameMode: 'CLASSIC',
+          gameMode: 'PUBLIC',
           mapId: 'map3',
           createdAt: finishedAt,
           finishedAt,
           players: [
             {
               userId: 2,
-              score: 120,
               kills: 6,
               position: 1,
               result: 'WIN',
-              isWinner: true,
               user: { username: 'ozamora-' },
             },
             {
               userId: 1,
-              score: 90,
               kills: 4,
               position: 2,
               result: 'DRAW',
-              isWinner: false,
               user: { username: 'brivera' },
             },
           ],
@@ -199,28 +149,23 @@ describe('StatsService', () => {
         data: [
           {
             matchId: 3,
-            gameMode: 'CLASSIC',
+            gameMode: 'PUBLIC',
             mapId: 'map3',
             createdAt: finishedAt,
             finishedAt,
             result: 'DRAW',
-            score: 90,
             kills: 4,
             position: 2,
             players: [
               {
                 username: 'ozamora-',
                 result: 'WIN',
-                isWinner: true,
-                score: 120,
                 kills: 6,
                 position: 1,
               },
               {
                 username: 'brivera',
                 result: 'DRAW',
-                isWinner: false,
-                score: 90,
                 kills: 4,
                 position: 2,
               },
@@ -234,10 +179,7 @@ describe('StatsService', () => {
 
       expect(prisma.match.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: {
-            status: MatchStatus.FINISHED,
-            players: { some: { userId: 1 } },
-          },
+          where: { players: { some: { userId: 1 } } },
           skip: 5,
           take: 5,
         })
@@ -258,6 +200,41 @@ describe('StatsService', () => {
       expect(prisma.match.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ skip: 0, take: 10 })
       );
+    });
+  });
+
+  describe('getGlobalStats', () => {
+    it('aggregates arena totals, top map and ranked active players', async () => {
+      prisma.user.findMany.mockResolvedValue([
+        { id: 1, username: 'ozamora-', avatarUrl: null, xp: 160 },
+        { id: 2, username: 'brivera', avatarUrl: null, xp: 120 },
+        { id: 3, username: 'testuser', avatarUrl: null, xp: 0 },
+      ]);
+      prisma.match.findMany.mockResolvedValue([
+        { mapId: 'map1' },
+        { mapId: 'map2' },
+        { mapId: 'map1' },
+      ]);
+      prisma.matchPlayer.findMany.mockResolvedValue([
+        { userId: 1, kills: 3, result: 'WIN' },
+        { userId: 2, kills: 1, result: 'LOSS' },
+        { userId: 2, kills: 2, result: 'WIN' },
+        { userId: 1, kills: 1, result: 'WIN' },
+      ]);
+
+      const global = await service.getGlobalStats();
+      expect(global).toMatchObject({
+        totalPlayers: 3,
+        totalMatches: 3,
+        totalKills: 7,
+        topMapId: 'map1',
+      });
+      expect(
+        global.leaderboard.map((e) => [e.rank, e.username, e.wins])
+      ).toEqual([
+        [1, 'ozamora-', 2],
+        [2, 'brivera', 1],
+      ]);
     });
   });
 });

@@ -1,6 +1,7 @@
 import { GAME_DEFAULTS } from '../config/game-defaults.js';
 import type { GameSession, PowerUpState } from './game-state.js';
 
+import { updatePracticeBots } from './bot-system.js';
 import { updatePlayerMovement } from './movement-system.js';
 
 import { updateBombsAndExplosions } from './explosion-system.js';
@@ -93,7 +94,8 @@ export class GameEngine {
       return emptyTickResult();
     }
 
-    // 2. Movimiento continuo.
+    // 2. Decisiones de bots activos (solo PRACTICE) y movimiento continuo.
+    updatePracticeBots(session, nowMs);
     updatePlayerMovement(session, deltaSeconds);
 
     // 3. Detonaciones, cadenas, destrucción y daño.

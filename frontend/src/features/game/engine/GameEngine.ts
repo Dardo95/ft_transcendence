@@ -1,9 +1,11 @@
-import type {
-  BombSnapshot,
-  ExplosionSnapshot,
-  GamePlayerSnapshot,
-  GameSnapshot,
-  MovementInput,
+import {
+  demoMap,
+  GAME_DEFAULTS,
+  type BombSnapshot,
+  type ExplosionSnapshot,
+  type GamePlayerSnapshot,
+  type GameSnapshot,
+  type MovementInput,
 } from '@transcendence/shared';
 import { Application, type Ticker } from 'pixi.js';
 import type { RefObject } from 'react';
@@ -18,8 +20,15 @@ import { nextDemoGate, type DemoGateState } from '../bombs/demoGate';
 import {
   deriveDemoEndScreen,
   deriveEndScreen,
+  isTerminalEndScreen,
+  type EndScreenResult,
   type EndScreenState,
-} from '../endScreen';
+} from '../hud/endScreen';
+import {
+  COUNTDOWN_GO_MS,
+  countdownNumberFromMs,
+  type CountdownStep,
+} from '../hud/countdown';
 import {
   increasedHudStats,
   nextHudGate,
@@ -38,7 +47,7 @@ import {
 } from '../input/botBrain';
 import { KeyboardController } from '../input/keyboard';
 import { boardToTileMap } from '../map/boardConversion';
-import { testMap, TILE_SIZE } from '../map/TileMap';
+import { TILE_SIZE } from '../map/TileMap';
 import { GameConnection, type GameJoinFailure } from '../net/gameConnection';
 import { demoPlayers } from '../players/demoPlayers';
 import { GameScene } from '../pixi/GameScene';
@@ -86,8 +95,14 @@ export interface GameEngineCallbacks {
   onFps: (fps: number) => void;
   /** El join inicial falló: sin sala (`rejected`) o sin servidor (`timeout`). */
   onJoinFailed: (reason: GameJoinFailure) => void;
+  /** Caída temporal de red o socket en una partida activa (GAME-F-11). */
+  onReconnecting?: (reconnecting: boolean) => void;
+  /** Fallo al inicializar el renderer WebGL/Pixi (FE-05). */
+  onRendererFailed?: () => void;
   /** Aviso breve del HUD: power-up recogido o bomba rechazada. */
   onHudFlash?: (flash: HudFlash) => void;
+  /** Paso actual de la cuenta atrás inicial (`3, 2, 1, GO` o `null`). */
+  onCountdown?: (step: CountdownStep | null) => void;
   /**
    * Latest server snapshot (only when a new one arrives).
    * The spectator view uses it for its neutral HUD.
@@ -107,6 +122,12 @@ export interface GameEngineOptions {
    * true: partida real contra el backend.
    */
   server?: boolean;
+  /**
+   * En modo demo (`server: false`), arranca con el tablero visible
+   * en pausa (sin bots, sin cuenta atrás ni teclado) hasta llamar a
+   * `startDemo()` (GAME-F-29).
+   */
+  demoPaused?: boolean;
   /**
    * Forces spectator mode (`?mode=spectator`). When omitted, the
    * URL flag is read for backwards compatibility.
@@ -149,6 +170,10 @@ export class GameEngine {
   // Fase actual (se refleja en el estado de React para el
   // overlay de "Conectando..." vía `onMode`).
   private currentMode: ViewMode = 'connecting';
+  // Caída temporal de socket o red durante una partida activa (GAME-F-11).
+  private socketDisconnected = false;
+  private browserOffline = false;
+  private reconnecting = false;
 
   // Copia local del fixture: el piloto mueve a Bren y no
   // debemos mutar el array compartido de demoPlayers (si no,
@@ -175,8 +200,8 @@ export class GameEngine {
   // el HUD y el brain de los bots leen estas medidas.
   private activeMap: readonly number[][];
   private readonly mapSize = {
-    width: testMap[0].length * TILE_SIZE,
-    height: testMap.length * TILE_SIZE,
+    width: demoMap.width * TILE_SIZE,
+    height: demoMap.height * TILE_SIZE,
   };
 
   // Resuelto cuando la app de Pixi termina de inicializar:
@@ -223,6 +248,16 @@ export class GameEngine {
   // Jugador seguido por la cámara (null = zoom out al mapa completo).
   private focusedPlayerId: string | null = null;
 
+  // Cuenta atrás inicial (GAME-F-23): 3 → 2 → 1 → GO! → null.
+  private lastCountdownStep: CountdownStep | null = null;
+  private serverWasInCountdown = false;
+  private serverCountdownFallbackRemainingMs: number | null = null;
+  private goRemainingMs = 0;
+  private demoPaused: boolean;
+  private demoCountdownRemainingMs: number;
+  private demoElapsedMs = 0;
+  private demoFinished: EndScreenResult | null = null;
+
   constructor(options: GameEngineOptions) {
     this.container = options.container;
     this.gameIdRef = options.gameIdRef;
@@ -234,12 +269,14 @@ export class GameEngine {
     // (asignación simple, sin `setMode`, para no sincronizar
     // setState con el effect que nos crea).
     this.currentMode = this.serverMode ? 'connecting' : 'demo';
+    this.demoPaused = !this.serverMode && options.demoPaused === true;
+    this.demoCountdownRemainingMs =
+      this.serverMode || this.demoPaused ? 0 : GAME_DEFAULTS.countdownMs;
 
-    // Mundo de la demo: copia viva del fixture (las cajas
-    // destruidas y los power-ups no deben mutar `testMap`,
-    // que es compartido entre montajes) compartida por Bren,
-    // los bots y la escena.
-    this.demoWorld = new DemoWorld(testMap);
+    // Mundo de la demo: copia viva del mapa compartido (`demoMap`)
+    // para no mutar la definición entre montajes, compartida por
+    // Bren, los bots y la escena.
+    this.demoWorld = new DemoWorld(boardToTileMap(demoMap.tiles));
     this.activeMap = this.demoWorld.map;
     this.demoOvertime = new DemoOvertime(this.demoWorld, this.mapIdRef.current);
 
@@ -279,6 +316,9 @@ export class GameEngine {
         }
 
         this.latestSnapshot = snapshot;
+        this.socketDisconnected = false;
+        this.browserOffline = false;
+        this.syncReconnecting();
         this.setMode('server');
         this.callbacks.onSnapshotUpdate?.(snapshot);
         void this.ensureScene(
@@ -292,16 +332,42 @@ export class GameEngine {
         }
 
         this.latestSnapshot = snapshot;
+
+        if (snapshot.status === 'FINISHED') {
+          this.socketDisconnected = false;
+          this.browserOffline = false;
+          this.syncReconnecting();
+        } else if (this.browserOffline) {
+          this.browserOffline = false;
+          this.syncReconnecting();
+        }
       },
-      onFailed: (reason) => {
-        // Solo rinde la conexión inicial: si ya se jugaba y se
-        // pierde la sala, se conserva el último estado. Sin
-        // fallback a la demo (GAME-F-13): la vista muestra la
-        // pantalla de "partida no encontrada" o de conexión.
-        if (this.destroyed || this.currentMode !== 'connecting') {
+      onDisconnected: () => {
+        if (
+          this.destroyed ||
+          this.currentMode !== 'server' ||
+          this.latestSnapshot?.status === 'FINISHED'
+        ) {
           return;
         }
 
+        this.socketDisconnected = true;
+        this.syncReconnecting();
+      },
+      onFailed: (reason) => {
+        // Rinde el join inicial o un re-join fallido (p. ej.
+        // ventana de gracia agotada o partida terminada durante
+        // la desconexión). Sin fallback a la demo (GAME-F-13).
+        if (
+          this.destroyed ||
+          (this.currentMode !== 'connecting' && !this.reconnecting)
+        ) {
+          return;
+        }
+
+        this.socketDisconnected = false;
+        this.browserOffline = false;
+        this.syncReconnecting();
         this.connection.destroy();
         this.callbacks.onJoinFailed(reason);
       },
@@ -321,7 +387,7 @@ export class GameEngine {
       onMovement: (movement) => {
         if (this.currentMode === 'server') {
           this.connection.sendMovement(movement);
-        } else if (this.currentMode === 'demo') {
+        } else if (this.currentMode === 'demo' && !this.demoFinished) {
           this.pilot.setMovement(movement);
         }
       },
@@ -329,9 +395,13 @@ export class GameEngine {
         if (this.currentMode === 'server') {
           this.connection.sendBomb();
         } else if (this.currentMode === 'demo') {
+          if (this.demoCountdownRemainingMs > 0 || this.demoFinished !== null) {
+            return;
+          }
+
           // Misma regla que el servidor: si la demo rechaza la
           // colocación, el HUD resalta la caja de bombas.
-          const placed = this.pilot.placeBomb();
+          const placed = this.pilot.placeBomb(this.scene?.timeMs);
 
           if (!placed) {
             this.callbacks.onHudFlash?.({ kind: 'bombRejected' });
@@ -347,15 +417,17 @@ export class GameEngine {
    * montado (el shell lo hace dentro de su effect).
    */
   start(): void {
-    // Spectators do not control any player: the keyboard is not
-    // attached (the connection also ignores spectator input).
-    if (!this.spectatorMode) {
+    // Spectators do not control any player and paused demos wait for
+    // explicit user opt-in (`startDemo()`), so keyboard is not attached yet.
+    if (!this.spectatorMode && !this.demoPaused) {
       this.keyboard.attach();
     }
 
     void this.init();
 
     if (this.serverMode) {
+      window.addEventListener('offline', this.handleBrowserOffline);
+      window.addEventListener('online', this.handleBrowserOnline);
       // Unirse al servidor. Si el id no existe o el backend no
       // responde, `onFailed` avisa a la vista (GAME-F-13) para
       // que muestre su pantalla — y como ese camino es
@@ -389,6 +461,23 @@ export class GameEngine {
     this.fitMap();
   }
 
+  /**
+   * Arranca la demo desde el estado pausado inicial (GAME-F-29):
+   * engancha el teclado e inicia la cuenta atrás 3-2-1-GO!.
+   */
+  startDemo(): void {
+    if (this.destroyed || this.serverMode || !this.demoPaused) {
+      return;
+    }
+
+    this.demoPaused = false;
+    this.demoCountdownRemainingMs = GAME_DEFAULTS.countdownMs;
+    this.setCountdownStep(
+      countdownNumberFromMs(this.demoCountdownRemainingMs) ?? 3
+    );
+    this.keyboard.attach();
+  }
+
   /** El jugador ha elegido salir: se notifica como abandono voluntario. */
   abandon(): void {
     this.keyboard.destroy();
@@ -416,6 +505,10 @@ export class GameEngine {
   /** Limpieza total. Segura aunque `app.init` siga en vuelo. */
   destroy(): void {
     this.destroyed = true;
+    if (this.serverMode) {
+      window.removeEventListener('offline', this.handleBrowserOffline);
+      window.removeEventListener('online', this.handleBrowserOnline);
+    }
     this.connection.destroy();
     this.resizeObserver?.disconnect();
 
@@ -460,6 +553,94 @@ export class GameEngine {
     }
   }
 
+  private syncReconnecting(): void {
+    const next = this.socketDisconnected || this.browserOffline;
+
+    if (this.reconnecting !== next) {
+      this.reconnecting = next;
+      this.callbacks.onReconnecting?.(next);
+    }
+  }
+
+  private readonly handleBrowserOffline = (): void => {
+    if (
+      this.destroyed ||
+      this.currentMode !== 'server' ||
+      this.latestSnapshot?.status === 'FINISHED'
+    ) {
+      return;
+    }
+
+    this.browserOffline = true;
+    this.syncReconnecting();
+  };
+
+  private readonly handleBrowserOnline = (): void => {
+    if (this.destroyed || !this.serverMode) {
+      return;
+    }
+
+    this.connection.reconnectIfNeeded();
+  };
+
+  private setCountdownStep(next: CountdownStep | null): void {
+    if (this.lastCountdownStep !== next) {
+      this.lastCountdownStep = next;
+      this.callbacks.onCountdown?.(next);
+    }
+  }
+
+  private updateServerCountdown(snapshot: GameSnapshot, deltaMs: number): void {
+    if (snapshot.status === 'COUNTDOWN') {
+      this.serverWasInCountdown = true;
+      this.goRemainingMs = 0;
+
+      let remainingMs: number;
+      if (typeof snapshot.countdownRemainingMs === 'number') {
+        remainingMs = snapshot.countdownRemainingMs;
+        this.serverCountdownFallbackRemainingMs = remainingMs;
+      } else {
+        if (this.serverCountdownFallbackRemainingMs === null) {
+          this.serverCountdownFallbackRemainingMs = GAME_DEFAULTS.countdownMs;
+        } else {
+          this.serverCountdownFallbackRemainingMs = Math.max(
+            0,
+            this.serverCountdownFallbackRemainingMs - deltaMs
+          );
+        }
+        remainingMs = this.serverCountdownFallbackRemainingMs;
+      }
+
+      this.setCountdownStep(countdownNumberFromMs(remainingMs) ?? 1);
+      return;
+    }
+
+    if (snapshot.status === 'FINISHED') {
+      this.serverWasInCountdown = false;
+      this.serverCountdownFallbackRemainingMs = null;
+      this.goRemainingMs = 0;
+      this.setCountdownStep(null);
+      return;
+    }
+
+    if (this.serverWasInCountdown) {
+      this.serverWasInCountdown = false;
+      this.serverCountdownFallbackRemainingMs = null;
+
+      if (snapshot.status === 'RUNNING') {
+        this.goRemainingMs = COUNTDOWN_GO_MS;
+      }
+    }
+
+    if (this.goRemainingMs > 0) {
+      this.goRemainingMs = Math.max(0, this.goRemainingMs - deltaMs);
+      this.setCountdownStep(this.goRemainingMs > 0 ? 'GO' : null);
+      return;
+    }
+
+    this.setCountdownStep(null);
+  }
+
   // Se lee en cada uso: `checkAuth` es asíncrono y `user`
   // puede seguir siendo null cuando este motor arranca.
   private serverLocalId(): string | null {
@@ -502,8 +683,8 @@ export class GameEngine {
         this.mapSize.height,
         this.viewport,
         {
-          x: focused.position.x * TILE_SIZE + TILE_SIZE / 2,
-          y: focused.position.y * TILE_SIZE + TILE_SIZE / 2,
+          x: focused.position.x * TILE_SIZE,
+          y: focused.position.y * TILE_SIZE,
         }
       );
     }
@@ -527,8 +708,8 @@ export class GameEngine {
       this.mapSize.height,
       this.viewport,
       {
-        x: local.position.x * TILE_SIZE + TILE_SIZE / 2,
-        y: local.position.y * TILE_SIZE + TILE_SIZE / 2,
+        x: local.position.x * TILE_SIZE,
+        y: local.position.y * TILE_SIZE,
       }
     );
   }
@@ -635,6 +816,12 @@ export class GameEngine {
         this.container.clientWidth,
         this.container.clientHeight
       );
+      // Sacar el canvas del flujo de layout: evita que el tamaño inline que
+      // escribe Pixi (`autoDensity`) impida encoger al contenedor al salir
+      // de pantalla completa.
+      this.app.canvas.style.position = 'absolute';
+      this.app.canvas.style.inset = '0';
+      this.app.canvas.style.display = 'block';
       this.container.appendChild(this.app.canvas);
       this.app.ticker.add(this.tick);
       this.initialized = true;
@@ -644,6 +831,9 @@ export class GameEngine {
         '[GameEngine] Failed to initialize Pixi Application:',
         error
       );
+      if (!this.destroyed) {
+        this.callbacks.onRendererFailed?.();
+      }
       this.resolveAppReady();
     }
   };
@@ -669,12 +859,12 @@ export class GameEngine {
     let scenePlayers: readonly GamePlayerSnapshot[];
     let sceneBombs: readonly BombSnapshot[];
     let elapsedMs: number;
+    let matchDurationMs: number | undefined;
     let isOvertime: boolean;
     let hudLocalId: string | null;
     // Fin de partida: la rama servidor lo deriva del snapshot;
-    // la demo, de sus jugadores (último en pie). Ambas ramas lo
-    // asignan antes de usarlo. `nextWinnerName` nombra al bot
-    // que ganó la demo (null en el servidor y en los demás fin).
+    // la demo, de sus jugadores (último en pie). Ambas ramas
+    // comparten `EndScreenResult` (`state` + `winnerName`).
     let nextEndScreen: EndScreenState;
     let nextWinnerName: string | null = null;
 
@@ -684,6 +874,8 @@ export class GameEngine {
       if (!snapshot) {
         return;
       }
+
+      this.updateServerCountdown(snapshot, ticker.deltaMS);
 
       const isNewSnapshot = snapshot !== this.appliedSnapshot;
       // Mismo fallback que la cámara: si la identidad local no
@@ -704,18 +896,91 @@ export class GameEngine {
         scene.setPowerUps(snapshot.powerUps);
         // El tablero viaja en cada snapshot; la escena decide
         // si repinta (solo cuando una explosión cambia casillas).
-        scene.setTiles(boardToTileMap(snapshot.board.tiles));
-        nextEndScreen = deriveEndScreen(snapshot, hudLocalId);
+        const nextMap = boardToTileMap(snapshot.board.tiles);
+        const dimensionsChanged =
+          nextMap.length !== this.activeMap.length ||
+          (nextMap[0]?.length ?? 0) !== (this.activeMap[0]?.length ?? 0);
+        this.activeMap = nextMap;
+        scene.setTiles(nextMap);
+
+        if (dimensionsChanged) {
+          this.mapSize.width = (nextMap[0]?.length ?? 0) * TILE_SIZE;
+          this.mapSize.height = nextMap.length * TILE_SIZE;
+          this.fitMap();
+        }
+        const serverEnd = deriveEndScreen(snapshot, hudLocalId);
+        nextEndScreen = serverEnd.state;
+        nextWinnerName = serverEnd.winnerName;
       } else {
         // Sin snapshot nuevo no hay nada nuevo que derivar.
         nextEndScreen = this.lastEndScreen;
+        nextWinnerName = this.lastWinnerName;
       }
 
       scenePlayers = snapshot.players;
       sceneBombs = snapshot.bombs;
       elapsedMs = snapshot.elapsedMs;
+      matchDurationMs = snapshot.matchDurationMs;
       isOvertime = snapshot.status === 'OVERTIME';
+    } else if (this.demoPaused) {
+      this.pilot.syncTime(scene.timeMs);
+
+      for (const bot of this.bots) {
+        bot.pilot.syncTime(scene.timeMs);
+      }
+
+      sceneBombs = [];
+      scenePlayers = this.players;
+      elapsedMs = 0;
+      isOvertime = false;
+      hudLocalId = LOCAL_PLAYER_ID;
+      nextEndScreen = 'playing';
+    } else if (this.demoCountdownRemainingMs > 0) {
+      this.demoCountdownRemainingMs = Math.max(
+        0,
+        this.demoCountdownRemainingMs - ticker.deltaMS
+      );
+
+      if (this.demoCountdownRemainingMs > 0) {
+        this.setCountdownStep(
+          countdownNumberFromMs(this.demoCountdownRemainingMs) ?? 1
+        );
+      } else {
+        this.goRemainingMs = COUNTDOWN_GO_MS;
+        this.setCountdownStep('GO');
+      }
+
+      this.pilot.syncTime(scene.timeMs);
+
+      for (const bot of this.bots) {
+        bot.pilot.syncTime(scene.timeMs);
+      }
+
+      sceneBombs = [];
+      scenePlayers = this.players;
+      elapsedMs = 0;
+      isOvertime = false;
+      hudLocalId = LOCAL_PLAYER_ID;
+      nextEndScreen = 'playing';
+    } else if (this.demoFinished) {
+      this.setCountdownStep(null);
+      sceneBombs = this.pilot.getBombs();
+      scenePlayers = this.players;
+      elapsedMs = this.demoElapsedMs;
+      isOvertime = this.demoOvertime.isOvertime;
+      hudLocalId = LOCAL_PLAYER_ID;
+      nextEndScreen = this.demoFinished.state;
+      nextWinnerName = this.demoFinished.winnerName;
     } else {
+      if (this.goRemainingMs > 0) {
+        this.goRemainingMs = Math.max(0, this.goRemainingMs - ticker.deltaMS);
+        this.setCountdownStep(this.goRemainingMs > 0 ? 'GO' : null);
+      } else {
+        this.setCountdownStep(null);
+      }
+
+      this.demoElapsedMs += ticker.deltaMS;
+
       // Bombas ambientales del fixture, desactivadas de momento:
       // solo viven las que colocan Bren y los bots. Para
       // reactivarlas, descomentar el import y la línea `fixture`
@@ -728,44 +993,60 @@ export class GameEngine {
         bombs: [] as BombSnapshot[],
         explosions: [] as ExplosionSnapshot[],
       };
-      // Externas del local: fixture + bombas ya detonadas de
-      // los bots (las propias del piloto se comprueban dentro
-      // de su update; lo cruzado lleva un tick de retardo).
-      const botExplosions = this.bots.flatMap((bot) =>
-        bot.pilot.getExplosions()
-      );
+      // Primero se mueve todo el mundo. Así, igual que en el backend,
+      // ningún jugador puede esquivar una explosión por resolverse después
+      // de mover a otro piloto.
+      this.pilot.move(ticker.deltaMS);
 
-      this.pilot.update(scene.timeMs, ticker.deltaMS, [
-        ...fixture.explosions,
-        ...botExplosions,
-      ]);
-
-      // Bots: brain → teclas → piloto (movimiento, bomba y
-      // muerte resuelven dentro del piloto).
-      const externalForBots = [
+      // Bots: brain → teclas → movimiento. Las explosiones se resolverán
+      // después de mover también al último bot.
+      const allDemoBombs = [
+        ...this.pilot.getBombs(),
+        ...this.bots.flatMap((entry) => entry.pilot.getBombs()),
+      ];
+      const activeExplosions = [
         ...fixture.explosions,
         ...this.pilot.getExplosions(),
-        ...botExplosions,
+        ...this.bots.flatMap((entry) => entry.pilot.getExplosions()),
       ];
 
       for (const bot of this.bots) {
+        const enemies = this.players
+          .filter((other) => other.id !== bot.player.id && other.alive)
+          .map((other) => other.position);
         const brain = nextBotDecision(bot.state, {
           nowMs: scene.timeMs,
           map: this.activeMap,
           position: bot.player.position,
           alive: bot.player.alive,
           blocked: isMoving(bot.asked) && !bot.movedLast,
+          bombs: allDemoBombs,
+          explosions: activeExplosions,
+          enemies,
+          blastRadius: bot.player.blastRadius,
+          canPlaceBomb: bot.pilot.getBombs().length < bot.player.bombCapacity,
+          allowWallBombing: false,
           rng: Math.random,
         });
         bot.state = brain.state;
         bot.asked = brain.decision.movement;
         bot.pilot.setMovement(brain.decision.movement);
 
-        if (brain.decision.placeBomb) {
-          bot.pilot.placeBomb();
+        if (brain.decision.placeBomb && bot.pilot.placeBomb(scene.timeMs)) {
+          const placed = bot.pilot.getBombs();
+          const newest = placed[placed.length - 1];
+          if (newest) allDemoBombs.push(newest);
         }
 
-        bot.pilot.update(scene.timeMs, ticker.deltaMS, externalForBots);
+        bot.pilot.move(ticker.deltaMS);
+      }
+
+      // Resolver una única vez las bombas de todos los pilotos (incluidas
+      // las cadenas entre propietarios) y después aplicar el daño a todos.
+      this.demoWorld.updateBombsAndExplosions(scene.timeMs);
+      this.pilot.resolve(scene.timeMs, fixture.explosions);
+      for (const bot of this.bots) {
+        bot.pilot.resolve(scene.timeMs, fixture.explosions);
       }
 
       // Repintar jugadores solo cuando algo se movió o murió
@@ -813,30 +1094,26 @@ export class GameEngine {
       // Muerte súbita: al superar la duración de la partida
       // cierra muros en espiral igual que `overtime-system` del
       // backend; mata a quien pise una casilla recién cerrada.
-      const wallKills = this.demoOvertime.update(scene.timeMs, this.players);
+      const wallKills = this.demoOvertime.update(
+        this.demoElapsedMs,
+        this.players
+      );
 
       if (wallKills.length > 0) {
         scene.setPlayers(this.players);
       }
 
-      // Cajas destruidas y power-ups: el mundo se actualiza
-      // dentro de los updates de los pilotos (al detonar) y
-      // aquí se aplican sus cambios a la escena.
+      // Cajas destruidas y power-ups: el mundo ya ha procesado las
+      // detonaciones globales; aquí se aplican sus cambios a la escena.
       if (this.demoWorld.consumeMapChanged()) {
         // Copia: `setTiles` compara contra el mapa propio de
         // la escena y el del mundo se muta en el sitio.
         scene.setTiles(this.demoWorld.map.map((row) => [...row]));
       }
 
-      const demoExplosions = [
-        ...fixture.explosions,
-        ...this.pilot.getExplosions(),
-        ...this.bots.flatMap((bot) => bot.pilot.getExplosions()),
-      ];
-
-      // Recoger power-ups: solo jugadores vivos y fuera de la
-      // llama activa (reglas del backend).
-      this.demoWorld.collect(this.players, demoExplosions, scene.timeMs);
+      // DemoWorld ya conoce las explosiones de todos sus pilotos; solo
+      // añadimos las llamas externas del fixture para evitar duplicados.
+      this.demoWorld.collect(this.players, fixture.explosions, scene.timeMs);
 
       if (this.demoWorld.consumePowerUpsChanged()) {
         scene.setPowerUps(this.demoWorld.getPowerUps());
@@ -846,10 +1123,20 @@ export class GameEngine {
       // de los bots y del fixture son de otro propietario).
       sceneBombs = pilotBombs;
       scenePlayers = this.players;
-      elapsedMs = scene.timeMs;
+      elapsedMs = this.demoElapsedMs;
       isOvertime = this.demoOvertime.isOvertime;
       hudLocalId = LOCAL_PLAYER_ID;
-      const demoEnd = deriveDemoEndScreen(this.players, LOCAL_PLAYER_ID);
+      const demoEnd = deriveDemoEndScreen(
+        this.players,
+        LOCAL_PLAYER_ID,
+        this.demoFinished ?? undefined
+      );
+
+      if (isTerminalEndScreen(demoEnd.state)) {
+        this.demoFinished = demoEnd;
+        this.setCountdownStep(null);
+      }
+
       nextEndScreen = demoEnd.state;
       nextWinnerName = demoEnd.winnerName;
     }
@@ -913,6 +1200,9 @@ export class GameEngine {
 
       this.callbacks.onHud(
         buildHudModel(scenePlayers, sceneBombs, hudLocalId, elapsedMs, {
+          ...(matchDurationMs !== undefined
+            ? { durationMs: matchDurationMs }
+            : {}),
           map: this.activeMap,
           gameId: this.gameIdRef.current,
           mapId: this.mapIdRef.current,

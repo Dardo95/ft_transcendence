@@ -11,7 +11,6 @@
 
 export const projectEn = {
   title: 'About the Project',
-  versionBadge: '42 Transcendence v21.2',
   repository: 'Repository',
   repositoryAria: 'Project GitHub repository',
   subtitle:
@@ -20,9 +19,15 @@ export const projectEn = {
   summaryBonus: 'Bonus',
   mandatoryHeading: 'Mandatory Core Modules',
   bonusHeading: 'Bonus Modules (Max 5 pts)',
-  extraHeading: 'Extra Modules',
+  extraHeading: 'Extra Features',
   extraDesc:
-    'Additional modules or features that are not part of the mandatory or bonus criteria but may enhance the project.',
+    'Cherry-picked features inspired by other subject modules alongside custom additions built to elevate the project beyond the evaluated score.',
+  extraCountLabel: 'Features',
+  extraOrigins: {
+    subject: 'From SUBJECT',
+    custom: 'Custom',
+    claimableMinor: 'Claimable (1 pt)',
+  },
   pointsLabel: 'Points Claimed',
   pts: 'pts',
   minPoints: 'Min 14 pts',
@@ -151,6 +156,73 @@ export const projectEn = {
       requirements: [
         'OAuth 2.0 is a secure way for apps to access your information on another service by letting you log in directly with that service instead of giving your password to the app.',
         'Google OAuth 2.0 was chosen to be implemented.',
+      ],
+    },
+  },
+  extraFeatures: {
+    advancedChat: {
+      title: 'Advanced chat features',
+      highlights: [
+        'Ability to block users from messaging you (partial: social blocking from friend list and public profiles — cancels friendships/requests, hides online status, and prevents group invitations; global chat stays public).',
+        'Access to user profiles from chat interface (clickable usernames and avatars in Global Chat).',
+      ],
+    },
+    gamification: {
+      title: 'A gamification system to reward users for their actions',
+      highlights: [
+        'Implement at least 3 of the following: achievements, badges, leaderboards, XP/level system, daily challenges, rewards (partial: persistent XP/level system and global Top 10 leaderboard with podium rank badges).',
+        'System must be persistent (stored in database) (XP, levels, and match results stored in PostgreSQL).',
+        'Visual feedback for users (notifications, progress bars, etc.) (level progress bars on profiles, highlighted self-row on the leaderboard, and toast notifications).',
+        'Clear rules and progression mechanics (WIN +40 XP, DRAW +20 XP, LOSS +5 XP awarded automatically upon finishing matches).',
+      ],
+    },
+    gameStats: {
+      title: 'Game statistics and match history',
+      highlights: [
+        'Track user game statistics (wins, losses, ranking, level, etc.) (wins, losses, draws, eliminations, win rate, matches, and level on profiles and /stats; extra: global arena overview with total players, matches, eliminations, and top map).',
+        'Display match history (1v1 games, dates, results, opponents) (paginated history on /stats with date, mode, map, duration, result, placement, eliminations, and clickable opponent profiles for 2–4 player matches).',
+        'Show achievements and progression (XP/level progress bars on profiles, visual win/draw/loss bar, and leaderboard levels; no separate achievements).',
+        'Leaderboard integration (live Top 10 global leaderboard on /stats with podium rank badges and highlighted self-row).',
+      ],
+    },
+    themeTokens: {
+      title: 'Custom-made design system with reusable components',
+      highlights: [
+        'Custom-made design system with reusable components, including a proper color palette, typography, and icons (semantic RGBA dark theme in index.css with duotone orange/cyan accents, heading/body typography, Lucide icons, and centralized layoutStyles.ts tokens; base UI primitives use Radix/shadcn, which is why we kept it unclaimed).',
+        'Minimum: 10 reusable components (15+ app-built reusable components across lobby, profiles, stats, modals, overlays, and the in-match HUD, including Keycap, ConfirmDialog, LevelProgress, StatsSummary, Leaderboard, MatchHistory, EndScreenOverlay, GameTopBar, GameSidebar, LobbyGroupCard, GameSettingsCard, and MapSelector).',
+        'Extra: equalized two-column layouts in Lobby (with collapsible panel presets) and /game, plus global white keyboard focus rings across desktop, tablet, and mobile.',
+      ],
+    },
+    artDirection: {
+      title: 'Original Illustrator Sprites & AI-Assisted Visuals',
+      highlights: [
+        'Original characters, tiles, bombs, and power-up sprites crafted by the team in Adobe Illustrator.',
+        'AI-assisted artwork and UI illustrations generated directly from our own original Illustrator sprites to keep a cohesive visual identity.',
+        'Animated lobby character stages with per-player color variants, floor shadows, and glow effects.',
+      ],
+    },
+    botsAndDemo: {
+      title: 'Practice Mode Bots & Interactive Rules Demo',
+      highlights: [
+        'Configurable server-side bots (1–3, static or active) for solo practice matches with zero matchmaking wait.',
+        'Shared pure bomb-evading bot AI (shared/src/bot-ai.ts) and unified physics engine (shared/src/physics.ts) powering both Practice matches and the local Rules demo.',
+        'Interactive keycap guide and playable demo with frozen end-screen results to test movement, bombs, blast radius, and power-ups before joining live matches.',
+      ],
+    },
+    lobbyChatUx: {
+      title: 'Enhanced Lobby & Global Chat Experience',
+      highlights: [
+        '4-slot animated group card with host/guest roles, live character color selection, quick online-friend invites, and live online / in-game / offline presence.',
+        '6 live-synced match settings with 4 presets + Reset, collapsible workspace presets (Compact / Balanced / Expanded), fixed notification board, active-match recovery, and instant "Start now" override.',
+        'Live join/leave system notices in Global Chat paired with server-side message rate limiting.',
+      ],
+    },
+    resilience: {
+      title: 'Session & Match Resilience',
+      highlights: [
+        'Single-session enforcement across tabs and browsers via SessionReplacedDialog.',
+        'Leave-match confirmation dialog paired with a beforeunload browser guard.',
+        '30-second reconnect grace window with a live ReconnectingOverlay and a global route ErrorBoundary.',
       ],
     },
   },

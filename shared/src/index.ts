@@ -5,3 +5,10 @@ export * from "./defaults.js";
 export * from "./username.js";
 export * from "./overtime.js";
 export * from "./password.js";
+export * from "./map-parser.js";
+
+export * from "./demo-map.js";
+export * from "./limits.js";
+export * from "./timings.js";
+export * from "./bot-ai.js";
+export * from "./physics.js";

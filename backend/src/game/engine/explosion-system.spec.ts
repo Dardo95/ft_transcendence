@@ -146,6 +146,41 @@ describe('updateBombsAndExplosions', () => {
     expect(session.players.get('alice')!.activeBombIds.size).toBe(0);
 
     expect(session.players.get('bob')!.activeBombIds.size).toBe(0);
+
+    // Each one dies in the other's flames: both get the kill.
+    expect(session.players.get('alice')!.kills).toBe(1);
+    expect(session.players.get('bob')!.kills).toBe(1);
+  });
+
+  it("gives the kill to the bomb's owner", () => {
+    const session = createRunningSession();
+    const alice = session.players.get('alice')!;
+    const bob = session.players.get('bob')!;
+
+    placeBomb(session, 'alice', 'bomb-1', 1000);
+
+    // Alice walks away and Bob stands next to her bomb.
+    alice.position = { x: 4.5, y: 3.5 };
+    bob.position = { x: 2.5, y: 1.5 };
+
+    updateBombsAndExplosions(session, 1000 + FUSE_MS);
+
+    expect(alice.alive).toBe(true);
+    expect(bob.alive).toBe(false);
+    expect(alice.kills).toBe(1);
+    expect(bob.kills).toBe(0);
+  });
+
+  it('does not count a suicide as a kill', () => {
+    const session = createRunningSession();
+    const alice = session.players.get('alice')!;
+
+    placeBomb(session, 'alice', 'bomb-1', 1000);
+
+    updateBombsAndExplosions(session, 1000 + FUSE_MS);
+
+    expect(alice.alive).toBe(false);
+    expect(alice.kills).toBe(0);
   });
 
   it('handles simultaneous overlapping explosions without duplicating deaths', () => {
@@ -234,6 +269,7 @@ describe('updateBombsAndExplosions', () => {
 
     expect(result.killedPlayerIds).toContain('bob');
     expect(session.players.get('bob')!.alive).toBe(false);
+    expect(session.players.get('alice')!.kills).toBe(1);
   });
 
   it('removes expired flames', () => {
@@ -259,5 +295,37 @@ describe('updateBombsAndExplosions', () => {
     expect(session.explosions.size).toBe(0);
     expect(result.killedPlayerIds).not.toContain('bob');
     expect(session.players.get('bob')!.alive).toBe(true);
+  });
+
+  it('stops explosion rays on WALL (#) and INDESTRUCTIBLE (X) tiles without destroying them', () => {
+    const map = parseMapText(
+      'wall-indestructible-test',
+      ['#######', '#1...2#', '#.X.X.#', '#3...4#', '#######'].join('\n')
+    );
+    const session = createGameSession({
+      id: 'game-wall-explosion',
+      mode: 'PRIVATE',
+      map,
+      players: [
+        { id: 'alice', displayName: 'Alice' },
+        { id: 'bob', displayName: 'Bob' },
+      ],
+      nowMs: 1000,
+    });
+    session.status = 'RUNNING';
+    session.players.get('alice')!.blastRadius = 3;
+
+    placeBomb(session, 'alice', 'bomb-wall', 1000);
+    const result = updateBombsAndExplosions(session, 1000 + FUSE_MS);
+
+    expect(result.detonatedBombIds).toEqual(['bomb-wall']);
+    expect(result.destroyedWalls).toEqual([]);
+    expect(session.board.tiles[0][1]).toBe('WALL');
+    expect(session.board.tiles[1][0]).toBe('WALL');
+    expect(session.board.tiles[2][2]).toBe('INDESTRUCTIBLE');
+
+    const explosion = [...session.explosions.values()][0];
+    expect(explosion.cells).not.toContainEqual({ x: 0, y: 1 });
+    expect(explosion.cells).not.toContainEqual({ x: 1, y: 0 });
   });
 });

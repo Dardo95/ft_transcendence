@@ -7,11 +7,10 @@ import {
   vi,
   type Mock,
 } from 'vitest';
-import type { GameSnapshot } from '@transcendence/shared';
+import { TIMING_DEFAULTS, type GameSnapshot } from '@transcendence/shared';
 
 import {
   GameConnection,
-  JOIN_TIMEOUT_MS,
   type GameInputRejected,
   type GameJoinFailure,
   type GameSocketLike,
@@ -85,6 +84,7 @@ describe('GameConnection', () => {
   let onJoined: Mock<(snapshot: GameSnapshot) => void>;
   let onState: Mock<(snapshot: GameSnapshot) => void>;
   let onFailed: Mock<(reason: GameJoinFailure) => void>;
+  let onDisconnected: Mock<() => void>;
   let onInputRejected: Mock<(rejected: GameInputRejected) => void>;
   let connection: GameConnection;
 
@@ -94,11 +94,13 @@ describe('GameConnection', () => {
     onJoined = vi.fn<(snapshot: GameSnapshot) => void>();
     onState = vi.fn<(snapshot: GameSnapshot) => void>();
     onFailed = vi.fn<(reason: GameJoinFailure) => void>();
+    onDisconnected = vi.fn<() => void>();
     onInputRejected = vi.fn<(rejected: GameInputRejected) => void>();
     connection = new GameConnection(socket, {
       onJoined,
       onState,
       onFailed,
+      onDisconnected,
       onInputRejected,
     });
   });
@@ -142,7 +144,7 @@ describe('GameConnection', () => {
       snapshot: makeSnapshot('abc'),
     });
 
-    vi.advanceTimersByTime(JOIN_TIMEOUT_MS);
+    vi.advanceTimersByTime(TIMING_DEFAULTS.gameJoinTimeoutMs);
 
     expect(onFailed).not.toHaveBeenCalled();
   });
@@ -150,7 +152,7 @@ describe('GameConnection', () => {
   it('fails when the server never answers', () => {
     connection.join('abc');
 
-    vi.advanceTimersByTime(JOIN_TIMEOUT_MS);
+    vi.advanceTimersByTime(TIMING_DEFAULTS.gameJoinTimeoutMs);
 
     expect(onFailed).toHaveBeenCalledWith('timeout');
     expect(onJoined).not.toHaveBeenCalled();
@@ -202,6 +204,88 @@ describe('GameConnection', () => {
     const joins = socket.emitted('game:join');
     expect(joins).toHaveLength(2);
     expect(joins[1]?.payload).toEqual({ gameId: 'abc' });
+  });
+
+  it('notifies onDisconnected after a drop in an active match and clears on rejoin', () => {
+    const initial = makeSnapshot('abc');
+    const refreshed = { ...makeSnapshot('abc'), elapsedMs: 4000 };
+
+    connection.join('abc');
+    socket.fire('game:joined', { gameId: 'abc', snapshot: initial });
+    socket.fire('disconnect');
+
+    expect(onDisconnected).toHaveBeenCalledTimes(1);
+
+    socket.fire('connect');
+    socket.fire('game:joined', { gameId: 'abc', snapshot: refreshed });
+
+    expect(onJoined).toHaveBeenLastCalledWith(refreshed);
+    expect(onFailed).not.toHaveBeenCalled();
+  });
+
+  it('does not notify onDisconnected when disconnecting before the initial join settles', () => {
+    connection.join('abc');
+    socket.fire('disconnect');
+
+    expect(onDisconnected).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(TIMING_DEFAULTS.gameJoinTimeoutMs);
+    expect(onFailed).toHaveBeenCalledWith('timeout');
+  });
+
+  it('does not notify onDisconnected or rejoin after the match has finished', () => {
+    connection.join('abc');
+    socket.fire('game:joined', {
+      gameId: 'abc',
+      snapshot: { ...makeSnapshot('abc'), status: 'FINISHED' },
+    });
+
+    socket.fire('disconnect');
+    socket.fire('connect');
+
+    expect(onDisconnected).not.toHaveBeenCalled();
+    expect(socket.emitted('game:join')).toHaveLength(1);
+  });
+
+  it('cancels an in-flight rejoin timeout if the socket drops again', () => {
+    connection.join('abc');
+    socket.fire('game:joined', {
+      gameId: 'abc',
+      snapshot: makeSnapshot('abc'),
+    });
+
+    socket.fire('disconnect');
+    socket.fire('connect');
+    socket.fire('disconnect');
+
+    vi.advanceTimersByTime(TIMING_DEFAULTS.gameJoinTimeoutMs);
+    expect(onFailed).not.toHaveBeenCalled();
+
+    socket.fire('connect');
+    socket.fire('game:joined', {
+      gameId: 'abc',
+      snapshot: makeSnapshot('abc'),
+    });
+    expect(onJoined).toHaveBeenCalledTimes(2);
+  });
+
+  it('reconnects the socket via reconnectIfNeeded only when awaiting rejoin', () => {
+    const connectSpy = vi.spyOn(socket, 'connect');
+
+    connection.join('abc');
+    socket.fire('game:joined', {
+      gameId: 'abc',
+      snapshot: makeSnapshot('abc'),
+    });
+
+    connection.reconnectIfNeeded();
+    expect(connectSpy).not.toHaveBeenCalled();
+
+    socket.connected = false;
+    socket.fire('disconnect');
+    connection.reconnectIfNeeded();
+
+    expect(connectSpy).toHaveBeenCalledTimes(1);
   });
 
   it('requests spectator mode and never sends input', () => {
@@ -258,10 +342,30 @@ describe('GameConnection', () => {
         event: 'game:input',
         payload: {
           action: 'movement',
-          input: { up: true, down: false, left: false, right: false },
+          input: ['up'],
         },
       },
       { event: 'game:input', payload: { action: 'place-bomb' } },
+    ]);
+  });
+
+  it('sends held directions in priority order', () => {
+    connection.join('abc');
+    socket.fire('game:joined', {
+      gameId: 'abc',
+      snapshot: makeSnapshot('abc'),
+    });
+
+    connection.sendMovement(['left', 'up', 'right']);
+
+    expect(socket.emitted('game:input')).toEqual([
+      {
+        event: 'game:input',
+        payload: {
+          action: 'movement',
+          input: ['left', 'up', 'right'],
+        },
+      },
     ]);
   });
 

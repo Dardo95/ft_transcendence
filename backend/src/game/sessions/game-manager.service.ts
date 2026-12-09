@@ -169,6 +169,7 @@ export class GameManagerService implements OnModuleInit, OnModuleDestroy {
       left: false,
       right: false,
     };
+    player.movementPriorities = [];
 
     return true;
   }

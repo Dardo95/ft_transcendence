@@ -5,6 +5,7 @@ interface KeycapProps {
   children: ReactNode;
   wide?: boolean;
   accent?: boolean;
+  secondary?: boolean;
   ariaLabel?: string;
 }
 
@@ -12,12 +13,13 @@ export function Keycap({
   children,
   wide = false,
   accent = false,
+  secondary = false,
   ariaLabel,
 }: KeycapProps) {
   const className = [
     UI.keycap.base,
     wide ? UI.keycap.wide : UI.keycap.standard,
-    accent ? UI.keycap.accent : '',
+    secondary ? UI.keycap.secondary : accent ? UI.keycap.accent : '',
   ]
     .filter(Boolean)
     .join(' ');

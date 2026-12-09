@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { CHAT_LIMITS } from '@transcendence/shared';
 import { chatSocket } from '@/lib/socket';
 import type { TranslationKey } from '@/locales/translations';
 import {
@@ -48,7 +49,11 @@ export const useChatStore = create<ChatState>((set) => ({
   sendMessage: (text) => {
     const cleanText = text.trim();
 
-    if (!cleanText || cleanText.length > 500 || !chatSocket.connected) {
+    if (
+      !cleanText ||
+      cleanText.length > CHAT_LIMITS.maxMessageLength ||
+      !chatSocket.connected
+    ) {
       return;
     }
 

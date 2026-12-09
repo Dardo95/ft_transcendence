@@ -1,59 +1,168 @@
+import { useEffect, useState } from 'react';
+import { Globe, History, Loader2, TriangleAlert, Trophy } from 'lucide-react';
 import { useLanguage } from '../locales/useLanguage';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
+import { GlobalStatsOverview } from '../features/stats/components/GlobalStatsOverview';
+import { Leaderboard } from '../features/stats/components/Leaderboard';
+import { MatchHistory } from '../features/stats/components/MatchHistory';
+import {
+  fetchGlobalStats,
+  type GlobalStats,
+} from '../features/stats/service/statsService';
+
+type GlobalStatsState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'success'; stats: GlobalStats };
 
 export function StatsPage() {
   const { t } = useLanguage();
+  const [state, setState] = useState<GlobalStatsState>({ status: 'loading' });
+  const [historyTotal, setHistoryTotal] = useState<number | null>(null);
+  // Bumping this token re-runs the request after a retry.
+  const [retryToken, setRetryToken] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchGlobalStats()
+      .then((stats) => {
+        if (!cancelled) setState({ status: 'success', stats });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ status: 'error' });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [retryToken]);
+
+  const handleRetry = () => {
+    setState({ status: 'loading' });
+    setRetryToken((token) => token + 1);
+  };
 
   return (
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
         <Card className={UI.card.header}>
+          <div className={UI.badge.header}>
+            <Trophy className={UI.icon.xs} aria-hidden="true" />
+            <span>{t('app.stats.badge') || 'ARENA STATS'}</span>
+          </div>
+
           <h1 className={UI.text.pageTitle}>
             {t('app.general.stats') || 'Game Statistics'}
           </h1>
           <p className={UI.text.pageSubtitle}>
             {t('app.general.statsSubtitle') ||
-              'Track your matches, results and progression over time.'}
+              'Explore global arena metrics, the player leaderboard and your match history.'}
           </p>
         </Card>
 
         <Card className={UI.card.section}>
-          <h2 className={UI.text.sectionTitle}>
-            {t('app.general.matchHistory') || 'Match history'}
-          </h2>
-
-          <div
-            className={`text-muted-foreground mt-4 text-xs ${UI.card.innerPadded}`}
-          >
-            {t('app.general.statsEmpty') || 'No matches recorded yet.'}
+          <div className={UI.row.header}>
+            <h2 className={UI.text.friendTitleProfile}>
+              <Globe
+                className={`text-secondary ${UI.icon.sm}`}
+                aria-hidden="true"
+              />
+              <span>{t('app.stats.globalOverview') || 'Arena overview'}</span>
+            </h2>
+            {state.status === 'success' && (
+              <span className={UI.badge.pillSecondary}>
+                {state.stats.totalMatches} {t('app.stats.matches') || 'Matches'}
+              </span>
+            )}
           </div>
 
-          <div className={`mt-4 ${UI.table.wrapper}`}>
-            <table className={UI.table.base}>
-              <thead className={UI.table.head}>
-                <tr>
-                  <th className={UI.table.cell}>
-                    {t('app.general.match') || 'Match'}
-                  </th>
-                  <th className={UI.table.cell}>
-                    {t('app.general.result') || 'Result'}
-                  </th>
-                  <th className={UI.table.cellRight}>
-                    {t('app.general.date') || 'Date'}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="text-muted-foreground">
-                <tr className={UI.table.row}>
-                  <td colSpan={3} className="px-4 py-8 text-center text-sm">
-                    {t('app.general.underConstruction') ||
-                      'Under construction.'}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          {state.status === 'loading' && (
+            <div
+              role="status"
+              aria-live="polite"
+              aria-busy="true"
+              className="mt-4 flex flex-col items-center justify-center gap-3"
+            >
+              <Loader2
+                className={`text-primary ${UI.icon.lg} ${UI.icon.spinner}`}
+                aria-hidden="true"
+              />
+              <p className={UI.text.small}>
+                {t('app.stats.loading') || 'Loading statistics...'}
+              </p>
+            </div>
+          )}
+
+          {state.status === 'error' && (
+            <div
+              role="alert"
+              className={`mt-4 ${UI.feedback.error} flex flex-col items-center gap-3`}
+            >
+              <div className="flex items-center gap-2 font-semibold">
+                <TriangleAlert className={UI.icon.sm} aria-hidden="true" />
+                <span>
+                  {t('app.stats.loadErrorTitle') || 'Could not load statistics'}
+                </span>
+              </div>
+              <p>
+                {t('app.stats.loadError') ||
+                  'We could not reach the server. Please try again.'}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleRetry}
+                className={UI.btn.tertiary}
+              >
+                {t('app.common.retry') || 'Retry'}
+              </Button>
+            </div>
+          )}
+
+          {state.status === 'success' && (
+            <GlobalStatsOverview stats={state.stats} />
+          )}
+        </Card>
+
+        {state.status === 'success' && (
+          <Card className={UI.card.section}>
+            <div className={UI.row.header}>
+              <h2 className={UI.text.friendTitleProfile}>
+                <Trophy
+                  className={`text-primary ${UI.icon.sm}`}
+                  aria-hidden="true"
+                />
+                <span>{t('app.stats.leaderboard') || 'Leaderboard'}</span>
+              </h2>
+              {state.stats.leaderboard.length > 0 && (
+                <span className={UI.badge.pill}>
+                  Top {state.stats.leaderboard.length}
+                </span>
+              )}
+            </div>
+            <Leaderboard entries={state.stats.leaderboard} />
+          </Card>
+        )}
+
+        <Card className={UI.card.section}>
+          <div className={UI.row.header}>
+            <h2 className={UI.text.friendTitleProfile}>
+              <History
+                className={`text-secondary ${UI.icon.sm}`}
+                aria-hidden="true"
+              />
+              <span>{t('app.general.matchHistory') || 'Match history'}</span>
+            </h2>
+            {historyTotal !== null && (
+              <span className={UI.badge.pillSecondary}>
+                {historyTotal} {t('app.stats.matches') || 'Matches'}
+              </span>
+            )}
           </div>
+          <MatchHistory onTotalChange={setHistoryTotal} />
         </Card>
       </div>
     </div>

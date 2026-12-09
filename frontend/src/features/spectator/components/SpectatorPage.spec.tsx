@@ -85,7 +85,7 @@ function makeSnapshot(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
         alive: true,
         bombCapacity: 2,
         blastRadius: 3,
-        speed: 1.2,
+        speed: 4,
       },
       {
         id: 'p2',
@@ -217,8 +217,9 @@ describe('SpectatorPage', () => {
     expect(container.textContent).toContain('Bombs');
     expect(container.textContent).toContain('Blast');
     expect(container.textContent).toContain('Speed');
-    expect(container.textContent).toContain('1.2');
-    expect(container.textContent).toContain('1.0');
+    expect(container.textContent).toContain('4Speed');
+    expect(container.textContent).toContain('1Speed');
+    expect(container.textContent).not.toContain('.0');
   });
 
   it('displays availableBombs (bombCapacity minus active bombs) per player in the scoreboard', () => {
@@ -232,7 +233,7 @@ describe('SpectatorPage', () => {
           alive: true,
           bombCapacity: 3,
           blastRadius: 4,
-          speed: 1.2,
+          speed: 4,
         },
         {
           id: 'p2',
@@ -309,7 +310,7 @@ describe('SpectatorPage', () => {
 
     expect(overlayStatus).not.toBeNull();
     expect(overlayStatus?.textContent).toContain('Match result');
-    expect(overlayStatus?.textContent).toContain('Winner: Alice');
+    expect(overlayStatus?.textContent).toContain('The winner is Alice');
 
     const backButtons = Array.from(container.querySelectorAll('button')).filter(
       (button) => button.textContent?.includes('Back to lobby')
@@ -362,7 +363,7 @@ describe('SpectatorPage', () => {
     ).toBe(true);
   });
 
-  it('shows a retry action when the join times out', () => {
+  it('shows a retry action when the join times out and recovers on retry', () => {
     harness.failure = 'timeout';
 
     const container = renderSpectator();
@@ -373,11 +374,21 @@ describe('SpectatorPage', () => {
     });
 
     expect(container.textContent).toContain('Could not connect to the server');
-    expect(
-      Array.from(container.querySelectorAll('button')).some((button) =>
-        button.textContent?.includes('Retry')
-      )
-    ).toBe(true);
+    expect(container.querySelector('aside')?.textContent).not.toContain(
+      'Connecting to match...'
+    );
+
+    const retryButton = Array.from(container.querySelectorAll('button')).find(
+      (button) => button.textContent?.includes('Retry')
+    );
+    expect(retryButton).toBeDefined();
+
+    act(() => retryButton?.click());
+
+    expect(container.querySelector('[data-testid="arena"]')).not.toBeNull();
+    expect(container.querySelector('aside')?.textContent).toContain(
+      'Connecting to match...'
+    );
   });
 
   it('zooms in on a player panel and zooms out to the whole map with the topbar button', () => {

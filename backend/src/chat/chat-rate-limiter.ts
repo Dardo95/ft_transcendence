@@ -1,5 +1,4 @@
-/** Minimum time between two global chat messages from the same user. */
-export const CHAT_COOLDOWN_MS = 500;
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 
 /**
  * Per-user rate limit for the global chat (CHAT-B-06): at most one
@@ -9,7 +8,7 @@ export class ChatRateLimiter {
   private readonly lastMessageAt = new Map<number, number>();
 
   constructor(
-    private readonly cooldownMs = CHAT_COOLDOWN_MS,
+    private readonly cooldownMs = TIMING_DEFAULTS.chatCooldownMs,
     private readonly now: () => number = Date.now
   ) {}
 

@@ -5,7 +5,13 @@ import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
 import type { LegalPageContent, LegalSection } from '../types';
 
-function LegalSectionCard({ section }: { section: LegalSection }) {
+function LegalSectionCard({
+  section,
+  isSecondary,
+}: {
+  section: LegalSection;
+  isSecondary: boolean;
+}) {
   const { t } = useLanguage();
 
   return (
@@ -21,7 +27,9 @@ function LegalSectionCard({ section }: { section: LegalSection }) {
         <ul className={UI.list.ul}>
           {section.bullets.map((bullet) => (
             <li key={bullet.key} className={UI.list.li}>
-              <CheckCircle2 className={UI.list.icon} />
+              <CheckCircle2
+                className={isSecondary ? UI.list.iconSecondary : UI.list.icon}
+              />
               <span>{t(bullet.key) || bullet.fallback}</span>
             </li>
           ))}
@@ -33,6 +41,7 @@ function LegalSectionCard({ section }: { section: LegalSection }) {
 
 export function LegalPageLayout({ page }: { page: LegalPageContent }) {
   const { t } = useLanguage();
+  const isSecondary = page.tone === 'secondary';
   const BadgeIcon = page.badgeIcon;
   const CrossLinkIcon = page.crossLink.icon;
 
@@ -40,7 +49,9 @@ export function LegalPageLayout({ page }: { page: LegalPageContent }) {
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
         <Card className={UI.card.header}>
-          <div className={UI.badge.header}>
+          <div
+            className={isSecondary ? UI.badge.headerSecondary : UI.badge.header}
+          >
             <BadgeIcon className={UI.icon.xs} />
             <span>{t(page.badgeKey) || page.defaultBadge}</span>
           </div>
@@ -57,7 +68,12 @@ export function LegalPageLayout({ page }: { page: LegalPageContent }) {
             <span className={UI.badge.metaPill}>
               {t('legal.lastUpdated') || 'Last updated: November 2026'}
             </span>
-            <Link to={page.crossLink.to} className={UI.badge.metaLink}>
+            <Link
+              to={page.crossLink.to}
+              className={
+                isSecondary ? UI.badge.metaLinkSecondary : UI.badge.metaLink
+              }
+            >
               <CrossLinkIcon className={UI.icon.xs} />
               <span>
                 {t(page.crossLink.labelKey) || page.crossLink.defaultLabel}
@@ -73,7 +89,13 @@ export function LegalPageLayout({ page }: { page: LegalPageContent }) {
 
               return (
                 <Card key={highlight.titleKey} className={UI.card.highlight}>
-                  <div className={UI.list.highlightHeader}>
+                  <div
+                    className={
+                      isSecondary
+                        ? UI.list.highlightHeaderSecondary
+                        : UI.list.highlightHeader
+                    }
+                  >
                     <HighlightIcon className={`${UI.icon.sm} shrink-0`} />
                     <h2 className={UI.list.highlightTitle}>
                       {t(highlight.titleKey) || highlight.defaultTitle}
@@ -91,7 +113,11 @@ export function LegalPageLayout({ page }: { page: LegalPageContent }) {
 
         <div className="space-y-4">
           {page.sections.map((section) => (
-            <LegalSectionCard key={section.id} section={section} />
+            <LegalSectionCard
+              key={section.id}
+              section={section}
+              isSecondary={isSecondary}
+            />
           ))}
         </div>
       </div>

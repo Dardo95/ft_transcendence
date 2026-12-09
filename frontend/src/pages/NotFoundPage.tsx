@@ -51,7 +51,7 @@ export function NotFoundPage() {
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
             <FileQuestion className={UI.icon.xs} aria-hidden="true" />
-            <span>{t('app.notFound.badge') || 'ERROR 404'}</span>
+            <span>ERROR 404</span>
           </div>
 
           <h1 className={UI.text.pageTitle}>
@@ -67,9 +67,7 @@ export function NotFoundPage() {
             <span className={UI.text.small}>
               {t('app.notFound.requestedPath') || 'Requested path'}
             </span>
-            <span className={`${UI.badge.metaPill} font-mono`}>
-              {location.pathname}
-            </span>
+            <span className={UI.badge.metaPillMono}>{location.pathname}</span>
           </div>
 
           {/* Primary & secondary navigation actions */}
@@ -79,7 +77,7 @@ export function NotFoundPage() {
                 <HomeIcon className="size-4" aria-hidden="true" />
                 <span>
                   {isAuthenticated
-                    ? t('app.notFound.backLobby') || 'Back to Lobby'
+                    ? t('app.common.backToLobby') || 'Back to lobby'
                     : t('app.notFound.backHome') || 'Go to Login'}
                 </span>
               </Link>
@@ -104,7 +102,7 @@ export function NotFoundPage() {
                 to={to}
                 className={`${UI.card.interactive} flex items-center justify-center gap-3 p-4`}
               >
-                <span className="border-primary/30 bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg border">
+                <span className={UI.badge.iconBoxSecondary}>
                   <Icon className={UI.icon.sm} aria-hidden="true" />
                 </span>
                 <span className="text-foreground text-sm font-semibold">
