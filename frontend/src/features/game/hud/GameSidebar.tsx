@@ -1,8 +1,8 @@
 import { UI } from '../../../components/layout/layoutStyles';
 import type { HudFlash, HudModel } from './hudModel';
-import { GsbLegend } from './GsbLegend';
-import { GsbPlayers } from './GsbPlayers';
-import { GsbStats } from './GsbStats';
+import { SidebarLegend } from './SidebarLegend';
+import { SidebarPlayers } from './SidebarPlayers';
+import { SidebarStats } from './SidebarStats';
 
 /**
  * Panel lateral de la partida: jugadores, estadísticas del jugador
@@ -37,7 +37,7 @@ export function GameSidebar({
             : UI.game.sidebarStack
       }
     >
-      <GsbPlayers
+      <SidebarPlayers
         local={model.local}
         rivals={model.rivals}
         playersRemaining={model.playersRemaining}
@@ -46,14 +46,18 @@ export function GameSidebar({
         responsive={responsive}
       />
 
-      <GsbStats
+      <SidebarStats
         local={model.local}
         flash={flash}
         gridLayout={gridLayout}
         responsive={responsive}
       />
 
-      <GsbLegend gridLayout={gridLayout} responsive={responsive} demo={demo} />
+      <SidebarLegend
+        gridLayout={gridLayout}
+        responsive={responsive}
+        demo={demo}
+      />
     </div>
   );
 }

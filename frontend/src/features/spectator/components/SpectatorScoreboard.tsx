@@ -3,8 +3,7 @@ import type { BombSnapshot, GamePlayerSnapshot } from '@transcendence/shared';
 
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
-import { PlayerPanel } from '../../game/hud/FullscreenHud';
-import { assignRosterColors } from '../../game/hud/rosterColors';
+import { PlayerPanel, assignRosterColors } from '@/features/game';
 
 interface SpectatorScoreboardProps {
   players: readonly GamePlayerSnapshot[];

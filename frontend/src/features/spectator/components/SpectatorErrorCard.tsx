@@ -3,7 +3,7 @@ import { ArrowLeftIcon, RefreshCwIcon } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
-import type { GameJoinFailure } from '../../game/net/gameConnection';
+import type { GameJoinFailure } from '@/features/game';
 
 interface SpectatorErrorCardProps {
   reason: GameJoinFailure;

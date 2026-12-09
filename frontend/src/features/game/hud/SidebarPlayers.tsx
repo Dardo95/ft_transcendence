@@ -30,7 +30,7 @@ interface AvatarRequest {
   username: string;
 }
 
-interface GsbPlayersProps {
+interface SidebarPlayersProps {
   local: LocalHud;
   rivals: RivalHud[];
   playersRemaining: number;
@@ -39,14 +39,14 @@ interface GsbPlayersProps {
   responsive?: boolean;
 }
 
-export function GsbPlayers({
+export function SidebarPlayers({
   local,
   rivals,
   playersRemaining,
   demo,
   gridLayout,
   responsive = false,
-}: GsbPlayersProps) {
+}: SidebarPlayersProps) {
   const { t } = useLanguage();
   const localAvatarUrl = useAuthStore((state) => state.user?.avatarUrl ?? null);
   const [rivalAvatars, setRivalAvatars] = useState<
@@ -75,7 +75,7 @@ export function GsbPlayers({
             .catch((error: unknown) => {
               if (!(error instanceof ApiError && error.status === 404)) {
                 console.warn(
-                  `[GsbPlayers] Could not load avatar for ${username}.`,
+                  `[SidebarPlayers] Could not load avatar for ${username}.`,
                   error
                 );
               }

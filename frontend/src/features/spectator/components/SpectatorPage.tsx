@@ -4,13 +4,15 @@ import type { GamePlayerSnapshot, GameSnapshot } from '@transcendence/shared';
 
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
-import { GameViewport } from '@/features/game';
-import { EndScreenOverlay } from '../../game/overlays/EndScreenOverlay';
-import { deriveEndScreen } from '../../game/hud/endScreen';
-import { useFullscreen } from '../../game/hooks/useFullscreen';
-import { GameTopBar } from '../../game/hud/GameTopBar';
-import { buildHudModel } from '../../game/hud/hudModel';
-import type { GameJoinFailure } from '../../game/net/gameConnection';
+import {
+  EndScreenOverlay,
+  GameTopBar,
+  GameViewport,
+  buildHudModel,
+  deriveEndScreen,
+  useFullscreen,
+  type GameJoinFailure,
+} from '@/features/game';
 import { SpectatorErrorCard } from './SpectatorErrorCard';
 import { SpectatorHeaderCard } from './SpectatorHeaderCard';
 import { SpectatorScoreboard } from './SpectatorScoreboard';

@@ -9,19 +9,19 @@ interface StatBox {
   value: string;
 }
 
-interface GsbStatsProps {
+interface SidebarStatsProps {
   local: LocalHud;
   flash: HudFlash | null;
   gridLayout: boolean;
   responsive?: boolean;
 }
 
-export function GsbStats({
+export function SidebarStats({
   local,
   flash,
   gridLayout,
   responsive = false,
-}: GsbStatsProps) {
+}: SidebarStatsProps) {
   const { t } = useLanguage();
 
   const stats: StatBox[] = [
