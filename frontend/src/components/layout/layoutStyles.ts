@@ -137,11 +137,11 @@ export const UI = {
     headerLogoButton:
       'inline-flex max-w-full cursor-pointer items-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:pointer-events-auto',
     headerLogoLine:
-      'block h-auto max-h-5 w-auto max-w-full object-contain sm:h-6 sm:max-h-none md:h-7',
+      'block h-auto max-h-6 w-auto max-w-full object-contain sm:h-[28.8px] sm:max-h-none md:h-[33.6px]',
     drawerHeader:
       'border-border flex items-center justify-center border-b pt-5 pb-4',
     drawerCloseBtn: `absolute top-3 right-3 ${NAV_ICON_BTN}`,
-    drawerLogoLine: 'block h-6 w-auto max-w-full object-contain',
+    drawerLogoLine: 'block h-[28.8px] w-auto max-w-full object-contain',
     publicMain:
       'flex w-full grow flex-col items-center justify-center p-4 md:p-8',
     publicMainFullBleed:
@@ -590,7 +590,7 @@ export const UI = {
       'flex flex-col items-center text-center select-none lg:col-span-6 lg:items-start lg:text-left',
     logoWrap:
       'relative mb-4 flex w-full items-center justify-center lg:justify-start',
-    logo: 'h-28 max-w-full w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-38 lg:h-46',
+    logo: 'h-[145.6px] max-w-full w-auto object-contain [filter:var(--landing-logo-shadow)] sm:h-[197.6px] lg:h-[239.2px]',
     badge:
       'border-primary/45 bg-background/70 text-primary mb-3 inline-flex w-fit max-w-full items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wider uppercase shadow-md backdrop-blur-sm',
     subtitle:
