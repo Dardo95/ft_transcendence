@@ -13,7 +13,7 @@
 export const authEs = {
   login: {
     tab: 'Iniciar sesión',
-    heading: '¡Bienvenido de nuevo!',
+    heading: '¡Listo para otra ronda!',
     subheading: 'Inicia sesión para volver a la partida.',
     connecting: 'Conectando...',
     playNow: 'Empezar a jugar',

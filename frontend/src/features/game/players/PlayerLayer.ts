@@ -8,14 +8,20 @@ import { PLAYER_COLORS, PLAYER_DIRECTIONS, type PlayerColor } from './types';
 export class PlayerLayer extends Container {
   private readonly sprites = new Map<string, PlayerSprite>();
   private readonly colorById = new Map<string, PlayerColor>();
+  // Contenedores externos: el cuerpo va en `worldLayer` (ordenado
+  // por profundidad con los tiles) y la placa en `labelLayer`
+  // (siempre por encima de los objetos).
+  private readonly worldLayer: Container;
+  private readonly labelLayer: Container;
 
   private textures: PlayerTextureMap = {};
   private labelsVisible = true;
   private highlightedPlayerId: string | null = null;
 
-  constructor() {
+  constructor(worldLayer: Container, labelLayer: Container) {
     super();
-    this.sortableChildren = true;
+    this.worldLayer = worldLayer;
+    this.labelLayer = labelLayer;
   }
 
   setTextures(textures: PlayerTextureMap): void {
@@ -30,7 +36,12 @@ export class PlayerLayer extends Container {
         continue;
       }
 
-      this.removeChild(sprite);
+      // Ni el cuerpo ni la placa son hijos de esta capa: quitarlos
+      // y destruirlos aquí, porque `sprite.destroy` solo llega a
+      // sus propios hijos.
+      sprite.removeFromParent();
+      sprite.nameGroup.removeFromParent();
+      sprite.nameGroup.destroy({ children: true });
       sprite.destroy({ children: true });
       this.sprites.delete(id);
       this.colorById.delete(id);
@@ -59,7 +70,10 @@ export class PlayerLayer extends Container {
       sprite.setHighlighted(player.id === this.highlightedPlayerId);
 
       this.sprites.set(player.id, sprite);
-      this.addChild(sprite);
+      // Cuerpo en el mundo (Y-sort con los tiles) y placa en su
+      // capa; el sprite sincroniza ambos en cada actualización.
+      this.worldLayer.addChild(sprite);
+      this.labelLayer.addChild(sprite.nameGroup);
     }
   }
 

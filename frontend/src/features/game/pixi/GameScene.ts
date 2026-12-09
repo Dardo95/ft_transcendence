@@ -11,11 +11,17 @@ import { ExplosionLayer } from '../bombs/ExplosionLayer';
 import { PowerUpLayer } from '../bombs/PowerUpLayer';
 import { loadFxTextures } from '../bombs/textures';
 import { sameBoard } from '../map/boardConversion';
-import { getTileTexture, getWallTexture, TILE_SIZE } from '../map/TileMap';
+import {
+  getTileTexture,
+  getWallTexture,
+  OVERTIME_WALL_TEXTURE,
+  TILE_SIZE,
+} from '../map/TileMap';
 import { pickTableDecorIndex, TABLE_DECOR_URLS } from '../map/tableDecor';
 import { TileType } from '../map/types';
 import { PlayerLayer } from '../players/PlayerLayer';
 import { loadPlayerTextures } from '../players/textures';
+import { decorDepth, tileDepth } from './depth';
 
 /**
  * Carga los overlays de mesa. Devuelve `null` en las posiciones
@@ -25,7 +31,7 @@ async function loadTableDecorTextures(): Promise<(Texture | null)[]> {
   const results = await Promise.allSettled(
     TABLE_DECOR_URLS.map(async (url) => {
       const texture = await Assets.load<Texture>(url);
-      texture.source.scaleMode = 'nearest';
+      texture.source.scaleMode = 'linear';
       texture.source.autoGenerateMipmaps = false;
       return texture;
     })
@@ -39,13 +45,32 @@ async function loadTableDecorTextures(): Promise<(Texture | null)[]> {
 
 export class GameScene extends Container {
   private floorLayer = new Container();
-  private destructibleLayer = new Container();
-  private wallLayer = new Container();
-  private indestructibleLayer = new Container();
   private bombLayer = new BombLayer();
   private powerUpLayer = new PowerUpLayer();
-  private playerLayer = new PlayerLayer();
+  // Tiles del mapa y cuerpos de jugadores en un mismo contenedor
+  // ordenado por profundidad (`depth.ts`): quien pisa más abajo
+  // se dibuja encima (Y-sort).
+  private worldLayer = new Container();
+  // Capa propia para las placas de nombre: `PlayerLayer` monta
+  // cada `nameGroup` aquí para que las placas queden por encima
+  // de los objetos sin mover el cuerpo del jugador arriba.
+  private labelLayer = new Container();
+  private playerLayer = new PlayerLayer(this.worldLayer, this.labelLayer);
   private explosionLayer = new ExplosionLayer();
+  // Última capa: los muros que cierra el overtime se pintan por
+  // encima de todo lo demás (decoraciones de mesa, cajas, power-ups,
+  // bombas, jugadores y explosiones).
+  private overtimeWallLayer = new Container();
+  // Sprites de casillas (cajas, muros, indestructibles y su
+  // decoración) dentro de `worldLayer`: se repintan juntos sin
+  // tocar los jugadores que comparten el contenedor.
+  private readonly mapSprites: Sprite[] = [];
+
+  // Claves `x:y` de las casillas WALL vistas en el primer pintado
+  // (bordes del mapa) y de las que el overtime convirtió en muro.
+  // Disjuntas: una casilla es estática o es un cierre, nunca ambas.
+  private readonly staticWallTiles = new Set<string>();
+  private readonly closedWallTiles = new Set<string>();
 
   private map: number[][];
   // true cuando `buildMap` ya pintó el tablero: hasta entonces
@@ -70,16 +95,26 @@ export class GameScene extends Container {
     this.map = map.map((row) => [...row]);
     this.players = players;
 
+    // Ambas capas ordenan a sus hijos por `zIndex`.
+    this.worldLayer.sortableChildren = true;
+    this.labelLayer.sortableChildren = true;
+
+    // Orden fijo entre capas; dentro de `worldLayer` manda la
+    // profundidad (Y-sort): detrás solo al norte de un objeto,
+    // por encima al sur, este y oeste.
     this.addChild(this.floorLayer);
-    this.addChild(this.destructibleLayer);
-    this.addChild(this.indestructibleLayer);
-    this.addChild(this.wallLayer);
     // Power-ups sobre el piso y bajo los jugadores: se ven al
     // destruir la caja y se pisan para recogerlos.
     this.addChild(this.powerUpLayer);
     this.addChild(this.bombLayer);
-    this.addChild(this.playerLayer);
+    this.addChild(this.worldLayer);
+    // Placas de nombre en su propia capa: siempre visibles por
+    // encima de los objetos, sin subir el cuerpo del jugador.
+    this.addChild(this.labelLayer);
     this.addChild(this.explosionLayer);
+    // Última capa de la escena: los cierres del overtime quedan
+    // por encima de decoraciones, cajas, jugadores y explosiones.
+    this.addChild(this.overtimeWallLayer);
 
     void this.init();
   }
@@ -112,7 +147,7 @@ export class GameScene extends Container {
    * Aplica el tablero autoritativo del servidor. Los snapshots
    * llegan a 20 Hz, así que:
    * - Si el mapa no cambia (`sameBoard`), no se hace nada.
-   * - Si cambia, se reconstruyen las capas de cajas y muros; el piso
+   * - Si cambia, se repintan los tiles de cajas y muros; el piso
    *   permanece pintado debajo de las casillas cambiantes.
    * - Si el atlas aún no cargó, `init()` construirá este mapa.
    */
@@ -135,9 +170,8 @@ export class GameScene extends Container {
       // tablero en una partida. Si llegara a pasar, se repinta
       // entero en vez de dejar sprites fuera del nuevo tamaño.
       this.clearLayer(this.floorLayer);
-      this.clearLayer(this.destructibleLayer);
-      this.clearLayer(this.wallLayer);
-      this.clearLayer(this.indestructibleLayer);
+      this.clearMapSprites();
+      this.clearLayer(this.overtimeWallLayer);
       this.buildMap();
       return;
     }
@@ -158,6 +192,7 @@ export class GameScene extends Container {
     this.nowMs += deltaMs;
 
     this.playerLayer.update(deltaMs);
+    this.powerUpLayer.update(this.nowMs);
     this.bombLayer.update(this.nowMs);
     this.explosionLayer.update(this.nowMs);
   }
@@ -179,7 +214,7 @@ export class GameScene extends Container {
         const texture = atlas[key];
 
         if (texture?.source) {
-          texture.source.scaleMode = 'nearest';
+          texture.source.scaleMode = 'linear';
           texture.source.autoGenerateMipmaps = false;
         }
       }
@@ -215,6 +250,11 @@ export class GameScene extends Container {
           }
         }
 
+        if (tile === TileType.WALL) {
+          this.addWallSprite(x, y, true);
+          continue;
+        }
+
         const sprite = this.createTileSprite(tile, x, y);
 
         if (!sprite) {
@@ -223,17 +263,15 @@ export class GameScene extends Container {
 
         if (tile === TileType.FLOOR) {
           this.floorLayer.addChild(sprite);
-        } else if (tile === TileType.WALL) {
-          this.wallLayer.addChild(sprite);
         } else if (tile === TileType.DESTRUCTIBLE) {
-          this.destructibleLayer.addChild(sprite);
+          this.addMapSprite(sprite, tileDepth(y));
         } else if (tile === TileType.INDESTRUCTIBLE) {
-          this.indestructibleLayer.addChild(sprite);
+          this.addMapSprite(sprite, tileDepth(y));
 
           const decor = this.createIndestructibleDecorSprite(x, y);
 
           if (decor) {
-            this.indestructibleLayer.addChild(decor);
+            this.addMapSprite(decor, decorDepth(y));
           }
         } else {
           this.floorLayer.addChild(sprite);
@@ -245,14 +283,16 @@ export class GameScene extends Container {
   }
 
   /**
-   * Repinta las capas de cajas destructibles, obstáculos indestructibles
-   * y muros. Normalmente solo desaparecen cajas al explotar, pero durante
-   * overtime también aparecen muros (`WALL`) sobre casillas de suelo o cajas.
+   * Repinta los tiles de cajas destructibles, obstáculos
+   * indestructibles y muros dentro de `worldLayer`. Normalmente
+   * solo desaparecen cajas al explotar, pero durante
+   * overtime también aparecen muros (`WALL`) sobre casillas de suelo o cajas:
+   * esos cierres van a la capa superior (`overtimeWallLayer`) con
+   * `OVERTIME_WALL_TEXTURE`, mientras los bordes siguen en `worldLayer`.
    */
   private rebuildObstacles(): void {
-    this.clearLayer(this.destructibleLayer);
-    this.clearLayer(this.indestructibleLayer);
-    this.clearLayer(this.wallLayer);
+    this.clearMapSprites();
+    this.clearLayer(this.overtimeWallLayer);
 
     for (let y = 0; y < this.map.length; y++) {
       for (let x = 0; x < this.map[y].length; x++) {
@@ -266,6 +306,11 @@ export class GameScene extends Container {
           continue;
         }
 
+        if (tile === TileType.WALL) {
+          this.addWallSprite(x, y, false);
+          continue;
+        }
+
         const sprite = this.createTileSprite(tile, x, y);
 
         if (!sprite) {
@@ -273,19 +318,57 @@ export class GameScene extends Container {
         }
 
         if (tile === TileType.DESTRUCTIBLE) {
-          this.destructibleLayer.addChild(sprite);
-        } else if (tile === TileType.INDESTRUCTIBLE) {
-          this.indestructibleLayer.addChild(sprite);
+          this.addMapSprite(sprite, tileDepth(y));
+        } else {
+          this.addMapSprite(sprite, tileDepth(y));
 
           const decor = this.createIndestructibleDecorSprite(x, y);
 
           if (decor) {
-            this.indestructibleLayer.addChild(decor);
+            this.addMapSprite(decor, decorDepth(y));
           }
-        } else {
-          this.wallLayer.addChild(sprite);
         }
       }
+    }
+  }
+
+  /**
+   * Pinta una casilla `WALL` en la capa que le corresponde.
+   *
+   * - `atBuild: true` (primer pintado o cambio de tamaño): toda
+   *   casilla `WALL` es un borde del mapa y se registra como
+   *   estática, salvo que ya fuera un cierre del overtime.
+   * - `atBuild: false` (repintado tras un cambio de tablero): una
+   *   casilla `WALL` sin registrar es una que acaba de cerrar el
+   *   overtime → capa superior con `OVERTIME_WALL_TEXTURE`.
+   */
+  private addWallSprite(x: number, y: number, atBuild: boolean): void {
+    const key = `${x}:${y}`;
+    const closed = atBuild
+      ? this.closedWallTiles.has(key)
+      : !this.staticWallTiles.has(key);
+
+    if (closed) {
+      this.closedWallTiles.add(key);
+    } else {
+      this.staticWallTiles.add(key);
+    }
+
+    const sprite = this.createTileSprite(
+      TileType.WALL,
+      x,
+      y,
+      closed ? OVERTIME_WALL_TEXTURE : undefined
+    );
+
+    if (!sprite) {
+      return;
+    }
+
+    if (closed) {
+      this.overtimeWallLayer.addChild(sprite);
+    } else {
+      this.addMapSprite(sprite, tileDepth(y));
     }
   }
 
@@ -295,6 +378,27 @@ export class GameScene extends Container {
     for (const child of layer.removeChildren()) {
       child.destroy({ children: true });
     }
+  }
+
+  /**
+   * Añade un tile a `worldLayer` con su profundidad de fila y lo
+   * registra para poder repintarlo sin tocar los jugadores que
+   * comparten el contenedor.
+   */
+  private addMapSprite(sprite: Sprite, depth: number): void {
+    sprite.zIndex = depth;
+    this.worldLayer.addChild(sprite);
+    this.mapSprites.push(sprite);
+  }
+
+  /** Destruye solo los tiles de `worldLayer` (los jugadores no). */
+  private clearMapSprites(): void {
+    for (const sprite of this.mapSprites) {
+      sprite.removeFromParent();
+      sprite.destroy({ children: true });
+    }
+
+    this.mapSprites.length = 0;
   }
 
   /**
@@ -326,13 +430,20 @@ export class GameScene extends Container {
     return sprite;
   }
 
-  private createTileSprite(tile: number, x: number, y: number): Sprite | null {
+  private createTileSprite(
+    tile: number,
+    x: number,
+    y: number,
+    textureOverride?: string
+  ): Sprite | null {
     // Los muros eligen su pieza según la cara que dan al piso
-    // (banda de unión); el resto de las casillas es fijo.
+    // (banda de unión); el resto de las casillas es fijo. Los
+    // cierres del overtime fuerzan `OVERTIME_WALL_TEXTURE`.
     const textureName =
-      tile === TileType.WALL
+      textureOverride ??
+      (tile === TileType.WALL
         ? getWallTexture(this.map, x, y)
-        : getTileTexture(tile);
+        : getTileTexture(tile));
 
     if (!textureName) {
       return null;
@@ -344,7 +455,7 @@ export class GameScene extends Container {
     sprite.height = TILE_SIZE;
 
     if (sprite.texture?.source) {
-      sprite.texture.source.scaleMode = 'nearest';
+      sprite.texture.source.scaleMode = 'linear';
     }
 
     sprite.x = Math.round(x * TILE_SIZE);

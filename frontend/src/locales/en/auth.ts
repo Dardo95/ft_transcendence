@@ -13,7 +13,7 @@
 export const authEn = {
   login: {
     tab: 'Log In',
-    heading: 'Welcome back!',
+    heading: 'Ready for another round?',
     subheading: 'Log in to continue your game.',
     connecting: 'Connecting...',
     playNow: 'Enter the Game',

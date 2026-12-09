@@ -2,6 +2,7 @@ import type { GamePlayerSnapshot } from '@transcendence/shared';
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 
 import { TILE_SIZE } from '../map/TileMap';
+import { entityDepth } from '../pixi/depth';
 import {
   exceedsSnapDistance,
   segmentDuration,
@@ -29,7 +30,13 @@ export class PlayerSprite extends Container {
 
   private readonly body: Sprite;
   private readonly highlightRing = new Graphics();
-  private readonly nameGroup = new Container();
+  /**
+   * Placa de nombre. Vive en la `labelLayer` de la escena (la
+   * monta `PlayerLayer`), no como hijo del sprite, para quedar
+   * por encima de cajas y muros; el sprite sincroniza aquí
+   * posición, alfa y orden en cada actualización.
+   */
+  readonly nameGroup = new Container();
   private readonly namePlate = new Graphics();
   private readonly nameTag: Text;
   private readonly textures: PlayerTextureSet;
@@ -93,7 +100,9 @@ export class PlayerSprite extends Container {
       .stroke({ color: PLAYER_COLOR_HEX[color], width: 3, alpha: 0.95 });
     this.highlightRing.visible = false;
 
-    this.addChild(this.highlightRing, this.body, this.nameGroup);
+    // `nameGroup` no se añade aquí: `PlayerLayer` lo monta en la
+    // capa de placas al crear el sprite.
+    this.addChild(this.highlightRing, this.body);
 
     this.layoutNameTag();
     this.setPlayer(player);
@@ -112,7 +121,8 @@ export class PlayerSprite extends Container {
     }
 
     this.alpha = player.alive ? 1 : DEAD_ALPHA;
-    this.zIndex = targetY;
+    this.zIndex = entityDepth(targetY);
+    this.syncNameGroup();
 
     const shouldSnap =
       !this.hasPosition ||
@@ -176,7 +186,8 @@ export class PlayerSprite extends Container {
     this.renderedY = segmentPosition(this.prevY, this.currY, age, duration);
 
     this.position.set(Math.round(this.renderedX), Math.round(this.renderedY));
-    this.zIndex = this.renderedY;
+    this.zIndex = entityDepth(this.renderedY);
+    this.syncNameGroup();
   }
 
   private currentTexture(): Texture {
@@ -237,8 +248,19 @@ export class PlayerSprite extends Container {
     this.hasPosition = true;
 
     this.position.set(Math.round(x), Math.round(y));
-    this.zIndex = this.renderedY;
+    this.zIndex = entityDepth(this.renderedY);
+    this.syncNameGroup();
 
     this.applyTexture();
+  }
+
+  /**
+   * La placa vive fuera del sprite (`labelLayer`): copiar su
+   * transformación la mantiene pegada al cuerpo, muerta incluida.
+   */
+  private syncNameGroup(): void {
+    this.nameGroup.position.set(this.x, this.y);
+    this.nameGroup.zIndex = this.zIndex;
+    this.nameGroup.alpha = this.alpha;
   }
 }

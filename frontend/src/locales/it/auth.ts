@@ -13,7 +13,7 @@
 export const authIt = {
   login: {
     tab: 'Accedi',
-    heading: 'Bentornato!',
+    heading: "Pronto per un'altra partita!",
     subheading: 'Accedi per continuare la tua partita.',
     connecting: 'Connessione...',
     playNow: 'Inizia il gioco',
