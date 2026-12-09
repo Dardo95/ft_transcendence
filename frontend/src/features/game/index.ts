@@ -5,7 +5,7 @@
  */
 export { GameViewport } from './components/GameViewport';
 export { EndScreenOverlay } from './overlays/EndScreenOverlay';
-export { deriveEndScreen, type EndScreenState } from './hud/endScreen';
+export { deriveEndScreen, type EndScreenState } from './overlays/endScreen';
 export { GameTopBar } from './hud/GameTopBar';
 export { buildHudModel } from './hud/hudModel';
 export { PlayerPanel } from './hud/FullscreenHud';

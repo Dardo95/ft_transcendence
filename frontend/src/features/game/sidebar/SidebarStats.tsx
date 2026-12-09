@@ -1,7 +1,11 @@
 import { useLanguage } from '../../../locales/useLanguage';
 import { UI } from '../../../components/layout/layoutStyles';
-import type { HudStatKey } from './hudGate';
-import { isStatHighlighted, type HudFlash, type LocalHud } from './hudModel';
+import type { HudStatKey } from '../hud/hudGate';
+import {
+  isStatHighlighted,
+  type HudFlash,
+  type LocalHud,
+} from '../hud/hudModel';
 
 interface StatBox {
   key: HudStatKey;

@@ -1,5 +1,5 @@
 import { UI } from '../../../components/layout/layoutStyles';
-import type { HudFlash, HudModel } from './hudModel';
+import type { HudFlash, HudModel } from '../hud/hudModel';
 import { SidebarLegend } from './SidebarLegend';
 import { SidebarPlayers } from './SidebarPlayers';
 import { SidebarStats } from './SidebarStats';

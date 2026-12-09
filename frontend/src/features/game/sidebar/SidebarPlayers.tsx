@@ -8,12 +8,12 @@ import { useLanguage } from '../../../locales/useLanguage';
 import { UI } from '../../../components/layout/layoutStyles';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import type { PlayerColor } from '../players/types';
-import type { LocalHud, RivalHud } from './hudModel';
+import type { LocalHud, RivalHud } from '../hud/hudModel';
 import {
   assignRosterColors,
   PLAYER_COLOR_CLASSES,
   PLAYER_COLOR_UNDERLINE_CLASSES,
-} from './rosterColors';
+} from '../hud/rosterColors';
 
 interface RosterEntry {
   id: string;

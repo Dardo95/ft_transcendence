@@ -17,9 +17,9 @@ import type { GameJoinFailure } from '../net/gameConnection';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
 import { DemoStartOverlay } from '../overlays/DemoStartOverlay';
 import { EndScreenOverlay } from '../overlays/EndScreenOverlay';
-import type { EndScreenState } from '../hud/endScreen';
+import type { EndScreenState } from '../overlays/endScreen';
 import { GameErrorOverlay } from '../overlays/GameErrorOverlay';
-import { GameSidebar } from '../hud/GameSidebar';
+import { GameSidebar } from '../sidebar/GameSidebar';
 import {
   showFinalSecondsAlert,
   showSuddenDeathAlert,
@@ -29,7 +29,7 @@ import {
 import { GameTopBar } from '../hud/GameTopBar';
 import { FullscreenHud } from '../hud/FullscreenHud';
 import { CountdownOverlay } from '../overlays/CountdownOverlay';
-import type { CountdownStep } from '../hud/countdown';
+import type { CountdownStep } from '../overlays/countdown';
 import { LastSecondsOverlay } from '../overlays/LastSecondsOverlay';
 import { LoadingOverlay } from '../overlays/LoadingOverlay';
 import { ReconnectingOverlay } from '../overlays/ReconnectingOverlay';

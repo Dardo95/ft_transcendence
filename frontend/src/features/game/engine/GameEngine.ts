@@ -23,12 +23,12 @@ import {
   isTerminalEndScreen,
   type EndScreenResult,
   type EndScreenState,
-} from '../hud/endScreen';
+} from '../overlays/endScreen';
 import {
   COUNTDOWN_GO_MS,
   countdownNumberFromMs,
   type CountdownStep,
-} from '../hud/countdown';
+} from '../overlays/countdown';
 import {
   increasedHudStats,
   nextHudGate,
