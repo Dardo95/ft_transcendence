@@ -43,8 +43,8 @@ vi.mock('../features/auth/components/ProfilePagePublic', () => ({
   ),
 }));
 
-vi.mock('../features/auth/components/ProfilePageUnkown', () => ({
-  ProfilePageUnkown: () => <div>User Not Found</div>,
+vi.mock('../features/auth/components/ProfilePageUnknown', () => ({
+  ProfilePageUnknown: () => <div>User Not Found</div>,
 }));
 
 vi.mock('../locales/useLanguage', () => {
