@@ -7,6 +7,7 @@ import {
   type RefObject,
 } from 'react';
 import { useLanguage } from '../../../locales/useLanguage';
+import { useEndScreenState } from '../hooks/useEndScreenState';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useGameParams } from '../hooks/useGameParams';
 import { useHudFlash } from '../hooks/useHudFlash';
@@ -17,7 +18,6 @@ import type { GameJoinFailure } from '../net/gameConnection';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
 import { DemoStartOverlay } from '../overlays/DemoStartOverlay';
 import { EndScreenOverlay } from '../overlays/EndScreenOverlay';
-import type { EndScreenState } from '../overlays/endScreen';
 import { GameErrorOverlay } from '../overlays/GameErrorOverlay';
 import { GameSidebar } from '../sidebar/GameSidebar';
 import {
@@ -85,11 +85,7 @@ export function GameViewport({
   const [isZoomedIn, setIsZoomedIn] = useState(false);
   // Pantalla de fin (muerte/victoria/derrota) y su descarte
   // manual ("seguir viendo") hasta que cambie el resultado.
-  // `endWinnerName` nombra al bot que ganó la demo (último en pie).
-  const [endScreenState, setEndScreenState] =
-    useState<EndScreenState>('playing');
-  const [endWinnerName, setEndWinnerName] = useState<string | null>(null);
-  const [endDismissed, setEndDismissed] = useState(false);
+  const endScreen = useEndScreenState();
   // Overlay de rendimiento: solo con ?debug=1 en la URL.
   const [debugFps, setDebugFps] = useState<number | null>(null);
   // Fallo del join inicial (GAME-F-13): sin sala o sin
@@ -138,7 +134,7 @@ export function GameViewport({
     !joinFailure &&
     !rendererError &&
     viewMode === 'server' &&
-    endScreenState === 'playing';
+    endScreen.state === 'playing';
 
   useEffect(() => {
     if (!guardArmed) {
@@ -176,13 +172,7 @@ export function GameViewport({
       callbacks: {
         onHud: setHudModel,
         onMode: setViewMode,
-        onEndScreen: (state, winnerName) => {
-          setEndScreenState(state);
-          setEndWinnerName(winnerName);
-          // Un resultado nuevo vuelve a mostrar la pantalla (si
-          // el jugador había descartado la de muerte).
-          setEndDismissed(false);
-        },
+        onEndScreen: endScreen.show,
         onFps: setDebugFps,
         onJoinFailed: (reason) => {
           setIsReconnecting(false);
@@ -208,10 +198,10 @@ export function GameViewport({
       engineRef.current = null;
       engine.destroy();
     };
-    // Las refs del hook son estables (useRef): listarlas calma
-    // a exhaustive-deps sin recrear el motor. `demo` cambia el
-    // modo, `spectator` el rol y `runId` lo recrea entero
-    // (reiniciar la demo).
+    // Las refs del hook son estables (useRef) y `endScreen.show`
+    // es un useCallback: listarlas calma a exhaustive-deps sin
+    // recrear el motor. `demo` cambia el modo, `spectator` el
+    // rol y `runId` lo recrea entero (reiniciar la demo).
   }, [
     containerRef,
     gameIdRef,
@@ -220,6 +210,7 @@ export function GameViewport({
     runId,
     spectator,
     triggerHudFlash,
+    endScreen.show,
   ]);
 
   const localPlayerId = hudModel?.local?.id ?? null;
@@ -264,9 +255,7 @@ export function GameViewport({
   const restartDemo = (): void => {
     demoStartedRef.current = true;
     setDemoStarted(true);
-    setEndScreenState('playing');
-    setEndWinnerName(null);
-    setEndDismissed(false);
+    endScreen.reset();
     setJoinFailure(null);
     setRendererError(false);
     setIsReconnecting(false);
@@ -418,19 +407,19 @@ export function GameViewport({
           {demo && !demoStarted && !rendererError && (
             <DemoStartOverlay onStart={handleStartDemo} />
           )}
-          {endScreenState !== 'playing' && !endDismissed && (
+          {endScreen.state !== 'playing' && !endScreen.dismissed && (
             <EndScreenOverlay
-              state={endScreenState}
-              winnerName={endWinnerName}
+              state={endScreen.state}
+              winnerName={endScreen.winnerName}
               onReturnToLobby={() => navigate('/lobby')}
-              onKeepWatching={() => setEndDismissed(true)}
+              onKeepWatching={endScreen.dismiss}
               onRestart={demo ? restartDemo : undefined}
             />
           )}
           {isReconnecting &&
             !joinFailure &&
             !rendererError &&
-            (endScreenState === 'playing' || endDismissed) && (
+            (endScreen.state === 'playing' || endScreen.dismissed) && (
               <ReconnectingOverlay />
             )}
           {debugEnabled && debugFps !== null && (
