@@ -172,8 +172,8 @@ export class GameEngine {
   private readonly serverMode: boolean;
 
   private readonly app = new Application();
-  private readonly connection: GameConnection;
-  private readonly keyboard: KeyboardController;
+  private connection: GameConnection;
+  private keyboard: KeyboardController;
   private resizeObserver: ResizeObserver | null = null;
 
   private scene: GameScene | null = null;
@@ -226,9 +226,9 @@ export class GameEngine {
   private readonly appReady: Promise<void>;
 
   // Debug (?debug=1): muestreo del FPS a 1 Hz.
-  private readonly debugFpsEnabled: boolean;
+  private debugFpsEnabled: boolean;
   // ?mode=spectator → sin pantalla de fin ni input propio.
-  private readonly spectatorMode: boolean;
+  private spectatorMode: boolean;
   private lastFpsAt = 0;
 
   // Último estado del HUD aplicado: el modelo solo se
@@ -284,6 +284,8 @@ export class GameEngine {
     this.callbacks = options.callbacks;
     this.serverMode = options.server !== false;
 
+    this.applyOptions(options);
+
     // El rig comparte el estado de cámara que vive en este
     // motor y se actualiza por referencia en cada uso.
     this.rig = new CameraRig({
@@ -295,14 +297,6 @@ export class GameEngine {
       getScene: () => this.scene,
       isDestroyed: () => this.destroyed,
     });
-
-    // Fase inicial según el modo: demo local sin "Conectando..."
-    // (asignación simple, sin `setMode`, para no sincronizar
-    // setState con el effect que nos crea).
-    this.currentMode = this.serverMode ? 'connecting' : 'demo';
-    this.demoPaused = !this.serverMode && options.demoPaused === true;
-    this.demoCountdownRemainingMs =
-      this.serverMode || this.demoPaused ? 0 : GAME_DEFAULTS.countdownMs;
 
     // Mundo de la demo: copia viva del mapa compartido (`demoMap`)
     // para no mutar la definición entre montajes, compartida por
@@ -329,6 +323,22 @@ export class GameEngine {
       this.resolveAppReady = () => resolve();
     });
 
+    this.registerListeners();
+  }
+
+  /**
+   * Aplica las options de arranque y los flags de la URL:
+   * fase inicial, pausa de la demo y overlay de rendimiento.
+   */
+  private applyOptions(options: GameEngineOptions): void {
+    // Fase inicial según el modo: demo local sin "Conectando..."
+    // (asignación simple, sin `setMode`, para no sincronizar
+    // setState con el effect que nos crea).
+    this.currentMode = this.serverMode ? 'connecting' : 'demo';
+    this.demoPaused = !this.serverMode && options.demoPaused === true;
+    this.demoCountdownRemainingMs =
+      this.serverMode || this.demoPaused ? 0 : GAME_DEFAULTS.countdownMs;
+
     // `debug`/`mode` se leen de la URL en el arranque, igual
     // que los leía el efecto original antes de crear la
     // conexión.
@@ -337,7 +347,10 @@ export class GameEngine {
     this.spectatorMode =
       options.spectator ??
       new URLSearchParams(window.location.search).get('mode') === 'spectator';
+  }
 
+  /** Crea la conexión de partida y el teclado con sus listeners. */
+  private registerListeners(): void {
     // GameConnection owns join/reconnect/input protocol details. This
     // engine translates its snapshots into the Pixi scene and HUD.
     this.connection = new GameConnection(gameSocket, {
