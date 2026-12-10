@@ -172,8 +172,8 @@ export class GameEngine {
   private readonly serverMode: boolean;
 
   private readonly app = new Application();
-  private connection: GameConnection;
-  private keyboard: KeyboardController;
+  private connection!: GameConnection;
+  private keyboard!: KeyboardController;
   private resizeObserver: ResizeObserver | null = null;
 
   private scene: GameScene | null = null;
@@ -226,9 +226,9 @@ export class GameEngine {
   private readonly appReady: Promise<void>;
 
   // Debug (?debug=1): muestreo del FPS a 1 Hz.
-  private debugFpsEnabled: boolean;
+  private debugFpsEnabled!: boolean;
   // ?mode=spectator → sin pantalla de fin ni input propio.
-  private spectatorMode: boolean;
+  private spectatorMode!: boolean;
   private lastFpsAt = 0;
 
   // Último estado del HUD aplicado: el modelo solo se
@@ -272,8 +272,8 @@ export class GameEngine {
   private serverWasInCountdown = false;
   private serverCountdownFallbackRemainingMs: number | null = null;
   private goRemainingMs = 0;
-  private demoPaused: boolean;
-  private demoCountdownRemainingMs: number;
+  private demoPaused!: boolean;
+  private demoCountdownRemainingMs!: number;
   private demoElapsedMs = 0;
   private demoFinished: EndScreenResult | null = null;
 
