@@ -51,12 +51,8 @@ import { TILE_SIZE } from '../map/TileMap';
 import { GameConnection, type GameJoinFailure } from '../net/gameConnection';
 import { demoPlayers } from '../players/demoPlayers';
 import { GameScene } from '../pixi/GameScene';
-import {
-  approach,
-  computeMapViewportFit,
-  computeSceneOffset,
-  type CameraViewport,
-} from '../pixi/camera';
+import { approach, type CameraViewport } from '../pixi/camera';
+import { CameraRig, type CameraAim } from '../pixi/cameraRig';
 
 const LOCAL_PLAYER_ID = 'bren';
 // Suavizado de la cámara (mismo enfoque exponencial que la
@@ -263,6 +259,9 @@ export class GameEngine {
   // jugador local.
   private readonly viewport: CameraViewport = { width: 0, height: 0 };
   private readonly camera = { x: 0, y: 0 };
+  // Geometría de encuadre: comparte cámara/viewport/mapSize
+  // con este motor por referencia y lee escena vía getters.
+  private readonly rig: CameraRig;
   private fitWholeMap = false;
 
   // Jugador seguido por la cámara (null = zoom out al mapa completo).
@@ -284,6 +283,18 @@ export class GameEngine {
     this.mapIdRef = options.mapIdRef;
     this.callbacks = options.callbacks;
     this.serverMode = options.server !== false;
+
+    // El rig comparte el estado de cámara que vive en este
+    // motor y se actualiza por referencia en cada uso.
+    this.rig = new CameraRig({
+      container: this.container,
+      app: this.app,
+      camera: this.camera,
+      viewport: this.viewport,
+      mapSize: this.mapSize,
+      getScene: () => this.scene,
+      isDestroyed: () => this.destroyed,
+    });
 
     // Fase inicial según el modo: demo local sin "Conectando..."
     // (asignación simple, sin `setMode`, para no sincronizar
@@ -519,7 +530,7 @@ export class GameEngine {
     }
 
     this.focusedPlayerId = playerId;
-    this.snapCamera();
+    this.rig.snap(this.cameraAim());
   }
 
   /** Limpieza total. Segura aunque `app.init` siga en vuelo. */
@@ -693,45 +704,13 @@ export class GameEngine {
     );
   }
 
-  private cameraTarget(): { x: number; y: number } | null {
-    const focused = this.focusedPlayer();
-
-    // A focused player overrides the whole-map framing.
-    if (focused) {
-      return computeSceneOffset(
-        this.mapSize.width,
-        this.mapSize.height,
-        this.viewport,
-        {
-          x: focused.position.x * TILE_SIZE,
-          y: focused.position.y * TILE_SIZE,
-        }
-      );
-    }
-
-    if (this.fitWholeMap) {
-      return computeMapViewportFit(
-        this.mapSize.width,
-        this.mapSize.height,
-        this.viewport
-      ).offset;
-    }
-
-    const local = this.currentLocalPlayer();
-
-    if (!local) {
-      return null;
-    }
-
-    return computeSceneOffset(
-      this.mapSize.width,
-      this.mapSize.height,
-      this.viewport,
-      {
-        x: local.position.x * TILE_SIZE,
-        y: local.position.y * TILE_SIZE,
-      }
-    );
+  /** Estado de partida que la cámara necesita para encuadrar. */
+  private cameraAim(): CameraAim {
+    return {
+      focused: this.focusedPlayer(),
+      local: this.currentLocalPlayer(),
+      fitWholeMap: this.fitWholeMap,
+    };
   }
 
   /** Player followed by the camera, if still in the match. */
@@ -750,46 +729,9 @@ export class GameEngine {
     );
   }
 
-  private snapCamera(): void {
-    const target = this.cameraTarget();
-
-    if (!target) {
-      return;
-    }
-
-    this.camera.x = target.x;
-    this.camera.y = target.y;
-
-    if (this.scene) {
-      this.scene.x = this.camera.x;
-      this.scene.y = this.camera.y;
-    }
-  }
-
+  /** Ajusta el renderer al contenedor y (re)encuadra el mapa. */
   private fitMap(): void {
-    if (this.destroyed || !this.scene) {
-      return;
-    }
-    const cw = this.container.clientWidth;
-    const ch = this.container.clientHeight;
-    if (cw === 0 || ch === 0) {
-      return;
-    }
-    this.viewport.width = cw;
-    this.viewport.height = ch;
-    // El renderer vive exactamente en el contenedor: el mapa
-    // se mueve con la cámara en vez de scrollear a mano.
-    this.app.renderer.resize(cw, ch);
-    this.scene.scale.set(
-      this.fitWholeMap
-        ? computeMapViewportFit(
-            this.mapSize.width,
-            this.mapSize.height,
-            this.viewport
-          ).scale
-        : 1
-    );
-    this.snapCamera();
+    this.rig.fit(this.cameraAim());
   }
 
   private async ensureScene(
@@ -1241,7 +1183,7 @@ export class GameEngine {
 
     // Cámara siguiendo al jugador local con suavizado.
     if (this.viewport.width > 0 && this.viewport.height > 0) {
-      const target = this.cameraTarget();
+      const target = this.rig.target(this.cameraAim());
 
       if (target) {
         this.camera.x = approach(
