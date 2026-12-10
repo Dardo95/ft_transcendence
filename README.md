@@ -313,7 +313,7 @@ Built Docker Compose orchestration, Makefile automation and Nginx security harde
 
 ## Resources
 
-- [42 project setup and module decisions](wiki/SET-UP.md).
+- [42 project setup and module decisions](https://github.com/Dardo95/ft_transcendence/wiki/SET-UP).
 - [NestJS documentation](https://docs.nestjs.com/).
 - [React documentation](https://react.dev/) and [Vite documentation](https://vite.dev/).
 - [TailwindCSS](https://tailwindcss.com/docs) and [Zustand](https://zustand.docs.pmnd.rs/) documentation.
