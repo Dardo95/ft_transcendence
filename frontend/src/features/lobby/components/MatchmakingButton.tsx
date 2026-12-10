@@ -107,11 +107,6 @@ export function MatchmakingButton({
           <span className={UI.matchmaking.spinner} aria-hidden="true" />
         )}
         {actionLabel(mode, isHost, isSearching, countdown, t)}
-        {!isSearching && (
-          <span className="ms-2" aria-hidden="true">
-            ↗
-          </span>
-        )}
       </Button>
 
       <p className={statusClass}>{statusText}</p>
