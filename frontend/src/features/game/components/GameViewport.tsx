@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -10,8 +9,9 @@ import {
 import { useLanguage } from '../../../locales/useLanguage';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useGameParams } from '../hooks/useGameParams';
+import { useHudFlash } from '../hooks/useHudFlash';
 
-import { TIMING_DEFAULTS, type GameSnapshot } from '@transcendence/shared';
+import { type GameSnapshot } from '@transcendence/shared';
 import { GameEngine, type ViewMode } from '../engine/GameEngine';
 import type { GameJoinFailure } from '../net/gameConnection';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
@@ -23,7 +23,6 @@ import { GameSidebar } from '../sidebar/GameSidebar';
 import {
   showFinalSecondsAlert,
   showSuddenDeathAlert,
-  type HudFlash,
   type HudModel,
 } from '../hud/hudModel';
 import { GameTopBar } from '../hud/GameTopBar';
@@ -109,13 +108,11 @@ export function GameViewport({
   // Id de montaje del motor: incrementarlo lo recrea entero
   // (botón "Reiniciar" de la demo en Rules).
   const [runId, setRunId] = useState(0);
-  // Aviso breve del HUD (power-up recogido / bomba rechazada):
-  // se limpia solo para no dejar la clase de resalte pegada.
-  const [hudFlash, setHudFlash] = useState<HudFlash | null>(null);
+  // Aviso breve del HUD (power-up recogido / bomba rechazada).
+  const [hudFlash, triggerHudFlash] = useHudFlash();
   const [countdownStep, setCountdownStep] = useState<CountdownStep | null>(
     null
   );
-  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigate = useNavigate();
 
   const { gameIdRef, mapIdRef, debugEnabled } = useGameParams();
@@ -133,28 +130,6 @@ export function GameViewport({
   const armGuard = useMatchGuardStore((state) => state.arm);
   const disarmGuard = useMatchGuardStore((state) => state.disarm);
   const requestGuard = useMatchGuardStore((state) => state.request);
-
-  const triggerHudFlash = useCallback((flash: HudFlash) => {
-    setHudFlash(flash);
-
-    if (flashTimerRef.current !== null) {
-      clearTimeout(flashTimerRef.current);
-    }
-
-    flashTimerRef.current = setTimeout(() => {
-      flashTimerRef.current = null;
-      setHudFlash(null);
-    }, TIMING_DEFAULTS.hudFlashMs);
-  }, []);
-
-  // Limpia el temporizador del flash al desmontar.
-  useEffect(() => {
-    return () => {
-      if (flashTimerRef.current !== null) {
-        clearTimeout(flashTimerRef.current);
-      }
-    };
-  }, []);
 
   // salida (GAME-F-17)
   const guardArmed =
