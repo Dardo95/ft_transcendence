@@ -14,7 +14,7 @@ const harness = vi.hoisted(() => ({
   abandonSpy: vi.fn(),
 }));
 
-vi.mock('@/features/game', () => ({
+vi.mock('@/features/game/components/GameViewport', () => ({
   GameViewport: ({
     onSnapshotUpdate,
     onJoinFailure,
