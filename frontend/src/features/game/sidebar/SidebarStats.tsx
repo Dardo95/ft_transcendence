@@ -1,7 +1,11 @@
 import { useLanguage } from '../../../locales/useLanguage';
 import { UI } from '../../../components/layout/layoutStyles';
-import type { HudStatKey } from './hudGate';
-import { isStatHighlighted, type HudFlash, type LocalHud } from './hudModel';
+import type { HudStatKey } from '../hud/hudGate';
+import {
+  isStatHighlighted,
+  type HudFlash,
+  type LocalHud,
+} from '../hud/hudModel';
 
 interface StatBox {
   key: HudStatKey;
@@ -9,19 +13,19 @@ interface StatBox {
   value: string;
 }
 
-interface GsbStatsProps {
+interface SidebarStatsProps {
   local: LocalHud;
   flash: HudFlash | null;
   gridLayout: boolean;
   responsive?: boolean;
 }
 
-export function GsbStats({
+export function SidebarStats({
   local,
   flash,
   gridLayout,
   responsive = false,
-}: GsbStatsProps) {
+}: SidebarStatsProps) {
   const { t } = useLanguage();
 
   const stats: StatBox[] = [

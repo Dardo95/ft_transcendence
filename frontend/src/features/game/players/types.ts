@@ -13,7 +13,19 @@ export type PlayerDirection = (typeof PLAYER_DIRECTIONS)[number];
 
 export const DEFAULT_PLAYER_DIRECTION: PlayerDirection = 'DOWN';
 
-export type PlayerTextureSet = Partial<Record<PlayerDirection, Texture>>;
+/**
+ * Pose en reposo + ciclo de caminar de una dirección. `walk`
+ * puede venir vacío o incompleto si faltan los assets de esa
+ * dirección (se rellena en la fase de carga).
+ */
+export interface PlayerFrames {
+  /** Spritesheet estático que se muestra en reposo. */
+  idle: Texture;
+  /** Frames del ciclo de caminar, en orden. */
+  walk: Texture[];
+}
+
+export type PlayerTextureSet = Partial<Record<PlayerDirection, PlayerFrames>>;
 
 const DIRECTION_EPSILON = 0.001;
 

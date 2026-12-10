@@ -15,17 +15,17 @@ interface LegendItem {
   label: string;
 }
 
-interface GsbLegendProps {
+interface SidebarLegendProps {
   gridLayout: boolean;
   responsive?: boolean;
   demo?: boolean;
 }
 
-export function GsbLegend({
+export function SidebarLegend({
   gridLayout,
   responsive = false,
   demo = false,
-}: GsbLegendProps) {
+}: SidebarLegendProps) {
   const { t } = useLanguage();
 
   const boardItems: LegendItem[] = [

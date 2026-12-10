@@ -1,12 +1,13 @@
-import { useLanguage } from '../../../locales/useLanguage';
-import { usePlayerAvatars } from '../../game/hud/usePlayerAvatars';
-
 import { Loader2Icon, UsersIcon } from 'lucide-react';
-import { UI } from '../../../components/layout/layoutStyles';
-import { PlayerPanel } from '../../game/hud/FullscreenHud';
-import { assignRosterColors } from '../../game/hud/rosterColors';
-
 import type { BombSnapshot, GamePlayerSnapshot } from '@transcendence/shared';
+
+import { UI } from '../../../components/layout/layoutStyles';
+import { useLanguage } from '../../../locales/useLanguage';
+import {
+  PlayerPanel,
+  assignRosterColors,
+  usePlayerAvatars,
+} from '@/features/game';
 
 interface SpectatorScoreboardProps {
   players: readonly GamePlayerSnapshot[];

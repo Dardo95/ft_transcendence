@@ -1,15 +1,15 @@
-import { usePlayerAvatars } from './usePlayerAvatars';
+import { usePlayerAvatars } from '../hud/usePlayerAvatars';
 import { useLanguage } from '../../../locales/useLanguage';
 
 import { CircleIcon, CircleOffIcon, Users } from 'lucide-react';
 import { UI } from '../../../components/layout/layoutStyles';
 import type { PlayerColor } from '../players/types';
-import type { LocalHud, RivalHud } from './hudModel';
+import type { LocalHud, RivalHud } from '../hud/hudModel';
 import {
   assignRosterColors,
   PLAYER_COLOR_CLASSES,
   PLAYER_COLOR_UNDERLINE_CLASSES,
-} from './rosterColors';
+} from '../hud/rosterColors';
 
 import defaultAvatar from '../../../assets/default.jpg';
 
@@ -23,7 +23,7 @@ interface RosterEntry {
   isLocal: boolean;
 }
 
-interface GsbPlayersProps {
+interface SidebarPlayersProps {
   local: LocalHud;
   rivals: RivalHud[];
   playersRemaining: number;
@@ -32,14 +32,14 @@ interface GsbPlayersProps {
   responsive?: boolean;
 }
 
-export function GsbPlayers({
+export function SidebarPlayers({
   local,
   rivals,
   playersRemaining,
   demo,
   gridLayout,
   responsive = false,
-}: GsbPlayersProps) {
+}: SidebarPlayersProps) {
   const { t } = useLanguage();
   const avatars = usePlayerAvatars(
     [{ ...local, isLocal: true }, ...rivals],

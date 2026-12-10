@@ -14,10 +14,16 @@ import {
  * Elipse de suelo estilo lobby: su radial-gradient aproximado con
  * anillos concéntricos. Se dibuja una vez; por frame solo cambian
  * `scale.x` y `alpha` desde `motion.ts`.
+ *
+ * `offsetYRatio` elige el anclaje: los power-ups usan el valor
+ * del lobby (`SHADOW_OFFSET_Y_RATIO`, saltan por encima) y los
+ * jugadores `PLAYER_SHADOW_OFFSET_Y_RATIO`, pegado a los pies.
  */
-export function createFloorShadow(): Graphics {
+export function createFloorShadow(
+  offsetYRatio = SHADOW_OFFSET_Y_RATIO
+): Graphics {
   const shadow = new Graphics();
-  const offsetY = TILE_SIZE * SHADOW_OFFSET_Y_RATIO;
+  const offsetY = TILE_SIZE * offsetYRatio;
   const radiusX = TILE_SIZE * SHADOW_RX_RATIO;
   const radiusY = TILE_SIZE * SHADOW_RY_RATIO;
 
