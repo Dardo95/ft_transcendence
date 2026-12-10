@@ -9,7 +9,6 @@ export const profileEs = {
   loadError: 'No se pudo conectar con el servidor. Inténtalo de nuevo.',
   sessionMissingTitle: 'Sesión no disponible',
   sessionMissing: 'Inicia sesión de nuevo para ver tu perfil.',
-  myProfile: 'Mi Perfil',
   userNotFound: 'Usuario no encontrado',
   userNotFoundSubtitle:
     'No se encontró el perfil que buscas. Comprueba la URL o vuelve a la sala.',
@@ -38,7 +37,6 @@ export const profileEs = {
   totalXp: 'XP total',
   xpToNextLevel: '{xp} XP para el siguiente nivel',
   accountInformation: 'Información de la cuenta',
-  authentication: 'Autenticación',
   localAccount: 'Cuenta local',
   managedByGoogle: 'Gestionado por Google',
   googleLinked: 'Vinculada a Google',

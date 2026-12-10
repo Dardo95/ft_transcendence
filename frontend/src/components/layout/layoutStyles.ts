@@ -108,7 +108,8 @@ export const UI = {
     centeredPage:
       'flex min-h-screen w-full items-center justify-center bg-app-tiles px-4 py-8 font-sans text-foreground',
     container: 'w-full max-w-5xl space-y-8',
-    containerTight: 'w-full max-w-5xl space-y-3',
+    containerMedium: 'w-full max-w-5xl space-y-5',
+    containerTight: 'w-full max-w-5xl space-y-4',
     containerCompact: 'w-full max-w-4xl space-y-8',
     bootScreen: 'bg-background fixed inset-0',
     stack: 'grid min-w-0 content-start gap-3',
@@ -117,6 +118,7 @@ export const UI = {
     lobbySocialColumn: 'relative flex min-w-0 flex-col gap-3 lg:min-h-[540px]',
     lobbySocialInner: 'flex min-w-0 flex-col gap-3 lg:absolute lg:inset-0',
     grid2: 'grid grid-cols-1 gap-6 sm:grid-cols-2',
+    grid2Medium: 'grid grid-cols-1 gap-4 sm:grid-cols-2',
     grid2Tight: 'grid grid-cols-1 gap-3 sm:grid-cols-2',
     grid3: 'grid grid-cols-1 gap-4 sm:grid-cols-3',
     grid3Tight: 'grid grid-cols-1 gap-2.5 sm:grid-cols-3',
@@ -231,7 +233,7 @@ export const UI = {
     typeDanger:
       'border-destructive/30 bg-destructive/10 text-destructive-foreground',
     status:
-      'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold',
+      'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs leading-none font-semibold',
     statusOnline: 'border-success/40 bg-success/15 text-success-foreground',
     statusInGame: 'border-accent/40 bg-accent/15 text-accent',
     statusOffline: 'border-input bg-tertiary text-muted-foreground',

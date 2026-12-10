@@ -3,7 +3,11 @@ import type { BombSnapshot, GamePlayerSnapshot } from '@transcendence/shared';
 
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
-import { PlayerPanel, assignRosterColors } from '@/features/game';
+import {
+  PlayerPanel,
+  assignRosterColors,
+  usePlayerAvatars,
+} from '@/features/game';
 
 interface SpectatorScoreboardProps {
   players: readonly GamePlayerSnapshot[];
@@ -29,6 +33,13 @@ export function SpectatorScoreboard({
   const { t } = useLanguage();
   const aliveCount = players.filter((player) => player.alive).length;
   const rosterWithColor = assignRosterColors(players);
+  const avatars = usePlayerAvatars(
+    players.map((player) => ({
+      id: player.id,
+      name: player.displayName ?? player.id,
+      isBot: player.isBot,
+    }))
+  );
   const activeBombsByOwner = new Map<string, number>();
 
   for (const bomb of bombs) {
@@ -98,6 +109,7 @@ export function SpectatorScoreboard({
                     alive={player.alive}
                     color={player.color}
                     isLocal={false}
+                    avatarUrl={avatars[player.id]}
                     fullWidth
                     stats={[
                       {

@@ -68,15 +68,6 @@ const demoUsers = [
     oauthId: null,
     createdAt: new Date('2026-11-01T18:00:00.000Z'),
   },
-  {
-    username: 'testuser2',
-    email: 'testuser2@example.com',
-    legacyEmail: 'demo6@example.com',
-    avatarUrl: '/api/uploads/avatars/default.jpg',
-    oauthProvider: null,
-    oauthId: null,
-    createdAt: new Date('2026-11-02T18:00:00.000Z'),
-  },
 ];
 
 const demoFriendships = [
@@ -85,7 +76,6 @@ const demoFriendships = [
   ['ozamora-', 'enogueir'],
   ['ozamora-', 'nsantand'],
   ['ozamora-', 'testuser'],
-  ['ozamora-', 'testuser2'],
   ['brivera', 'raperez-'],
   ['brivera', 'enogueir'],
   ['brivera', 'nsantand'],
@@ -225,6 +215,18 @@ const demoMatches = [
     mapId: 'map3',
     finishedAt: new Date('2026-10-30T17:30:00.000Z'),
     durationSec: 164,
+    players: [
+      p('ozamora-', 'WIN', 1, 2),
+      p('brivera', 'LOSS', 2, 1),
+      p('enogueir', 'LOSS', 3, 0),
+      p('nsantand', 'LOSS', 4, 0),
+    ],
+  },
+  {
+    gameMode: 'PUBLIC',
+    mapId: 'map3',
+    finishedAt: new Date('2026-10-30T17:35:00.000Z'),
+    durationSec: 84,
     players: [
       p('ozamora-', 'WIN', 1, 2),
       p('brivera', 'LOSS', 2, 1),

@@ -6,7 +6,7 @@ import { ArrowLeft, FileQuestion } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
-export function ProfilePageUnkown() {
+export function ProfilePageUnknown() {
   const { t } = useLanguage();
 
   return (

@@ -1,12 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { CircleIcon, CircleOffIcon, Users } from 'lucide-react';
-import type { UserPublic } from '@transcendence/shared';
-
-import defaultAvatar from '../../../assets/default.jpg';
-import { ApiError, apiFetch } from '../../../api/api';
+import { usePlayerAvatars } from '../hud/usePlayerAvatars';
 import { useLanguage } from '../../../locales/useLanguage';
+
+import { CircleIcon, CircleOffIcon, Users } from 'lucide-react';
 import { UI } from '../../../components/layout/layoutStyles';
-import { useAuthStore } from '../../auth/store/useAuthStore';
 import type { PlayerColor } from '../players/types';
 import type { LocalHud, RivalHud } from '../hud/hudModel';
 import {
@@ -14,6 +10,8 @@ import {
   PLAYER_COLOR_CLASSES,
   PLAYER_COLOR_UNDERLINE_CLASSES,
 } from '../hud/rosterColors';
+
+import defaultAvatar from '../../../assets/default.jpg';
 
 interface RosterEntry {
   id: string;
@@ -23,11 +21,6 @@ interface RosterEntry {
   isBot: boolean;
   alive: boolean;
   isLocal: boolean;
-}
-
-interface AvatarRequest {
-  id: string;
-  username: string;
 }
 
 interface SidebarPlayersProps {
@@ -48,66 +41,10 @@ export function SidebarPlayers({
   responsive = false,
 }: SidebarPlayersProps) {
   const { t } = useLanguage();
-  const localAvatarUrl = useAuthStore((state) => state.user?.avatarUrl ?? null);
-  const [rivalAvatars, setRivalAvatars] = useState<
-    Record<string, string | null>
-  >({});
-  const avatarRequests = rivals
-    .filter((rival) => !demo && !rival.isBot)
-    .map((rival) => ({ id: rival.id, username: rival.name }));
-  const avatarRequestKey = JSON.stringify(avatarRequests);
-  const avatarCache = useRef(new Map<string, Promise<string | null>>());
-
-  useEffect(() => {
-    let cancelled = false;
-    const requests = JSON.parse(avatarRequestKey) as AvatarRequest[];
-
-    void Promise.all(
-      requests.map(async ({ id, username }) => {
-        let avatarRequest = avatarCache.current.get(id);
-
-        if (!avatarRequest) {
-          avatarRequest = apiFetch<UserPublic>(
-            `/users/${encodeURIComponent(username)}`,
-            { method: 'GET' }
-          )
-            .then((user) => user.avatarUrl)
-            .catch((error: unknown) => {
-              if (!(error instanceof ApiError && error.status === 404)) {
-                console.warn(
-                  `[SidebarPlayers] Could not load avatar for ${username}.`,
-                  error
-                );
-              }
-              return null;
-            });
-          avatarCache.current.set(id, avatarRequest);
-        }
-
-        return { id, avatarUrl: await avatarRequest };
-      })
-    ).then((avatars) => {
-      if (cancelled) return;
-
-      setRivalAvatars((current) => {
-        const next = { ...current };
-        let changed = false;
-
-        for (const { id, avatarUrl } of avatars) {
-          if (current[id] !== avatarUrl) {
-            next[id] = avatarUrl;
-            changed = true;
-          }
-        }
-
-        return changed ? next : current;
-      });
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [avatarRequestKey]);
+  const avatars = usePlayerAvatars(
+    [{ ...local, isLocal: true }, ...rivals],
+    demo
+  );
 
   const totalPlayers = 1 + rivals.length;
 
@@ -116,7 +53,7 @@ export function SidebarPlayers({
       id: local.id,
       name: local.isBot ? local.name || 'Bot' : local.name,
       color: local.color,
-      avatarUrl: demo || local.isBot ? null : localAvatarUrl,
+      avatarUrl: avatars[local.id] ?? null,
       isBot: local.isBot,
       alive: local.alive,
       isLocal: true,
@@ -125,7 +62,7 @@ export function SidebarPlayers({
       id: rival.id,
       name: rival.isBot ? rival.name || 'Bot' : rival.name,
       color: rival.color,
-      avatarUrl: demo || rival.isBot ? null : (rivalAvatars[rival.id] ?? null),
+      avatarUrl: avatars[rival.id] ?? null,
       isBot: rival.isBot,
       alive: rival.alive,
       isLocal: false,
