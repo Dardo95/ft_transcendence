@@ -6,7 +6,13 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { countdownNumberFromMs, type CountdownStep } from './countdown';
+import {
+  COUNTDOWN_GO_MS,
+  countdownNumberFromMs,
+  nextServerCountdown,
+  type CountdownStep,
+  type ServerCountdownState,
+} from './countdown';
 import { CountdownOverlay } from './CountdownOverlay';
 
 vi.mock('@/locales/useLanguage', () => ({
@@ -73,5 +79,124 @@ describe('CountdownOverlay', () => {
   it('renders the localized GO label', () => {
     const container = renderOverlay('GO');
     expect(container.textContent).toBe('¡YA!');
+  });
+});
+
+describe('nextServerCountdown', () => {
+  const idle: ServerCountdownState = {
+    wasInCountdown: false,
+    fallbackRemainingMs: null,
+    goRemainingMs: 0,
+  };
+
+  it('uses the server-provided remaining time', () => {
+    const { state, step } = nextServerCountdown(
+      idle,
+      { status: 'COUNTDOWN', countdownRemainingMs: 2500 },
+      0
+    );
+
+    expect(step).toBe(3);
+    expect(state).toEqual({
+      wasInCountdown: true,
+      fallbackRemainingMs: 2500,
+      goRemainingMs: 0,
+    });
+  });
+
+  it('falls back to GAME_DEFAULTS.countdownMs and decrements', () => {
+    const first = nextServerCountdown(idle, { status: 'COUNTDOWN' }, 0);
+
+    expect(first.step).toBe(3);
+    expect(first.state.fallbackRemainingMs).toBe(GAME_DEFAULTS.countdownMs);
+
+    const second = nextServerCountdown(
+      first.state,
+      { status: 'COUNTDOWN' },
+      500
+    );
+
+    expect(second.state.fallbackRemainingMs).toBe(
+      GAME_DEFAULTS.countdownMs - 500
+    );
+  });
+
+  it('resets the state when the match finishes', () => {
+    const inCountdown: ServerCountdownState = {
+      wasInCountdown: true,
+      fallbackRemainingMs: 1500,
+      goRemainingMs: 0,
+    };
+
+    const { state, step } = nextServerCountdown(
+      inCountdown,
+      { status: 'FINISHED' },
+      100
+    );
+
+    expect(step).toBeNull();
+    expect(state).toEqual({
+      wasInCountdown: false,
+      fallbackRemainingMs: null,
+      goRemainingMs: 0,
+    });
+  });
+
+  it('flashes GO when the match starts running', () => {
+    const { state, step } = nextServerCountdown(
+      { wasInCountdown: true, fallbackRemainingMs: null, goRemainingMs: 0 },
+      { status: 'RUNNING' },
+      0
+    );
+
+    expect(step).toBe('GO');
+    expect(state.goRemainingMs).toBe(COUNTDOWN_GO_MS);
+    expect(state.wasInCountdown).toBe(false);
+    expect(state.fallbackRemainingMs).toBeNull();
+  });
+
+  it('keeps flashing GO while the flash lasts', () => {
+    const { state, step } = nextServerCountdown(
+      { wasInCountdown: false, fallbackRemainingMs: null, goRemainingMs: 300 },
+      { status: 'RUNNING' },
+      100
+    );
+
+    expect(step).toBe('GO');
+    expect(state.goRemainingMs).toBe(200);
+  });
+
+  it('clears GO once the flash is exhausted', () => {
+    const { state, step } = nextServerCountdown(
+      { wasInCountdown: false, fallbackRemainingMs: null, goRemainingMs: 100 },
+      { status: 'RUNNING' },
+      200
+    );
+
+    expect(step).toBeNull();
+    expect(state.goRemainingMs).toBe(0);
+  });
+
+  it('leaves an idle snapshot untouched', () => {
+    const { state, step } = nextServerCountdown(
+      idle,
+      { status: 'RUNNING' },
+      16
+    );
+
+    expect(step).toBeNull();
+    expect(state).toEqual(idle);
+  });
+
+  it('does not flash GO for statuses other than RUNNING', () => {
+    const { state, step } = nextServerCountdown(
+      { wasInCountdown: true, fallbackRemainingMs: null, goRemainingMs: 0 },
+      { status: 'OVERTIME' },
+      16
+    );
+
+    expect(step).toBeNull();
+    expect(state.goRemainingMs).toBe(0);
+    expect(state.wasInCountdown).toBe(false);
   });
 });

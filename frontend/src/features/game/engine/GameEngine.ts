@@ -27,6 +27,7 @@ import {
 import {
   COUNTDOWN_GO_MS,
   countdownNumberFromMs,
+  nextServerCountdown,
   type CountdownStep,
 } from '../overlays/countdown';
 import {
@@ -634,55 +635,22 @@ export class GameEngine {
     }
   }
 
+  /** Delega la cuenta atrás del servidor en su helper puro. */
   private updateServerCountdown(snapshot: GameSnapshot, deltaMs: number): void {
-    if (snapshot.status === 'COUNTDOWN') {
-      this.serverWasInCountdown = true;
-      this.goRemainingMs = 0;
+    const { state, step } = nextServerCountdown(
+      {
+        wasInCountdown: this.serverWasInCountdown,
+        fallbackRemainingMs: this.serverCountdownFallbackRemainingMs,
+        goRemainingMs: this.goRemainingMs,
+      },
+      snapshot,
+      deltaMs
+    );
 
-      let remainingMs: number;
-      if (typeof snapshot.countdownRemainingMs === 'number') {
-        remainingMs = snapshot.countdownRemainingMs;
-        this.serverCountdownFallbackRemainingMs = remainingMs;
-      } else {
-        if (this.serverCountdownFallbackRemainingMs === null) {
-          this.serverCountdownFallbackRemainingMs = GAME_DEFAULTS.countdownMs;
-        } else {
-          this.serverCountdownFallbackRemainingMs = Math.max(
-            0,
-            this.serverCountdownFallbackRemainingMs - deltaMs
-          );
-        }
-        remainingMs = this.serverCountdownFallbackRemainingMs;
-      }
-
-      this.setCountdownStep(countdownNumberFromMs(remainingMs) ?? 1);
-      return;
-    }
-
-    if (snapshot.status === 'FINISHED') {
-      this.serverWasInCountdown = false;
-      this.serverCountdownFallbackRemainingMs = null;
-      this.goRemainingMs = 0;
-      this.setCountdownStep(null);
-      return;
-    }
-
-    if (this.serverWasInCountdown) {
-      this.serverWasInCountdown = false;
-      this.serverCountdownFallbackRemainingMs = null;
-
-      if (snapshot.status === 'RUNNING') {
-        this.goRemainingMs = COUNTDOWN_GO_MS;
-      }
-    }
-
-    if (this.goRemainingMs > 0) {
-      this.goRemainingMs = Math.max(0, this.goRemainingMs - deltaMs);
-      this.setCountdownStep(this.goRemainingMs > 0 ? 'GO' : null);
-      return;
-    }
-
-    this.setCountdownStep(null);
+    this.serverWasInCountdown = state.wasInCountdown;
+    this.serverCountdownFallbackRemainingMs = state.fallbackRemainingMs;
+    this.goRemainingMs = state.goRemainingMs;
+    this.setCountdownStep(step);
   }
 
   // Se lee en cada uso: `checkAuth` es asíncrono y `user`
