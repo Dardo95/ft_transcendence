@@ -3,19 +3,25 @@ import { Container } from 'pixi.js';
 
 import { PlayerSprite } from './PlayerSprite';
 import type { PlayerTextureMap } from './textures';
-import { PLAYER_COLORS, type PlayerColor } from './types';
+import { PLAYER_COLORS, PLAYER_DIRECTIONS, type PlayerColor } from './types';
 
 export class PlayerLayer extends Container {
   private readonly sprites = new Map<string, PlayerSprite>();
   private readonly colorById = new Map<string, PlayerColor>();
+  // Contenedores externos: el cuerpo va en `worldLayer` (ordenado
+  // por profundidad con los tiles) y la placa en `labelLayer`
+  // (siempre por encima de los objetos).
+  private readonly worldLayer: Container;
+  private readonly labelLayer: Container;
 
   private textures: PlayerTextureMap = {};
   private labelsVisible = true;
   private highlightedPlayerId: string | null = null;
 
-  constructor() {
+  constructor(worldLayer: Container, labelLayer: Container) {
     super();
-    this.sortableChildren = true;
+    this.worldLayer = worldLayer;
+    this.labelLayer = labelLayer;
   }
 
   setTextures(textures: PlayerTextureMap): void {
@@ -30,7 +36,12 @@ export class PlayerLayer extends Container {
         continue;
       }
 
-      this.removeChild(sprite);
+      // Ni el cuerpo ni la placa son hijos de esta capa: quitarlos
+      // y destruirlos aquí, porque `sprite.destroy` solo llega a
+      // sus propios hijos.
+      sprite.removeFromParent();
+      sprite.nameGroup.removeFromParent();
+      sprite.nameGroup.destroy({ children: true });
       sprite.destroy({ children: true });
       this.sprites.delete(id);
       this.colorById.delete(id);
@@ -44,19 +55,25 @@ export class PlayerLayer extends Container {
         continue;
       }
 
-      const color = this.assignColor(player.id);
-      const texture = this.textures[color];
+      const color = this.assignColor(player.id, player.color);
+      const textures = this.textures[color];
 
-      if (!texture) {
+      if (
+        !textures ||
+        !PLAYER_DIRECTIONS.some((direction) => Boolean(textures[direction]))
+      ) {
         continue;
       }
 
-      const sprite = new PlayerSprite(player, texture, color);
+      const sprite = new PlayerSprite(player, textures, color);
       sprite.setLabelsVisible(this.labelsVisible);
       sprite.setHighlighted(player.id === this.highlightedPlayerId);
 
       this.sprites.set(player.id, sprite);
-      this.addChild(sprite);
+      // Cuerpo en el mundo (Y-sort con los tiles) y placa en su
+      // capa; el sprite sincroniza ambos en cada actualización.
+      this.worldLayer.addChild(sprite);
+      this.labelLayer.addChild(sprite.nameGroup);
     }
   }
 
@@ -87,7 +104,7 @@ export class PlayerLayer extends Container {
     }
   }
 
-  private assignColor(playerId: string): PlayerColor {
+  private assignColor(playerId: string, preferred?: PlayerColor): PlayerColor {
     const existing = this.colorById.get(playerId);
 
     if (existing) {
@@ -96,7 +113,9 @@ export class PlayerLayer extends Container {
 
     const used = new Set(this.colorById.values());
     const color =
-      PLAYER_COLORS.find((item) => !used.has(item)) ?? PLAYER_COLORS[0];
+      preferred && !used.has(preferred)
+        ? preferred
+        : (PLAYER_COLORS.find((item) => !used.has(item)) ?? PLAYER_COLORS[0]);
 
     this.colorById.set(playerId, color);
 

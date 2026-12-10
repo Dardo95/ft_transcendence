@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { TIMING_DEFAULTS } from '@transcendence/shared';
+
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
@@ -126,7 +128,7 @@ describe('GlobalChat error notices', () => {
     expect(alert?.textContent).toContain('app.lobby.chatErrorRateLimit');
 
     const dismissButton = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="app.lobby.dismissNotification"]'
+      'button[aria-label="app.common.dismissNotification"]'
     );
     expect(dismissButton).not.toBeNull();
 
@@ -146,7 +148,7 @@ describe('GlobalChat error notices', () => {
     );
 
     act(() => {
-      vi.advanceTimersByTime(5_000);
+      vi.advanceTimersByTime(TIMING_DEFAULTS.chatErrorAutoDismissMs);
     });
 
     expect(container.querySelector('[role="alert"]')).toBeNull();

@@ -4,7 +4,6 @@ const row = {
   id: 1,
   username: 'brivera',
   xp: 0,
-  isOnline: false,
   avatarUrl: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   email: 'brivera@example.com',
@@ -25,7 +24,7 @@ describe('user mapper', () => {
   });
 
   it('toUserPublic never exposes private fields', () => {
-    const user = toUserPublic(row);
+    const user = toUserPublic(row, false);
 
     for (const key of ['password', 'hasPassword', 'oauthProvider', 'email']) {
       expect(user).not.toHaveProperty(key);

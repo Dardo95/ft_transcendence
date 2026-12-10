@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from '../database/prisma.module.js';
+import { ACCESS_TOKEN_TTL_SECONDS } from './auth-cookie.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { WsJwtAuthService } from './ws-jwt-auth.service.js';
@@ -22,7 +23,7 @@ function resolveJwtSecret(): string {
     JwtModule.register({
       global: true,
       secret: resolveJwtSecret(),
-      signOptions: { expiresIn: (process.env.JWT_EXPIRES_IN || '24h') as any },
+      signOptions: { expiresIn: ACCESS_TOKEN_TTL_SECONDS },
     }),
   ],
   controllers: [AuthController],

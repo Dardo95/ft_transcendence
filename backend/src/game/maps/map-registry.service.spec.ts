@@ -217,7 +217,7 @@ describe('MapRegistryService', () => {
     expect(registry.getAvailableMaps()).toEqual([
       { id: 'map1', width: 13, height: 11, spawnPointCount: 4 },
       { id: 'map2', width: 17, height: 13, spawnPointCount: 4 },
-      { id: 'map3', width: 21, height: 15, spawnPointCount: 4 },
+      { id: 'map3', width: 25, height: 17, spawnPointCount: 4 },
     ]);
 
     for (const id of ['map1', 'map2', 'map3']) {
@@ -235,10 +235,10 @@ describe('MapRegistryService', () => {
     // Four Sections Arena: players spawn in the middle of each quadrant, not the outer corners.
     const fourSections = registry.getMap('map3');
     expect(fourSections.spawnPoints).toEqual({
-      1: { x: 5, y: 3 },
-      2: { x: 15, y: 3 },
-      3: { x: 5, y: 11 },
-      4: { x: 15, y: 11 },
+      1: { x: 5, y: 4 },
+      2: { x: 19, y: 4 },
+      3: { x: 5, y: 12 },
+      4: { x: 19, y: 12 },
     });
   });
 });

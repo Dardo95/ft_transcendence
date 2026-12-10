@@ -1,3 +1,4 @@
+import { PLAYER_LIMITS } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import { resolveMatchmakingErrorKey } from './matchmakingErrorMessage';
@@ -12,7 +13,7 @@ describe('resolveMatchmakingErrorKey', () => {
   it('maps recoverable room failures to their own keys', () => {
     expect(
       resolveMatchmakingErrorKey(
-        'Private matches require between 2 and 4 players'
+        `Private matches require between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`
       )
     ).toBe('app.lobby.matchmakingPrivatePlayers');
 
@@ -31,6 +32,20 @@ describe('resolveMatchmakingErrorKey', () => {
     expect(resolveMatchmakingErrorKey('You are not in a lobby')).toBe(
       'app.lobby.matchmakingNotInLobby'
     );
+
+    expect(
+      resolveMatchmakingErrorKey('You must be in a lobby to start this match')
+    ).toBe('app.lobby.matchmakingNotInLobby');
+
+    expect(
+      resolveMatchmakingErrorKey('Player 4 is already reserved for matchmaking')
+    ).toBe('app.lobby.matchmakingAlreadyQueued');
+
+    expect(
+      resolveMatchmakingErrorKey(
+        'Lobby membership changed while matchmaking; cancel and search again'
+      )
+    ).toBe('app.lobby.matchmakingLobbyChanged');
   });
 
   it('recognises the marker inside an object payload', () => {

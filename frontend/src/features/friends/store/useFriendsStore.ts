@@ -58,18 +58,49 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
   blockedError: null,
 
   initListeners: () => {
-    const reload = () => get().loadFriendsData();
+    const reload = () => {
+      void get().loadFriendsData();
+    };
+    const handleFriendStatus = (payload?: {
+      userId?: number;
+      isOnline?: boolean;
+    }) => {
+      if (
+        payload &&
+        typeof payload.userId === 'number' &&
+        typeof payload.isOnline === 'boolean'
+      ) {
+        const { userId, isOnline } = payload;
+        set((state) => ({
+          friends: state.friends.map((friend) =>
+            friend.id === userId
+              ? {
+                  ...friend,
+                  isOnline,
+                  status: isOnline
+                    ? friend.status === 'in_game'
+                      ? 'in_game'
+                      : 'online'
+                    : 'offline',
+                  currentGameId: isOnline ? friend.currentGameId : undefined,
+                }
+              : friend
+          ),
+        }));
+      }
+      reload();
+    };
     chatSocket.on('friend:incoming_request', reload);
     chatSocket.on('friend:accepted', reload);
     chatSocket.on('friend:rejected', reload);
     chatSocket.on('friend:removed', reload);
-    chatSocket.on('friend:status', reload);
+    chatSocket.on('friend:status', handleFriendStatus);
     return () => {
       chatSocket.off('friend:incoming_request', reload);
       chatSocket.off('friend:accepted', reload);
       chatSocket.off('friend:rejected', reload);
       chatSocket.off('friend:removed', reload);
-      chatSocket.off('friend:status', reload);
+      chatSocket.off('friend:status', handleFriendStatus);
     };
   },
 

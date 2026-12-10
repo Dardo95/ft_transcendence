@@ -51,8 +51,8 @@ vi.mock('@/locales/useLanguage', () => {
     'app.friends.noFriendsYet': 'You have no friends added yet.',
     'app.friends.errorFriendsLoad':
       'Could not load your friends. Please try again.',
-    'app.friends.retry': 'Retry',
-    'app.friends.dismissNotification': 'Dismiss notification',
+    'app.common.retry': 'Retry',
+    'app.common.dismissNotification': 'Dismiss notification',
   };
 
   return {

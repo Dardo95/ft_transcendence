@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { GAME_DEFAULTS } from '@transcendence/shared';
+
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +42,7 @@ afterEach(() => {
 
 describe('countdownNumberFromMs', () => {
   it('maps remaining milliseconds to 3, 2, 1 and null', () => {
-    expect(countdownNumberFromMs(3000)).toBe(3);
+    expect(countdownNumberFromMs(GAME_DEFAULTS.countdownMs)).toBe(3);
     expect(countdownNumberFromMs(2500)).toBe(3);
     expect(countdownNumberFromMs(2001)).toBe(3);
     expect(countdownNumberFromMs(2000)).toBe(2);

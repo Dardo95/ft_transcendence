@@ -1,19 +1,34 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 import { randomUUID } from 'node:crypto';
+import {
+  DEFAULT_GAME_SETTINGS,
+  DEFAULT_LOBBY_CONFIG,
+  GAME_MODES,
+  MAP_IDS,
+  PLAYER_COLORS,
+  PLAYER_LIMITS,
+  type GameMode,
+  type LobbyConfig,
+  type MapId,
+  type PlayerColor,
+} from '@transcendence/shared';
 
 import type { WsUser } from '../auth/ws-jwt-auth.service.js';
+import { normalizeGameSettings } from '../game/config/game-settings.js';
 
 interface LobbyMemberRecord {
   userId: number;
   username: string;
   joinedAt: string;
+  color: PlayerColor;
 }
 
 interface LobbyRecord {
   id: string;
   hostUserId: number;
   members: Map<number, LobbyMemberRecord>;
+  config: LobbyConfig;
   createdAt: string;
 }
 
@@ -25,6 +40,7 @@ export interface LobbySnapshot {
   id: string;
   hostUserId: number;
   members: LobbyMemberView[];
+  config: LobbyConfig;
   createdAt: string;
 }
 
@@ -101,9 +117,15 @@ export class LobbyService {
             userId: user.id,
             username: user.username,
             joinedAt: now,
+            color: PLAYER_COLORS[0],
           },
         ],
       ]),
+      config: {
+        mode: DEFAULT_LOBBY_CONFIG.mode,
+        mapId: DEFAULT_LOBBY_CONFIG.mapId,
+        settings: { ...DEFAULT_LOBBY_CONFIG.settings },
+      },
       createdAt: now,
     };
 
@@ -160,6 +182,92 @@ export class LobbyService {
     return this.toSnapshot(lobby);
   }
 
+  setMemberColor(userId: number, color: unknown): LobbySnapshot {
+    if (
+      typeof color !== 'string' ||
+      !(PLAYER_COLORS as readonly string[]).includes(color)
+    ) {
+      throw new WsException('Invalid character color');
+    }
+
+    const lobbyId = this.lobbyIdByUserId.get(userId);
+    const lobby = lobbyId ? this.lobbies.get(lobbyId) : undefined;
+    const member = lobby?.members.get(userId);
+    if (!lobby || !member) throw new WsException('You are not in a lobby');
+
+    const nextColor = color as PlayerColor;
+    if (
+      [...lobby.members.values()].some(
+        (other) => other.userId !== userId && other.color === nextColor
+      )
+    ) {
+      throw new WsException('Color is already taken');
+    }
+
+    member.color = nextColor;
+    return this.toSnapshot(lobby);
+  }
+
+  setConfig(userId: number, payload: unknown): LobbySnapshot {
+    const lobbyId = this.lobbyIdByUserId.get(userId);
+    const lobby = lobbyId ? this.lobbies.get(lobbyId) : undefined;
+
+    if (!lobby) {
+      throw new WsException('You are not in a lobby');
+    }
+
+    if (lobby.hostUserId !== userId) {
+      throw new WsException('Only the host can update group settings');
+    }
+
+    if (
+      typeof payload !== 'object' ||
+      payload === null ||
+      Array.isArray(payload)
+    ) {
+      throw new WsException('Invalid lobby configuration');
+    }
+
+    const raw = payload as Record<string, unknown>;
+
+    let nextMode: GameMode = lobby.config.mode;
+    if (raw.mode !== undefined) {
+      if (
+        typeof raw.mode !== 'string' ||
+        !(GAME_MODES as readonly string[]).includes(raw.mode)
+      ) {
+        throw new WsException('Invalid game mode');
+      }
+      nextMode = raw.mode as GameMode;
+    }
+
+    let nextMapId: MapId = lobby.config.mapId;
+    if (raw.mapId !== undefined) {
+      if (
+        typeof raw.mapId !== 'string' ||
+        !(MAP_IDS as readonly string[]).includes(raw.mapId)
+      ) {
+        throw new WsException('Invalid map selected');
+      }
+      nextMapId = raw.mapId as MapId;
+    }
+
+    const nextSettings =
+      nextMode === 'PUBLIC'
+        ? { ...DEFAULT_GAME_SETTINGS }
+        : raw.settings !== undefined
+          ? normalizeGameSettings(raw.settings)
+          : { ...lobby.config.settings };
+
+    lobby.config = {
+      mode: nextMode,
+      mapId: nextMapId,
+      settings: nextSettings,
+    };
+
+    return this.toSnapshot(lobby);
+  }
+
   leaveLobby(userId: number): LeaveLobbyResult | null {
     const lobbyId = this.lobbyIdByUserId.get(userId);
 
@@ -205,6 +313,11 @@ export class LobbyService {
       id: lobby.id,
       hostUserId: lobby.hostUserId,
       createdAt: lobby.createdAt,
+      config: {
+        mode: lobby.config.mode,
+        mapId: lobby.config.mapId,
+        settings: { ...lobby.config.settings },
+      },
       members: [...lobby.members.values()].map((member) => ({
         ...member,
         isHost: member.userId === lobby.hostUserId,
@@ -238,7 +351,7 @@ export class LobbyService {
     if (targetLobby && targetLobby.members.length > 1)
       throw new WsException('User is already in a lobby with other members');
 
-    if (lobby.members.size >= 4) {
+    if (lobby.members.size >= PLAYER_LIMITS.maxPlayersPerMatch) {
       throw new WsException('Lobby is full');
     }
 
@@ -299,7 +412,7 @@ export class LobbyService {
     }
 
     // Comprobamos el límite ANTES de abandonar su lobby actual.
-    if (lobby.members.size >= 4) {
+    if (lobby.members.size >= PLAYER_LIMITS.maxPlayersPerMatch) {
       throw new WsException('Lobby is full');
     }
 
@@ -333,6 +446,7 @@ export class LobbyService {
       userId: user.id,
       username: user.username,
       joinedAt: new Date().toISOString(),
+      color: this.nextAvailableColor(lobby),
     };
 
     lobby.members.set(user.id, member);
@@ -361,6 +475,11 @@ export class LobbyService {
     }
 
     this.invitations.delete(invitationId);
+  }
+
+  private nextAvailableColor(lobby: LobbyRecord): PlayerColor {
+    const used = new Set([...lobby.members.values()].map((m) => m.color));
+    return PLAYER_COLORS.find((color) => !used.has(color)) ?? PLAYER_COLORS[0];
   }
 
   private notifyMembershipChanged(lobby: LobbyRecord): void {

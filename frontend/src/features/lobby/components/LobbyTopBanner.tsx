@@ -1,80 +1,214 @@
+import { useId } from 'react';
+
+import {
+  setCollapsibleStates,
+  useCollapsibleState,
+} from '@/lib/useCollapsibleState';
 import { useLanguage } from '@/locales/useLanguage';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
+
+import { ChevronDown } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
+import bannerArt from '@/assets/ui_lobby_banner.png';
+
+import {
+  LOBBY_LAYOUT_PRESETS,
+  LOBBY_PANEL_KEYS,
+  type LobbyLayoutPreset,
+} from '../types';
 
 interface Props {
   isGameConnected: boolean;
 }
 
+const PRESET_ORDER: readonly LobbyLayoutPreset[] = [
+  'compact',
+  'balanced',
+  'expanded',
+];
+
 export function LobbyTopBanner({ isGameConnected }: Props) {
   const { t } = useLanguage();
   const user = useAuthStore((state) => state.user);
+  const panelId = useId();
+
+  const [isOpen, setIsOpen] = useCollapsibleState(
+    LOBBY_PANEL_KEYS.banner,
+    true
+  );
+  const [modeOpen] = useCollapsibleState(LOBBY_PANEL_KEYS.mode, true);
+  const [mapOpen] = useCollapsibleState(LOBBY_PANEL_KEYS.map, true);
+  const [settingsOpen] = useCollapsibleState(LOBBY_PANEL_KEYS.settings, true);
+  const [notificationsOpen] = useCollapsibleState(
+    LOBBY_PANEL_KEYS.notifications,
+    true
+  );
+  const [friendsOpen] = useCollapsibleState(LOBBY_PANEL_KEYS.friends, true);
+  const [addFriendOpen] = useCollapsibleState(LOBBY_PANEL_KEYS.addFriend, true);
+  const [chatOpen] = useCollapsibleState(LOBBY_PANEL_KEYS.chat, true);
+
+  const currentPanels: Record<string, boolean> = {
+    [LOBBY_PANEL_KEYS.mode]: modeOpen,
+    [LOBBY_PANEL_KEYS.map]: mapOpen,
+    [LOBBY_PANEL_KEYS.settings]: settingsOpen,
+    [LOBBY_PANEL_KEYS.notifications]: notificationsOpen,
+    [LOBBY_PANEL_KEYS.friends]: friendsOpen,
+    [LOBBY_PANEL_KEYS.addFriend]: addFriendOpen,
+    [LOBBY_PANEL_KEYS.chat]: chatOpen,
+  };
+
+  const activePreset =
+    PRESET_ORDER.find((preset) =>
+      Object.entries(LOBBY_LAYOUT_PRESETS[preset]).every(
+        ([key, expected]) => currentPanels[key] === expected
+      )
+    ) ?? null;
+
+  const presetLabels: Record<LobbyLayoutPreset, string> = {
+    compact: t('app.lobby.layoutCompact') || 'Compact',
+    balanced: t('app.lobby.layoutBalanced') || 'Balanced',
+    expanded: t('app.lobby.layoutExpanded') || 'Expanded',
+  };
+
+  const username = user?.username || t('app.lobby.playerFallback') || 'Player';
+  const greetingPrefix =
+    t('app.lobby.enterLobbyPrefix') || 'Welcome to the Lobby, ';
+  const socketLabel = isGameConnected
+    ? t('app.lobby.socketOnline') || 'SOCKET ONLINE'
+    : t('app.lobby.socketOffline') || 'SOCKET OFFLINE';
+  const toggleLabel = isOpen
+    ? t('app.lobby.collapseSection') || 'Collapse section'
+    : t('app.lobby.expandSection') || 'Expand section';
+
+  const statusDot = (
+    <span
+      className={`${UI.lobbyBanner.statusDot} ${
+        isGameConnected
+          ? UI.lobbyBanner.statusOnline
+          : UI.lobbyBanner.statusOffline
+      }`}
+    />
+  );
+
+  const presetSelector = (
+    <div
+      role="group"
+      aria-label={t('app.lobby.layoutPresetGroupLabel') || 'Lobby layout'}
+      className={UI.lobbyBanner.presetGroup}
+    >
+      {PRESET_ORDER.map((preset) => {
+        const isActive = activePreset === preset;
+        return (
+          <button
+            key={preset}
+            type="button"
+            aria-pressed={isActive}
+            onClick={() => setCollapsibleStates(LOBBY_LAYOUT_PRESETS[preset])}
+            className={`${UI.lobbyBanner.presetBtn} ${
+              isActive ? UI.lobbyBanner.presetBtnActive : ''
+            }`}
+          >
+            {presetLabels[preset]}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
-    <Card className="relative my-6 grid min-h-[250px] items-center gap-6 p-[clamp(1.3rem,4vw,2.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.9fr)]">
+    <Card id={panelId} className={UI.lobbyBanner.cardBase}>
+      {/* Banner Background */}
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,var(--banner-glow),transparent_30%),linear-gradient(115deg,var(--banner-sheen-start),var(--banner-sheen-end))]"
+        className={
+          isOpen ? UI.lobbyBanner.backdrop : UI.lobbyBanner.backdropCollapsed
+        }
         aria-hidden="true"
       />
-      <div className="absolute top-6 right-6 z-20">
-        <div
-          className={`text-secondary-foreground inline-flex items-center gap-2 px-3 py-2 text-[0.65rem] font-extrabold tracking-wider backdrop-blur-sm ${UI.card.inner}`}
+
+      {/* Pinned top-right controls: identical node & coordinates on all viewports */}
+      <div className={UI.lobbyBanner.topRightControls}>
+        <div className={UI.lobbyBanner.statusPill}>
+          {statusDot}
+          {socketLabel}
+        </div>
+
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          onClick={() => setIsOpen((prev) => !prev)}
+          className={UI.lobbyBanner.toggleBtn}
         >
-          <span
-            className={`${UI.feedback.dot} h-[0.48rem] w-[0.48rem] shadow-[0_0_10px_currentColor] ${
-              isGameConnected ? 'bg-success' : 'bg-destructive'
+          <ChevronDown
+            className={`${UI.icon.sm} transition-transform duration-200 ${
+              isOpen ? 'rotate-180' : ''
             }`}
+            aria-hidden="true"
           />
-          {isGameConnected
-            ? t('app.lobby.socketOnline') || 'SOCKET ONLINE'
-            : t('app.lobby.socketOffline') || 'SOCKET OFFLINE'}
-        </div>
+        </button>
       </div>
 
-      <div className="relative z-10">
-        <h2 className="mt-2 mb-3 text-5xl leading-10 tracking-normal">
-          {t('app.lobby.enterLobbyPrefix') || 'Welcome to the Lobby, '}
-          <em className="text-primary not-italic">
-            <br />
-            {user?.username || t('app.lobby.playerFallback') || 'Player'}
-          </em>
-        </h2>
-        <p className="text-muted-foreground max-w-[520px] text-sm leading-relaxed">
-          {t('app.lobby.bannerDescription') ||
-            'Configure your match. The server controls movement, bombs, explosions, power-ups, and victory.'}
-        </p>
-      </div>
+      {isOpen ? (
+        <div className={UI.lobbyBanner.openBody}>
+          {/* Left Column: Welcome Copy */}
+          <div className={UI.lobbyBanner.content}>
+            <h2 className={UI.lobbyBanner.heading}>
+              {greetingPrefix}
+              <em className={UI.lobbyBanner.username}>
+                <br />
+                {username}
+              </em>
+            </h2>
+            <p className={UI.lobbyBanner.description}>
+              {t('app.lobby.bannerDescription') ||
+                'Play solo or with a group, tune the arena rules, and let the battle begin.'}
+            </p>
+          </div>
 
-      <div
-        className="relative w-[min(100%,370px)] justify-self-center"
-        aria-hidden="true"
-      >
-        <span className="bg-primary/20 absolute inset-[15%] rounded-full blur-[45px]" />
-        <div className="border-primary/25 bg-background/80 relative grid grid-cols-5 gap-1.5 rounded-xl border p-2 shadow-[var(--banner-panel-shadow)]">
-          {Array.from({ length: 15 }, (_, index) => (
-            <span
-              key={index}
-              className={`border-border grid aspect-square place-items-center rounded-[0.3rem] border text-[clamp(1rem,3vw,2rem)] [text-shadow:0_0_12px_currentColor] ${
-                (index + 1) % 3 === 0
-                  ? 'text-accent bg-[linear-gradient(145deg,var(--tile-warm-from),var(--tile-warm-to))]'
-                  : index === 6 || index === 8 || index === 12
-                    ? 'text-primary'
-                    : 'text-muted-foreground bg-[linear-gradient(145deg,var(--tile-cool-from),var(--tile-cool-to))]'
-              }`}
-            >
-              {index === 6 || index === 8 || index === 12
-                ? '●'
-                : (index + 1) % 3 === 0
-                  ? '✹'
-                  : '▦'}
-            </span>
-          ))}
+          {/* Right Column: Art + Bottom-right Layout Presets */}
+          <div className={UI.lobbyBanner.rightCol}>
+            <div className={UI.lobbyBanner.artWrap} aria-hidden="true">
+              <span className={UI.lobbyBanner.artGlow} />
+              <img
+                src={bannerArt}
+                alt=""
+                width={1412}
+                height={751}
+                decoding="async"
+                className={UI.lobbyBanner.artImage}
+              />
+            </div>
+
+            {presetSelector}
+          </div>
         </div>
-        <div className="text-muted-foreground relative mt-2.5 text-right text-[0.58rem] font-black tracking-[0.23em]">
-          {t('app.lobby.bombsReady') || 'BOMBS READY / PLAYER MODE'}
+      ) : (
+        <div className={UI.lobbyBanner.collapsedBody}>
+          {/* Left: clickable greeting */}
+          <div className={UI.lobbyBanner.headingCompactWrap}>
+            <h2 className={UI.lobbyBanner.headingCompact}>
+              <button
+                type="button"
+                aria-expanded={false}
+                aria-controls={panelId}
+                onClick={() => setIsOpen(true)}
+                className="focus-visible:ring-foreground/50 max-w-full cursor-pointer truncate rounded-md text-left focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {greetingPrefix}
+                <em className={UI.lobbyBanner.username}>{username}</em>
+              </button>
+            </h2>
+          </div>
+
+          {/* Center (lg+) / Row 2 (< lg): layout presets */}
+          <div className={UI.lobbyBanner.collapsedPresets}>
+            {presetSelector}
+          </div>
         </div>
-      </div>
+      )}
     </Card>
   );
 }

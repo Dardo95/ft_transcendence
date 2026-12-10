@@ -1,13 +1,23 @@
 import type { GamePlayerSnapshot } from '@transcendence/shared';
-import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 
 import { TILE_SIZE } from '../map/TileMap';
+import { entityDepth } from '../pixi/depth';
 import {
   exceedsSnapDistance,
   segmentDuration,
   segmentPosition,
 } from './interpolation';
-import { getPlayerLabel, PLAYER_COLOR_HEX, type PlayerColor } from './types';
+import {
+  DEFAULT_PLAYER_DIRECTION,
+  directionFromDelta,
+  getPlayerLabel,
+  PLAYER_COLOR_HEX,
+  PLAYER_DIRECTIONS,
+  type PlayerColor,
+  type PlayerDirection,
+  type PlayerTextureSet,
+} from './types';
 
 const LABEL_GAP = 4;
 const PLATE_PADDING_X = 6;
@@ -20,9 +30,18 @@ export class PlayerSprite extends Container {
 
   private readonly body: Sprite;
   private readonly highlightRing = new Graphics();
-  private readonly nameGroup = new Container();
+  /**
+   * Placa de nombre. Vive en la `labelLayer` de la escena (la
+   * monta `PlayerLayer`), no como hijo del sprite, para quedar
+   * por encima de cajas y muros; el sprite sincroniza aquí
+   * posición, alfa y orden en cada actualización.
+   */
+  readonly nameGroup = new Container();
   private readonly namePlate = new Graphics();
   private readonly nameTag: Text;
+  private readonly textures: PlayerTextureSet;
+
+  private direction: PlayerDirection = DEFAULT_PLAYER_DIRECTION;
 
   // Par de snapshots en reproducción con retardo: se muestra
   // `prev*` avanzando linealmente hacia `curr*` desde la
@@ -47,14 +66,15 @@ export class PlayerSprite extends Container {
 
   constructor(
     player: GamePlayerSnapshot,
-    texture: Texture,
+    textures: PlayerTextureSet,
     color: PlayerColor
   ) {
     super();
 
     this.playerId = player.id;
+    this.textures = textures;
 
-    this.body = new Sprite(texture);
+    this.body = new Sprite(this.currentTexture());
     this.body.anchor.set(0.5);
     this.body.width = TILE_SIZE;
     this.body.height = TILE_SIZE;
@@ -80,7 +100,9 @@ export class PlayerSprite extends Container {
       .stroke({ color: PLAYER_COLOR_HEX[color], width: 3, alpha: 0.95 });
     this.highlightRing.visible = false;
 
-    this.addChild(this.highlightRing, this.body, this.nameGroup);
+    // `nameGroup` no se añade aquí: `PlayerLayer` lo monta en la
+    // capa de placas al crear el sprite.
+    this.addChild(this.highlightRing, this.body);
 
     this.layoutNameTag();
     this.setPlayer(player);
@@ -99,12 +121,25 @@ export class PlayerSprite extends Container {
     }
 
     this.alpha = player.alive ? 1 : DEAD_ALPHA;
-    this.zIndex = targetY;
+    this.zIndex = entityDepth(targetY);
+    this.syncNameGroup();
 
-    if (
+    const shouldSnap =
       !this.hasPosition ||
-      exceedsSnapDistance(this.renderedX, this.renderedY, targetX, targetY)
-    ) {
+      exceedsSnapDistance(this.renderedX, this.renderedY, targetX, targetY);
+
+    if (!shouldSnap && this.hasPosition) {
+      const direction = directionFromDelta(
+        targetX - this.currX,
+        targetY - this.currY
+      );
+
+      if (direction !== null) {
+        this.direction = direction;
+      }
+    }
+
+    if (shouldSnap) {
       this.snapTo(targetX, targetY);
       return;
     }
@@ -120,6 +155,8 @@ export class PlayerSprite extends Container {
     this.currX = targetX;
     this.currY = targetY;
     this.currArrivalMs = this.sceneMs;
+
+    this.applyTexture();
   }
 
   setLabelsVisible(visible: boolean): void {
@@ -149,7 +186,30 @@ export class PlayerSprite extends Container {
     this.renderedY = segmentPosition(this.prevY, this.currY, age, duration);
 
     this.position.set(Math.round(this.renderedX), Math.round(this.renderedY));
-    this.zIndex = this.renderedY;
+    this.zIndex = entityDepth(this.renderedY);
+    this.syncNameGroup();
+  }
+
+  private currentTexture(): Texture {
+    const preferred = this.textures[this.direction];
+
+    if (preferred) {
+      return preferred;
+    }
+
+    for (const direction of PLAYER_DIRECTIONS) {
+      const texture = this.textures[direction];
+
+      if (texture) {
+        return texture;
+      }
+    }
+
+    return Texture.EMPTY;
+  }
+
+  private applyTexture(): void {
+    this.body.texture = this.currentTexture();
   }
 
   private layoutNameTag(): void {
@@ -188,6 +248,19 @@ export class PlayerSprite extends Container {
     this.hasPosition = true;
 
     this.position.set(Math.round(x), Math.round(y));
-    this.zIndex = this.renderedY;
+    this.zIndex = entityDepth(this.renderedY);
+    this.syncNameGroup();
+
+    this.applyTexture();
+  }
+
+  /**
+   * La placa vive fuera del sprite (`labelLayer`): copiar su
+   * transformación la mantiene pegada al cuerpo, muerta incluida.
+   */
+  private syncNameGroup(): void {
+    this.nameGroup.position.set(this.x, this.y);
+    this.nameGroup.zIndex = this.zIndex;
+    this.nameGroup.alpha = this.alpha;
   }
 }

@@ -14,6 +14,7 @@ interface TeamMember {
   id: string;
   name: string;
   avatarUrl: string;
+  accent: 'primary' | 'secondary';
   roleKey: string;
   defaultRole: string;
   contributionsKey: string;
@@ -32,11 +33,12 @@ const TEAM_MEMBERS: TeamMember[] = [
     id: 'member-1',
     name: 'Oliver Zamora',
     avatarUrl: member1Avatar,
+    accent: 'primary',
     roleKey: 'app.aboutUs.roles.frontendLead',
     defaultRole: 'Project Manager QA & Frontend Lead Developer',
     contributionsKey: 'app.aboutUs.contributions.member1',
     defaultContributions:
-      'Frontend implementation, client-side routing and page development, i18n multi-language engine, User/friendship management interface and Chat',
+      'Frontend architecture & design system, orange/cyan theme tokens, routing, error recovery and responsive views; lobby redesign with configurable match settings, live host sync, quick invites & notification board; spectator UX, global toast notifications, accessibility, multi-language i18n engine (EN/ES/IT), social/chat, profile & project pages, session resilience, and project management & QA.',
     githubUrl: 'https://github.com/OliverKingz',
     githubName: 'OliverKingz',
     linkedinUrl: 'https://linkedin.com/in/oliver-king-zamora',
@@ -49,11 +51,12 @@ const TEAM_MEMBERS: TeamMember[] = [
     id: 'member-2',
     name: 'Brenda Rivera',
     avatarUrl: member2Avatar,
+    accent: 'primary',
     roleKey: 'app.aboutUs.roles.frontendArchitect',
     defaultRole: 'Product Owner & Frontend Architect/Designer',
     contributionsKey: 'app.aboutUs.contributions.member2',
     defaultContributions:
-      'Frontend architecture, illustration creation, page development, and game frontend design.',
+      'Product vision, branding & frontend architecture; original sprites and illustrations (Adobe Illustrator) with directional character animations, bombs, directional explosions, power-ups, wall borders, table decor and map previews; PixiJS game viewport with interpolated rendering, dynamic camera, in-match & fullscreen HUD, Rules page and its integrated interactive demo, i18n support, and visual art direction.',
     githubUrl: 'https://github.com/briveraarg',
     githubName: 'briveraarg',
     linkedinUrl: 'https://linkedin.com/in/brenrivera',
@@ -66,11 +69,12 @@ const TEAM_MEMBERS: TeamMember[] = [
     id: 'member-3',
     name: 'Raúl Pérez',
     avatarUrl: member3Avatar,
+    accent: 'secondary',
     roleKey: 'app.aboutUs.roles.backendLead',
     defaultRole: 'Backend Lead Developer & Real-time/Game Engine',
     contributionsKey: 'app.aboutUs.contributions.member3',
     defaultContributions:
-      'User authentication + JWT and Google, WebSocket implementation, chat functionality, live matchmaking and game engine',
+      'User authentication (JWT HttpOnly cookies & Google OAuth 2.0), WebSocket real-time gateways with payload validation, authoritative multiplayer game engine (movement correction, bomb chains, power-ups, spiral sudden-death overtime, abandon & disconnect grace), live matchmaking, synced lobby groups, active-match recovery, global chat, last-key keyboard input, and shared types & limits architecture.',
     githubUrl: 'https://github.com/RaulPerezDEV',
     githubName: 'RaulPerezDEV',
     linkedinUrl: 'https://linkedin.com/in/raúl-pérez-5b530114a',
@@ -83,11 +87,12 @@ const TEAM_MEMBERS: TeamMember[] = [
     id: 'member-4',
     name: 'Eduardo Nogueira',
     avatarUrl: member4Avatar,
+    accent: 'secondary',
     roleKey: 'app.aboutUs.roles.devopsLead',
     defaultRole: 'Technical Architect & DevOps Engineer',
     contributionsKey: 'app.aboutUs.contributions.member4',
     defaultContributions:
-      'Docker Compose deployment orchestration, Nginx reverse proxy, prisma ORM with seed, user authentification, friend relationship management, and avatar management.',
+      'Docker Compose orchestration, Makefile automation & Nginx security hardening (HTTPS/WSS, upload limits & healthchecks); Prisma ORM & PostgreSQL schema, cleanup and seeding; backend domain architecture & unified HTTP/WS error handling, password & session security, live socket presence registry, users, friendship/blocking & avatar APIs, match history, kills & XP persistence, and WebSocket event docs.',
     githubUrl: 'https://github.com/Dardo95',
     githubName: 'Dardo95',
     linkedinUrl:
@@ -104,14 +109,14 @@ export function AboutUsPage() {
 
   return (
     <div className={UI.shell.page}>
-      <div className={UI.shell.container}>
+      <div className={UI.shell.containerTight}>
         {/* Header Section */}
-        <Card className={UI.card.header}>
-          <div className={UI.badge.header}>
+        <Card className={UI.card.headerCompact}>
+          <div className={UI.badge.headerSecondary}>
             <span>{t('app.aboutUs.teamBadge') || '42 Madrid Team'}</span>
           </div>
 
-          <h1 className={UI.text.pageTitle}>
+          <h1 className="font-heading text-foreground mb-1 text-2xl font-extrabold md:text-3xl">
             {t('app.aboutUs.title') || 'About Us'}
           </h1>
           <p className={UI.text.pageSubtitle}>
@@ -121,16 +126,22 @@ export function AboutUsPage() {
         </Card>
 
         {/* Team Members Grid */}
-        <section className={UI.shell.grid2}>
+        <section className={UI.shell.grid2Medium}>
           {TEAM_MEMBERS.map((member) => (
             <Card
               key={member.id}
-              className={`${UI.card.section} ${UI.row.interactive} flex flex-col justify-between`}
+              className={`${UI.card.sectionCompact} ${UI.row.interactive} flex flex-col justify-between`}
             >
               {/* Member Top Area: Avatar & Name */}
-              <div className="flex items-start gap-4">
+              <div className="flex items-start gap-3.5">
                 {/* Circular Avatar */}
-                <div className="border-primary/40 bg-secondary relative size-16 shrink-0 overflow-hidden rounded-full border-2 p-0.5">
+                <div
+                  className={
+                    member.accent === 'secondary'
+                      ? UI.avatar.memberSecondary
+                      : UI.avatar.memberPrimary
+                  }
+                >
                   <img
                     src={member.avatarUrl || defaultAvatar}
                     alt={member.name}
@@ -139,17 +150,23 @@ export function AboutUsPage() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-foreground truncate text-lg font-bold">
+                  <h2 className="text-foreground truncate text-base font-bold sm:text-lg">
                     {member.name}
                   </h2>
-                  <span className="border-input bg-secondary text-primary inline-block rounded-md border px-2 py-0.5 text-xs font-medium">
+                  <span
+                    className={
+                      member.accent === 'secondary'
+                        ? UI.badge.roleSecondary
+                        : UI.badge.rolePrimary
+                    }
+                  >
                     {t(member.roleKey) || member.defaultRole}
                   </span>
                 </div>
               </div>
 
               {/* Contributions & Assigned Work */}
-              <div className="my-4 flex-1">
+              <div className="my-2 flex-1">
                 <h3 className={`mb-1 ${UI.text.sublabel}`}>
                   {t('app.aboutUs.contributionsLabel') ||
                     'Work & Contributions'}
@@ -160,7 +177,7 @@ export function AboutUsPage() {
               </div>
 
               {/* Social Links (GitHub, LinkedIn, School42, Bomberman Account) */}
-              <div className="border-border/80 grid grid-cols-2 gap-3 border-t pt-4">
+              <div className={UI.list.socialGrid}>
                 <a
                   href={member.githubUrl}
                   target="_blank"

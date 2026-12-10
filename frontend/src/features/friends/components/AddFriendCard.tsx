@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/locales/useLanguage';
 
@@ -11,6 +12,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
+import { useAutoDismiss } from '@/lib/useAutoDismiss';
 
 type FeedbackState = {
   text: string;
@@ -44,6 +46,8 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
   const [sentMap, setSentMap] = useState<Record<string, boolean>>({});
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
 
+  useAutoDismiss(feedback, () => setFeedback(null));
+
   // Reference used to cancel an in-flight search request
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -63,7 +67,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
       return;
     }
 
-    // Debounce of about 300 ms
+    // Debounce shared with the rest of the application
     const timer = setTimeout(async () => {
       // Cancel the previous request if there was one
       if (abortControllerRef.current) {
@@ -99,14 +103,14 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
           return; // Intentionally cancelled by a newer keystroke
         }
         setSearchError(
-          t('app.friends.networkError') || 'Could not connect to the server.'
+          t('app.common.networkError') || 'Could not connect to the server.'
         );
       } finally {
         if (abortControllerRef.current === controller) {
           setIsLoading(false);
         }
       }
-    }, 300);
+    }, TIMING_DEFAULTS.friendSearchDebounceMs);
 
     return () => {
       clearTimeout(timer);
@@ -189,11 +193,8 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
       setFeedback({
         text:
           err instanceof TypeError
-            ? t('app.friends.networkError') ||
-              'Could not connect to the server.'
-            : err instanceof Error && err.message
-              ? err.message
-              : t('app.friends.sendRequestError') || 'Error sending request',
+            ? t('app.common.networkError') || 'Could not connect to the server.'
+            : t('app.friends.sendRequestError') || 'Error sending request',
         isError: true,
       });
     } finally {
@@ -240,12 +241,12 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
               'Add friend: enter the username'
             }
             maxLength={USERNAME_MAX_LENGTH}
-            className={`w-full pr-7 ${isProfile ? 'text-sm' : 'text-xs'}`}
+            className={`w-full pr-7 ${isProfile ? 'text-sm' : 'text-xs'} ${UI.ui.inputSecondary}`}
           />
 
           {isLoading && (
             <span
-              className={`${UI.icon.spinner} border-primary/30 border-t-primary absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2`}
+              className={`${UI.icon.spinner} border-secondary/30 border-t-secondary absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2`}
               aria-hidden="true"
             />
           )}
@@ -254,7 +255,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
         <Button
           type="submit"
           disabled={!queryTrimmed || !!sendingUser}
-          className="shrink-0 px-4 text-xs font-semibold"
+          className={`shrink-0 px-4 text-xs font-semibold ${UI.btn.secondary}`}
         >
           {sendingUser === queryTrimmed
             ? '...'
@@ -332,7 +333,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
                   disabled={isAlreadySent || isSubmittingThis}
                   onClick={() => handleSendRequest(user.username)}
                   className={`${UI.btn.chip} ${
-                    isAlreadySent ? UI.btn.secondary : UI.btn.chipActive
+                    isAlreadySent ? UI.btn.tertiary : UI.btn.chipSecondary
                   }`}
                 >
                   {isSubmittingThis

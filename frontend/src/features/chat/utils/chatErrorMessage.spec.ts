@@ -1,3 +1,4 @@
+import { CHAT_LIMITS } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -41,7 +42,9 @@ describe('readChatSendExceptionMessage', () => {
 describe('resolveChatErrorKey', () => {
   it('maps invalid message length errors to the localized key', () => {
     expect(
-      resolveChatErrorKey('Message must contain between 1 and 500 characters')
+      resolveChatErrorKey(
+        `Message must contain between 1 and ${CHAT_LIMITS.maxMessageLength} characters`
+      )
     ).toBe('app.lobby.chatErrorInvalidMessage');
   });
 

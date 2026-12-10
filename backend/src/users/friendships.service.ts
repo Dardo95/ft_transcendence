@@ -191,7 +191,7 @@ export class FriendshipsService {
     return rows.map((r: any) => ({
       id: r.id,
       createdAt: r.createdAt,
-      from: toUserPublic(r.requester),
+      from: toUserPublic(r.requester, this.isOnline(r.requester.id)),
     }));
   }
 
@@ -210,7 +210,7 @@ export class FriendshipsService {
     return rows.map((r: any) => ({
       id: r.id,
       createdAt: r.createdAt,
-      to: toUserPublic(r.addressee),
+      to: toUserPublic(r.addressee, this.isOnline(r.addressee.id)),
     }));
   }
 
@@ -228,7 +228,7 @@ export class FriendshipsService {
     return rows.map((r) => ({
       id: r.id,
       createdAt: r.createdAt.toISOString(),
-      user: toUserPublic(r.addressee),
+      user: toUserPublic(r.addressee, this.isOnline(r.addressee.id)),
     }));
   }
 
@@ -261,19 +261,22 @@ export class FriendshipsService {
     return rows.map((r: any) => {
       const user = r.requesterId === meId ? r.addressee : r.requester;
       const currentGameId = this.gameManager.getActiveGameIdForUser(user.id);
-      // Presence is derived from live connections (and in-memory matches)
-      // instead of `User.isOnline`, which can become stale after a restart or
-      // an unclean backend disconnect.
+      // Presence is derived from live connections and in-memory matches.
+      const isOnline = this.isOnline(user.id);
       const status = currentGameId
         ? 'in_game'
-        : this.registry.isOnline('chat', user.id)
+        : isOnline
           ? 'online'
           : 'offline';
       return {
-        ...toUserPublic(user),
+        ...toUserPublic(user, isOnline),
         status,
         currentGameId,
       };
     });
+  }
+
+  private isOnline(userId: number): boolean {
+    return this.registry.isOnline('chat', userId);
   }
 }

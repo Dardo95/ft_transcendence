@@ -1,3 +1,4 @@
+import { TIMING_DEFAULTS } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -103,7 +104,9 @@ describe('countdownSeconds', () => {
   it('rounds the remaining time up to whole seconds', () => {
     const now = 1_000;
 
-    expect(countdownSeconds(now + 15_000, now)).toBe(15);
+    expect(countdownSeconds(now + TIMING_DEFAULTS.lobbyCountdownMs, now)).toBe(
+      15
+    );
     expect(countdownSeconds(now + 1_001, now)).toBe(2);
     expect(countdownSeconds(now + 1, now)).toBe(1);
   });

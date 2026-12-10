@@ -1,6 +1,18 @@
+import {
+  Bot,
+  Database,
+  type LucideIcon,
+  MessageSquare,
+  Palette,
+  PenTool,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from 'lucide-react';
 import { useLanguage } from '../locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
+import { PROJECT_VERSION_BADGE } from '@/lib/brand';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/ui/icons';
 
@@ -170,15 +182,97 @@ const BONUS_MODULES: ModuleItem[] = [
   },
 ];
 
-// Extra modules are currently empty on purpose.
-const EXTRA_MODULES: ModuleItem[] = [];
+type FeatureOrigin = 'subject' | 'custom';
 
-type ModuleAccent = 'orange' | 'amber' | 'gray';
+interface ExtraFeatureItem {
+  id: string;
+  origin: FeatureOrigin;
+  icon: LucideIcon;
+  titleKey: string;
+  defaultTitle: string;
+  highlightsKey: string;
+  claimableMinor?: boolean;
+}
+
+const EXTRA_FEATURES: ExtraFeatureItem[] = [
+  {
+    id: 'ef-game-stats',
+    origin: 'subject',
+    icon: Database,
+    titleKey: 'project.extraFeatures.gameStats.title',
+    defaultTitle: 'Game statistics and match history',
+    highlightsKey: 'project.extraFeatures.gameStats.highlights',
+    claimableMinor: true,
+  },
+  {
+    id: 'ef-theme-tokens',
+    origin: 'subject',
+    icon: Palette,
+    titleKey: 'project.extraFeatures.themeTokens.title',
+    defaultTitle: 'Custom-made design system with reusable components',
+    highlightsKey: 'project.extraFeatures.themeTokens.highlights',
+    claimableMinor: true,
+  },
+  {
+    id: 'ef-advanced-chat',
+    origin: 'subject',
+    icon: MessageSquare,
+    titleKey: 'project.extraFeatures.advancedChat.title',
+    defaultTitle: 'Advanced chat features',
+    highlightsKey: 'project.extraFeatures.advancedChat.highlights',
+  },
+  {
+    id: 'ef-gamification',
+    origin: 'subject',
+    icon: Sparkles,
+    titleKey: 'project.extraFeatures.gamification.title',
+    defaultTitle: 'A gamification system to reward users for their actions',
+    highlightsKey: 'project.extraFeatures.gamification.highlights',
+  },
+  {
+    id: 'ef-art-direction',
+    origin: 'custom',
+    icon: PenTool,
+    titleKey: 'project.extraFeatures.artDirection.title',
+    defaultTitle: 'Original Illustrator Sprites & AI-Assisted Visuals',
+    highlightsKey: 'project.extraFeatures.artDirection.highlights',
+  },
+  {
+    id: 'ef-bots-demo',
+    origin: 'custom',
+    icon: Bot,
+    titleKey: 'project.extraFeatures.botsAndDemo.title',
+    defaultTitle: 'Practice Mode Bots & Interactive Rules Demo',
+    highlightsKey: 'project.extraFeatures.botsAndDemo.highlights',
+  },
+  {
+    id: 'ef-lobby-chat-ux',
+    origin: 'custom',
+    icon: Users,
+    titleKey: 'project.extraFeatures.lobbyChatUx.title',
+    defaultTitle: 'Enhanced Lobby & Global Chat Experience',
+    highlightsKey: 'project.extraFeatures.lobbyChatUx.highlights',
+  },
+  {
+    id: 'ef-resilience',
+    origin: 'custom',
+    icon: ShieldCheck,
+    titleKey: 'project.extraFeatures.resilience.title',
+    defaultTitle: 'Session & Match Resilience',
+    highlightsKey: 'project.extraFeatures.resilience.highlights',
+  },
+];
+
+type ModuleAccent = 'orange' | 'amber';
 
 const ACCENT_CLASSES: Record<ModuleAccent, string> = {
-  orange: 'border-primary/30 bg-primary/10 text-primary',
-  amber: 'border-accent/30 bg-accent/10 text-accent',
-  gray: 'border-input bg-secondary text-muted-foreground',
+  orange: UI.badge.typePrimary,
+  amber: UI.badge.typeAccent,
+};
+
+const ORIGIN_BADGE_CLASSES: Record<FeatureOrigin, string> = {
+  subject: UI.badge.typeAccent,
+  custom: UI.badge.typeSecondary,
 };
 
 interface ModuleTableProps {
@@ -194,54 +288,133 @@ function ModuleTable({ modules, accent }: ModuleTableProps) {
       <table className={UI.table.base}>
         <thead className={UI.table.head}>
           <tr>
-            <th className={UI.table.cell}>
+            <th className={`${UI.table.cell} w-full`}>
               {t('project.colModule') || 'Module'}
             </th>
-            <th className={UI.table.cell}>
+            <th
+              className={`hidden md:table-cell md:w-36 lg:w-44 ${UI.table.cellCompact}`}
+            >
               {t('project.colCategory') || 'Category'}
             </th>
-            <th className={UI.table.cell}>{t('project.colType') || 'Type'}</th>
-            <th className={UI.table.cellRight}>
+            <th
+              className={`hidden w-px whitespace-nowrap md:table-cell ${UI.table.cellCompact}`}
+            >
+              {t('project.colType') || 'Type'}
+            </th>
+            <th
+              className={`hidden w-px whitespace-nowrap md:table-cell ${UI.table.cellCompactRight}`}
+            >
               {t('project.colPoints') || 'Points'}
             </th>
           </tr>
         </thead>
-        <tbody className={`text-secondary-foreground ${UI.table.dividerList}`}>
+        <tbody className={`text-tertiary-foreground ${UI.table.dividerList}`}>
           {modules.map((item) => {
             const requirements = tList(item.requirementsKey);
+            const categoryLabel = t(item.categoryKey) || item.defaultCategory;
+            const typeLabel = t(item.typeKey) || item.defaultType;
+            const pointsLabel = `${item.points} ${t('project.pts') || 'pts'}`;
 
             return (
               <tr key={item.id} className={UI.table.row}>
-                <td className="px-4 py-4">
+                <td className={UI.table.colPrimary}>
                   <div className="text-foreground text-sm font-semibold">
                     {t(item.nameKey) || item.defaultName}
                   </div>
+                  <div className={UI.table.mobileMetaRow}>
+                    <span
+                      className={`${UI.badge.type} ${ACCENT_CLASSES[accent]}`}
+                    >
+                      {typeLabel}
+                    </span>
+                    <span className={UI.table.mobileMetaPill}>
+                      {categoryLabel}
+                    </span>
+                    <span className={UI.table.mobileMetaPoints}>
+                      {pointsLabel}
+                    </span>
+                  </div>
                   {requirements.length > 0 && (
-                    <ul className="text-muted-foreground mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed">
+                    <ul className={UI.list.compactDisc}>
                       {requirements.map((requirement) => (
                         <li key={requirement}>{requirement}</li>
                       ))}
                     </ul>
                   )}
                 </td>
-                <td className="text-muted-foreground px-4 py-4 align-top whitespace-nowrap">
-                  {t(item.categoryKey) || item.defaultCategory}
-                </td>
-                <td className="px-4 py-4 align-top whitespace-nowrap">
+                <td className={UI.table.colSecondary}>{categoryLabel}</td>
+                <td className={UI.table.colCompact}>
                   <span
                     className={`${UI.badge.type} ${ACCENT_CLASSES[accent]}`}
                   >
-                    {t(item.typeKey) || item.defaultType}
+                    {typeLabel}
                   </span>
                 </td>
-                <td className="text-foreground px-4 py-4 text-right align-top font-bold whitespace-nowrap">
-                  {item.points} {t('project.pts') || 'pts'}
-                </td>
+                <td className={UI.table.colCompactRight}>{pointsLabel}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function ExtraFeaturesGrid() {
+  const { t, tList } = useLanguage();
+
+  return (
+    <div className={`mt-5 ${UI.shell.grid2}`}>
+      {EXTRA_FEATURES.map((feature) => {
+        const Icon = feature.icon;
+        const highlights = tList(feature.highlightsKey);
+        const originLabel =
+          feature.origin === 'subject'
+            ? t('project.extraOrigins.subject') || 'From SUBJECT'
+            : t('project.extraOrigins.custom') || 'Custom';
+
+        return (
+          <article key={feature.id} className={UI.card.feature}>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-start gap-2">
+                <Icon
+                  className={`${UI.icon.sm} ${
+                    feature.origin === 'custom'
+                      ? 'text-secondary'
+                      : 'text-accent'
+                  } mt-0.5 shrink-0`}
+                  aria-hidden="true"
+                />
+                <h3 className="text-foreground min-w-0 text-sm leading-snug font-bold">
+                  {t(feature.titleKey) || feature.defaultTitle}
+                </h3>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                {feature.claimableMinor && (
+                  <span className={`${UI.badge.type} ${UI.badge.typeSuccess}`}>
+                    {t('project.extraOrigins.claimableMinor') ||
+                      'Claimable · Minor (1 pt)'}
+                  </span>
+                )}
+                <span
+                  className={`${UI.badge.type} ${ORIGIN_BADGE_CLASSES[feature.origin]}`}
+                >
+                  {originLabel}
+                </span>
+              </div>
+            </div>
+
+            {highlights.length > 0 && (
+              <ul className={UI.list.compactDisc}>
+                {highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -261,7 +434,7 @@ export function ProjectPage() {
         {/* Header Section */}
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
-            <span>{t('project.versionBadge') || '42 Transcendence v21.2'}</span>
+            <span>{PROJECT_VERSION_BADGE}</span>
           </div>
 
           <h1 className={UI.text.pageTitle}>
@@ -273,7 +446,7 @@ export function ProjectPage() {
           </p>
 
           {/* Quick Score Counter */}
-          <div className="mt-4 mb-6 flex w-full flex-wrap justify-center gap-4 text-xs font-semibold">
+          <div className={`${UI.badge.metaRow} mb-2 font-semibold sm:mb-6`}>
             <div className={UI.badge.metaPill}>
               <span className="text-muted-foreground">
                 {t('project.summaryMandatory') || 'Mandatory'}:{' '}
@@ -302,7 +475,7 @@ export function ProjectPage() {
           <Button
             variant="outline"
             size="sm"
-            className="absolute right-4 bottom-4 mt-10 gap-2"
+            className={UI.card.headerCornerAction}
             asChild
           >
             <a
@@ -334,7 +507,7 @@ export function ProjectPage() {
         </Card>
 
         {/* Bonus Modules Table */}
-        <Card className={`mb-8 ${UI.card.section}`}>
+        <Card className={UI.card.section}>
           <div className={`mb-4 ${UI.row.header}`}>
             <h2 className={UI.text.sectionTitle}>
               {t('project.bonusHeading') || 'Bonus Modules (Max 5 pts)'}
@@ -347,21 +520,23 @@ export function ProjectPage() {
           <ModuleTable modules={BONUS_MODULES} accent="amber" />
         </Card>
 
-        {/* Extra Modules */}
+        {/* Extra Features */}
         <Card className={UI.card.section}>
-          <h2 className={UI.text.sectionTitle}>
-            {t('project.extraHeading') || 'Extra Modules'}
-          </h2>
+          <div className={`mb-2 ${UI.row.header}`}>
+            <h2 className={UI.text.sectionTitle}>
+              {t('project.extraHeading') || 'Extra Features'}
+            </h2>
+            <span className="text-secondary text-xs font-semibold">
+              {EXTRA_FEATURES.length}{' '}
+              {t('project.extraCountLabel') || 'Features'}
+            </span>
+          </div>
           <p className={UI.text.muted}>
             {t('project.extraDesc') ||
-              'Additional modules or features that are not part of the mandatory or bonus criteria but may enhance the project.'}
+              'Cherry-picked features inspired by other subject modules alongside custom additions built to elevate the project beyond the evaluated score.'}
           </p>
 
-          {EXTRA_MODULES.length > 0 && (
-            <div className="mt-4">
-              <ModuleTable modules={EXTRA_MODULES} accent="gray" />
-            </div>
-          )}
+          <ExtraFeaturesGrid />
         </Card>
       </div>
     </div>

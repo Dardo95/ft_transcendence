@@ -1,8 +1,8 @@
-import { CircleIcon, CircleOffIcon } from 'lucide-react';
-
-import defaultAvatar from '../../../assets/default.jpg';
-import { UI } from '../../../components/layout/layoutStyles';
+import { usePlayerAvatars } from './usePlayerAvatars';
 import { useLanguage } from '../../../locales/useLanguage';
+
+import { CircleIcon, CircleOffIcon } from 'lucide-react';
+import { UI } from '../../../components/layout/layoutStyles';
 import type { PlayerColor } from '../players/types';
 import type { HudStatKey } from './hudGate';
 import {
@@ -18,7 +18,8 @@ import {
   PLAYER_COLOR_RING_CLASSES,
   PLAYER_COLOR_UNDERLINE_CLASSES,
 } from './rosterColors';
-import { HUD } from './hudStyles';
+
+import defaultAvatar from '../../../assets/default.jpg';
 
 export interface PlayerPanelStat {
   label: string;
@@ -42,6 +43,8 @@ export interface PlayerPanelProps {
   ariaLabel?: string;
   /** Stretch to fill grid cells instead of using the fixed fullscreen overlay width. */
   fullWidth?: boolean;
+  /** Resolved avatar URL; falls back to the default avatar. */
+  avatarUrl?: string | null;
 }
 
 /**
@@ -65,6 +68,7 @@ export function PlayerPanel({
   focused = false,
   ariaLabel,
   fullWidth = false,
+  avatarUrl = null,
 }: PlayerPanelProps) {
   const { t } = useLanguage();
 
@@ -76,17 +80,17 @@ export function PlayerPanel({
       ? [
           {
             key: 'capacity',
-            label: t('app.sidebar.bombs') || 'Bombs',
+            label: t('app.common.bombs') || 'Bombs',
             value: String(local.availableBombs),
           },
           {
             key: 'blast',
-            label: t('app.sidebar.blast') || 'Blast',
+            label: t('app.common.blast') || 'Blast',
             value: String(local.blastRadius),
           },
           {
             key: 'speed',
-            label: t('app.sidebar.speed') || 'Speed',
+            label: t('app.common.speed') || 'Speed',
             value: String(Math.round(local.speed)),
           },
         ]
@@ -102,7 +106,7 @@ export function PlayerPanel({
           aria-hidden="true"
         >
           <img
-            src={defaultAvatar}
+            src={avatarUrl || defaultAvatar}
             alt=""
             className={`${UI.avatar.full} rounded-full`}
           />
@@ -133,18 +137,18 @@ export function PlayerPanel({
       </div>
 
       {statEntries.length > 0 && (
-        <div className={HUD.surface.statGridTight}>
+        <div className={UI.hud.surface.statGridTight}>
           {statEntries.map(({ key, label, value }) => (
             <div
               key={label}
-              className={`${HUD.surface.statBoxTight}${
+              className={`${UI.hud.surface.statBoxTight}${
                 key !== undefined && isStatHighlighted(flash, key)
                   ? ` ${UI.game.statFlash}`
                   : ''
               }`}
             >
-              <p className={HUD.text.valueSmall}>{value}</p>
-              <p className={HUD.text.statLabelCompact}>{label}</p>
+              <p className={UI.hud.text.valueSmall}>{value}</p>
+              <p className={UI.hud.text.statLabelCompact}>{label}</p>
             </div>
           ))}
         </div>
@@ -153,8 +157,8 @@ export function PlayerPanel({
   );
 
   const cardSurface = fullWidth
-    ? HUD.surface.playerCardFluid
-    : HUD.surface.playerCard;
+    ? UI.hud.surface.playerCardFluid
+    : UI.hud.surface.playerCard;
   const className = `${cardSurface} ${
     alive ? '' : 'opacity-60'
   } ${focused ? `ring-2 ${PLAYER_COLOR_RING_CLASSES[color]}` : ''}`;
@@ -188,11 +192,14 @@ export function FullscreenHud({
   model,
   flash = null,
   showAllStats = false,
+  demo = false,
 }: {
   model: HudModel;
   flash?: HudFlash | null;
   /** Spectator fullscreen: display power-up stats on every player card. */
   showAllStats?: boolean;
+  /** Rules demo: no avatar requests, default avatars only. */
+  demo?: boolean;
 }) {
   const { t } = useLanguage();
 
@@ -201,7 +208,9 @@ export function FullscreenHud({
       ? model.players.map((player) => ({
           id: player.id,
           name: player.name,
+          color: player.color,
           alive: player.alive,
+          isBot: player.isBot,
           isLocal: model.local?.id === player.id,
           playerHud: player,
         }))
@@ -209,19 +218,25 @@ export function FullscreenHud({
           {
             id: model.local.id,
             name: model.local.name,
+            color: model.local.color,
             alive: model.local.alive,
+            isBot: model.local.isBot,
             isLocal: true,
             playerHud: model.local,
           },
           ...model.rivals.map((rival) => ({
             id: rival.id,
             name: rival.name,
+            color: rival.color,
             alive: rival.alive,
+            isBot: rival.isBot,
             isLocal: false,
             playerHud: undefined,
           })),
         ]
   );
+
+  const avatars = usePlayerAvatars(roster, demo);
 
   const renderPanel = (entry: (typeof roster)[number]) => (
     <PlayerPanel
@@ -232,6 +247,7 @@ export function FullscreenHud({
       color={entry.color}
       local={showAllStats || entry.isLocal ? entry.playerHud : undefined}
       flash={entry.isLocal ? flash : null}
+      avatarUrl={avatars[entry.id]}
     />
   );
 
@@ -240,13 +256,13 @@ export function FullscreenHud({
       {/* Caja de tiempo centrada arriba, con el chasis y la
           tipografía del resto del HUD. */}
       <div
-        className={`${HUD.surface.timerBox} absolute top-3 left-1/2 -translate-x-1/2`}
+        className={`${UI.hud.surface.timerBox} absolute top-3 left-1/2 -translate-x-1/2`}
         role="timer"
         aria-label={
           model.isOvertime ? t('app.topbar.overtime') : t('app.topbar.time')
         }
       >
-        <p className={HUD.text.valueTimer}>{formatMatchClock(model)}</p>
+        <p className={UI.hud.text.valueTimer}>{formatMatchClock(model)}</p>
       </div>
 
       {/* Single column on the right: up to four compact player cards. */}

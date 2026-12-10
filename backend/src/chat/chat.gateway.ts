@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { type OnModuleInit, UseFilters } from '@nestjs/common';
+import { CHAT_LIMITS, TIMING_DEFAULTS } from '@transcendence/shared';
+import { UseFilters } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -21,19 +22,13 @@ import { websocketOptions } from '../realtime/websocket-options.js';
 import { SocketRegistryService } from '../realtime/socket-registry.service.js';
 import { ChatRateLimiter } from './chat-rate-limiter.js';
 
-const PRESENCE_DISCONNECT_GRACE_MS = 1000;
-
 @WebSocketGateway({
   namespace: '/chat',
   ...websocketOptions,
 })
 @UseFilters(new WsExceptionsFilter())
 export class ChatGateway
-  implements
-    OnGatewayInit,
-    OnGatewayDisconnect,
-    OnGatewayConnection,
-    OnModuleInit
+  implements OnGatewayInit, OnGatewayDisconnect, OnGatewayConnection
 {
   @WebSocketServer()
   server!: Namespace;
@@ -50,21 +45,8 @@ export class ChatGateway
     ReturnType<typeof setTimeout>
   >();
 
-  // CHAT-B-06: at most 2 global chat messages per second per user.
+  // CHAT-B-06: per-user message rate is configured in @transcendence/shared.
   private readonly chatLimiter = new ChatRateLimiter();
-
-  async onModuleInit(): Promise<void> {
-    // Al arrancar no hay nadie conectado: limpiamos la presencia
-    // que pudo quedar colgada si el backend se cerró sin desconectar a nadie.
-    try {
-      await this.prisma.user.updateMany({
-        where: { isOnline: true },
-        data: { isOnline: false },
-      });
-    } catch {
-      // Si la BD falla aquí no impedimos que arranque el backend.
-    }
-  }
 
   async handleConnection(client: Socket): Promise<void> {
     const user = client.data.user as WsUser | undefined;
@@ -81,21 +63,9 @@ export class ChatGateway
     //  Sala personal: invitaciones y avisos llegan a todas sus pestañas.
     await client.join(`user:${user.id}`);
 
-    //  Marca online solo si este socket sigue siendo el activo.
+    // Avisa a los amigos solo si este socket sigue siendo el activo.
+    if (!this.registry.isCurrent('chat', user.id, client.id)) return;
     try {
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data: { isOnline: true },
-      });
-
-      if (!this.registry.isCurrent('chat', user.id, client.id)) {
-        await this.prisma.user.update({
-          where: { id: user.id },
-          data: { isOnline: false },
-        });
-        return;
-      }
-
       await this.notifyFriendsStatus(user.id, true);
     } catch {
       // Si falla la BD no tumbamos el gateway.
@@ -123,10 +93,6 @@ export class ChatGateway
 
       this.chatLimiter.forget(user.id);
 
-      this.prisma.user
-        .update({ where: { id: user.id }, data: { isOnline: false } })
-        .catch(() => undefined);
-
       this.notifyFriendsStatus(user.id, false).catch(() => undefined);
 
       this.broadcastPresence(user.username, 'user_left');
@@ -137,7 +103,7 @@ export class ChatGateway
       this.server
         .to(`lobby:${result.lobby.id}`)
         .emit('lobby:updated', result.lobby);
-    }, PRESENCE_DISCONNECT_GRACE_MS);
+    }, TIMING_DEFAULTS.presenceDisconnectGraceMs);
 
     this.pendingDisconnects.set(user.id, timeout);
   }
@@ -478,6 +444,34 @@ export class ChatGateway
     });
   }
 
+  @SubscribeMessage('lobby:setColor')
+  handleSetLobbyColor(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { color?: unknown } | undefined
+  ): void {
+    const user = client.data.user as WsUser;
+    try {
+      const lobby = this.lobbyService.setMemberColor(user.id, body?.color);
+      this.server.to(`lobby:${lobby.id}`).emit('lobby:updated', lobby);
+    } catch (error) {
+      this.emitLobbyError(client, 'lobby:setColor', error);
+    }
+  }
+
+  @SubscribeMessage('lobby:setConfig')
+  handleSetLobbyConfig(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: unknown
+  ): void {
+    const user = client.data.user as WsUser;
+    try {
+      const lobby = this.lobbyService.setConfig(user.id, body);
+      this.server.to(`lobby:${lobby.id}`).emit('lobby:updated', lobby);
+    } catch (error) {
+      this.emitLobbyError(client, 'lobby:setConfig', error);
+    }
+  }
+
   @SubscribeMessage('chat:send')
   async handleSend(
     @ConnectedSocket() client: Socket,
@@ -490,9 +484,9 @@ export class ChatGateway
 
     // Errors reach the client through WsExceptionsFilter as `exception`
     // (event 'chat:send'), not through lobby:error.
-    if (!text || text.length > 500) {
+    if (!text || text.length > CHAT_LIMITS.maxMessageLength) {
       throw new WsException(
-        'Message must contain between 1 and 500 characters'
+        `Message must contain between 1 and ${CHAT_LIMITS.maxMessageLength} characters`
       );
     }
 

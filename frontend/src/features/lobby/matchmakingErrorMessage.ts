@@ -1,3 +1,4 @@
+import { PLAYER_LIMITS } from '@transcendence/shared';
 import type { TranslationKey } from '@/locales/translations';
 
 /**
@@ -24,7 +25,7 @@ const MATCHMAKING_ERROR_RULES: MatchmakingErrorRule[] = [
     key: 'app.lobby.matchmakingActiveGame',
   },
   {
-    marker: 'between 2 and 4 players',
+    marker: `between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`,
     key: 'app.lobby.matchmakingPrivatePlayers',
   },
   {
@@ -38,6 +39,18 @@ const MATCHMAKING_ERROR_RULES: MatchmakingErrorRule[] = [
   {
     marker: 'not in a lobby',
     key: 'app.lobby.matchmakingNotInLobby',
+  },
+  {
+    marker: 'must be in a lobby',
+    key: 'app.lobby.matchmakingNotInLobby',
+  },
+  {
+    marker: 'already reserved for matchmaking',
+    key: 'app.lobby.matchmakingAlreadyQueued',
+  },
+  {
+    marker: 'lobby membership changed while matchmaking',
+    key: 'app.lobby.matchmakingLobbyChanged',
   },
 ];
 

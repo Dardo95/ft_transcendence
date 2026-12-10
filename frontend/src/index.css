@@ -5,7 +5,7 @@
  * Responsible for:
  * - Tailwind CSS v4 configuration and imports.
  * - Global CSS design tokens (@theme inline).
- * - Dark Industrial Bistro theme variables in RGBA.
+ * - Custom Dark Theme variables in RGBA.
  * - Base resets, accessibility outlines, and custom scrollbars.
  *
  * Component-specific styles must remain within their respective component files.
@@ -35,9 +35,13 @@
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-keycap-edge: var(--primary-keycap-edge);
 
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
 
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -47,6 +51,7 @@
 
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-keycap-edge: var(--destructive-keycap-edge);
 
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
@@ -60,13 +65,8 @@
   --color-overlay: var(--overlay);
   --color-surface-elevated: var(--surface-elevated);
 
-  --color-banner-glow: var(--banner-glow);
   --color-banner-sheen-start: var(--banner-sheen-start);
   --color-banner-sheen-end: var(--banner-sheen-end);
-  --color-tile-warm-from: var(--tile-warm-from);
-  --color-tile-warm-to: var(--tile-warm-to);
-  --color-tile-cool-from: var(--tile-cool-from);
-  --color-tile-cool-to: var(--tile-cool-to);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -92,7 +92,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Dark Industrial Bistro theme tokens (RGBA) */
+/* Custom Dark Theme tokens (RGBA) */
 :root,
 .dark {
   /* General canvas: Deep charcoal (Zinc 950) */
@@ -109,10 +109,15 @@
   /* Primary action: Flame burner orange (Orange 500) */
   --primary: rgba(249, 115, 22, 1);
   --primary-foreground: rgba(255, 255, 255, 1);
+  --primary-keycap-edge: rgba(194, 65, 12, 1); /* Orange 700 */
 
-  /* Secondary surfaces & pills: Tempered steel (Zinc 800) */
-  --secondary: rgba(39, 39, 42, 1);
-  --secondary-foreground: rgba(212, 212, 216, 1); /* Zinc 300 */
+  /* Secondary action: Electric Cyan (Sky 400) for Social, Community & Telemetry */
+  --secondary: rgba(56, 189, 248, 1);
+  --secondary-foreground: rgba(9, 9, 11, 1); /* Crisp dark text on cyan */
+
+  /* Tertiary surfaces & neutral controls: Tempered steel (Zinc 800) */
+  --tertiary: rgba(39, 39, 42, 1);
+  --tertiary-foreground: rgba(212, 212, 216, 1); /* Zinc 300 */
 
   /* Muted: Subtle hover rows and secondary labels */
   --muted: rgba(39, 39, 42, 1); /* Zinc 800 */
@@ -125,6 +130,7 @@
   /* Status feedback: Fire red & Emerald */
   --destructive: rgba(220, 38, 38, 1); /* Red 600 */
   --destructive-foreground: rgba(254, 202, 202, 1); /* Red 200 */
+  --destructive-keycap-edge: rgba(153, 27, 27, 1); /* Red 800 */
   --success: rgba(5, 150, 105, 1); /* Emerald 600 */
   --success-foreground: rgba(167, 243, 208, 1); /* Emerald 200 */
   --warning: rgba(245, 158, 11, 1); /* Amber 500 */
@@ -134,10 +140,10 @@
   --surface-elevated: rgba(24, 24, 27, 1);
   --overlay: rgba(9, 9, 11, 0.75);
 
-  /* Form inputs and borders: Brushed steel (Zinc 800 / Zinc 700) */
+  /* Form inputs, borders, and keyboard focus ring */
   --border: rgba(39, 39, 42, 1);
   --input: rgba(63, 63, 70, 1);
-  --ring: rgba(249, 115, 22, 1);
+  --ring: rgba(250, 250, 250, 1); /* Zinc 50 — white keyboard focus ring */
 
   --radius: 0.625rem;
 
@@ -148,18 +154,113 @@
   --chart-4: rgba(161, 161, 170, 1);
   --chart-5: rgba(220, 38, 38, 1);
 
-  /* Lobby hero banner and battlefield tile gradients */
-  --banner-glow: rgba(255, 137, 68, 0.16);
+  /* Lobby hero banner gradients, art glow, and shadows */
+  --banner-glow-orange: rgba(249, 115, 22, 0.24);
+  --banner-glow-cyan: rgba(56, 189, 248, 0.24);
   --banner-sheen-start: rgba(40, 43, 46, 0.96);
   --banner-sheen-end: rgba(19, 22, 26, 0.96);
-  --banner-panel-shadow:
-    0 25px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(255, 124, 54, 0.1);
+  --banner-bg: linear-gradient(
+    115deg,
+    var(--banner-sheen-start),
+    var(--banner-sheen-end)
+  );
+  --banner-bg-collapsed:
+    radial-gradient(
+      ellipse 34% 160% at 14% 50%,
+      var(--banner-glow-orange),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 160% at 86% 50%,
+      var(--banner-glow-cyan),
+      transparent 70%
+    ),
+    linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
+  --header-card-bg:
+    radial-gradient(
+      ellipse 38% 75% at 10% 18%,
+      var(--banner-glow-orange),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 38% 75% at 90% 18%,
+      var(--banner-glow-cyan),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 32% 65% at 86% 90%,
+      color-mix(in srgb, var(--banner-glow-orange) 65%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 32% 65% at 14% 90%,
+      color-mix(in srgb, var(--banner-glow-cyan) 65%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
+  --game-topbar-bg:
+    radial-gradient(
+      ellipse 42% 130% at 8% 15%,
+      color-mix(in srgb, var(--banner-glow-orange) 85%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 120% at 92% 85%,
+      color-mix(in srgb, var(--banner-glow-cyan) 70%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
+  --game-topbar-spectator-bg:
+    radial-gradient(
+      ellipse 42% 130% at 8% 15%,
+      color-mix(in srgb, var(--banner-glow-cyan) 85%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 120% at 92% 85%,
+      color-mix(in srgb, var(--banner-glow-orange) 55%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(115deg, var(--banner-sheen-start), var(--banner-sheen-end));
+  --banner-art-glow: linear-gradient(
+    105deg,
+    rgba(249, 115, 22, 0.44) 0%,
+    rgba(255, 247, 237, 0.22) 50%,
+    rgba(56, 189, 248, 0.42) 100%
+  );
+  --banner-art-shadow: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+  --lobby-char-shadow: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.85));
+  --lobby-char-floor-shadow: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.65) 55%,
+    transparent 78%
+  );
+  --lobby-mode-active-shadow:
+    inset 0 0 0 1px rgba(250, 250, 250, 0.16), 0 8px 20px rgba(0, 0, 0, 0.35);
+  --status-dot-glow: 0 0 10px currentColor;
   --countdown-number-glow: 0 4px 24px rgba(249, 115, 22, 0.55);
   --countdown-go-glow: 0 4px 24px rgba(16, 185, 129, 0.55);
-  --tile-warm-from: rgba(113, 69, 43, 1);
-  --tile-warm-to: rgba(58, 40, 30, 1);
-  --tile-cool-from: rgba(54, 59, 62, 1);
-  --tile-cool-to: rgba(27, 32, 36, 1);
+
+  /* Landing page hero scrim and readability shadows */
+  --landing-scrim-overlay: radial-gradient(
+    ellipse 70% 65% at 50% 48%,
+    rgba(9, 9, 11, 0.42) 0%,
+    rgba(9, 9, 11, 0.22) 60%,
+    rgba(9, 9, 11, 0.3) 100%
+  );
+  --landing-logo-shadow: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.65));
+  --landing-text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+
+  /* App tiled floor backdrop (darkened tile_floor.png) and game viewport frame */
+  --app-tile-overlay: rgba(9, 9, 14, 0.85);
+  --app-tile-size: 90px 90px;
+  --game-viewport-shadow:
+    0 0 0 4px rgba(9, 9, 11, 0.85), 0 20px 50px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(249, 115, 22, 0.14);
+  --game-viewport-spectator-shadow:
+    0 0 0 4px rgba(9, 9, 11, 0.85), 0 20px 50px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(56, 189, 248, 0.16);
 
   /* Sidebar navigation drawer */
   --sidebar: rgba(9, 9, 11, 1);
@@ -169,13 +270,18 @@
   --sidebar-accent: rgba(39, 39, 42, 1);
   --sidebar-accent-foreground: rgba(250, 250, 250, 1);
   --sidebar-border: rgba(39, 39, 42, 1);
-  --sidebar-ring: rgba(249, 115, 22, 1);
+  --sidebar-ring: rgba(250, 250, 250, 1);
 }
 
 /* Global base resets and component defaults */
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ring) 60%, transparent);
+    outline-offset: 2px;
   }
 
   html {
@@ -224,6 +330,52 @@
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--primary);
+    background: var(--secondary);
+  }
+}
+
+/* Darkened repeating tile_floor.png backdrop for application frames */
+@utility bg-app-tiles {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(var(--app-tile-overlay), var(--app-tile-overlay)),
+    url('./assets/sprites/tile_floor.png');
+  background-repeat: repeat;
+  background-size: var(--app-tile-size);
+}
+
+/* Los criterios de estos keyframes viven también en
+   frontend/src/features/game/animation/motion.ts; motion.spec.ts
+   falla si las dos versiones se divergen. */
+@keyframes lobby-char-hop {
+  0%,
+  28%,
+  45%,
+  100% {
+    transform: translateY(0);
+  }
+  14% {
+    transform: translateY(-8px);
+  }
+  36% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes lobby-char-shadow-pulse {
+  0%,
+  28%,
+  45%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  14% {
+    transform: scaleX(0.68);
+    opacity: 0.45;
+  }
+  36% {
+    transform: scaleX(0.86);
+    opacity: 0.72;
   }
 }

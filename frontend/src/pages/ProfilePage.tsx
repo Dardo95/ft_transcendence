@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ProfilePagePrivate } from '../features/auth/components/ProfilePagePrivate';
 import { ProfilePagePublic } from '../features/auth/components/ProfilePagePublic';
-import { ProfilePageUnkown } from '../features/auth/components/ProfilePageUnkown';
+import { ProfilePageUnknown } from '../features/auth/components/ProfilePageUnknown';
 
 type PublicProfileStatus = 'success' | 'notFound' | 'error';
 
@@ -84,9 +84,9 @@ function ProfileLoadErrorView({ onRetry }: { onRetry: () => void }) {
           type="button"
           variant="outline"
           onClick={onRetry}
-          className={UI.btn.secondary}
+          className={UI.btn.tertiary}
         >
-          {t('profile.retry') || 'Retry'}
+          {t('app.common.retry') || 'Retry'}
         </Button>
       </div>
     </ProfileStateShell>
@@ -114,7 +114,7 @@ function ProfileMissingSessionView() {
         </Button>
         <Button asChild variant="outline">
           <Link to="/lobby" className="gap-2 font-semibold">
-            {t('profile.backToLobby') || 'Back to Lobby'}
+            {t('app.common.backToLobby') || 'Back to lobby'}
           </Link>
         </Button>
       </div>
@@ -206,7 +206,7 @@ export function ProfilePage() {
     profileForCurrentUsername?.status === 'notFound' ||
     !profileForCurrentUsername?.user
   ) {
-    return <ProfilePageUnkown />;
+    return <ProfilePageUnknown />;
   }
 
   return <ProfilePagePublic user={profileForCurrentUsername.user} />;

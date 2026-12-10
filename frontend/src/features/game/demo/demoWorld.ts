@@ -1,120 +1,68 @@
 import type {
+  BombSnapshot,
   ExplosionSnapshot,
   GamePlayerSnapshot,
   Position,
   PowerUpSnapshot,
-  PowerUpType,
+  TerrainType,
 } from '@transcendence/shared';
 import {
+  activePhysicsExplosions,
+  calculateBombExplosion,
+  collectPowerUps as collectSharedPowerUps,
+  collidesWithPhysicsBomb,
   GAME_DEFAULTS,
   MAX_SPEED_LEVEL,
   overlapsTile,
-  PLAYER_HALF_SIZE,
+  resolveBombExplosions,
+  shouldReleaseBombPassThrough,
+  spawnPowerUpsFromDestroyedWalls,
+  type PhysicsBomb,
+  type PhysicsExplosion,
 } from '@transcendence/shared';
 
-import { crossCellsAt } from '../bombs/crossCells';
 import { TileType } from '../map/types';
 
-const POWER_UP_TYPES: PowerUpType[] = ['EXTRA_BOMB', 'BLAST_RADIUS', 'SPEED'];
-
-/** Bomba registrada: su casilla + quién puede salir de ella. */
-interface DemoBomb {
-  position: Position;
-  passThrough: Set<string>;
-}
+const TILE_TO_TERRAIN: Record<number, TerrainType | null> = {
+  [TileType.EMPTY]: null,
+  [TileType.FLOOR]: 'FLOOR',
+  [TileType.WALL]: 'WALL',
+  [TileType.DESTRUCTIBLE]: 'DESTRUCTIBLE',
+  [TileType.INDESTRUCTIBLE]: 'INDESTRUCTIBLE',
+};
 
 export interface DemoWorldOptions {
   /** RNG inyectado: en producción `Math.random`, en tests una secuencia. */
   random?: () => number;
 }
 
-function sameTile(a: Position, b: Position): boolean {
-  return a.x === b.x && a.y === b.y;
-}
-
-/** true si la hitbox del jugador en `position` toca la casilla. */
-function bombOverlaps(
-  position: { x: number; y: number },
-  bomb: Position
-): boolean {
-  const minTileX = Math.floor(position.x - PLAYER_HALF_SIZE);
-  const maxTileX = Math.floor(position.x + PLAYER_HALF_SIZE);
-  const minTileY = Math.floor(position.y - PLAYER_HALF_SIZE);
-  const maxTileY = Math.floor(position.y + PLAYER_HALF_SIZE);
-
-  return (
-    bomb.x >= minTileX &&
-    bomb.x <= maxTileX &&
-    bomb.y >= minTileY &&
-    bomb.y <= maxTileY
-  );
+interface DemoBomb extends PhysicsBomb {
+  passThroughPlayerIds: Set<string>;
 }
 
 /**
- * true si la casilla del jugador (misma regla por casilla que
- * `checkDeath` del piloto) está en una llama activa: vive ⇒
- * recogible, aunque la hitbox de 0.3 roce la casilla vecina.
- */
-function isInActiveFlame(
-  position: { x: number; y: number },
-  explosions: readonly ExplosionSnapshot[],
-  nowMs: number
-): boolean {
-  const tileX = Math.floor(position.x);
-  const tileY = Math.floor(position.y);
-
-  return explosions.some(
-    (explosion) =>
-      nowMs < explosion.expiresAt &&
-      explosion.cells.some((cell) => cell.x === tileX && cell.y === tileY)
-  );
-}
-
-function applyPowerUp(player: GamePlayerSnapshot, type: PowerUpType): void {
-  switch (type) {
-    case 'EXTRA_BOMB':
-      player.bombCapacity = Math.min(
-        GAME_DEFAULTS.maxBombCapacity,
-        player.bombCapacity + 1
-      );
-      break;
-    case 'BLAST_RADIUS':
-      player.blastRadius = Math.min(
-        GAME_DEFAULTS.maxBlastRadius,
-        player.blastRadius + 1
-      );
-      break;
-    case 'SPEED':
-      player.speed = Math.min(MAX_SPEED_LEVEL, player.speed + 1);
-      break;
-  }
-}
-
-/**
- * Estado del mundo de la demo (GAME-F-13): el mapa vivo, los
- * power-ups que soltaron las cajas destruidas y las bombas ya
- * colocadas (sólidas, con el pase de quien estaba dentro).
- * Bren y los bots comparten una única instancia.
- *
- * Reproduce las reglas de `explosion-system`, `powerup-system`
- * y `movement-system` del backend (caja quemada incluida en la
- * cruz, 25 % de drop, topes de mejora, recogida solo fuera de
- * la llama, bombas que no se pueden cruzar) con el RNG
- * inyectado para los tests. No encadena bombas.
+ * Mundo compartido de los pilotos de la demo. Conserva los números que
+ * necesita PixiJS, pero mantiene en paralelo el terreno tipado que consume
+ * exactamente la misma física que el backend.
  */
 export class DemoWorld {
-  /** Copia privada: `demoMap` (módulo compartido) nunca se muta. */
+  /** Copia privada: `demoMap` nunca se muta. */
   readonly map: number[][];
+  private readonly terrain: TerrainType[][];
   private powerUps: PowerUpSnapshot[] = [];
-  /** Bombas vivas por id, con quién puede salir de cada una. */
   private readonly bombs = new Map<string, DemoBomb>();
+  private explosions: PhysicsExplosion[] = [];
   private mapChanged = false;
   private powerUpsChanged = false;
+  private lastBombUpdateMs = Number.NEGATIVE_INFINITY;
   private nextPowerUpId = 0;
   private readonly random: () => number;
 
   constructor(sourceMap: number[][], options: DemoWorldOptions = {}) {
     this.map = sourceMap.map((row) => [...row]);
+    this.terrain = sourceMap.map((row) =>
+      row.map((tile) => TILE_TO_TERRAIN[tile] ?? 'WALL')
+    );
     this.random = options.random ?? Math.random;
   }
 
@@ -122,108 +70,146 @@ export class DemoWorld {
     return this.powerUps;
   }
 
+  getTerrain(): readonly (readonly TerrainType[])[] {
+    return this.terrain;
+  }
+
+  getActiveExplosions(): readonly PhysicsExplosion[] {
+    return this.explosions;
+  }
+
+  getBombsForOwner(ownerId: string): BombSnapshot[] {
+    return [...this.bombs.values()]
+      .filter((bomb) => bomb.ownerId === ownerId)
+      .map((bomb) => ({
+        id: bomb.id,
+        ownerId: bomb.ownerId,
+        position: { ...bomb.position },
+        detonateAt: bomb.detonateAtMs,
+        blastRadius: bomb.blastRadius,
+      }));
+  }
+
+  getExplosionsForOwner(ownerId: string): ExplosionSnapshot[] {
+    return this.explosions
+      .filter((explosion) => explosion.ownerId === ownerId)
+      .map((explosion) => ({
+        id: explosion.id,
+        cells: explosion.cells.map((cell) => ({ ...cell })),
+        expiresAt: explosion.expiresAtMs,
+      }));
+  }
+
   /**
-   * Registra una bomba recién colocada. Los jugadores vivos que
-   * pisan la casilla pueden salir pero no volver a entrar
-   * (misma regla que `passThroughPlayerIds` del backend).
-   *
-   * El solape se evalúa con la misma hitbox que `blocksPlayer`,
-   * para que nadie quede atrapado dentro de una bomba que no
-   * puede ni cruzar ni abandonar.
+   * Registra una bomba global de la demo. Los jugadores cuya hitbox ya pisa
+   * la bomba pueden salir, pero no volver a entrar.
    */
   registerBomb(
-    bomb: { id: string; position: Position },
+    bomb: Pick<BombSnapshot, 'id' | 'position'> &
+      Partial<Omit<BombSnapshot, 'id' | 'position'>>,
     players: readonly GamePlayerSnapshot[]
   ): void {
-    const passThrough = new Set<string>();
+    const passThroughPlayerIds = new Set<string>();
 
     for (const player of players) {
-      if (player.alive && bombOverlaps(player.position, bomb.position)) {
-        passThrough.add(player.id);
+      if (player.alive && overlapsTile(player.position, bomb.position)) {
+        passThroughPlayerIds.add(player.id);
       }
     }
 
     this.bombs.set(bomb.id, {
+      id: bomb.id,
+      ownerId: bomb.ownerId ?? 'demo',
       position: { ...bomb.position },
-      passThrough,
+      // Los registros antiguos usados solo para probar colisión no detonan.
+      detonateAtMs: bomb.detonateAt ?? Number.POSITIVE_INFINITY,
+      blastRadius: bomb.blastRadius ?? 1,
+      passThroughPlayerIds,
     });
   }
 
-  /** La bomba ya no existe (detonó): deja de bloquear. */
+  /** La bomba ya no existe (se usa también al eliminarla por otros efectos). */
   forgetBomb(bombId: string): void {
     this.bombs.delete(bombId);
   }
 
-  /**
-   * true si alguna bomba registrada bloquea al jugador en la
-   * posición candidata: los que estaban dentro al colocarla
-   * pueden salir, los demás no pasan.
-   */
-  blocksPlayer(playerId: string, x: number, y: number): boolean {
-    const position = { x, y };
-
-    for (const bomb of this.bombs.values()) {
-      if (bomb.passThrough.has(playerId)) {
-        continue;
-      }
-
-      if (bombOverlaps(position, bomb.position)) {
-        return true;
-      }
-    }
-
-    return false;
+  isBombAt(position: Position): boolean {
+    return [...this.bombs.values()].some(
+      (bomb) => bomb.position.x === position.x && bomb.position.y === position.y
+    );
   }
 
-  /**
-   * Suelta el pase de las bombas que el jugador ya no pisa:
-   * una vez fuera no puede volver a entrar (como
-   * `releaseBombPassThrough` del backend).
-   */
+  /** Bombas en formato mínimo para el algoritmo compartido de movimiento. */
+  getCollisionBombs(): PhysicsBomb[] {
+    return [...this.bombs.values()];
+  }
+
+  blocksPlayer(playerId: string, x: number, y: number): boolean {
+    return collidesWithPhysicsBomb(
+      { x, y },
+      playerId,
+      this.getCollisionBombs()
+    );
+  }
+
   releasePassThrough(playerId: string, position: Position): void {
     for (const bomb of this.bombs.values()) {
-      if (
-        bomb.passThrough.has(playerId) &&
-        !bombOverlaps(position, bomb.position)
-      ) {
-        bomb.passThrough.delete(playerId);
+      if (shouldReleaseBombPassThrough(playerId, position, bomb)) {
+        bomb.passThroughPlayerIds?.delete(playerId);
       }
     }
   }
 
   /**
-   * Aplica la explosión de una bomba: quema las cajas de las
-   * celdas alcanzadas y, por cada una, tira a ver si suelta un
-   * power-up. Devuelve las celdas de la explosión (las cajas
-   * ya no están: el mapa queda listo para la colisión).
+   * Resuelve una sola explosión inmediata. Se mantiene como utilidad de
+   * pruebas; los pilotos reales usan updateBombsAndExplosions para resolver
+   * también las cadenas entre bombas de distintos jugadores.
    */
   detonate(bomb: { position: Position; blastRadius: number }): Position[] {
-    const cells = crossCellsAt(this.map, bomb.position, bomb.blastRadius);
-    const destroyed: Position[] = [];
-
-    for (const cell of cells) {
-      if (this.map[cell.y]?.[cell.x] === TileType.DESTRUCTIBLE) {
-        this.map[cell.y][cell.x] = TileType.FLOOR;
-        destroyed.push(cell);
-      }
-    }
-
-    if (destroyed.length > 0) {
-      this.mapChanged = true;
-    }
-
-    this.spawnPowerUps(destroyed);
-
-    return cells;
+    const calculation = calculateBombExplosion(
+      this.terrain,
+      { id: '__demo-immediate__', ...bomb },
+      [...this.bombs.values()]
+    );
+    this.applyDestroyedWalls(calculation.destroyedWalls);
+    this.spawnPowerUps(calculation.destroyedWalls);
+    return calculation.cells;
   }
 
   /**
-   * Recoge los power-ups solapados por jugadores vivos que no
-   * estén dentro de una llama activa (reglas del backend).
-   *
-   * Una casilla de caja destruida no puede tener bomba encima
-   * (las bombas solo se colocan en piso), así que el drop nunca
-   * choca con una bomba.
+   * Actualiza una sola vez por tick todas las bombas del mundo, incluidas las
+   * de otros pilotos. Las cadenas y sus celdas se calculan en shared.
+   */
+  updateBombsAndExplosions(nowMs: number): void {
+    if (!Number.isFinite(nowMs)) {
+      throw new RangeError('nowMs must be finite');
+    }
+    if (nowMs === this.lastBombUpdateMs) {
+      return;
+    }
+    this.lastBombUpdateMs = nowMs;
+
+    this.explosions = activePhysicsExplosions(this.explosions, nowMs);
+
+    const resolution = resolveBombExplosions({
+      tiles: this.terrain,
+      bombs: [...this.bombs.values()],
+      nowMs,
+      explosionDurationMs: GAME_DEFAULTS.explosionDurationMs,
+    });
+
+    for (const bombId of resolution.detonatedBombIds) {
+      this.bombs.delete(bombId);
+    }
+
+    this.applyDestroyedWalls(resolution.destroyedWalls);
+    this.spawnPowerUps(resolution.destroyedWalls);
+    this.explosions.push(...resolution.explosions);
+  }
+
+  /**
+   * Recoge mejoras con la función compartida. En la demo `speed` representa
+   * nivel entero; el backend usa tiles/s y configura su propio incremento.
    */
   collect(
     players: readonly GamePlayerSnapshot[],
@@ -234,34 +220,59 @@ export class DemoWorld {
       return;
     }
 
-    for (const player of players) {
-      if (
-        !player.alive ||
-        isInActiveFlame(player.position, explosions, nowMs)
-      ) {
+    const activeExplosions: PhysicsExplosion[] = [
+      ...this.explosions,
+      ...explosions.map((explosion) => ({
+        id: explosion.id,
+        ownerId: 'environment',
+        cells: explosion.cells,
+        expiresAtMs: explosion.expiresAt,
+      })),
+    ];
+
+    const result = collectSharedPowerUps({
+      players: players.map((player) => ({
+        id: player.id,
+        position: player.position,
+        alive: player.alive,
+        bombCapacity: player.bombCapacity,
+        blastRadius: player.blastRadius,
+        speed: player.speed,
+      })),
+      powerUps: this.powerUps,
+      explosions: activeExplosions,
+      nowMs,
+      maxBombCapacity: GAME_DEFAULTS.maxBombCapacity,
+      maxBlastRadius: GAME_DEFAULTS.maxBlastRadius,
+      maxSpeed: MAX_SPEED_LEVEL,
+      speedIncrement: 1,
+    });
+
+    for (const updatedPlayer of result.players) {
+      const player = players.find(
+        (candidate) => candidate.id === updatedPlayer.id
+      );
+      if (!player) {
         continue;
       }
+      player.bombCapacity = updatedPlayer.bombCapacity;
+      player.blastRadius = updatedPlayer.blastRadius;
+      player.speed = updatedPlayer.speed;
+    }
 
-      // Hacia atrás: se borra mientras se itera la lista.
-      for (let i = this.powerUps.length - 1; i >= 0; i--) {
-        const powerUp = this.powerUps[i];
-
-        if (!overlapsTile(player.position, powerUp.position)) {
-          continue;
-        }
-
-        applyPowerUp(player, powerUp.type);
-        this.powerUps.splice(i, 1);
-        this.powerUpsChanged = true;
-      }
+    const remaining = new Set(result.remainingPowerUpIds);
+    const nextPowerUps = this.powerUps.filter((powerUp) =>
+      remaining.has(powerUp.id)
+    );
+    if (nextPowerUps.length !== this.powerUps.length) {
+      this.powerUps = nextPowerUps;
+      this.powerUpsChanged = true;
     }
   }
 
   /**
-   * Cierra una casilla con un muro indestructible (muerte
-   * súbita, igual que `closeTile` del backend): quita el
-   * power-up y la bomba de la celda y mata a los jugadores
-   * vivos cuya hitbox solape la casilla. Devuelve sus ids.
+   * Cierra una casilla con un muro. Conserva la política previa de la demo:
+   * solo transforma piso/caja; el sistema de overtime puede ampliarla aparte.
    */
   closeWall(
     x: number,
@@ -269,28 +280,24 @@ export class DemoWorld {
     players: readonly GamePlayerSnapshot[]
   ): string[] {
     const tile = this.map[y]?.[x];
-
-    if (tile !== TileType.FLOOR && tile !== TileType.DESTRUCTIBLE) {
+    if (tile === undefined) {
       return [];
     }
 
-    this.map[y][x] = TileType.WALL;
-    this.mapChanged = true;
-
-    // Hacia atrás: se borra mientras se itera la lista.
-    for (let i = this.powerUps.length - 1; i >= 0; i--) {
-      const powerUp = this.powerUps[i];
-
-      if (powerUp.position.x === x && powerUp.position.y === y) {
-        this.powerUps.splice(i, 1);
-        this.powerUpsChanged = true;
-      }
+    if (tile !== TileType.WALL) {
+      this.map[y][x] = TileType.WALL;
+      this.terrain[y][x] = 'WALL';
+      this.mapChanged = true;
     }
 
-    // La bomba deja de existir (bloqueo incluido). Nota: la
-    // lista propia del piloto no se toca, así que una bomba
-    // atrapada aún podrá detonar después, pero su explosión no
-    // quema muros.
+    this.powerUps = this.powerUps.filter((powerUp) => {
+      const sameTile = powerUp.position.x === x && powerUp.position.y === y;
+      if (sameTile) {
+        this.powerUpsChanged = true;
+      }
+      return !sameTile;
+    });
+
     for (const [bombId, bomb] of this.bombs) {
       if (bomb.position.x === x && bomb.position.y === y) {
         this.bombs.delete(bombId);
@@ -298,7 +305,6 @@ export class DemoWorld {
     }
 
     const killedPlayerIds: string[] = [];
-
     for (const player of players) {
       if (player.alive && overlapsTile(player.position, { x, y })) {
         player.alive = false;
@@ -309,42 +315,48 @@ export class DemoWorld {
     return killedPlayerIds;
   }
 
-  /** true si el mapa cambió desde el último consumo. */
   consumeMapChanged(): boolean {
     const changed = this.mapChanged;
     this.mapChanged = false;
     return changed;
   }
 
-  /** true si la lista de power-ups cambió desde el último consumo. */
   consumePowerUpsChanged(): boolean {
     const changed = this.powerUpsChanged;
     this.powerUpsChanged = false;
     return changed;
   }
 
-  private spawnPowerUps(destroyed: readonly Position[]): void {
-    for (const tile of destroyed) {
-      const occupied = this.powerUps.some((powerUp) =>
-        sameTile(powerUp.position, tile)
-      );
-
-      if (occupied) {
+  private applyDestroyedWalls(destroyedWalls: readonly Position[]): void {
+    for (const wall of destroyedWalls) {
+      if (this.terrain[wall.y]?.[wall.x] !== 'DESTRUCTIBLE') {
         continue;
       }
+      this.terrain[wall.y][wall.x] = 'FLOOR';
+      this.map[wall.y][wall.x] = TileType.FLOOR;
+      this.mapChanged = true;
+    }
+  }
 
-      if (this.random() >= GAME_DEFAULTS.powerUpDropChance) {
-        continue;
+  private spawnPowerUps(destroyedWalls: readonly Position[]): void {
+    if (destroyedWalls.length === 0) {
+      return;
+    }
+
+    const spawned = spawnPowerUpsFromDestroyedWalls(
+      this.terrain,
+      destroyedWalls,
+      this.powerUps,
+      {
+        dropChance: GAME_DEFAULTS.powerUpDropChance,
+        random: this.random,
+        createId: () => `demo-power-up-${this.nextPowerUpId++}`,
+        occupiedBombs: [...this.bombs.values()].map((bomb) => bomb.position),
       }
+    );
 
-      const index = Math.floor(this.random() * POWER_UP_TYPES.length);
-      const type = POWER_UP_TYPES[index];
-
-      this.powerUps.push({
-        id: `demo-power-up-${this.nextPowerUpId++}`,
-        type,
-        position: { ...tile },
-      });
+    if (spawned.length > 0) {
+      this.powerUps.push(...spawned);
       this.powerUpsChanged = true;
     }
   }

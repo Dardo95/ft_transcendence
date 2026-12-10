@@ -1,5 +1,6 @@
 import {
   GAME_DEFAULTS,
+  PLAYER_LIMITS,
   speedLevelToTilesPerSecond,
 } from '@transcendence/shared';
 import { describe, expect, it } from 'vitest';
@@ -94,28 +95,34 @@ describe('createGameSession', () => {
     expect([...session.players.values()].every((p) => !p.isBot)).toBe(true);
   });
 
-  it('applies lobby settings to players and bomb fuses', () => {
+  it('applies lobby settings to players, bombs, power-ups and match duration', () => {
     const session = createGameSession({
       id: 'private-settings',
       mode: 'PRIVATE',
       map: map(),
       players: [player('alice'), player('bob')],
       settings: {
-        initialBombs: 2,
-        initialSpeed: 3,
+        initialBombs: 4,
+        initialSpeed: 6,
+        initialBlastRadius: 5,
         fuseTime: 5,
+        powerUpDropRate: 20,
+        matchDurationSeconds: 90,
       },
       nowMs: 1000,
     });
 
     for (const participant of session.players.values()) {
-      expect(participant.bombCapacity).toBe(2);
+      expect(participant.bombCapacity).toBe(4);
       expect(participant.speedTilesPerSecond).toBe(
-        speedLevelToTilesPerSecond(3)
+        speedLevelToTilesPerSecond(6)
       );
+      expect(participant.blastRadius).toBe(5);
     }
 
     expect(session.settings.bombFuseMs).toBe(5_000);
+    expect(session.settings.powerUpDropChance).toBe(0.2);
+    expect(session.settings.matchDurationMs).toBe(90_000);
 
     session.status = 'RUNNING';
     const placement = placeBomb(session, 'alice', 'bomb-settings', 2_000);
@@ -155,7 +162,11 @@ describe('createGameSession', () => {
         map: map(),
         players: [player('alice')],
       })
-    ).toThrow(/between 2 and 4 players/);
+    ).toThrow(
+      new RegExp(
+        `between ${PLAYER_LIMITS.minPlayersPerMatch} and ${PLAYER_LIMITS.maxPlayersPerMatch} players`
+      )
+    );
   });
 
   it('rejects practice without exactly one human', () => {

@@ -4,6 +4,7 @@ import type { SupportedLanguage } from '../../locales/translations';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 import { Button } from '../ui/button';
@@ -17,14 +18,8 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="lg"
-          className="border-border bg-card text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground data-[state=open]:border-primary data-[state=open]:bg-primary data-[state=open]:text-primary-foreground gap-2 px-4 font-black"
-        >
-          <Globe
-            className={`text-primary group-data-[state=open]/button:text-primary-foreground ${UI.icon.sm}`}
-          />
+        <Button variant="outline" size="lg" className={UI.chrome.langTrigger}>
+          <Globe className={UI.chrome.langIcon} aria-hidden="true" />
           <span className="text-xs tracking-widest uppercase">{language}</span>
         </Button>
       </DropdownMenuTrigger>
@@ -32,22 +27,22 @@ export function LanguageSwitcher() {
       <DropdownMenuContent
         align="end"
         sideOffset={4}
-        className="border-border bg-card flex min-w-0 flex-row items-center gap-1 px-1"
+        className={UI.chrome.langMenu}
       >
         {LANGUAGES.map((lang) => {
           const isSelected = language === lang;
 
           return (
-            <Button
+            <DropdownMenuItem
               key={lang}
-              type="button"
-              size="sm"
-              variant={isSelected ? 'default' : 'ghost'}
-              onClick={() => setLanguage(lang)}
-              className="px-3 tracking-widest uppercase"
+              onSelect={() => setLanguage(lang)}
+              aria-current={isSelected ? 'true' : undefined}
+              className={
+                isSelected ? UI.chrome.langOptionActive : UI.chrome.langOption
+              }
             >
               {lang}
-            </Button>
+            </DropdownMenuItem>
           );
         })}
       </DropdownMenuContent>

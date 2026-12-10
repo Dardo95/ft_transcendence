@@ -260,6 +260,9 @@ test: prisma-generate
 	pnpm run test
 	@echo ""
 
+# Prevent parallel sub-targets from running lint/typecheck while buildcheck is recompiling shared/dist.
+.NOTPARALLEL: allcheck
+
 allcheck: node_modules prisma-generate buildcheck typecheck lint formatcheck test
 	@echo "$(GREEN)All QA checks passed successfully.$(RESET)"
 	@echo ""

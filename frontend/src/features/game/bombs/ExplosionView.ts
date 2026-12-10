@@ -15,8 +15,12 @@ const FULL_ALPHA_RATIO = 0.5;
 
 const TEXTURE_BY_KIND: Record<ExplosionCellKind, FxTextureName> = {
   center: 'explosionCenter',
-  horizontal: 'explosionHorizontal',
-  vertical: 'explosionVertical',
+  horizontalLeft: 'explosionHorizontalLeft',
+  horizontalBetween: 'explosionHorizontalBetween',
+  horizontalRight: 'explosionHorizontalRight',
+  verticalUp: 'explosionVerticalUp',
+  verticalBetween: 'explosionVerticalBetween',
+  verticalDown: 'explosionVerticalDown',
 };
 
 function clamp01(value: number): number {
@@ -72,7 +76,7 @@ export class ExplosionView extends Container {
 
   override destroy(options?: DestroyOptions): void {
     // Los sprites vuelven al pool en vez de destruirse: las
-    // explosiones son el churn más alto del juego (~500 ms).
+    // explosiones generan mucho churn entre los efectos temporales.
     for (const sprite of this.cellSprites) {
       this.removeChild(sprite);
       spritePool.release(sprite);
@@ -90,7 +94,7 @@ export class ExplosionView extends Container {
   update(nowMs: number): void {
     if (!this.hasDuration) {
       // Duración observada en el primer frame, igual que la mecha
-      // de la bomba: no asume los 500 ms del backend.
+      // de la bomba: no asume una duración fija del backend.
       this.durationMs = Math.max(this.expiresAt - nowMs, MIN_DURATION_MS);
       this.hasDuration = true;
     }
