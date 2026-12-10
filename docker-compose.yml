@@ -42,6 +42,7 @@ services:
     environment:
       - NODE_ENV=production
       - FRONTEND_URL=${FRONTEND_URL:-https://localhost:8443} # Exported from Makefile
+      - PUBLIC_URL=${PUBLIC_URL:-} # Set by `make tunnel`, empty otherwise
 
   frontend:
     container_name: ft_frontend
@@ -82,7 +83,7 @@ services:
       backend:
         condition: service_healthy
 
-  # Cloudflare tunnel (optional): only starts with COMPOSE_PROFILES=tunnel in .env.
+  # Cloudflare tunnel (optional): only started by `make tunnel`.
   # Fixed IP so nginx trusts CF-Connecting-IP only from this container.
   cloudflared:
     container_name: ft_cloudflared

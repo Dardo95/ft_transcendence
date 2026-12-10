@@ -22,6 +22,24 @@ export HOST_IP
 export ACCESS_HOST
 export FRONTEND_URL ?= https://$(ACCESS_HOST):8443,https://localhost:8443
 
+# Cloudflare tunnel: `make tunnel` starts the stack plus cloudflared and gives
+# the backend PUBLIC_URL (Google OAuth redirects, WebSocket CORS). Any other
+# target runs without the tunnel. Needs TUNNEL_TOKEN and TUNNEL_URL in .env.
+ifneq ($(filter tunnel,$(MAKECMDGOALS)),)
+  TUNNEL_URL := $(shell sed -n 's/^TUNNEL_URL=//p' .env 2>/dev/null | tr -d "\"'")
+  ifeq ($(TUNNEL_URL),)
+    $(error TUNNEL_URL is not set in .env)
+  endif
+  ifeq ($(shell grep -qE '^TUNNEL_TOKEN=.+' .env 2>/dev/null && echo ok),)
+    $(error TUNNEL_TOKEN is not set in .env)
+  endif
+  export COMPOSE_PROFILES := tunnel
+  export PUBLIC_URL := $(TUNNEL_URL)
+else
+  export COMPOSE_PROFILES :=
+  export PUBLIC_URL :=
+endif
+
 # **************************************************************************** #
 # COLORS AND ASCII ART
 
@@ -61,14 +79,14 @@ SHARED_SRC   := $(shell $(call SRC_FIND,shared))
 BACKEND_SRC  := $(shell $(call SRC_FIND,backend))
 FRONTEND_SRC := $(shell $(call SRC_FIND,frontend))
 
-ifneq ($(filter all prep prep-% build up up-% dev .make/%,$(or $(MAKECMDGOALS),all)),)
+ifneq ($(filter all prep prep-% build up up-% dev tunnel .make/%,$(or $(MAKECMDGOALS),all)),)
   ENV_OK := $(shell [ -f .env ] && ! grep -q '^JWT_SECRET=changeme' .env && echo ok)
   CERT_OK := $(shell [ -f certs/key.pem ] && \
 	openssl x509 -in certs/cert.pem -noout -text 2>/dev/null | grep -qE "IP( Address)?:$(CERT_IP)" && \
 	openssl x509 -in certs/cert.pem -checkend 2592000 >/dev/null 2>&1 && echo ok)
   BACKEND_IMAGE_OK  := $(shell docker image inspect backend:latest >/dev/null 2>&1 && echo ok)
   FRONTEND_IMAGE_OK := $(shell docker image inspect frontend:latest >/dev/null 2>&1 && echo ok)
-  STACK_OK := $(shell [ "$$(docker compose ps -q --status running 2>/dev/null | wc -l)" -eq "$$(docker compose config --services 2>/dev/null | wc -l)" ] && echo ok)
+  STACK_OK := $(shell [ "$$(docker compose --profile tunnel ps -q --status running 2>/dev/null | wc -l)" -eq "$$(docker compose config --services 2>/dev/null | wc -l)" ] && echo ok)
 endif
 
 all: .make/up
@@ -118,6 +136,9 @@ certs/cert.pem: $(if $(CERT_OK),,FORCE)
 		.env certs/cert.pem $(if $(STACK_OK),,FORCE) | .make
 	@echo "$(CYAN)Starting containers...$(RESET)"
 	docker compose up -d
+	@if [ -z "$(PUBLIC_URL)" ]; then \
+		docker compose --profile tunnel rm -sf cloudflared >/dev/null 2>&1 || true; \
+	fi
 	@if [ -f $@ ] && [ -n "$(filter nginx/nginx.conf certs/cert.pem,$?)" ]; then \
 		echo "$(CYAN)Reloading nginx config and certificates...$(RESET)"; \
 		docker compose restart nginx; \
@@ -126,7 +147,10 @@ certs/cert.pem: $(if $(CERT_OK),,FORCE)
 	@printf "$$ASCII_ART\n"
 	@echo "$(GREEN)Infrastructure is up!$(RESET)"
 	@echo "Access at: $(CYAN)https://$(ACCESS_HOST):8443$(RESET)"
+	@if [ -n "$(PUBLIC_URL)" ]; then echo "Public URL: $(CYAN)$(PUBLIC_URL)$(RESET)"; fi
 	@echo ""
+
+tunnel: .make/up
 
 build: prep
 	@rm -f .make/backend .make/frontend
@@ -137,7 +161,7 @@ up: prep
 
 down:
 	@echo "$(CYAN)Taking down containers...$(RESET)"
-	docker compose down
+	docker compose --profile tunnel down
 	@rm -f .make/up
 	@echo ""
 
@@ -146,13 +170,13 @@ down:
 
 clean:
 	@echo "$(YELLOW)Cleaning containers and volumes...$(RESET)"
-	docker compose down --volumes --remove-orphans
+	docker compose --profile tunnel down --volumes --remove-orphans
 	@rm -f .make/up
 	@echo ""
 
 fclean:
 	@echo "$(YELLOW)Cleaning containers, images and volumes...$(RESET)"
-	docker compose down --volumes --remove-orphans --rmi all 2>/dev/null || true
+	docker compose --profile tunnel down --volumes --remove-orphans --rmi all 2>/dev/null || true
 	rm -rf .make
 	@echo "$(YELLOW)Removing certs...$(RESET)"
 	rm -f certs/cert.pem certs/key.pem
@@ -186,7 +210,7 @@ prune:
 
 clean-db:
 	@echo "$(YELLOW)Cleaning database volume...$(RESET)"
-	docker compose down --volumes --remove-orphans
+	docker compose --profile tunnel down --volumes --remove-orphans
 	docker volume rm ft_postgres_data 2>/dev/null || true
 	@rm -f .make/up
 	@echo "$(GREEN)Database volume cleaned!$(RESET)"
@@ -433,6 +457,7 @@ help:
 	@echo "  make build          - Build all images"
 	@echo "  make up             - Start all containers in the background"
 	@echo "  make down           - Stop all containers (database data is kept)"
+	@echo "  make tunnel         - Like make, plus the Cloudflare tunnel (TUNNEL_TOKEN, TUNNEL_URL in .env)"
 	@echo ""
 	@echo "  $(CYAN)Clean and Rebuild:$(RESET)"
 	@echo "  make clean          - Remove containers and anonymous volumes"
@@ -486,7 +511,7 @@ help:
 	@echo "  make game-assets    - Sync sprites and generate atlas. Use this before building the frontend image."
 	@echo ""
 
-.PHONY: all prep prep-env prep-tls build up down \
+.PHONY: all prep prep-env prep-tls build up down tunnel \
 		re clean fclean clean-db \
 		dev studio seed \
 		typecheck lint buildcheck formatcheck test allcheck envcheck prisma-generate \
