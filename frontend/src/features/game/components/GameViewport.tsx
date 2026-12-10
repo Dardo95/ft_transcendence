@@ -9,36 +9,32 @@ import {
 import { useLanguage } from '../../../locales/useLanguage';
 import { useEndScreenState } from '../hooks/useEndScreenState';
 import { useFullscreen } from '../hooks/useFullscreen';
+import { useGameEngine } from '../hooks/useGameEngine';
 import { useGameParams } from '../hooks/useGameParams';
 import { useHudFlash } from '../hooks/useHudFlash';
 
 import { type GameSnapshot } from '@transcendence/shared';
-import { GameEngine, type ViewMode } from '../engine/GameEngine';
 import type { GameJoinFailure } from '../net/gameConnection';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
 import { DemoStartOverlay } from '../overlays/DemoStartOverlay';
 import { EndScreenOverlay } from '../overlays/EndScreenOverlay';
 import { GameErrorOverlay } from '../overlays/GameErrorOverlay';
 import { GameSidebar } from '../sidebar/GameSidebar';
-import {
-  showFinalSecondsAlert,
-  showSuddenDeathAlert,
-  type HudModel,
-} from '../hud/hudModel';
+import { showFinalSecondsAlert, showSuddenDeathAlert } from '../hud/hudModel';
 import { GameTopBar } from '../hud/GameTopBar';
 import { FullscreenHud } from '../hud/FullscreenHud';
 import { CountdownOverlay } from '../overlays/CountdownOverlay';
-import type { CountdownStep } from '../overlays/countdown';
 import { LastSecondsOverlay } from '../overlays/LastSecondsOverlay';
 import { LoadingOverlay } from '../overlays/LoadingOverlay';
 import { ReconnectingOverlay } from '../overlays/ReconnectingOverlay';
 import { UI } from '../../../components/layout/layoutStyles';
 
 /**
- * Shell React de la partida: crea/destruye el `GameEngine`,
- * replica sus callbacks a `useState` y renderiza la UI alrededor
- * del canvas (topbar, overlays y sidebar). Toda la lógica
- * imperativa (Pixi, conexión, teclado, tick) vive en el motor.
+ * Shell React de la partida: delega en `useGameEngine` la
+ * creación/destrucción del motor y la réplica de sus callbacks
+ * al estado, y renderiza la UI alrededor del canvas (topbar,
+ * overlays y sidebar). Toda la lógica imperativa (Pixi,
+ * conexión, teclado, tick) vive en el motor.
  *
  * Con `demo` (embebida en Rules) arranca en modo local sin
  * backend, oculta "Salir" y la pantalla de fin ofrece reiniciar.
@@ -74,11 +70,6 @@ export function GameViewport({
   const { t } = useLanguage();
   const internalContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = viewportRef ?? internalContainerRef;
-  const engineRef = useRef<GameEngine | null>(null);
-  const [hudModel, setHudModel] = useState<HudModel | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>(
-    demo ? 'demo' : 'connecting'
-  );
 
   // Jugador y demo enmarcan el mapa completo por defecto y pueden
   // hacer zoom sobre el jugador local con el toggle "Zoom in".
@@ -86,29 +77,8 @@ export function GameViewport({
   // Pantalla de fin (muerte/victoria/derrota) y su descarte
   // manual ("seguir viendo") hasta que cambie el resultado.
   const endScreen = useEndScreenState();
-  // Overlay de rendimiento: solo con ?debug=1 en la URL.
-  const [debugFps, setDebugFps] = useState<number | null>(null);
-  // Fallo del join inicial (GAME-F-13): sin sala o sin
-  // servidor. La demo ya no es el fallback de /game.
-  const [joinFailure, setJoinFailure] = useState<GameJoinFailure | null>(null);
-  // Fallo al inicializar el renderer Pixi/WebGL (FE-05): también cubre la demo de Rules.
-  const [rendererError, setRendererError] = useState(false);
-  // Caída temporal de red o socket durante una partida activa (GAME-F-11).
-  const [isReconnecting, setIsReconnecting] = useState(false);
-  // En RulesPage (`demo`), el tablero empieza visible pero pausado
-  // hasta pulsar "Empezar demo" (GAME-F-29). La ref evita recrear
-  // el motor al iniciar y mantiene arrancada la demo al reiniciar.
-  const [demoStarted, setDemoStarted] = useState(!demo);
-  const demoStartedRef = useRef(!demo);
-
-  // Id de montaje del motor: incrementarlo lo recrea entero
-  // (botón "Reiniciar" de la demo en Rules).
-  const [runId, setRunId] = useState(0);
   // Aviso breve del HUD (power-up recogido / bomba rechazada).
   const [hudFlash, triggerHudFlash] = useHudFlash();
-  const [countdownStep, setCountdownStep] = useState<CountdownStep | null>(
-    null
-  );
   const navigate = useNavigate();
 
   const { gameIdRef, mapIdRef, debugEnabled } = useGameParams();
@@ -116,18 +86,40 @@ export function GameViewport({
   // juego entra en pantalla completa y el FullscreenHud es la
   // única UI visible (el topbar y el sidebar quedan fuera).
   const { isFullscreen, toggleFullscreen } = useFullscreen(containerRef);
+  // Ciclo de vida del motor: crea/destruye el `GameEngine`,
+  // replica sus callbacks a estado y expone las acciones de
+  // reintento y reinicio.
+  const {
+    engineRef,
+    runId,
+    hudModel,
+    viewMode,
+    debugFps,
+    joinFailure,
+    rendererError,
+    isReconnecting,
+    countdownStep,
+    demoStarted,
+    retry,
+    restart,
+    startDemo,
+  } = useGameEngine({
+    containerRef,
+    gameIdRef,
+    mapIdRef,
+    demo,
+    spectator,
+    onEndScreen: endScreen.show,
+    onHudFlash: triggerHudFlash,
+    onSnapshotUpdate,
+    onJoinFailure,
+  });
 
-  // External callbacks in refs: the engine is not recreated when
-  // the parent re-renders with new function identities.
-  const onSnapshotUpdateRef = useRef(onSnapshotUpdate);
-  const onJoinFailureRef = useRef(onJoinFailure);
-
-  // salida (GAME-F-17) y aviso breve del HUD.
+  // Guardia de salida (GAME-F-17).
   const armGuard = useMatchGuardStore((state) => state.arm);
   const disarmGuard = useMatchGuardStore((state) => state.disarm);
   const requestGuard = useMatchGuardStore((state) => state.request);
 
-  // salida (GAME-F-17)
   const guardArmed =
     !demo &&
     !spectator &&
@@ -147,71 +139,6 @@ export function GameViewport({
       disarmGuard();
     };
   }, [guardArmed, armGuard, disarmGuard]);
-
-  useEffect(() => {
-    onSnapshotUpdateRef.current = onSnapshotUpdate;
-  }, [onSnapshotUpdate]);
-
-  useEffect(() => {
-    onJoinFailureRef.current = onJoinFailure;
-  }, [onJoinFailure]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || engineRef.current) {
-      return;
-    }
-
-    const engine = new GameEngine({
-      container,
-      gameIdRef,
-      mapIdRef,
-      server: !demo,
-      demoPaused: demo && !demoStartedRef.current,
-      spectator,
-      callbacks: {
-        onHud: setHudModel,
-        onMode: setViewMode,
-        onEndScreen: endScreen.show,
-        onFps: setDebugFps,
-        onJoinFailed: (reason) => {
-          setIsReconnecting(false);
-          setJoinFailure(reason);
-          onJoinFailureRef.current?.(reason);
-        },
-        onReconnecting: setIsReconnecting,
-        onRendererFailed: () => {
-          setIsReconnecting(false);
-          setRendererError(true);
-        },
-        onSnapshotUpdate: (snapshot) => {
-          onSnapshotUpdateRef.current?.(snapshot);
-        },
-        onHudFlash: triggerHudFlash,
-        onCountdown: setCountdownStep,
-      },
-    });
-    engineRef.current = engine;
-    engine.start();
-
-    return () => {
-      engineRef.current = null;
-      engine.destroy();
-    };
-    // Las refs del hook son estables (useRef) y `endScreen.show`
-    // es un useCallback: listarlas calma a exhaustive-deps sin
-    // recrear el motor. `demo` cambia el modo, `spectator` el
-    // rol y `runId` lo recrea entero (reiniciar la demo).
-  }, [
-    containerRef,
-    gameIdRef,
-    mapIdRef,
-    demo,
-    runId,
-    spectator,
-    triggerHudFlash,
-    endScreen.show,
-  ]);
 
   const localPlayerId = hudModel?.local?.id ?? null;
 
@@ -233,34 +160,11 @@ export function GameViewport({
     engine.setFitWholeMap(spectator ? !focusedPlayerId : !isZoomedIn);
   }, [focusedPlayerId, isZoomedIn, localPlayerId, runId, spectator]);
 
-  // Arranque explícito de la demo en RulesPage (GAME-F-29).
-  const handleStartDemo = (): void => {
-    demoStartedRef.current = true;
-    setDemoStarted(true);
-    engineRef.current?.startDemo();
-  };
-
-  // Reintento limpio dentro de la SPA (sin recargar la página completa).
-  const retryEngine = (): void => {
-    setJoinFailure(null);
-    setRendererError(false);
-    setIsReconnecting(false);
-    setViewMode(demo ? 'demo' : 'connecting');
-    setCountdownStep(null);
-    setRunId((id) => id + 1);
-  };
-
   // Reinicio de la demo: limpia los avisos y recrea el motor
   // (el nuevo empieza con todos los jugadores en pie).
   const restartDemo = (): void => {
-    demoStartedRef.current = true;
-    setDemoStarted(true);
     endScreen.reset();
-    setJoinFailure(null);
-    setRendererError(false);
-    setIsReconnecting(false);
-    setCountdownStep(null);
-    setRunId((id) => id + 1);
+    restart();
   };
 
   const goToLobby = (): void => {
@@ -276,7 +180,7 @@ export function GameViewport({
         t('app.game.rendererErrorSubtitle') ||
         'Check that WebGL or hardware acceleration is enabled and try again.'
       }
-      onRetry={retryEngine}
+      onRetry={retry}
       onReturnToLobby={demo ? undefined : goToLobby}
     />
   );
@@ -301,7 +205,7 @@ export function GameViewport({
             : t('app.common.connectionLostSubtitle') ||
               'The server did not respond in time.'
         }
-        onRetry={showActions && !isRejected ? retryEngine : undefined}
+        onRetry={showActions && !isRejected ? retry : undefined}
         onReturnToLobby={showActions ? goToLobby : undefined}
       />
     );
@@ -405,7 +309,7 @@ export function GameViewport({
           {rendererError && renderRendererErrorOverlay()}
           {joinFailure && !rendererError && renderJoinFailureOverlay(true)}
           {demo && !demoStarted && !rendererError && (
-            <DemoStartOverlay onStart={handleStartDemo} />
+            <DemoStartOverlay onStart={startDemo} />
           )}
           {endScreen.state !== 'playing' && !endScreen.dismissed && (
             <EndScreenOverlay
