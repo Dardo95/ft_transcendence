@@ -6,8 +6,9 @@ import {
   type GamePlayerSnapshot,
   type GameSnapshot,
   type MovementInput,
+  type MovementPriorityInput,
 } from '@transcendence/shared';
-import { Application, type Ticker } from 'pixi.js';
+import { Application, Point, type Ticker } from 'pixi.js';
 import type { RefObject } from 'react';
 
 import { useAuthStore } from '../../auth/store/useAuthStore';
@@ -47,6 +48,10 @@ import {
   type BotBrainState,
 } from '../input/botBrain';
 import { KeyboardController } from '../input/keyboard';
+import {
+  findShortestTilePath,
+  type GridPosition,
+} from '../input/tapPathfinding';
 import { boardToTileMap } from '../map/boardConversion';
 import { TILE_SIZE } from '../map/TileMap';
 import { GameConnection, type GameJoinFailure } from '../net/gameConnection';
@@ -180,6 +185,14 @@ export class GameEngine {
   private readonly app = new Application();
   private connection!: GameConnection;
   private keyboard!: KeyboardController;
+  /** Destino solicitado con puntero, expresado en coordenadas de casilla. */
+  private tapTarget: GridPosition | null = null;
+  /** Ruta mínima de casillas, incluida la casilla de origen. */
+  private tapPath: GridPosition[] = [];
+  private tapPathIndex = 0;
+  /** Firma del tablero y bombas con los que se calculó la ruta actual. */
+  private tapPathSignature = '';
+  private tapMovement: MovementPriorityInput = [];
   private resizeObserver: ResizeObserver | null = null;
 
   private scene: GameScene | null = null;
@@ -440,28 +453,14 @@ export class GameEngine {
 
     this.keyboard = new KeyboardController({
       onMovement: (movement) => {
-        if (this.currentMode === 'server') {
-          this.connection.sendMovement(movement);
-        } else if (this.currentMode === 'demo' && !this.demoFinished) {
-          this.pilot.setMovement(movement);
-        }
+        // El teclado toma el control y cancela cualquier destino táctil.
+        this.clearTapNavigation();
+        this.setMovement(movement);
       },
       onPlaceBomb: () => {
-        if (this.currentMode === 'server') {
-          this.connection.sendBomb();
-        } else if (this.currentMode === 'demo') {
-          if (this.demoCountdownRemainingMs > 0 || this.demoFinished !== null) {
-            return;
-          }
-
-          // Misma regla que el servidor: si la demo rechaza la
-          // colocación, el HUD resalta la caja de bombas.
-          const placed = this.pilot.placeBomb(this.scene?.timeMs);
-
-          if (!placed) {
-            this.callbacks.onHudFlash?.({ kind: 'bombRejected' });
-          }
-        }
+        this.clearTapNavigation();
+        this.setMovement([]);
+        this.placeBomb();
       },
     });
   }
@@ -565,6 +564,11 @@ export class GameEngine {
       window.removeEventListener('online', this.handleBrowserOnline);
     }
     this.connection.destroy();
+    this.app.canvas?.removeEventListener(
+      'pointerdown',
+      this.handleCanvasPointerDown
+    );
+    this.clearTapNavigation();
     this.resizeObserver?.disconnect();
 
     // La app puede no haber terminado de inicializar
@@ -778,6 +782,12 @@ export class GameEngine {
       this.app.canvas.style.position = 'absolute';
       this.app.canvas.style.inset = '0';
       this.app.canvas.style.display = 'block';
+      // El canvas recibe pointerdown tanto de ratón como de pantalla táctil.
+      this.app.canvas.style.touchAction = 'none';
+      this.app.canvas.addEventListener(
+        'pointerdown',
+        this.handleCanvasPointerDown
+      );
       this.container.appendChild(this.app.canvas);
       this.app.ticker.add(this.tick);
       this.initialized = true;
@@ -825,6 +835,7 @@ export class GameEngine {
       return;
     }
 
+    this.updateTapMovement(frame.scenePlayers);
     this.tickCamera(scene, ticker);
 
     const { scenePlayers, hudLocalId } = frame;
@@ -1176,6 +1187,221 @@ export class GameEngine {
       endScreen: demoEnd.state,
       winnerName: demoEnd.winnerName,
     };
+  }
+
+  /** Envía movimiento por el mismo canal autoritativo que el teclado. */
+  private setMovement(movement: MovementPriorityInput): void {
+    if (this.currentMode === 'server') {
+      this.connection.sendMovement(movement);
+    } else if (this.currentMode === 'demo' && !this.demoFinished) {
+      this.pilot.setMovement(movement);
+    }
+  }
+
+  /** Coloca una bomba respetando las mismas reglas que la barra espaciadora. */
+  private placeBomb(): void {
+    if (this.currentMode === 'server') {
+      this.connection.sendBomb();
+      return;
+    }
+
+    if (
+      this.currentMode === 'demo' &&
+      this.demoCountdownRemainingMs <= 0 &&
+      this.demoFinished === null
+    ) {
+      const placed = this.pilot.placeBomb(this.scene?.timeMs);
+
+      if (!placed) {
+        this.callbacks.onHudFlash?.({ kind: 'bombRejected' });
+      }
+    }
+  }
+
+  /**
+   * Un toque/clic en el tablero fija un destino. Si cae sobre el jugador
+   * local, coloca una bomba. La transformación de Pixi invierte cámara y
+   * zoom para que el destino coincida también al seguir al jugador.
+   */
+  private readonly handleCanvasPointerDown = (event: PointerEvent): void => {
+    if (
+      this.destroyed ||
+      this.spectatorMode ||
+      this.demoPaused ||
+      this.currentMode === 'connecting' ||
+      this.latestSnapshot?.status === 'FINISHED' ||
+      (event.pointerType === 'mouse' && event.button !== 0) ||
+      !this.scene
+    ) {
+      return;
+    }
+
+    const localPlayer = this.currentLocalPlayer();
+
+    if (!localPlayer?.alive) {
+      return;
+    }
+
+    const rect = this.app.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return;
+    }
+
+    const screenPoint = new Point(
+      ((event.clientX - rect.left) / rect.width) *
+        this.app.renderer.screen.width,
+      ((event.clientY - rect.top) / rect.height) *
+        this.app.renderer.screen.height
+    );
+    const worldPoint = this.scene.toLocal(screenPoint);
+    const mapWidth = this.activeMap[0]?.length ?? 0;
+    const mapHeight = this.activeMap.length;
+    if (mapWidth === 0 || mapHeight === 0) {
+      return;
+    }
+
+    const targetX = Math.min(
+      mapWidth - 0.5,
+      Math.max(0.5, worldPoint.x / TILE_SIZE)
+    );
+    const targetY = Math.min(
+      mapHeight - 0.5,
+      Math.max(0.5, worldPoint.y / TILE_SIZE)
+    );
+
+    // Pulsar sobre el propio personaje equivale a colocar una bomba.
+    if (
+      Math.abs(targetX - localPlayer.position.x) <= 0.5 &&
+      Math.abs(targetY - localPlayer.position.y) <= 0.5
+    ) {
+      this.clearTapNavigation();
+      this.setMovement([]);
+      this.placeBomb();
+      event.preventDefault();
+      return;
+    }
+
+    this.clearTapNavigation();
+    this.tapTarget = {
+      x: Math.floor(targetX),
+      y: Math.floor(targetY),
+    };
+    this.updateTapMovement(
+      this.currentMode === 'server'
+        ? (this.latestSnapshot?.players ?? [])
+        : this.players
+    );
+    event.preventDefault();
+  };
+
+  /** Cancela el destino, la ruta calculada y la dirección táctil activa. */
+  private clearTapNavigation(): void {
+    this.tapTarget = null;
+    this.tapPath = [];
+    this.tapPathIndex = 0;
+    this.tapPathSignature = '';
+    this.tapMovement = [];
+  }
+
+  /**
+   * Devuelve una firma estable del terreno y las bombas. La ruta solo se
+   * recalcula cuando cambia uno de esos obstáculos, no en cada frame.
+   */
+  private tapNavigationSignature(): string {
+    const mapSignature = this.activeMap.map((row) => row.join(',')).join(';');
+    const bombs =
+      this.currentMode === 'server'
+        ? (this.latestSnapshot?.bombs ?? [])
+        : this.demoWorld.getCollisionBombs();
+    const bombSignature = bombs
+      .map((bomb) => `${bomb.position.x},${bomb.position.y}`)
+      .sort()
+      .join(';');
+
+    return `${mapSignature}|${bombSignature}`;
+  }
+
+  /**
+   * Sigue la ruta mínima con movimientos cardinales. Si el destino está
+   * bloqueado o aislado, BFS selecciona la casilla alcanzable más cercana.
+   * El servidor continúa siendo autoritativo para colisiones y movimiento.
+   */
+  private updateTapMovement(players: readonly GamePlayerSnapshot[]): void {
+    const target = this.tapTarget;
+    if (!target) {
+      return;
+    }
+
+    const localId =
+      this.currentMode === 'server'
+        ? (this.serverLocalId() ?? players[0]?.id)
+        : LOCAL_PLAYER_ID;
+    const player = players.find((candidate) => candidate.id === localId);
+
+    if (!player?.alive || this.latestSnapshot?.status === 'FINISHED') {
+      this.clearTapNavigation();
+      this.setMovement([]);
+      return;
+    }
+
+    const signature = this.tapNavigationSignature();
+    if (signature !== this.tapPathSignature) {
+      const bombs =
+        this.currentMode === 'server'
+          ? (this.latestSnapshot?.bombs ?? [])
+          : this.demoWorld.getCollisionBombs();
+      this.tapPath = findShortestTilePath(
+        this.activeMap,
+        {
+          x: Math.floor(player.position.x),
+          y: Math.floor(player.position.y),
+        },
+        target,
+        bombs
+      );
+      this.tapPathIndex = 0;
+      this.tapPathSignature = signature;
+    }
+
+    if (this.tapPath.length === 0) {
+      this.clearTapNavigation();
+      this.setMovement([]);
+      return;
+    }
+
+    const tolerance = 0.18;
+
+    // Cada punto es el centro de una casilla. El primer punto centra al
+    // jugador en su casilla actual antes de seguir los tramos del camino.
+    while (this.tapPathIndex < this.tapPath.length) {
+      const waypoint = this.tapPath[this.tapPathIndex];
+      const dx = waypoint.x + 0.5 - player.position.x;
+      const dy = waypoint.y + 0.5 - player.position.y;
+
+      if (Math.abs(dx) <= tolerance && Math.abs(dy) <= tolerance) {
+        this.tapPathIndex++;
+        continue;
+      }
+
+      let direction: MovementPriorityInput = [];
+
+      if (Math.abs(dx) > tolerance && Math.abs(dx) >= Math.abs(dy)) {
+        direction = [dx > 0 ? 'right' : 'left'];
+      } else if (Math.abs(dy) > tolerance) {
+        direction = [dy > 0 ? 'down' : 'up'];
+      }
+
+      if (direction.length > 0 && direction[0] !== this.tapMovement[0]) {
+        this.tapMovement = direction;
+        this.setMovement(direction);
+      }
+
+      return;
+    }
+
+    // Se han alcanzado todos los puntos de la ruta.
+    this.clearTapNavigation();
+    this.setMovement([]);
   }
 
   /**
