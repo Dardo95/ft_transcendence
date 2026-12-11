@@ -7,7 +7,7 @@ import {
   type GameSnapshot,
   type MovementInput,
 } from '@transcendence/shared';
-import { Application, type Ticker } from 'pixi.js';
+import { Application, Texture, type Ticker } from 'pixi.js';
 import type { RefObject } from 'react';
 
 import { useAuthStore } from '../../auth/store/useAuthStore';
@@ -584,20 +584,37 @@ export class GameEngine {
     }
 
     // Solo destruir si `app.init` terminó: si el desmontaje
-    // llega antes, la app no tiene recursos que liberar y
-    // `destroy` sobre un estado a medio crear puede lanzar.
+    // llega antes, `init()` destruirá la app en cuanto resuelva
+    // (destrucción diferida) y destruirla aquí, a medio crear,
+    // podría lanzar.
     if (this.initialized) {
-      try {
-        this.app.destroy(
-          { removeView: true },
-          { children: true, texture: true }
-        );
-      } catch (error) {
-        console.warn(
-          '[GameEngine] Failed to destroy Pixi Application safely:',
-          error
-        );
-      }
+      this.destroyPixiApp();
+    }
+  }
+
+  /**
+   * Destruye la `Application` de Pixi (solo tras un `app.init`
+   * completo). Pixi libera el contexto WebGL con la extensión
+   * `WEBGL_lose_context.loseContext()` y Firefox lo registra en
+   * consola como "WebGL context was lost." en cada desmontaje.
+   * Se retira la extensión antes de destruir: el canvas sale del
+   * DOM y Firefox libera el contexto (sin aviso) al recolectarlo.
+   */
+  private destroyPixiApp(): void {
+    if ('context' in this.app.renderer) {
+      this.app.renderer.context.extensions.loseContext = undefined;
+    }
+
+    try {
+      this.app.destroy(
+        { removeView: true },
+        { children: true, texture: true }
+      );
+    } catch (error) {
+      console.warn(
+        '[GameEngine] Failed to destroy Pixi Application safely:',
+        error
+      );
     }
   }
 
@@ -750,6 +767,15 @@ export class GameEngine {
 
   private readonly init = async (): Promise<void> => {
     try {
+      // Firefox avisa "Alpha-premult and y-flip are deprecated for
+      // non-DOM-Element uploads" al subir píxeles sin elemento DOM:
+      // WHITE (mallas y Graphics) y EMPTY (fallback de sprites) son
+      // arrays de píxeles. El premultiplicado no altera ni el blanco
+      // opaco ni una textura vacía, así que se suben sin la bandera:
+      // mismo resultado, sin el aviso en consola.
+      Texture.WHITE.source.alphaMode = 'no-premultiply-alpha';
+      Texture.EMPTY.source.alphaMode = 'no-premultiply-alpha';
+
       await this.app.init({
         background: '#0f1026',
         antialias: false,
@@ -761,9 +787,13 @@ export class GameEngine {
       });
 
       if (this.destroyed) {
-        // La limpieza ya se ejecutó (StrictMode): destruir aquí
-        // es redundante y `destroy` sobre una app ya destruida
-        // puede lanzar. Se ignora a propósito.
+        // `destroy()` corrió mientras `app.init` estaba en vuelo:
+        // en ese momento `initialized` era false y la app no se
+        // destruyó. Sin esta destrucción diferida, la Application
+        // (y su contexto WebGL) quedaría viva para siempre y
+        // Firefox terminaría perdiendo el más antiguo con
+        // "WebGL context was lost.".
+        this.destroyPixiApp();
         this.resolveAppReady();
         return;
       }
