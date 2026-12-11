@@ -2,9 +2,9 @@ import type { PowerUpSnapshot } from '@transcendence/shared';
 import { Container, Sprite, type Graphics } from 'pixi.js';
 
 import {
-  hopOffset,
   hopShadowScale,
   itemPhase,
+  powerUpHopOffset,
   powerUpShadowAlpha,
 } from '../animation/motion';
 import { createFloorShadow } from '../animation/shadowShape';
@@ -15,9 +15,7 @@ import type { FxTextureMap } from './textures';
 interface PowerUpView {
   container: Container;
   sprite: Sprite;
-  /** Sombra en el suelo: dibujada una vez, solo cambian scale/alpha. */
   shadow: Graphics;
-  /** Desfase del ciclo de salto, único por ítem. */
   phase: number;
 }
 
@@ -88,10 +86,10 @@ export class PowerUpLayer extends Container {
     }
   }
 
-  /** Flota y respira cada ítem con la curva del lobby. */
+  /** Flota y respira cada ítem: curva del lobby × POWERUP_HOP_SCALE. */
   update(nowMs: number): void {
     for (const view of this.views.values()) {
-      view.sprite.y = hopOffset(view.phase, nowMs);
+      view.sprite.y = powerUpHopOffset(view.phase, nowMs);
       view.shadow.scale.x = hopShadowScale(view.phase, nowMs);
       view.shadow.alpha = powerUpShadowAlpha(view.phase, nowMs);
     }

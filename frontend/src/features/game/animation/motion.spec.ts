@@ -9,6 +9,7 @@ import {
   HOP_KEYFRAMES,
   IDLE_SHADOW_BREATH_MS,
   PLAYER_SHADOW_OFFSET_Y_RATIO,
+  POWERUP_HOP_SCALE,
   SHADOW_ALPHA_SCALE,
   WALK_FRAME_MS,
   WALK_SHADOW_PULSE_MS,
@@ -18,6 +19,7 @@ import {
   idleShadowAlpha,
   idleShadowScaleX,
   itemPhase,
+  powerUpHopOffset,
   powerUpShadowAlpha,
   walkFrameIndex,
   walkShadowAlpha,
@@ -86,7 +88,6 @@ interface ShadowPulse {
   alpha: number;
 }
 
-/** Porcentaje → `scaleX`/`opacity` de `lobby-char-shadow-pulse`. */
 function shadowPulse(css: string): Map<number, ShadowPulse> {
   const pulse = new Map<number, ShadowPulse>();
 
@@ -192,6 +193,23 @@ describe('motion', () => {
       expect(scaled).toBeCloseTo(lobby * SHADOW_ALPHA_SCALE, 10);
       expect(scaled).toBeLessThanOrEqual(lobby);
     }
+  });
+
+  it('scales the power-up hop by POWERUP_HOP_SCALE', () => {
+    for (let elapsedMs = 0; elapsedMs <= HOP_DURATION_MS; elapsedMs += 7) {
+      expect(powerUpHopOffset(0, elapsedMs)).toBeCloseTo(
+        hopOffset(0, elapsedMs) * POWERUP_HOP_SCALE,
+        10
+      );
+    }
+  });
+
+  it('peaks twice as high as the lobby hop', () => {
+    const at = (percent: number) => (HOP_DURATION_MS * percent) / 100;
+
+    expect(powerUpHopOffset(0, at(0))).toBeCloseTo(0, 5);
+    expect(powerUpHopOffset(0, at(14))).toBeCloseTo(-16, 5);
+    expect(powerUpHopOffset(0, at(36))).toBeCloseTo(-6, 5);
   });
 });
 

@@ -268,12 +268,12 @@ describe('GameScene draw order', () => {
     const children = scene.children;
     const index = (layer: Container) => children.indexOf(layer);
 
-    // Orden fijo entre capas: piso, objetos de mesa, mundo
-    // (tiles + jugadores), placas, explosiones y cierre.
+    // Orden fijo entre capas: piso, bombas, mundo (tiles +
+    // jugadores), power-ups, placas, explosiones y cierre.
     expect(index(floorLayer(scene))).toBeLessThan(index(worldLayer(scene)));
-    expect(index(powerUpLayer(scene))).toBeLessThan(index(worldLayer(scene)));
     expect(index(bombLayer(scene))).toBeLessThan(index(worldLayer(scene)));
-    expect(index(worldLayer(scene))).toBeLessThan(index(labelLayer(scene)));
+    expect(index(worldLayer(scene))).toBeLessThan(index(powerUpLayer(scene)));
+    expect(index(powerUpLayer(scene))).toBeLessThan(index(labelLayer(scene)));
     expect(index(labelLayer(scene))).toBeLessThan(index(explosionLayer(scene)));
 
     // Cada tile lleva la profundidad de su fila (borde inferior):

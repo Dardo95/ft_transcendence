@@ -176,6 +176,17 @@ export function powerUpShadowAlpha(phaseMs: number, elapsedMs: number): number {
 }
 
 /**
+ * Multiplicador de la altura del salto de los power-ups con
+ * respecto a la curva del lobby (1 = idéntica al lobby).
+ */
+export const POWERUP_HOP_SCALE = 2;
+
+/** Desplazamiento vertical del salto de un power-up en px. */
+export function powerUpHopOffset(phaseMs: number, elapsedMs: number): number {
+  return hopOffset(phaseMs, elapsedMs) * POWERUP_HOP_SCALE;
+}
+
+/**
  * Fase en ms del ítem `index`: reparto dorado para que los ítems
  * no salten todos juntos.
  */

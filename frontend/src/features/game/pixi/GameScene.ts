@@ -103,11 +103,11 @@ export class GameScene extends Container {
     // profundidad (Y-sort): detrás solo al norte de un objeto,
     // por encima al sur, este y oeste.
     this.addChild(this.floorLayer);
-    // Power-ups sobre el piso y bajo los jugadores: se ven al
-    // destruir la caja y se pisan para recogerlos.
-    this.addChild(this.powerUpLayer);
     this.addChild(this.bombLayer);
     this.addChild(this.worldLayer);
+    // Power-ups sobre el mundo: en el salto sobresale de su
+    // casilla y no debe recortarse tras muros ni jugadores.
+    this.addChild(this.powerUpLayer);
     // Placas de nombre en su propia capa: siempre visibles por
     // encima de los objetos, sin subir el cuerpo del jugador.
     this.addChild(this.labelLayer);
