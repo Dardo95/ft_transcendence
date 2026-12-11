@@ -1,5 +1,11 @@
 import type { GamePlayerSnapshot } from '@transcendence/shared';
-import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
+import {
+  Container,
+  Graphics,
+  Sprite,
+  Texture,
+  type DestroyOptions,
+} from 'pixi.js';
 
 import {
   PLAYER_SHADOW_OFFSET_Y_RATIO,
@@ -39,6 +45,65 @@ const DEAD_ALPHA = 0.35;
 /** Vistas laterales: solo zancadas, el torso del arte se mueve. */
 const LEGS_ONLY_DIRECTIONS: readonly PlayerDirection[] = ['LEFT', 'RIGHT'];
 
+const NAME_TAG_FONT_SIZE = 12;
+const NAME_TAG_SUPERSAMPLE = 2;
+const NAME_TAG_PAD_X = 2;
+const NAME_TAG_PAD_Y = 1;
+
+interface NameTagTexture {
+  texture: Texture;
+  width: number;
+  height: number;
+  /** true si la textura es propia y debe destruirse al regenerar. */
+  owned: boolean;
+}
+
+/**
+ * Textura del nombre dibujada en un canvas propio, subida completa
+ * a la GPU como elemento DOM.
+ */
+function createNameTagTexture(label: string): NameTagTexture {
+  const fallbackWidth =
+    Math.ceil(label.length * NAME_TAG_FONT_SIZE * 0.6) + NAME_TAG_PAD_X * 2;
+  const fallbackHeight = NAME_TAG_FONT_SIZE + NAME_TAG_PAD_Y * 2;
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+
+  if (!context) {
+    return {
+      texture: Texture.EMPTY,
+      width: fallbackWidth,
+      height: fallbackHeight,
+      owned: false,
+    };
+  }
+
+  const font = `700 ${NAME_TAG_FONT_SIZE}px monospace`;
+
+  context.font = font;
+
+  const metrics = context.measureText(label);
+  const ascent = metrics.actualBoundingBoxAscent || NAME_TAG_FONT_SIZE;
+  const descent = metrics.actualBoundingBoxDescent || 0;
+  const width = Math.ceil(metrics.width) + NAME_TAG_PAD_X * 2;
+  const height = Math.ceil(ascent + descent) + NAME_TAG_PAD_Y * 2;
+
+  canvas.width = Math.ceil(width * NAME_TAG_SUPERSAMPLE);
+  canvas.height = Math.ceil(height * NAME_TAG_SUPERSAMPLE);
+
+  context.setTransform(NAME_TAG_SUPERSAMPLE, 0, 0, NAME_TAG_SUPERSAMPLE, 0, 0);
+  context.font = font;
+  context.fillStyle = '#f8fafc';
+  context.fillText(label, NAME_TAG_PAD_X, NAME_TAG_PAD_Y + ascent);
+
+  const texture = Texture.from(canvas);
+
+  texture.source.scaleMode = 'linear';
+  texture.source.autoGenerateMipmaps = false;
+
+  return { texture, width, height, owned: true };
+}
+
 export class PlayerSprite extends Container {
   readonly playerId: string;
 
@@ -52,7 +117,8 @@ export class PlayerSprite extends Container {
    */
   readonly nameGroup = new Container();
   private readonly namePlate = new Graphics();
-  private readonly nameTag: Text;
+  private readonly nameTag: Sprite;
+  private ownedNameTagTexture: Texture | null;
   private readonly textures: PlayerTextureSet;
   /**
    * Sombra de suelo bajo los pies: geometría estática dibujada
@@ -103,15 +169,14 @@ export class PlayerSprite extends Container {
     this.body.height = TILE_SIZE;
     this.body.roundPixels = true;
 
-    this.nameTag = new Text({
-      text: getPlayerLabel(player),
-      style: {
-        fontFamily: 'monospace',
-        fontSize: 12,
-        fontWeight: 'bold',
-        fill: 0xf8fafc,
-      },
-    });
+    const nameTagTexture = createNameTagTexture(getPlayerLabel(player));
+
+    this.ownedNameTagTexture = nameTagTexture.owned
+      ? nameTagTexture.texture
+      : null;
+    this.nameTag = new Sprite(nameTagTexture.texture);
+    this.nameTag.width = nameTagTexture.width;
+    this.nameTag.height = nameTagTexture.height;
     this.nameTag.anchor.set(0.5, 1);
 
     this.nameGroup.addChild(this.namePlate, this.nameTag);
@@ -146,7 +211,7 @@ export class PlayerSprite extends Container {
 
     if (label !== this.lastLabel) {
       this.lastLabel = label;
-      this.nameTag.text = label;
+      this.refreshNameTag(label);
       this.layoutNameTag();
     }
 
@@ -319,6 +384,26 @@ export class PlayerSprite extends Container {
       this.shadow.scale.x = idleShadowScaleX(elapsedMs);
       this.shadow.alpha = idleShadowAlpha(elapsedMs);
     }
+  }
+
+  /** Regenera la textura canvas del nombre y libera la anterior. */
+  private refreshNameTag(label: string): void {
+    const next = createNameTagTexture(label);
+
+    this.nameTag.texture = next.texture;
+    this.nameTag.width = next.width;
+    this.nameTag.height = next.height;
+
+    const owned = this.ownedNameTagTexture;
+
+    this.ownedNameTagTexture = next.owned ? next.texture : null;
+    owned?.destroy(true);
+  }
+
+  override destroy(options?: DestroyOptions): void {
+    this.ownedNameTagTexture?.destroy(true);
+    this.ownedNameTagTexture = null;
+    super.destroy(options);
   }
 
   private layoutNameTag(): void {

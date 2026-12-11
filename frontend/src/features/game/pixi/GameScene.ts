@@ -76,6 +76,11 @@ export class GameScene extends Container {
   // true cuando `buildMap` ya pintó el tablero: hasta entonces
   // `setTiles` solo guarda el mapa para que `init()` lo use.
   private mapBuilt = false;
+  // true cuando `init()` cargó atlas y texturas: hasta entonces
+  // los setters solo guardan el snapshot, para que los sprites no
+  // nazcan con `Texture.EMPTY` (una fuente sin píxeles que Firefox
+  // avisa al dibujarla: "lazy initialization").
+  private assetsReady = false;
   // Overlays de mesa por índice de `TABLE_DECOR_URLS` (`null`
   // donde el asset faltó).
   private tableDecorTextures: (Texture | null)[] = [];
@@ -125,21 +130,41 @@ export class GameScene extends Container {
 
   setPlayers(players: readonly GamePlayerSnapshot[]): void {
     this.players = players;
+
+    if (!this.assetsReady) {
+      return;
+    }
+
     this.playerLayer.setPlayers(players);
   }
 
   setBombs(bombs: readonly BombSnapshot[]): void {
     this.bombs = bombs;
+
+    if (!this.assetsReady) {
+      return;
+    }
+
     this.bombLayer.setBombs(bombs);
   }
 
   setExplosions(explosions: readonly ExplosionSnapshot[]): void {
     this.explosions = explosions;
+
+    if (!this.assetsReady) {
+      return;
+    }
+
     this.explosionLayer.setExplosions(explosions);
   }
 
   setPowerUps(powerUps: readonly PowerUpSnapshot[]): void {
     this.powerUps = powerUps;
+
+    if (!this.assetsReady) {
+      return;
+    }
+
     this.powerUpLayer.setPowerUps(powerUps);
   }
 
@@ -218,6 +243,10 @@ export class GameScene extends Container {
           texture.source.autoGenerateMipmaps = false;
         }
       }
+
+      // Texturas listas: a partir de aquí los setters aplican a
+      // las capas en vez de solo guardar el snapshot.
+      this.assetsReady = true;
 
       this.playerLayer.setTextures(playerTextures);
       this.playerLayer.setPlayers(this.players);

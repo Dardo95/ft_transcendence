@@ -88,6 +88,7 @@ describe('Practice bot AI', () => {
       }
 
       expect(bot.alive).toBe(true);
+      expect(movedFromSpawn).toBe(true);
       expect(destroyedWalls).toBeGreaterThan(0);
     }
   );
