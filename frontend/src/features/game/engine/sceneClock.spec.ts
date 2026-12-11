@@ -28,7 +28,7 @@ function explosion(expiresAt: number): ExplosionSnapshot {
 
 describe('nextSceneClockOffsetMs', () => {
   it('anchors the server clock on the first snapshot', () => {
-    // Reloj del servidor (arranca en 0 al boot) 
+    // Reloj del servidor (arranca en 0 al boot)
     expect(nextSceneClockOffsetMs(null, 5_400_000, 1_200)).toBe(-5_398_800);
   });
 

@@ -15,7 +15,7 @@ import { gameSocket } from '../../../lib/socket';
 
 import { nextDemoGate, type DemoGateState } from '../bombs/demoGate';
 // Bombas ambientales del fixture, desactivadas de momento.
-// Descomentar para reactivarlas 
+// Descomentar para reactivarlas
 // import { demoBombStateAt } from '../bombs/demoBombs';
 import {
   deriveDemoEndScreen,
