@@ -36,7 +36,6 @@ import { LobbyWorkspace } from '@/features/lobby/components/LobbyWorkspace';
 
 import { getSavedCharacterColor } from '../features/game/hud/rosterColors';
 import {
-  QUICK_GAME_SETTINGS,
   type GameMode,
   type GameSettings,
   type MapId,
@@ -432,7 +431,7 @@ export function LobbyPage() {
     if (isGuest) {
       if (mode === 'practice') {
         if (!guestPracticeMode) {
-          setLocalSettings({ ...QUICK_GAME_SETTINGS });
+          setLocalSettings({ ...DEFAULT_GAME_SETTINGS });
         }
         setGuestPracticeMode(true);
       } else {
@@ -441,14 +440,15 @@ export function LobbyPage() {
       return;
     }
 
-    // Public matches always use the server-fixed values. Switching from public
-    // to practice/private loads the Quick preset while preserving user edits
-    // when toggling between practice and private.
+    // Public matches always use the server-fixed values. Entering a
+    // configurable mode starts with Classic settings; users can choose Quick
+    // explicitly from the settings presets. Preserve edits when switching
+    // between practice and private.
     const nextSettings =
       mode === 'public'
         ? { ...DEFAULT_GAME_SETTINGS }
         : selectedMode === 'public'
-          ? { ...QUICK_GAME_SETTINGS }
+          ? { ...DEFAULT_GAME_SETTINGS }
           : { ...settings };
 
     setLocalMode(mode);

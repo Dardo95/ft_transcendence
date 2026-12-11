@@ -104,6 +104,8 @@ vi.mock('@/features/lobby/components/LobbyWorkspace', () => ({
   LobbyWorkspace: (props: {
     disabled?: boolean;
     children?: ReactNode;
+    settings: GameSettings;
+    onModeChange: (mode: 'practice' | 'private' | 'public') => void;
     onStart: (payload: {
       mode: 'practice';
       mapId: 'map1';
@@ -114,13 +116,20 @@ vi.mock('@/features/lobby/components/LobbyWorkspace', () => ({
       {props.children}
       <button
         type="button"
+        data-testid="select-practice"
+        onClick={() => props.onModeChange('practice')}
+      >
+        Practice
+      </button>
+      <button
+        type="button"
         data-testid="start-practice"
         disabled={props.disabled}
         onClick={() =>
           props.onStart({
             mode: 'practice',
             mapId: 'map1',
-            settings: DEFAULT_GAME_SETTINGS,
+            settings: props.settings,
           })
         }
       >
@@ -190,6 +199,28 @@ afterEach(() => {
 });
 
 describe('LobbyPage connecting-to-match transition', () => {
+  it('starts configurable modes with the Classic settings preset', () => {
+    const container = renderLobby();
+
+    const selectPractice = container.querySelector<HTMLButtonElement>(
+      '[data-testid="select-practice"]'
+    );
+    const start = container.querySelector<HTMLButtonElement>(
+      '[data-testid="start-practice"]'
+    );
+
+    act(() => selectPractice?.click());
+    act(() => start?.click());
+
+    expect(socket.gameSocket.emit).toHaveBeenCalledWith(
+      'game:matchmaking',
+      expect.objectContaining({
+        mode: 'PRACTICE',
+        settings: DEFAULT_GAME_SETTINGS,
+      })
+    );
+  });
+
   it('shows the connecting state after launching a match', () => {
     const container = renderLobby();
 
