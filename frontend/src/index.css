@@ -22,7 +22,7 @@
 /* Map CSS variables to Tailwind design tokens */
 @theme inline {
   --font-heading: 'Gabarito', sans-serif;
-  --font-sans: 'Lekton', monospace;
+  --font-sans: 'Chivo Mono', monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
