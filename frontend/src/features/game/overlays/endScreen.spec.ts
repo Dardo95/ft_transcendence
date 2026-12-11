@@ -8,6 +8,7 @@ function snapshot(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
     gameId: 'g1',
     mode: 'PRACTICE',
     status: 'RUNNING',
+    serverNowMs: 5_000,
     elapsedMs: 0,
     board: { width: 2, height: 2, tiles: [] },
     players: [

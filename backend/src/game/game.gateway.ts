@@ -543,6 +543,9 @@ export class GameGateway
       mode: session.mode,
       status: session.status,
 
+      // Ancla de `bombs.detonateAt` y `explosions.expiresAt`
+      serverNowMs: nowMs,
+
       elapsedMs:
         session.startedAtMs === null
           ? 0

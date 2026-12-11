@@ -15,7 +15,7 @@ import { gameSocket } from '../../../lib/socket';
 
 import { nextDemoGate, type DemoGateState } from '../bombs/demoGate';
 // Bombas ambientales del fixture, desactivadas de momento.
-// Descomentar para reactivarlas (ver el stub del tick de demo).
+// Descomentar para reactivarlas 
 // import { demoBombStateAt } from '../bombs/demoBombs';
 import {
   deriveDemoEndScreen,
@@ -54,6 +54,11 @@ import { demoPlayers } from '../players/demoPlayers';
 import { GameScene } from '../pixi/GameScene';
 import { approach, type CameraViewport } from '../pixi/camera';
 import { CameraRig, type CameraAim } from '../pixi/cameraRig';
+import {
+  bombsToSceneClock,
+  explosionsToSceneClock,
+  nextSceneClockOffsetMs,
+} from './sceneClock';
 
 const LOCAL_PLAYER_ID = 'bren';
 // Suavizado de la cámara (mismo enfoque exponencial que la
@@ -211,6 +216,11 @@ export class GameEngine {
   // el último ya aplicado a la escena (20 Hz, por identidad).
   private latestSnapshot: GameSnapshot | null = null;
   private appliedSnapshot: GameSnapshot | null = null;
+  // Desfase reloj servidor → escena (ver `sceneClock.ts`): las
+  // marcas de tiempo del snapshot viajan en el reloj monotónico del
+  // backend y hay que expresarlas en el de la escena (arranca en 0)
+  // para que la mecha de las bombas avance y se pinte de rojo.
+  private serverSceneOffsetMs: number | null = null;
 
   // Mapa activo: la demo vive en `demoWorld.map` (cajas
   // quemadas); el servidor, el board del snapshot. La cámara,
@@ -868,9 +878,25 @@ export class GameEngine {
     if (isNewSnapshot) {
       this.appliedSnapshot = snapshot;
       this.callbacks.onSnapshotUpdate?.(snapshot);
+
+      // `detonateAt`/`expiresAt` llegan en el reloj del servidor:
+      // se anclan al de la escena para que bombas y explosiones
+      // (se pinta de rojo, desvanecimiento).
+      this.serverSceneOffsetMs = nextSceneClockOffsetMs(
+        this.serverSceneOffsetMs,
+        snapshot.serverNowMs,
+        scene.timeMs
+      );
+      const timedBombs = bombsToSceneClock(
+        snapshot.bombs,
+        this.serverSceneOffsetMs
+      );
+
       scene.setPlayers(snapshot.players);
-      scene.setBombs(snapshot.bombs);
-      scene.setExplosions(snapshot.explosions);
+      scene.setBombs(timedBombs);
+      scene.setExplosions(
+        explosionsToSceneClock(snapshot.explosions, this.serverSceneOffsetMs)
+      );
       scene.setPowerUps(snapshot.powerUps);
       // El tablero viaja en cada snapshot; la escena decide
       // si repinta (solo cuando una explosión cambia casillas).

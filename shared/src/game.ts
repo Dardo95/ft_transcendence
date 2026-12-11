@@ -116,6 +116,14 @@ export interface GameSnapshot {
   gameId: string;
   mode: GameMode;
   status: GameStatus;
+  /**
+   * Reloj absoluto del servidor (monotónico) al emitir el snapshot.
+   *
+   * `bombs.detonateAt` y `explosions.expiresAt` viajan en ese mismo
+   * dominio de tiempo, así que sin este ancla el cliente no puede
+   * compararlos con su propio reloj de escena (arranca en 0).
+   */
+  serverNowMs: number;
   elapsedMs: number;
   matchDurationMs?: number;
   countdownRemainingMs?: number;
