@@ -14,7 +14,7 @@ services:
       - ./backend/maps:/app/backend/maps:ro
       - ./backend/prisma:/app/backend/prisma
       - ./backend/test:/app/backend/test
-      - ./backend/uploads:/app/backend/uploads
+      - ft_backend_uploads:/app/backend/uploads
     environment:
       - NODE_ENV=development
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173} # Exported from Makefile when dev

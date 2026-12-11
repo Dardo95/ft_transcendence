@@ -54,6 +54,10 @@ On the first `make`, the Makefile creates `.env` from `.env.example` and generat
 
 If you change the database password after the first launch, remove the existing database volume with `make clean-db` before starting again.
 
+Uploaded avatars are stored separately in the persistent `ft_backend_uploads` Docker volume. A newly created volume is initialized with the default/demo avatars from the backend image. Existing files in the host `backend/uploads` directory are not imported automatically.
+
+`make clean-db` preserves avatars, while `make clean` and `make fclean` remove all project volumes, including uploaded avatars.
+
 ### Launch and commands
 
 ```bash
@@ -74,9 +78,9 @@ A second `make` with no changes does nothing. Other targets:
 | Command | Effect |
 | --- | --- |
 | `make down` | Stops the containers. |
-| `make clean-db` | Deletes the database volume. |
-| `make clean` | Stops and removes containers and volumes; keeps images. |
-| `make fclean` | Deletes containers, images, volumes, certificates and local builds. |
+| `make clean-db` | Deletes only the database volume; preserves uploaded avatars. |
+| `make clean` | Stops and removes containers and all project volumes, including avatars; keeps images. |
+| `make fclean` | Deletes containers, images, all project volumes (including avatars), certificates and local builds. |
 | `make re` | `clean` then `make`. |
 | `make dev` | Development mode with hot reload, without nginx: http://\<your-ip\>:5173. |
 | `make studio` | Opens the Prisma Studio database GUI in the browser. |
