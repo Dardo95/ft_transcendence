@@ -82,7 +82,7 @@ describe('bombsToSceneClock', () => {
     const [converted] = bombsToSceneClock([original], -1_000);
 
     expect(converted).not.toBe(original);
-    expect(converted).toEqual({ ...original, detonateAt: 4_400_000 });
+    expect(converted).toEqual({ ...original, detonateAt: 5_400_000 });
     expect(original.detonateAt).toBe(5_401_000);
   });
 
