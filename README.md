@@ -136,7 +136,7 @@ The Prisma schema is in [`backend/prisma/schema.prisma`](backend/prisma/schema.p
 erDiagram
     users ||--o{ friendships : "sends (requesterId)"
     users ||--o{ friendships : "receives (addresseeId)"
-    users ||--o{ match_players : plays
+    users ||--o{ match_players : are
     matches ||--o{ match_players : has
 
     users {
