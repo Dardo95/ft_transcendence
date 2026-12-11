@@ -1,5 +1,5 @@
 import type { GamePlayerSnapshot } from '@transcendence/shared';
-import type { Application } from 'pixi.js';
+import type { WebGLRenderer } from 'pixi.js';
 
 import { TILE_SIZE } from '../map/TileMap';
 import type { GameScene } from './GameScene';
@@ -28,7 +28,7 @@ export interface CameraRigRefs {
   /** Contenedor del canvas (lee su tamaño). */
   container: HTMLElement;
   /** Renderer de Pixi (lo reajusta al contenedor). */
-  app: Application;
+  renderer: WebGLRenderer;
   /** Posición de escena (la muta al encuadrar). */
   camera: { x: number; y: number };
   /** Tamaño del viewport en px (lo muta al ajustar). */
@@ -50,7 +50,7 @@ export interface CameraRigRefs {
  */
 export class CameraRig {
   private readonly container: HTMLElement;
-  private readonly app: Application;
+  private readonly renderer: WebGLRenderer;
   private readonly camera: { x: number; y: number };
   private readonly viewport: CameraViewport;
   private readonly mapSize: { width: number; height: number };
@@ -59,7 +59,7 @@ export class CameraRig {
 
   constructor(refs: CameraRigRefs) {
     this.container = refs.container;
-    this.app = refs.app;
+    this.renderer = refs.renderer;
     this.camera = refs.camera;
     this.viewport = refs.viewport;
     this.mapSize = refs.mapSize;
@@ -143,7 +143,7 @@ export class CameraRig {
     this.viewport.height = ch;
     // El renderer vive exactamente en el contenedor: el mapa
     // se mueve con la cámara en vez de scrollear a mano.
-    this.app.renderer.resize(cw, ch);
+    this.renderer.resize(cw, ch);
     scene.scale.set(
       fitWholeMap
         ? computeMapViewportFit(

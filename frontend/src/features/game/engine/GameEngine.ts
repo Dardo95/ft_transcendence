@@ -7,7 +7,14 @@ import {
   type GameSnapshot,
   type MovementInput,
 } from '@transcendence/shared';
-import { Application, Texture, type Ticker } from 'pixi.js';
+import {
+  BufferImageSource,
+  Container,
+  Texture,
+  Ticker,
+  UPDATE_PRIORITY,
+  WebGLRenderer,
+} from 'pixi.js';
 import type { RefObject } from 'react';
 
 import { useAuthStore } from '../../auth/store/useAuthStore';
@@ -159,15 +166,108 @@ export interface GameEngineOptions {
 }
 
 /**
- * Motor imperativo de la partida: posee el `Application` de Pixi,
- * la escena, la conexión, el teclado, el piloto de la demo, la
- * cámara y el loop de tick.
+ * Único anfitrión Pixi para toda la SPA: renderer WebGL, stage
+ * raíz y ticker compartidos por todos los `GameEngine`.
+ *
+ * Se crea el `WebGLRenderer` directamente en vez de pasar por
+ * `Application`: el auto-detect de Pixi prueba el soporte WebGL
+ * con un canvas temporal (`isWebGLSupported`) y lo libera con
+ * `WEBGL_lose_context.loseContext()`, que Firefox registra en
+ * consola como "WebGL context was lost." en cada página que
+ * monta el juego. Sin auto-detect no hay sonda ni pérdida.
+ *
+ * El anfitrión nunca se destruye en vida de la SPA: los motores
+ * se limitan a enganchar/denganchar escena, ticker y canvas.
+ * Destruirlo (o perder su contexto) acumularía contextos vivos
+ * o reintroduciría el aviso anterior; el contexto solo muere
+ * con la página.
+ */
+interface PixiHost {
+  renderer: WebGLRenderer;
+  stage: Container;
+  ticker: Ticker;
+}
+
+let sharedPixiHost: PixiHost | null = null;
+let sharedPixiHostReady: Promise<PixiHost> | null = null;
+
+function getSharedPixiHost(): PixiHost {
+  if (!sharedPixiHost) {
+    const renderer = new WebGLRenderer();
+    const stage = new Container();
+    const ticker = new Ticker();
+
+    // Mismo orden que el TickerPlugin de `Application`: primero
+    // el tick del motor (prioridad normal) y el render al final.
+    ticker.add(
+      () => renderer.render({ container: stage }),
+      undefined,
+      UPDATE_PRIORITY.LOW
+    );
+
+    sharedPixiHost = { renderer, stage, ticker };
+  }
+
+  return sharedPixiHost;
+}
+
+function initSharedPixiHost(): Promise<PixiHost> {
+  sharedPixiHostReady ??= (async (): Promise<PixiHost> => {
+    const host = getSharedPixiHost();
+
+    // Firefox avisa "Alpha-premult and y-flip are deprecated for
+    // non-DOM-Element uploads" al subir píxeles sin elemento DOM:
+    // WHITE (mallas y Graphics) es un array de píxeles. El
+    // premultiplicado no altera un blanco opaco, así que se sube
+    // sin la bandera: mismo resultado, sin el aviso en consola.
+    Texture.WHITE.source.alphaMode = 'no-premultiply-alpha';
+
+    // `Texture.EMPTY` no tiene píxeles: Pixi la reserva en GPU
+    // con `texImage2D(..., null)` y, si acaba muestreada en un
+    // draw, Firefox la rellena a cero perezosamente y avisa
+    // "Tex image TEXTURE_2D level 0 is incurring lazy
+    // initialization". Respaldarla con un texel transparente
+    // real la sube completa desde el primer bind, sin aviso y
+    // con el mismo aspecto (invisible).
+    Texture.EMPTY.source = new BufferImageSource({
+      resource: new Uint8Array([0, 0, 0, 0]),
+      width: 1,
+      height: 1,
+      alphaMode: 'no-premultiply-alpha',
+    });
+
+    await host.renderer.init({
+      background: '#0f1026',
+      antialias: false,
+      // Pide la GPU dedicada al navegador: la animación y la
+      // sombra son casi gratis, lo caro es el relleno del zoom.
+      powerPreference: 'high-performance',
+      resolution: window.devicePixelRatio || 1,
+      autoDensity: true,
+    });
+
+    return host;
+  })().catch((error: unknown) => {
+    // Sin renderer no se reutiliza la instancia: el reintento
+    // (runId nuevo) debe poder crear otra limpia.
+    sharedPixiHost = null;
+    sharedPixiHostReady = null;
+    throw error;
+  });
+
+  return sharedPixiHostReady;
+}
+
+/**
+ * Motor imperativo de la partida: usa el anfitrión Pixi
+ * compartido (renderer, stage y ticker), la escena, la conexión,
+ * el teclado, el piloto de la demo, la cámara y el loop de tick.
  *
  * La vista React (`GameViewport`) solo lo crea, replica sus
  * callbacks a `useState` y lo destruye al desmontar. La semántica
  * de StrictMode es idéntica a la del efecto original: `start()` es
- * idempotente por guardas y `destroy()` es seguro aunque `app.init`
- * siga en vuelo.
+ * idempotente por guardas y `destroy()` es seguro aunque la
+ * inicialización del renderer siga en vuelo.
  */
 export class GameEngine {
   private readonly container: HTMLElement;
@@ -177,16 +277,16 @@ export class GameEngine {
   // false → arranca en modo demo sin tocar el backend.
   private readonly serverMode: boolean;
 
-  private readonly app = new Application();
+  private readonly host = getSharedPixiHost();
   private connection!: GameConnection;
   private keyboard!: KeyboardController;
   private resizeObserver: ResizeObserver | null = null;
 
   private scene: GameScene | null = null;
   private destroyed = false;
-  // true cuando `app.init` terminó bien: `destroy()` solo
-  // destruye una app inicializada (destruir a medio crear
-  // lanza y ensuciaría la consola en StrictMode).
+  // true cuando este motor ya enganchó la app compartida
+  // (canvas en su contenedor y ticker dado de alta): solo
+  // entonces `destroy()` tiene ticker/canvas que desenganchar.
   private initialized = false;
 
   // Fase actual (se refleja en el estado de React para el
@@ -198,8 +298,7 @@ export class GameEngine {
   private reconnecting = false;
 
   // Copia local del fixture: el piloto mueve a Bren y no
-  // debemos mutar el array compartido de demoPlayers (si no,
-  // al salir y volver Bren aparecería en la última posición).
+  // debemos mutar el array compartido de demoPlayers
   private readonly players = demoPlayers.map((player) => ({
     ...player,
     position: { ...player.position },
@@ -232,7 +331,6 @@ export class GameEngine {
   };
 
   // Resuelto cuando la app de Pixi termina de inicializar:
-  // la escena puede querer crearse antes (snapshot temprano).
   private resolveAppReady: () => void = () => undefined;
   private readonly appReady: Promise<void>;
 
@@ -301,7 +399,7 @@ export class GameEngine {
     // motor y se actualiza por referencia en cada uso.
     this.rig = new CameraRig({
       container: this.container,
-      app: this.app,
+      renderer: this.host.renderer,
       camera: this.camera,
       viewport: this.viewport,
       mapSize: this.mapSize,
@@ -505,14 +603,14 @@ export class GameEngine {
 
   /** Redimensiona el renderer al contenedor y reencuadra el mapa. */
   resize(): void {
-    if (this.destroyed || !this.app.renderer) {
+    if (this.destroyed || !this.initialized) {
       return;
     }
     const { clientWidth, clientHeight } = this.container;
     if (clientWidth === 0 || clientHeight === 0) {
       return;
     }
-    this.app.renderer.resize(clientWidth, clientHeight);
+    this.host.renderer.resize(clientWidth, clientHeight);
     this.fitMap();
   }
 
@@ -557,7 +655,7 @@ export class GameEngine {
     this.rig.snap(this.cameraAim());
   }
 
-  /** Limpieza total. Segura aunque `app.init` siga en vuelo. */
+  /** Limpieza total. Segura aunque la init del renderer siga en vuelo. */
   destroy(): void {
     this.destroyed = true;
     if (this.serverMode) {
@@ -567,11 +665,10 @@ export class GameEngine {
     this.connection.destroy();
     this.resizeObserver?.disconnect();
 
-    // La app puede no haber terminado de inicializar
-    // (StrictMode desmonta antes de que `app.init` resuelva):
-    // el ticker aún no existe y `destroy` puede lanzar.
+    // El ticker compartido siempre existe, pero este motor puede
+    // no haber llegado a registrarse: retirar es seguro igual.
     try {
-      this.app.ticker?.remove(this.tick);
+      this.host.ticker.remove(this.tick);
     } catch {
       // Sin ticker que retirar.
     }
@@ -583,38 +680,23 @@ export class GameEngine {
       this.scene = null;
     }
 
-    // Solo destruir si `app.init` terminó: si el desmontaje
-    // llega antes, `init()` destruirá la app en cuanto resuelva
-    // (destrucción diferida) y destruirla aquí, a medio crear,
-    // podría lanzar.
+    // El anfitrión Pixi es compartido por toda la SPA (ver
+    // `getSharedPixiHost`): nunca se destruye por montaje. Solo
+    // se desengancha este motor: ticker parado y canvas fuera
+    // del contenedor, para que el siguiente monte sobre el mismo
+    // contexto sin crearlo ni perderlo. Si el desmontaje llega
+    // con la init en vuelo, `initialized` sigue false y este
+    // motor nunca llegó a engancharse (ver `init()`).
     if (this.initialized) {
-      this.destroyPixiApp();
-    }
-  }
+      this.initialized = false;
 
-  /**
-   * Destruye la `Application` de Pixi (solo tras un `app.init`
-   * completo). Pixi libera el contexto WebGL con la extensión
-   * `WEBGL_lose_context.loseContext()` y Firefox lo registra en
-   * consola como "WebGL context was lost." en cada desmontaje.
-   * Se retira la extensión antes de destruir: el canvas sale del
-   * DOM y Firefox libera el contexto (sin aviso) al recolectarlo.
-   */
-  private destroyPixiApp(): void {
-    if ('context' in this.app.renderer) {
-      this.app.renderer.context.extensions.loseContext = undefined;
-    }
+      try {
+        this.host.ticker.stop();
+      } catch {
+        // Ticker ya parado.
+      }
 
-    try {
-      this.app.destroy(
-        { removeView: true },
-        { children: true, texture: true }
-      );
-    } catch (error) {
-      console.warn(
-        '[GameEngine] Failed to destroy Pixi Application safely:',
-        error
-      );
+      this.host.renderer.canvas.remove();
     }
   }
 
@@ -752,7 +834,7 @@ export class GameEngine {
 
     await this.appReady;
 
-    if (this.destroyed || this.scene || !this.app.stage) {
+    if (this.destroyed || this.scene) {
       return;
     }
 
@@ -761,62 +843,45 @@ export class GameEngine {
     this.activeMap = map;
     this.mapSize.width = map[0].length * TILE_SIZE;
     this.mapSize.height = map.length * TILE_SIZE;
-    this.app.stage.addChild(scene);
+    this.host.stage.addChild(scene);
     this.fitMap();
   }
 
   private readonly init = async (): Promise<void> => {
     try {
-      // Firefox avisa "Alpha-premult and y-flip are deprecated for
-      // non-DOM-Element uploads" al subir píxeles sin elemento DOM:
-      // WHITE (mallas y Graphics) y EMPTY (fallback de sprites) son
-      // arrays de píxeles. El premultiplicado no altera ni el blanco
-      // opaco ni una textura vacía, así que se suben sin la bandera:
-      // mismo resultado, sin el aviso en consola.
-      Texture.WHITE.source.alphaMode = 'no-premultiply-alpha';
-      Texture.EMPTY.source.alphaMode = 'no-premultiply-alpha';
-
-      await this.app.init({
-        background: '#0f1026',
-        antialias: false,
-        // Pide la GPU dedicada al navegador: la animación y la
-        // sombra son casi gratis, lo caro es el relleno del zoom.
-        powerPreference: 'high-performance',
-        resolution: window.devicePixelRatio || 1,
-        autoDensity: true,
-      });
+      // Una sola inicialización para el anfitrión compartido de
+      // la SPA: montajes posteriores lo reutilizan sin recrear
+      // el contexto.
+      const host = await initSharedPixiHost();
 
       if (this.destroyed) {
-        // `destroy()` corrió mientras `app.init` estaba en vuelo:
-        // en ese momento `initialized` era false y la app no se
-        // destruyó. Sin esta destrucción diferida, la Application
-        // (y su contexto WebGL) quedaría viva para siempre y
-        // Firefox terminaría perdiendo el más antiguo con
-        // "WebGL context was lost.".
-        this.destroyPixiApp();
+        // `destroy()` corrió mientras el anfitrión se
+        // inicializaba: este motor nunca se engancha (ni canvas,
+        // ni ticker, ni escena) y el anfitrión queda listo para
+        // el siguiente montaje.
         this.resolveAppReady();
         return;
       }
 
-      this.app.renderer.resize(
+      host.renderer.resize(
         this.container.clientWidth,
         this.container.clientHeight
       );
       // Sacar el canvas del flujo de layout: evita que el tamaño inline que
       // escribe Pixi (`autoDensity`) impida encoger al contenedor al salir
       // de pantalla completa.
-      this.app.canvas.style.position = 'absolute';
-      this.app.canvas.style.inset = '0';
-      this.app.canvas.style.display = 'block';
-      this.container.appendChild(this.app.canvas);
-      this.app.ticker.add(this.tick);
+      const canvas = host.renderer.canvas;
+
+      canvas.style.position = 'absolute';
+      canvas.style.inset = '0';
+      canvas.style.display = 'block';
+      this.container.appendChild(canvas);
+      host.ticker.add(this.tick);
+      host.ticker.start();
       this.initialized = true;
       this.resolveAppReady();
     } catch (error) {
-      console.error(
-        '[GameEngine] Failed to initialize Pixi Application:',
-        error
-      );
+      console.error('[GameEngine] Failed to initialize Pixi renderer:', error);
       if (!this.destroyed) {
         this.callbacks.onRendererFailed?.();
       }
@@ -830,7 +895,7 @@ export class GameEngine {
 
       if (now - this.lastFpsAt >= FPS_SAMPLE_MS) {
         this.lastFpsAt = now;
-        this.callbacks.onFps(Math.round(this.app.ticker.FPS));
+        this.callbacks.onFps(Math.round(this.host.ticker.FPS));
       }
     }
 
