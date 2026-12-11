@@ -78,6 +78,7 @@ function makeSnapshot(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
     gameId: 'game-1',
     mode: 'PUBLIC',
     status: 'RUNNING',
+    serverNowMs: 60_000,
     elapsedMs: 30_000,
     board: { width: 13, height: 11, tiles: [] },
     players: [

@@ -22,7 +22,7 @@
 /* Map CSS variables to Tailwind design tokens */
 @theme inline {
   --font-heading: 'Gabarito', sans-serif;
-  --font-sans: 'Lekton', monospace;
+  --font-sans: 'Chivo Mono', monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -334,12 +334,12 @@
   }
 }
 
-/* Darkened repeating tile_floor.png backdrop for application frames */
+/* Darkened repeating tile_floor_dirty.png backdrop for application frames */
 @utility bg-app-tiles {
   background-color: var(--background);
   background-image:
     linear-gradient(var(--app-tile-overlay), var(--app-tile-overlay)),
-    url('./assets/sprites/tile_floor.png');
+    url('./assets/sprites/tile_floor_dirty.png');
   background-repeat: repeat;
   background-size: var(--app-tile-size);
 }

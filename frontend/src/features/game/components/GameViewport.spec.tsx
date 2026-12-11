@@ -108,6 +108,7 @@ const snapshot: GameSnapshot = {
   gameId: 'game-42',
   mode: 'PUBLIC',
   status: 'RUNNING',
+  serverNowMs: 60_000,
   elapsedMs: 30_000,
   board: { width: 13, height: 11, tiles: [] },
   players: [],

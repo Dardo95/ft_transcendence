@@ -67,6 +67,7 @@ function makeSnapshot(gameId: string): GameSnapshot {
     gameId,
     mode: 'PRACTICE',
     status: 'RUNNING',
+    serverNowMs: 10_000,
     elapsedMs: 1000,
     board: { width: 1, height: 1, tiles: [['FLOOR']] },
     players: [],
