@@ -140,7 +140,7 @@ export function SidebarLegend({
               </span>
               <span className="flex items-center gap-1">
                 <kbd className={UI.game.sidebarKeycap}>WASD</kbd>
-                <kbd className={UI.game.sidebarKeycap}>↑↓←→</kbd>
+                <kbd className={UI.game.sidebarKeycap}>↑←↓→</kbd>
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
