@@ -143,7 +143,7 @@ export const UI = {
     headerLogoButton:
       'inline-flex max-w-full cursor-pointer items-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:pointer-events-auto',
     headerLogoLine:
-      'block h-auto max-h-6 w-auto max-w-full object-contain sm:h-[28.8px] sm:max-h-none md:h-[33.6px]',
+      'block h-6 w-auto max-w-full object-contain sm:h-[28.8px] md:h-[33.6px]',
     drawerHeader:
       'border-border flex items-center justify-center border-b pt-5 pb-4',
     drawerCloseBtn: `absolute top-3 right-3 ${NAV_ICON_BTN}`,
