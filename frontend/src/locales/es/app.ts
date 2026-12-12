@@ -317,7 +317,8 @@ export const appEs = {
     controlsSpace: 'ESPACIO',
     movementTitle: 'Movimiento',
     movementDescription:
-      'Muévete usando cualquiera de los dos grupos de teclas. No se permite el movimiento diagonal.',
+      'Muévete con WASD, las flechas o tocando/clicando una casilla del tablero. No se permite el movimiento diagonal.',
+    tapMove: 'Pulsa una casilla',
     arrowKeysLabel: 'Flechas',
     or: 'o',
     moveUp: 'Mover hacia arriba',
@@ -325,7 +326,9 @@ export const appEs = {
     moveLeft: 'Mover hacia la izquierda',
     moveRight: 'Mover hacia la derecha',
     actionTitle: 'Bomba',
-    actionDescription: 'Pulsa la barra espaciadora para colocar una bomba.',
+    actionDescription:
+      'Pulsa la barra espaciadora o toca/clica sobre tu personaje para colocar una bomba.',
+    tapBomb: 'Pulsa al jugador',
     placeBomb: 'Colocar bomba',
     objectiveTitle: 'Objetivo',
     objectiveDescription:

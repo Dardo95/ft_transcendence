@@ -557,8 +557,10 @@ export class GameEngine {
         this.setMovement(movement);
       },
       onPlaceBomb: () => {
-        this.clearTapNavigation();
-        this.setMovement([]);
+        if (this.tapTarget !== null) {
+          this.clearTapNavigation();
+          this.setMovement([]);
+        }
         this.placeBomb();
       },
     });
@@ -1363,9 +1365,11 @@ export class GameEngine {
     );
 
     // Pulsar sobre el propio personaje equivale a colocar una bomba.
+    // En pantallas táctiles se amplía ligeramente la zona para facilitar el toque.
+    const selfTapRadius = event.pointerType === 'touch' ? 0.75 : 0.5;
     if (
-      Math.abs(targetX - localPlayer.position.x) <= 0.5 &&
-      Math.abs(targetY - localPlayer.position.y) <= 0.5
+      Math.abs(targetX - localPlayer.position.x) <= selfTapRadius &&
+      Math.abs(targetY - localPlayer.position.y) <= selfTapRadius
     ) {
       this.clearTapNavigation();
       this.setMovement([]);

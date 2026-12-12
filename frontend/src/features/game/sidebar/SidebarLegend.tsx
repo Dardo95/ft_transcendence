@@ -125,7 +125,7 @@ export function SidebarLegend({
       )}
 
       {responsive && (
-        <div className={`hidden lg:block ${UI.game.sidebarControlsBlock}`}>
+        <div className={UI.game.sidebarControlsBlock}>
           <h3 className={UI.game.sidebarHeading}>
             <Keyboard
               className={`${UI.icon.sm} text-secondary`}
@@ -134,22 +134,30 @@ export function SidebarLegend({
             {t('app.aboutGame.controlsTitle') || 'Controls'}
           </h3>
           <div className="mt-2 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-muted-foreground">
                 {t('app.aboutGame.movementTitle') || 'Movement'}
               </span>
-              <span className="flex items-center gap-1">
+              <span className="flex flex-wrap items-center justify-end gap-1">
                 <kbd className={UI.game.sidebarKeycap}>WASD</kbd>
                 <kbd className={UI.game.sidebarKeycap}>↑←↓→</kbd>
+                <kbd className={UI.game.sidebarKeycap}>
+                  {t('app.aboutGame.tapMove') || 'Click tile'}
+                </kbd>
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-muted-foreground">
                 {t('app.aboutGame.placeBomb') || 'Place bomb'}
               </span>
-              <kbd className={UI.game.sidebarKeycap}>
-                {t('app.aboutGame.controlsSpace') || 'SPACE'}
-              </kbd>
+              <span className="flex flex-wrap items-center justify-end gap-1">
+                <kbd className={UI.game.sidebarKeycap}>
+                  {t('app.aboutGame.controlsSpace') || 'SPACE'}
+                </kbd>
+                <kbd className={UI.game.sidebarKeycap}>
+                  {t('app.aboutGame.tapBomb') || 'Click player'}
+                </kbd>
+              </span>
             </div>
           </div>
         </div>

@@ -317,7 +317,8 @@ export const appIt = {
     controlsSpace: 'SPAZIO',
     movementTitle: 'Movimento',
     movementDescription:
-      'Muoviti usando uno dei due gruppi di tasti. Non è possibile muoversi in diagonale.',
+      'Muoviti con WASD, le frecce o toccando/cliccando una casella della mappa. Non è possibile muoversi in diagonale.',
+    tapMove: 'Clicca casella',
     arrowKeysLabel: 'Frecce',
     or: 'oppure',
     moveUp: 'Muovi verso l’alto',
@@ -325,7 +326,9 @@ export const appIt = {
     moveLeft: 'Muovi a sinistra',
     moveRight: 'Muovi a destra',
     actionTitle: 'Bomba',
-    actionDescription: 'Premi la barra spaziatrice per piazzare una bomba.',
+    actionDescription:
+      'Premi la barra spaziatrice o tocca/clicca sul tuo personaggio per piazzare una bomba.',
+    tapBomb: 'Clicca giocatore',
     placeBomb: 'Piazza una bomba',
     objectiveTitle: 'Obiettivo',
     objectiveDescription:

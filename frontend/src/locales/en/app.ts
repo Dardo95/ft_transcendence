@@ -307,7 +307,8 @@ export const appEn = {
     controlsSpace: 'SPACE',
     movementTitle: 'Movement',
     movementDescription:
-      'Move using either key set. Diagonal movement is not available.',
+      'Move using WASD, Arrow keys, or by tapping/clicking a tile on the board. Diagonal movement is not available.',
+    tapMove: 'Click tile',
     arrowKeysLabel: 'Arrow keys',
     or: 'or',
     moveUp: 'Move up',
@@ -315,7 +316,9 @@ export const appEn = {
     moveLeft: 'Move left',
     moveRight: 'Move right',
     actionTitle: 'Bomb',
-    actionDescription: 'Press the Space bar to place a bomb.',
+    actionDescription:
+      'Press the Space bar or tap/click your character to place a bomb.',
+    tapBomb: 'Click player',
     placeBomb: 'Place bomb',
     objectiveTitle: 'Objective',
     objectiveDescription:
