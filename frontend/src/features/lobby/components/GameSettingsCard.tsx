@@ -1,3 +1,4 @@
+/** Collapsible match settings card with presets, sliders, and practice bot controls. */
 import { useId } from 'react';
 import {
   DEFAULT_GAME_SETTINGS,
@@ -198,6 +199,7 @@ export function GameSettingsCard({
 
   return (
     <Card className="min-w-0 p-3">
+      {/* Header & collapsed summary */}
       {isPublicMode ? (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <span className={UI.row.sectionTitleGroup}>
@@ -266,6 +268,7 @@ export function GameSettingsCard({
             isSlidersDisabled ? 'opacity-60 select-none' : 'opacity-100'
           }`}
         >
+          {/* Presets & reset */}
           <div className={UI.lobbySettings.presetsRow}>
             <div className={UI.lobbySettings.presetsGroup}>
               {SETTINGS_PRESETS.map((preset) => {
@@ -312,6 +315,7 @@ export function GameSettingsCard({
             )}
           </div>
 
+          {/* Match rule sliders */}
           <div className={UI.lobbySettings.slidersGrid}>
             <SettingRow
               label={bombsLabel}
@@ -390,6 +394,7 @@ export function GameSettingsCard({
             />
           </div>
 
+          {/* Practice bot options */}
           {isPracticeMode && (
             <div className={`mt-2.5 ${UI.shell.grid2Tight}`}>
               <div className={UI.lobbySettings.sliderCard}>

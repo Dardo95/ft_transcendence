@@ -1,3 +1,4 @@
+/** Call-to-action banner allowing the user to rejoin an already active match. */
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';

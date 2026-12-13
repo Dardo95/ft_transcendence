@@ -1,3 +1,5 @@
+/** Chat message bubble primitives with variant, alignment, and reaction slots. */
+
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';

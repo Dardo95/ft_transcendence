@@ -1,3 +1,5 @@
+/** Focus-trapped slide-out navigation drawer for authenticated routes. */
+
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -120,7 +122,7 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
         aria-hidden="true"
       />
 
-      {/* Drawer slide-out panel */}
+      {/* Drawer panel */}
       <aside
         id="app-side-drawer"
         ref={panelRef}
@@ -142,6 +144,7 @@ export function SideDrawer({ isOpen, onClose }: SideDrawerProps) {
         </Button>
 
         <div className="flex flex-col gap-6">
+          {/* Drawer header & logo */}
           <div className={UI.chrome.drawerHeader}>
             <img
               src={logoLineUrl}

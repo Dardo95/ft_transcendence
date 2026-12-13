@@ -1,16 +1,4 @@
-/**
- * Translation registry.
- * Category: Localization
- *
- * Responsible for:
- * - Registering available application translations.
- * - Mapping language codes to translation resources.
- *
- * Does not:
- * - Manage the current language.
- * - Render UI.
- * - Contain application logic.
- */
+/** Translation registry mapping supported language codes to feature locale dictionaries. */
 
 import { authEs } from './es/auth';
 import { authEn } from './en/auth';

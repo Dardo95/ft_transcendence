@@ -1,3 +1,4 @@
+/** Main lobby page orchestrating match config, matchmaking, active-match recovery, and social panels. */
 import {
   useCallback,
   useEffect,
@@ -80,10 +81,7 @@ function getGameSocketConnected() {
   return gameSocket.connected;
 }
 
-/**
- * Safety net for the transition state: if navigation never completes after
- * the server accepted the match, the lobby must not stay blocked forever.
- */
+/** Lobby page coordinating socket status, host/guest config sync, and matchmaking. */
 export function LobbyPage() {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -555,8 +553,10 @@ export function LobbyPage() {
 
   return (
     <div className="text-foreground mx-auto mb-auto w-full max-w-[1440px]">
+      {/* Connection status banner */}
       <LobbyTopBanner isGameConnected={isGameConnected} />
 
+      {/* Main lobby workspace */}
       <LobbyWorkspace
         selectedMode={selectedMode}
         onModeChange={handleModeChange}
@@ -573,6 +573,7 @@ export function LobbyPage() {
         onStart={handleStartMatchmaking}
         onCancelSearch={handleCancelSearch}
       >
+        {/* Matchmaking & lobby notifications */}
         <LobbyNotificationBoard
           error={error}
           gameError={gameError}
@@ -590,6 +591,7 @@ export function LobbyPage() {
           activeGameId={activeGameId}
         />
 
+        {/* Social panels: friends & global chat */}
         <FriendList
           onSpectate={(gameId) => {
             navigate(`/game/${gameId}?mode=spectator`);

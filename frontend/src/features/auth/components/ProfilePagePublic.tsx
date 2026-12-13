@@ -1,3 +1,4 @@
+/** Public player profile view showing presence, social actions, level progress, and stats. */
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../../locales/useLanguage';
 import { useFriendsStore } from '../../friends/store/useFriendsStore';
@@ -39,12 +40,7 @@ interface ProfilePagePublicProps {
   user: UserPublic;
 }
 
-/**
- * Public profile view.
- * Shows every UserPublic property using the same visual tokens as the
- * About Us and Project pages. Blocked users lose every social action and
- * their online status is hidden.
- */
+// Blocked users lose all social actions and have their online status hidden.
 export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
   const { t } = useLanguage();
   const friends = useFriendsStore((state) => state.friends);
@@ -207,7 +203,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
   return (
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
-        {/* Public identity */}
+        {/* Card 1: Public identity, status & social actions */}
         <Card className={UI.card.header}>
           <div className="flex flex-col items-center gap-5 text-center lg:flex-row lg:items-center lg:text-left">
             <div className="relative size-28 shrink-0">
@@ -247,6 +243,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
             </div>
           </div>
 
+          {/* Presence status & friend/block actions */}
           <div className="border-border/80 mt-5 flex flex-col items-center justify-between gap-3 border-t pt-4 sm:flex-row">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               {isBlocked ? (
@@ -392,7 +389,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
           )}
         </Card>
 
-        {/* Statistics and public properties */}
+        {/* Card 2: Level progress & match stats */}
         <Card className={UI.card.sectionLarge}>
           <div className={UI.row.header}>
             <h2 className={UI.text.sectionTitle}>

@@ -1,17 +1,6 @@
+/** Maps raw `lobby:error` messages to translation keys and detects stale-lobby resync triggers. */
 import { CHAT_LIMITS } from '@transcendence/shared';
 import type { TranslationKey } from '@/locales/translations';
-
-/**
- * Maps raw `lobby:error` messages emitted by the chat gateway to localized keys.
- *
- * Responsible for:
- * - Turning the backend's English error strings into keys under `app.lobby.*`.
- * - Detecting stale-lobby failures that require a `lobby:sync`.
- *
- * Does not:
- * - Listen to the socket (the lobby store owns that).
- * - Render UI.
- */
 
 interface LobbyErrorRule {
   marker: string;

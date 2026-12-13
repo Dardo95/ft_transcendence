@@ -1,3 +1,5 @@
+/** Custom inline SVG brand icons (Google, GitHub, LinkedIn, 42 School). */
+
 import type { SVGProps } from 'react';
 
 export const Icons = {
@@ -61,9 +63,9 @@ export const Icons = {
       aria-hidden="true"
       {...props}
     >
-      {/* Número 4 */}
+      {/* Digit 4 */}
       <path d="M11 3.5L2.5 13.5V16.5H9.5V20.5H12.5V16.5H14V13.5H12.5V3.5H11ZM9.5 13.5H6L9.5 9.2V13.5Z" />
-      {/* Número 2 */}
+      {/* Digit 2 */}
       <path d="M15.5 3.5V6.5H18.5V9.5L14.5 13.5V20.5H21.5V17.5H17.5V14.8L21.5 10.8V3.5H15.5Z" />
     </svg>
   ),

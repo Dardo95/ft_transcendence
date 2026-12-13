@@ -1,3 +1,5 @@
+/** Styled keyboard keycap primitive used for control legends and shortcuts. */
+
 import type { ReactNode } from 'react';
 import { UI } from '@/components/layout/layoutStyles';
 

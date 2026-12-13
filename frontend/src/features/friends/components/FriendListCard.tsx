@@ -1,3 +1,4 @@
+/** Friends list panel supporting collapsible lobby mode and full profile management mode. */
 import { useEffect, useId, useMemo } from 'react';
 import { useFriendsStore } from '../store/useFriendsStore';
 import type { FriendUser } from '../service/friendsService';
@@ -237,13 +238,11 @@ export function FriendList({ onSpectate, variant = 'lobby' }: FriendListProps) {
             </div>
           )}
 
-          {/* Incoming group invitations and friend requests (in Lobby they live in LobbyNotificationBoard) */}
+          {/* Lobby renders incoming requests in LobbyNotificationBoard instead. */}
           {variant === 'profile' && <IncomingRequests variant={variant} />}
 
-          {/* Add friend search (collapsible in Lobby, always open on Profile) */}
           {(!isLobby || isAddOpen) && <AddFriendCard variant={variant} />}
 
-          {/* Confirmed friends */}
           <div
             className={`${UI.list.friendsScroll} ${
               variant === 'profile'

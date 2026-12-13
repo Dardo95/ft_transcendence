@@ -1,3 +1,5 @@
+/** Hook that surfaces global Sonner toasts for incoming lobby invites and friend requests. */
+
 import { TIMING_DEFAULTS } from '@transcendence/shared';
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';

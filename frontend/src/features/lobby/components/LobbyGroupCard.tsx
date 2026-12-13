@@ -1,3 +1,4 @@
+/** Lobby party card displaying player slots, character color picker, and quick friend invites. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Send, UserPlus, Users, X } from 'lucide-react';
 import {
@@ -166,6 +167,7 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
     <Card className={UI.lobbyStatus.card}>
       {lobby ? (
         <div className={UI.lobbyStatus.stack}>
+          {/* Header & host badge */}
           <div className={UI.lobbyStatus.header}>
             <div className={UI.lobbyStatus.titleGroup}>
               <Users
@@ -185,6 +187,7 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
             )}
           </div>
 
+          {/* Player slots & quick invite */}
           <ul className={UI.lobbyStatus.slotsGrid}>
             {slots.map(({ color, member }, index) => {
               const spriteUrl = CHARACTER_SPRITES[color];
@@ -360,6 +363,7 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
             })}
           </ul>
 
+          {/* Character color picker */}
           <div
             className={`${UI.lobbySettings.colorRow} mt-0 ${
               disabled ? 'opacity-60 select-none' : ''
@@ -417,6 +421,7 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
             </div>
           </div>
 
+          {/* Group actions */}
           {lobby.members.length > 1 && (
             <Button type="button" variant="destructive" onClick={leaveLobby}>
               {t('app.lobby.leaveGroup') || 'Leave group'}

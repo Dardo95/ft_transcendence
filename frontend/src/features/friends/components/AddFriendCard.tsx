@@ -1,3 +1,4 @@
+/** User search card with debounced autocomplete and friend request submission. */
 import { useState, useEffect, useRef } from 'react';
 import { TIMING_DEFAULTS } from '@transcendence/shared';
 import { Link } from 'react-router-dom';
@@ -41,20 +42,18 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
 
-  // Per-user friend request submission state
   const [sendingUser, setSendingUser] = useState<string | null>(null);
   const [sentMap, setSentMap] = useState<Record<string, boolean>>({});
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
 
   useAutoDismiss(feedback, () => setFeedback(null));
 
-  // Reference used to cancel an in-flight search request
   const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const query = targetUsername.trim();
 
-    // Require at least 2 characters; clear results when the query is empty
+    // Require at least 2 characters before querying the backend.
     if (query.length < 2) {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
@@ -67,9 +66,7 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
       return;
     }
 
-    // Debounce shared with the rest of the application
     const timer = setTimeout(async () => {
-      // Cancel the previous request if there was one
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -117,7 +114,6 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
     };
   }, [targetUsername, t]);
 
-  // Send the request to POST /api/users/me/friend-requests
   async function handleSendRequest(username: string) {
     if (!username.trim() || sendingUser) return;
 
@@ -263,7 +259,6 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
         </Button>
       </form>
 
-      {/* General success or error feedback */}
       {feedback && (
         <p
           role={feedback.isError ? 'alert' : 'status'}
@@ -275,7 +270,6 @@ export function AddFriendCard({ variant = 'lobby' }: AddFriendCardProps) {
         </p>
       )}
 
-      {/* Autocomplete search results stacked cleanly below the form */}
       {showDropdown && (
         <div
           className={`max-h-56 w-full overflow-y-auto p-1.5 shadow-2xl ${UI.card.inner} ${UI.row.dividerList}`}

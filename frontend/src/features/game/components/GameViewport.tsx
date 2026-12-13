@@ -253,6 +253,7 @@ export function GameViewport({
             : UI.game.viewportColumn
         }
       >
+        {/* Top HUD bar */}
         {hudModel && (
           <GameTopBar
             model={hudModel}
@@ -276,6 +277,7 @@ export function GameViewport({
             }
           />
         )}
+        {/* Canvas & overlays */}
         <div
           ref={containerRef}
           className={`${UI.game.viewportFrame} ${
@@ -329,6 +331,7 @@ export function GameViewport({
         </div>
       </div>
 
+      {/* Game sidebar */}
       <aside
         className={
           isFullscreen

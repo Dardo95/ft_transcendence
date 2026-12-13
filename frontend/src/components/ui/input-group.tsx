@@ -1,3 +1,5 @@
+/** Composable input group primitives combining inputs, textareas, addons, and buttons. */
+
 'use client';
 
 import * as React from 'react';

@@ -1,3 +1,5 @@
+/** Hook that auto-dismisses transient UI feedback after a configurable delay. */
+
 import { TIMING_DEFAULTS } from '@transcendence/shared';
 import { useEffect, useRef } from 'react';
 

@@ -1,3 +1,6 @@
+/** Client-side helper that center-crops an image file into a square JPEG blob. */
+
+/** Center-crops an image file into a `size × size` JPEG blob. */
 export function cropImageToSquare(file: File, size = 400): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

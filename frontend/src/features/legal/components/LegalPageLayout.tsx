@@ -1,3 +1,4 @@
+/** Shared page layout for static legal documents (privacy policy, terms of service). */
 import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/locales/useLanguage';

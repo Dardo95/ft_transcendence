@@ -1,3 +1,5 @@
+/** Public footer displaying copyright info and navigation links to info/legal pages. */
+
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../../locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
@@ -9,9 +11,7 @@ export function FooterPublic() {
 
   return (
     <footer className={UI.chrome.footer}>
-      {/* Legal and About Links */}
       <nav className={UI.chrome.footerNav}>
-        {/* Year and Application Title */}
         <span>{APP_COPYRIGHT}</span>
         <span aria-hidden="true" className={UI.chrome.footerSepPrimary}>
           ✦

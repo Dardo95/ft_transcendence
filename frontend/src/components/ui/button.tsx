@@ -1,3 +1,5 @@
+/** Button primitive with CVA visual variants, sizes, and Radix Slot support. */
+
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';

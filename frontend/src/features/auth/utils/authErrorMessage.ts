@@ -1,8 +1,10 @@
+/** Maps authentication API and network failures to translation error keys. */
 import { ApiError } from '@/api/api';
 import type { TranslationKey } from '@/locales/translations';
 
 type AuthMode = 'login' | 'register';
 
+/** Resolves an unknown login/register error into a user-facing translation key. */
 export function resolveAuthErrorKey(
   error: unknown,
   mode: AuthMode

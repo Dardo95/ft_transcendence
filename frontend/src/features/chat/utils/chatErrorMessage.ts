@@ -1,3 +1,4 @@
+/** Maps `chat:send` WebSocket exception payloads to localized translation keys. */
 import { CHAT_LIMITS } from '@transcendence/shared';
 import type { TranslationKey } from '@/locales/translations';
 
@@ -30,10 +31,7 @@ const CHAT_ERROR_RULES: ChatErrorRule[] = [
   },
 ];
 
-/**
- * Extracts a `chat:send` error message from a raw `exception` socket payload.
- * Returns `null` when the payload does not belong to `chat:send`.
- */
+/** Extracts a `chat:send` error message from a raw socket `exception` payload, or null if unrelated. */
 export function readChatSendExceptionMessage(payload: unknown): string | null {
   if (typeof payload !== 'object' || payload === null) {
     return null;

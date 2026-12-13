@@ -1,3 +1,5 @@
+/** Chat message layout primitives (group, avatar, header, content, and footer). */
+
 import * as React from 'react';
 import { cn } from 'cn';
 import { UI } from '@/components/layout/layoutStyles';

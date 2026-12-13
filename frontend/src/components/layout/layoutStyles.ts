@@ -1,12 +1,6 @@
 /**
- * Theme-bound UI design tokens wired to the rgba() CSS variables in src/index.css.
- * Plain Tailwind strings only: no wrapper components, no stylesheets.
- * Every visual surface resolves through the semantic tokens mapped in @theme inline
- * so pages, primitives, and the in-match HUD share one source of truth.
- *
- * Only genuinely reused base primitives live as top-level `const`s;
- * single-use tokens are written directly inside `UI`.
- * Category: UI Design Tokens
+ * Theme-bound Tailwind UI design tokens wired to the CSS variables in src/index.css.
+ * Reused base primitives live at top level; single-use tokens live directly inside `UI`.
  */
 
 /* Shared base primitives (reused across multiple tokens) */

@@ -1,3 +1,4 @@
+/** Shared lobby types, panel layout presets, settings presets, and formatting helpers. */
 import {
   GAME_PRESETS,
   QUICK_GAME_SETTINGS,
@@ -104,14 +105,12 @@ export function settingsEqual(a: GameSettings, b: GameSettings): boolean {
   );
 }
 
-/**
- * Nivel del lobby (1–MAX_SPEED_LEVEL) → casillas/s del motor (fuente única en `shared`).
- */
+/** Convert a lobby speed level (1–MAX_SPEED_LEVEL) to engine tiles/s via `shared`. */
 export function speedTilesPerSecond(level: number): number {
   return speedLevelToTilesPerSecond(level);
 }
 
-/** Formatea una duración en segundos como "M:SS" (ej. 150 → "2:30"). */
+/** Format a duration in seconds as "M:SS" (e.g. 150 -> "2:30"). */
 export function formatDurationSeconds(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   const secs = seconds % 60;

@@ -1,3 +1,4 @@
+/** Collapsible lobby header banner with greeting, socket status indicator, and layout presets. */
 import { useId } from 'react';
 
 import {
@@ -118,7 +119,7 @@ export function LobbyTopBanner({ isGameConnected }: Props) {
 
   return (
     <Card id={panelId} className={UI.lobbyBanner.cardBase}>
-      {/* Banner Background */}
+      {/* Banner backdrop */}
       <div
         className={
           isOpen ? UI.lobbyBanner.backdrop : UI.lobbyBanner.backdropCollapsed
@@ -151,9 +152,9 @@ export function LobbyTopBanner({ isGameConnected }: Props) {
         </button>
       </div>
 
+      {/* Expanded vs collapsed banner body */}
       {isOpen ? (
         <div className={UI.lobbyBanner.openBody}>
-          {/* Left Column: Welcome Copy */}
           <div className={UI.lobbyBanner.content}>
             <h2 className={UI.lobbyBanner.heading}>
               {greetingPrefix}
@@ -168,7 +169,6 @@ export function LobbyTopBanner({ isGameConnected }: Props) {
             </p>
           </div>
 
-          {/* Right Column: Art + Bottom-right Layout Presets */}
           <div className={UI.lobbyBanner.rightCol}>
             <div className={UI.lobbyBanner.artWrap} aria-hidden="true">
               <span className={UI.lobbyBanner.artGlow} />
@@ -187,7 +187,6 @@ export function LobbyTopBanner({ isGameConnected }: Props) {
         </div>
       ) : (
         <div className={UI.lobbyBanner.collapsedBody}>
-          {/* Left: clickable greeting */}
           <div className={UI.lobbyBanner.headingCompactWrap}>
             <h2 className={UI.lobbyBanner.headingCompact}>
               <button
@@ -203,7 +202,6 @@ export function LobbyTopBanner({ isGameConnected }: Props) {
             </h2>
           </div>
 
-          {/* Center (lg+) / Row 2 (< lg): layout presets */}
           <div className={UI.lobbyBanner.collapsedPresets}>
             {presetSelector}
           </div>

@@ -28,9 +28,6 @@ export const appEn = {
     matchUnavailableSubtitle: 'This match does not exist or has already ended.',
   },
   general: {
-    battlefield: 'ENTER THE ARENA',
-    subTitle:
-      'Register or log in to join multiplayer matches, compete with other players, and connect with friends.',
     userLabel: 'User',
     connectedAs: 'Logged in as',
     termsOfService: 'Terms of Service',

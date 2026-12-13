@@ -1,3 +1,4 @@
+/** Inline password change form with local validation and backend error mapping. */
 import { useState, type FormEvent } from 'react';
 import {
   PASSWORD_MAX_LENGTH,
@@ -33,11 +34,6 @@ function apiErrorMessage(error: ApiError): string {
   return Array.isArray(message) ? message.join(' ') : String(message ?? '');
 }
 
-/**
- * Form component for changing the user's password.
- * Validates locally first, then maps the backend 400/403 responses to
- * translated field or form errors.
- */
 export function ChangePasswordForm({
   onChangePassword,
   onCancel,
@@ -52,7 +48,6 @@ export function ChangePasswordForm({
     useState<PasswordChangeFormErrors['newPassword']>(undefined);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Clears the error for a specific field when the user starts typing in it.
   function clearFieldError(field: keyof PasswordChangeFormErrors) {
     if (!fieldErrors[field]) return;
 

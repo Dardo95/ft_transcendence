@@ -33,9 +33,6 @@ export const appIt = {
     matchUnavailableSubtitle: 'Questa partita non esiste o è già terminata.',
   },
   general: {
-    battlefield: 'ENTRA NELL’ARENA',
-    subTitle:
-      'Registrati o accedi per partecipare a partite multigiocatore, sfidare altri giocatori e connetterti con gli amici.',
     userLabel: 'Utente',
     connectedAs: 'Connesso come',
     termsOfService: 'Termini di servizio',

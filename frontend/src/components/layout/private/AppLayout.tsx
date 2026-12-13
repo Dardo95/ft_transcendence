@@ -1,20 +1,4 @@
-/**
- * Main application layout.
- * Category: Layout Component
- *
- * Responsible for:
- * - Defining the common application page structure.
- * - Rendering shared layout elements.
- * - Providing the main content area.
- *
- * Typical structure:
- * - Header
- * - Main content
- * - Footer
- *
- * Does not:
- * - Contain feature-specific business logic.
- */
+/** Authenticated application shell combining header, side drawer, modals, main outlet, and footer. */
 
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
@@ -30,30 +14,28 @@ export function AppLayout() {
 
   return (
     <div className={UI.chrome.appFrame}>
-      {/* Modal for session replacement */}
+      {/* Global session & match guard modals */}
       <SessionReplacedDialog />
-
-      {/* Confirmación de salida (GAME-F-17) */}
       <LeaveMatchDialog />
 
-      {/* Top navigation bar */}
+      {/* Top navigation header */}
       <Header
         onOpenDrawer={() => setIsDrawerOpen(true)}
         isDrawerOpen={isDrawerOpen}
       />
 
-      {/* Collapsible left navigation drawer */}
+      {/* Slide-out navigation drawer */}
       <SideDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
       />
 
-      {/* Main view container rendered by React Router */}
+      {/* Main page content */}
       <main className={UI.chrome.appMain}>
         <Outlet />
       </main>
 
-      {/* Application footer */}
+      {/* Footer */}
       <Footer />
     </div>
   );

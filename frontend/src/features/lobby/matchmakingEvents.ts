@@ -1,16 +1,4 @@
-/**
- * Lectores de los eventos de matchmaking del gateway de juego.
- *
- * Responsable:
- * - Validar los payloads de `game:matchmakingStatus`, `game:found`
- *   y `game:matchmakingCancelled` (llegan como `unknown`).
- * - Calcular los segundos restantes de un countdown del servidor.
- * - Construir la ruta de navegación a la partida.
- *
- * No:
- * - Escuchar el socket (lo hace `LobbyPage`).
- * - Mantener estado de UI.
- */
+/** Parsers and helpers for game-gateway matchmaking socket events and routes. */
 
 export type MatchmakingUpdate =
   | { type: 'searching' }
@@ -35,9 +23,8 @@ function readGameId(value: unknown): string | null {
 }
 
 /**
- * `game:matchmakingStatus` → actualización de UI.
- * Devuelve `null` si el payload no aporta nada (estado desconocido
- * o COUNTDOWN sin fecha fin válida).
+ * Parse a `game:matchmakingStatus` payload into a UI update.
+ * Returns `null` for unknown statuses or a `COUNTDOWN` without a valid end time.
  */
 export function readMatchmakingStatus(
   payload: unknown,
@@ -85,24 +72,24 @@ export function readMatchmakingStatus(
   return null;
 }
 
-/** `game:found` → id de la partida creada, o null si no vale. */
+/** Extract the created match ID from a `game:found` payload, or `null` if invalid. */
 export function readGameFoundId(payload: unknown): string | null {
   const data = asRecord(payload);
   return data ? readGameId(data.gameId) : null;
 }
 
-/** `game:matchmakingCancelled` → si la cancelación fue efectiva. */
+/** Check whether a `game:matchmakingCancelled` payload confirms cancellation. */
 export function readCancelResult(payload: unknown): boolean {
   const data = asRecord(payload);
   return data?.cancelled === true;
 }
 
-/** Segundos restantes de un countdown del servidor (mínimo 0). */
+/** Compute remaining seconds for a server countdown (clamped to 0). */
 export function countdownSeconds(endsAt: number, nowMs: number): number {
   return Math.max(0, Math.ceil((endsAt - nowMs) / 1000));
 }
 
-/** Ruta de la partida con el mapa elegido en el lobby. */
+/** Build the match route including the selected lobby map query parameter. */
 export function gameRoute(gameId: string, mapId: string): string {
   return `/game/${gameId}?map=${mapId}`;
 }

@@ -1,3 +1,4 @@
+/** Live matchmaking status banner showing search progress, countdown, and start/cancel actions. */
 import { PLAYER_LIMITS } from '@transcendence/shared';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';

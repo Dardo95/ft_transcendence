@@ -1,3 +1,4 @@
+/** Two-column lobby layout composing game setup controls alongside the social sidebar. */
 import type { ReactNode } from 'react';
 
 import { UI } from '@/components/layout/layoutStyles';
@@ -57,13 +58,13 @@ export function LobbyWorkspace({
     settings,
   };
 
-  // En práctica local el jugador configura su propia partida aunque no sea
-  // el anfitrión del grupo.
+  // In local practice mode, the player configures their own match even if not the group host.
   const canEditSettings = canEditConfig;
   const controlsDisabled = disabled || isSearching;
 
   return (
     <div className={UI.shell.lobbyGrid}>
+      {/* Left column: group, mode, map, settings & start */}
       <section
         aria-label={t('app.lobby.gameModuleLabel') || 'Game setup'}
         className={UI.shell.stack}
@@ -106,6 +107,7 @@ export function LobbyWorkspace({
         />
       </section>
 
+      {/* Right column: social sidebar (notifications, friends, chat) */}
       <aside
         aria-label={t('app.lobby.socialModuleLabel') || 'Social'}
         className={UI.shell.lobbySocialColumn}

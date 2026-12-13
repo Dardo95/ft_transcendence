@@ -1,3 +1,4 @@
+/** Private profile page with inline account editing, stats, friends, and blocked users. */
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../../locales/useLanguage';
@@ -55,11 +56,7 @@ interface ProfilePagePrivateProps {
   user: UserPrivate;
 }
 
-/**
- * Private profile view.
- * Read-first layout: values stay visible as text and only the targeted field
- * switches to an inline form when its pencil button is pressed.
- */
+// Read-first layout: values stay visible as text until their edit button is clicked.
 export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
   const navigate = useNavigate();
   const checkAuth = useAuthStore((state) => state.checkAuth);
@@ -178,14 +175,12 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     setFieldErrors((current) => ({ ...current, [field]: undefined }));
   };
 
-  // Validate the input for a specific field and return any validation error key.
   const validateField = (
     field: AccountField,
     value: string
   ): ValidationErrorKey | null =>
     field === 'username' ? validateUsername(value) : validateEmail(value);
 
-  // Submit the updated value for a specific field, handling validation, API call, and error/success state.
   const submitField = async (field: AccountField) => {
     setError(null);
     setSuccess(null);
@@ -285,7 +280,6 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     }
   };
 
-  // Handle form submission for the inline edit form, submitting the currently editing field.
   const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (editingField && editingField !== 'password') {
@@ -293,7 +287,6 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     }
   };
 
-  // Define the editable and read-only fields for rendering, including labels, values, and editability.
   const editableFields = [
     {
       key: 'username' as const,
@@ -322,7 +315,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
   return (
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
-        {/* Editable profile details */}
+        {/* Card 1: Account info, avatar & inline editing */}
         <Card className={UI.card.header}>
           <div className={UI.row.header}>
             <div className="flex flex-wrap items-center gap-2">
@@ -338,7 +331,6 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,220px)_1fr]">
-            {/* Avatar selector */}
             <div className="flex flex-col items-center gap-3 text-center">
               <AvatarUpload
                 currentAvatarUrl={user.avatarUrl}
@@ -347,7 +339,6 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
               />
             </div>
 
-            {/* Editable username, email and password */}
             <div className={`text-left ${UI.form.stack}`}>
               {editableFields.map((field) => {
                 const isEditing = editingField === field.key;
@@ -524,6 +515,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
                 );
               })}
 
+              {/* Password section */}
               {user.hasPassword && (
                 <div className={UI.card.innerPadded}>
                   {editingField === 'password' ? (
@@ -579,7 +571,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
           </div>
         </Card>
 
-        {/* Read-only account information */}
+        {/* Card 2: Level progress & match stats */}
         <Card className={UI.card.sectionLarge}>
           <div className={UI.row.header}>
             <h2 className={UI.text.sectionTitle}>
@@ -597,7 +589,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
           <ProfileStatsSection username={user.username} />
         </Card>
 
-        {/* Friends and social management */}
+        {/* Friends list */}
         <FriendList
           variant="profile"
           onSpectate={(gameId) => {
@@ -605,7 +597,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
           }}
         />
 
-        {/* Blocked users management */}
+        {/* Blocked users */}
         <BlockedUsersCard />
       </div>
     </div>

@@ -1,3 +1,4 @@
+/** Shared XP and level progress bar rendered on private and public profiles. */
 import {
   levelFromXp,
   XP_PER_LEVEL,
@@ -11,10 +12,6 @@ interface LevelProgressProps {
   variant?: 'primary' | 'secondary';
 }
 
-/**
- * Shared XP/level bar used by both the private and the public profile.
- * Every 100 XP grants a new level.
- */
 export function LevelProgress({ xp, variant = 'primary' }: LevelProgressProps) {
   const { t } = useLanguage();
   const level = levelFromXp(xp);

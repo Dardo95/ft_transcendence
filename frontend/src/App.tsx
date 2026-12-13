@@ -1,17 +1,4 @@
-/**
- * Application root component.
- * Category: Application
- *
- * Responsible for:
- * - Defining the main application structure.
- * - Registering global providers and application-level components.
- * - Defining the main routing structure.
- *
- * Does not:
- * - Contain business logic.
- * - Perform API requests directly.
- * - Manage feature-specific state.
- */
+/** Root application component defining routes, layouts, and global session providers. */
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';

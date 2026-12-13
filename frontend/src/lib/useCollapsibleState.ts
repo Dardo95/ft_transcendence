@@ -1,3 +1,5 @@
+/** LocalStorage-backed collapsible panel state with an in-memory fallback. */
+
 import { useCallback, useSyncExternalStore } from 'react';
 
 const listeners = new Map<string, Set<() => void>>();

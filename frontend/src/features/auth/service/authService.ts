@@ -1,21 +1,4 @@
-/**
- * Authentication service.
- * Category: Service
- *
- * Responsible for:
- * - Performing login operations.
- * - Performing registration operations.
- * - Performing logout operations.
- * - Handling authentication-related API operations.
- *
- * Uses the API client to communicate with the backend.
- *
- * Does not:
- * - Render UI.
- * - Manage React component state.
- * - Contain user-facing translations.
- */
-
+/** HTTP service for authentication, session bootstrap, and profile/avatar mutations. */
 import { apiFetch } from '../../../api/api';
 import type {
   AuthCredentials,
@@ -26,7 +9,7 @@ import type {
   UserPrivate,
 } from '@transcendence/shared';
 
-// Sends the registration HTTP request for a new user.
+/** Registers a new local user account. */
 export async function registerUser(
   credentials: AuthCredentials
 ): Promise<void> {
@@ -36,7 +19,7 @@ export async function registerUser(
   });
 }
 
-// Sends the login HTTP request for an existing user.
+/** Authenticates an existing user and sets the session cookie. */
 export async function loginUser(credentials: AuthCredentials): Promise<void> {
   await apiFetch<void>('/auth/login', {
     method: 'POST',
@@ -44,14 +27,14 @@ export async function loginUser(credentials: AuthCredentials): Promise<void> {
   });
 }
 
-// Sends the logout HTTP request to terminate the user session.
+/** Terminates the active server session. */
 export async function logoutUser(): Promise<void> {
   await apiFetch<void>('/auth/logout', {
     method: 'POST',
   });
 }
 
-// Public session bootstrap. Returns null when there is no active session.
+/** Bootstraps the current session; returns null when unauthenticated. */
 export async function fetchSession(): Promise<UserPrivate | null> {
   const response = await apiFetch<{ user: UserPrivate | null }>(
     '/auth/session',
@@ -62,15 +45,14 @@ export async function fetchSession(): Promise<UserPrivate | null> {
   return response.user ?? null;
 }
 
-// Protected private profile. Throws 401 when there is no valid session.
+/** Fetches the authenticated user's private profile (throws 401 if unauthenticated). */
 export async function getMyProfile(): Promise<UserPrivate> {
   return apiFetch<UserPrivate>('/users/me', {
     method: 'GET',
   });
 }
 
-// Updates the editable fields of the authenticated user's profile.
-// Business errors are returned as `outcome` values with HTTP 200.
+/** Updates editable profile fields; business conflicts return HTTP 200 with an `outcome` field. */
 export async function updateMyProfile(
   input: UpdateProfileInput
 ): Promise<UpdateProfileResponse> {
@@ -80,9 +62,7 @@ export async function updateMyProfile(
   });
 }
 
-// Changes the password of the authenticated local user.
-// Invalid current passwords, invalid new passwords and accounts without a
-// local password are reported as HTTP 400/403 errors by the backend.
+/** Changes a local account's password (backend reports validation/OAuth errors as HTTP 400/403). */
 export async function changeMyPassword(
   input: ChangePasswordInput
 ): Promise<ChangePasswordResponse> {
@@ -98,8 +78,7 @@ function avatarFilename(blob: Blob): string {
   return 'avatar.jpg';
 }
 
-// Uploads the cropped avatar as multipart/form-data. The backend stores the
-// file on disk and persists the resulting `/api/uploads/avatars/...` URL.
+/** Uploads a cropped avatar image as multipart/form-data and returns the updated profile. */
 export async function updateMyAvatar(blob: Blob): Promise<UserPrivate> {
   const formData = new FormData();
   formData.append('avatar', blob, avatarFilename(blob));

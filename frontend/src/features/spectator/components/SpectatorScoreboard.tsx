@@ -1,3 +1,4 @@
+/** Live players scoreboard with camera focus controls for spectator mode. */
 import { Loader2Icon, UsersIcon } from 'lucide-react';
 import type { BombSnapshot, GamePlayerSnapshot } from '@transcendence/shared';
 

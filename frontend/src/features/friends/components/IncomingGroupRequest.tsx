@@ -1,3 +1,4 @@
+/** Incoming lobby group invitation cards with accept and reject actions. */
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
 

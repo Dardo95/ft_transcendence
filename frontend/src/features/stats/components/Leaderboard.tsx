@@ -1,3 +1,4 @@
+/** Ranked global leaderboard table with responsive columns and current-user highlight. */
 import { Link } from 'react-router-dom';
 import { levelFromXp } from '@transcendence/shared';
 import { Gamepad2 } from 'lucide-react';

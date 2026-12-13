@@ -1,3 +1,4 @@
+/** Zustand store managing friends, incoming requests, blocked users, and realtime presence updates. */
 import { create } from 'zustand';
 import type { UserPublic } from '@transcendence/shared';
 import { ApiError } from '@/api/api';
@@ -48,6 +49,7 @@ const FRIENDS_LOAD_ERROR = 'errorFriendsLoad';
 const FRIENDS_PARTIAL_ERROR = 'errorFriendsPartialLoad';
 const BLOCKED_LOAD_ERROR = 'errorFriendsBlockedLoad';
 
+/** Global friends and block-list store synced with `chatSocket` events. */
 export const useFriendsStore = create<FriendsState>((set, get) => ({
   friends: [],
   incomingFriendRequests: [],

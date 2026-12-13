@@ -1,3 +1,5 @@
+/** Global Zustand store managing authenticated chat and game Socket.IO connections. */
+
 import { create } from 'zustand';
 import { chatSocket, gameSocket } from '@/lib/socket';
 import { notifySessionChannel, onSessionChannel } from '@/lib/sessionChannel';
@@ -6,6 +8,7 @@ import type { Socket } from 'socket.io-client';
 type SocketUnauthorizedHandler = () => void;
 let socketUnauthorizedHandler: SocketUnauthorizedHandler | null = null;
 
+/** Registers a callback invoked when a socket fails to authenticate. */
 export function setSocketUnauthorizedHandler(
   handler: SocketUnauthorizedHandler | null
 ): void {
@@ -78,8 +81,7 @@ export const useSocketStore = create<SocketState>((set, get) => {
         chatSocket.connect();
       }
 
-      // El gateway /game vive en un socket aparte: sin esto
-      // nadie lo conecta nunca (autoConnect: false).
+      // The /game gateway runs on a separate socket (autoConnect: false), so connect it explicitly.
       if (!gameSocket.connected) {
         gameSocket.connect();
       }

@@ -1,7 +1,4 @@
-/**
- * Brand constants shared across layouts and localized strings.
- * Category: Shared Library
- */
+/** Brand constants shared across layouts and localized strings. */
 
 export const APP_NAME = 'ft_bomberman';
 export const APP_COPYRIGHT = `© 2026 ${APP_NAME}`;

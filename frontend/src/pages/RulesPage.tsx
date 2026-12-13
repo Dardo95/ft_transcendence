@@ -1,3 +1,4 @@
+/** Game guide page explaining objectives, controls, power-ups, modes, and an interactive demo. */
 import {
   ArrowDown,
   ArrowLeft,
@@ -57,6 +58,7 @@ export function RulesPage() {
   return (
     <div className={UI.shell.page}>
       <div className={UI.shell.containerMedium}>
+        {/* Page header card */}
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
             <Gamepad2 className={UI.icon.xs} aria-hidden="true" />
@@ -72,6 +74,7 @@ export function RulesPage() {
           </p>
         </Card>
 
+        {/* Objective */}
         <Card className={UI.card.section}>
           <div className="text-primary mb-3 flex items-center gap-2">
             <Trophy className={UI.icon.sm} aria-hidden="true" />
@@ -85,6 +88,7 @@ export function RulesPage() {
           </p>
         </Card>
 
+        {/* Controls */}
         <Card className={UI.card.section}>
           <div className="text-primary mb-3 flex items-center gap-2">
             <h2 className={UI.text.sectionTitle}>
@@ -211,6 +215,7 @@ export function RulesPage() {
           </div>
         </Card>
 
+        {/* Core mechanics & power-ups */}
         <Card className={UI.card.section}>
           <h2 className={UI.text.sectionTitle}>
             {t('app.aboutGame.mechanicsTitle') || 'Core mechanics'}
@@ -254,6 +259,7 @@ export function RulesPage() {
           </div>
         </Card>
 
+        {/* Match modes */}
         <Card className={UI.card.sectionLarge}>
           <h2 className={UI.text.sectionTitle}>
             {t('app.aboutGame.matchModesTitle') || 'Choose a game mode'}
@@ -279,6 +285,7 @@ export function RulesPage() {
           </div>
         </Card>
 
+        {/* Interactive arena demo */}
         <Card className={UI.card.sectionLarge}>
           <h2 className={UI.text.sectionTitle}>
             {t('app.aboutGame.demoTitle') || 'Try the arena'}

@@ -1,3 +1,4 @@
+/** Zustand store for global chat messages, system notices, and socket send errors. */
 import { create } from 'zustand';
 import { CHAT_LIMITS } from '@transcendence/shared';
 import { chatSocket } from '@/lib/socket';
@@ -37,6 +38,7 @@ interface ChatState {
   clearError: () => void;
 }
 
+/** Global chat state and `chatSocket` event bindings. */
 export const useChatStore = create<ChatState>((set) => ({
   messages: [],
   errorKey: null,

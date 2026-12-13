@@ -1,3 +1,4 @@
+/** Live spectator view composing shared game primitives with spectator cards. */
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { GamePlayerSnapshot, GameSnapshot } from '@transcendence/shared';
@@ -76,9 +77,11 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
 
   return (
     <div className={UI.spectator.pageLayout} data-game-id={gameId}>
+      {/* Spectator header */}
       <SpectatorHeaderCard />
 
       <div className={UI.spectator.bodyLayout}>
+        {/* Top bar & game viewport */}
         <div className={UI.spectator.arenaColumn}>
           {hudModel && (
             <GameTopBar
@@ -120,6 +123,7 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
           )}
         </div>
 
+        {/* Spectator scoreboard */}
         <SpectatorScoreboard
           players={players}
           bombs={snapshot?.bombs ?? []}

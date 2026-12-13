@@ -1,3 +1,4 @@
+/** Container rendering pending lobby invitations and incoming friend requests. */
 import { IncomingGroupRequest } from './IncomingGroupRequest';
 import { IncomingFriendRequest } from './IncomingFriendRequest';
 

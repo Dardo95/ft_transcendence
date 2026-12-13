@@ -1,14 +1,4 @@
-/**
- * Active match detection for the lobby.
- *
- * Responsible for:
- * - Reading the active `gameId` from the backend response.
- * - Fetching the current user's active match.
- *
- * Does not:
- * - Listen to sockets (LobbyPage owns the listeners).
- * - Keep UI state.
- */
+/** Active match detection helpers for reading and fetching the user's current game ID. */
 
 import { apiFetch } from '@/api/api';
 

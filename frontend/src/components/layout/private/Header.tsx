@@ -1,16 +1,4 @@
-/**
- * Application header.
- * Category: Layout Component
- *
- * Responsible for:
- * - Rendering the main navigation.
- * - Displaying application branding.
- * - Displaying global user actions.
- *
- * Does not:
- * - Implement authentication logic.
- * - Perform API requests directly.
- */
+/** Authenticated top bar with drawer trigger, brand logo, language switcher, and user menu. */
 
 import { Link, useNavigate } from 'react-router-dom';
 import { LogOutIcon, MenuIcon, UserIcon } from 'lucide-react';
@@ -51,8 +39,7 @@ export function Header({ onOpenDrawer, isDrawerOpen = false }: HeaderProps) {
   }
 
   function handleLogout() {
-    // el modal elige entre abandonar (derrota)
-    // o cancelar y seguir jugando (GAME-F-17)
+    // Confirm via the match-leave guard so an active player can abandon or stay.
     requestGuard({
       abandon,
       proceed: () => {
@@ -63,7 +50,7 @@ export function Header({ onOpenDrawer, isDrawerOpen = false }: HeaderProps) {
 
   return (
     <header className={UI.chrome.header}>
-      {/* Left section: Drawer toggle button */}
+      {/* Left: drawer menu trigger */}
       <Button
         type="button"
         variant="ghost"
@@ -77,7 +64,7 @@ export function Header({ onOpenDrawer, isDrawerOpen = false }: HeaderProps) {
         <MenuIcon className={UI.icon.md} aria-hidden="true" />
       </Button>
 
-      {/* Center section: logo */}
+      {/* Center: brand logo */}
       <div className={UI.chrome.headerLogoWrap}>
         <button
           type="button"
@@ -94,11 +81,10 @@ export function Header({ onOpenDrawer, isDrawerOpen = false }: HeaderProps) {
         </button>
       </div>
 
-      {/* Right section: Language switcher and user profile dropdown */}
+      {/* Right: language switcher & user menu */}
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <LanguageSwitcher />
 
-        {/* User avatar menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -135,7 +121,6 @@ export function Header({ onOpenDrawer, isDrawerOpen = false }: HeaderProps) {
               </p>
             </div>
 
-            {/* Profile navigation link */}
             <DropdownMenuItem asChild className={UI.chrome.dropdownItem}>
               <Link to="/profile" onClick={guardLink('/profile')}>
                 <UserIcon className={UI.icon.sm} aria-hidden="true" />
@@ -143,7 +128,6 @@ export function Header({ onOpenDrawer, isDrawerOpen = false }: HeaderProps) {
               </Link>
             </DropdownMenuItem>
 
-            {/* Logout action */}
             <DropdownMenuItem
               onSelect={handleLogout}
               className={UI.chrome.dropdownDangerItem}

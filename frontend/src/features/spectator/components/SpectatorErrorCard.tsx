@@ -1,3 +1,4 @@
+/** Join recovery card for unavailable or timed-out spectator matches. */
 import { ArrowLeftIcon, RefreshCwIcon } from 'lucide-react';
 
 import { Button } from '../../../components/ui/button';

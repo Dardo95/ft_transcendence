@@ -1,3 +1,4 @@
+/** Auto-dismissing error and info notice alerts for lobby and matchmaking events. */
 import { TIMING_DEFAULTS } from '@transcendence/shared';
 
 import { Button } from '@/components/ui/button';

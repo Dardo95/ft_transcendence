@@ -1,3 +1,4 @@
+/** Stats API client functions and response types for player and global metrics. */
 import { STATS_LIMITS } from '@transcendence/shared';
 import { apiFetch } from '../../../api/api';
 
@@ -64,20 +65,24 @@ export interface GlobalStats {
 
 export const MATCH_HISTORY_PAGE_SIZE = STATS_LIMITS.matchHistoryPageSize;
 
+/** Fetch summary stats for the authenticated user. */
 export async function fetchMyStats(): Promise<UserStats> {
   return apiFetch('/users/me/stats', { method: 'GET' });
 }
 
+/** Fetch public summary stats for a given username. */
 export async function fetchUserStats(username: string): Promise<UserStats> {
   return apiFetch(`/users/${encodeURIComponent(username)}/stats`, {
     method: 'GET',
   });
 }
 
+/** Fetch platform-wide totals and leaderboard entries. */
 export async function fetchGlobalStats(): Promise<GlobalStats> {
   return apiFetch('/stats/global', { method: 'GET' });
 }
 
+/** Fetch a paginated slice of the authenticated user's match history. */
 export async function fetchMyMatches(
   page: number,
   limit = MATCH_HISTORY_PAGE_SIZE

@@ -1,3 +1,4 @@
+/** Primary lobby action button for starting or cancelling matchmaking with mode-specific hints. */
 import { PLAYER_LIMITS } from '@transcendence/shared';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';

@@ -1,3 +1,4 @@
+/** Collapsible selector card for choosing Practice, Private, or Public game mode. */
 import { useId } from 'react';
 import {
   Bot,

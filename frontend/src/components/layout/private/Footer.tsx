@@ -1,14 +1,4 @@
-/**
- * Application footer.
- * Category: Layout Component
- *
- * Responsible for:
- * - Rendering global footer content.
- * - Displaying application information and links.
- *
- * Does not:
- * - Contain application business logic.
- */
+/** Authenticated footer displaying copyright info and match-guarded legal links. */
 
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -29,14 +19,14 @@ export function Footer() {
   return (
     <footer className={UI.chrome.footer}>
       <nav className={UI.chrome.footerNav}>
-        {/* Year and Application Title */}
+        {/* Copyright notice */}
         <span>{APP_COPYRIGHT}</span>
 
         <span aria-hidden="true" className={UI.chrome.footerSepPrimary}>
           ✦
         </span>
 
-        {/* Links to legal pages */}
+        {/* Legal links */}
         <Link
           to="/terms"
           onClick={handleLinkClick('/terms')}

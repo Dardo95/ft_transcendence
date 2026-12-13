@@ -1,3 +1,4 @@
+/** Route page resolving private, public, loading, error, and unknown player profiles. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuthStore } from '../features/auth/store/useAuthStore';

@@ -1,3 +1,5 @@
+/** Auto-scrolling chat message viewport primitives wrapping @shadcn/react/message-scroller. */
+
 import * as React from 'react';
 import {
   MessageScroller as MessageScrollerPrimitive,

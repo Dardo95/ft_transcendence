@@ -1,3 +1,4 @@
+/** Zustand store synchronizing lobby snapshots, invitations, and settings over `chatSocket`. */
 import type { LobbyConfig, PlayerColor } from '@transcendence/shared';
 import { create } from 'zustand';
 import { chatSocket } from '@/lib/socket';
@@ -48,6 +49,7 @@ interface LobbyState {
   reset: () => void;
 }
 
+/** Lobby group state, invitation handlers, and socket listeners. */
 export const useLobbyStore = create<LobbyState>((set) => ({
   lobby: null,
   lobbyInvitations: [],
@@ -158,7 +160,7 @@ export const useLobbyStore = create<LobbyState>((set) => ({
     chatSocket.on('lobby:invitationRejected', handleInvitationRejected);
     chatSocket.on('lobby:error', handleError);
 
-    // También cubre el caso en que ya estamos conectados.
+    // Sync immediately if the socket is already connected before listeners mount.
     if (chatSocket.connected) {
       chatSocket.emit('lobby:sync');
     }

@@ -1,3 +1,4 @@
+/** HTTP service for friends, incoming friend requests, and blocked user management. */
 import type { BlockedUser, UserPublic } from '@transcendence/shared';
 import { apiFetch } from '../../../api/api';
 
@@ -22,6 +23,7 @@ export interface SendFriendRequestResult {
   message?: string;
 }
 
+/** Sends a friend request to the target username. */
 export async function sendFriendRequest(
   username: string
 ): Promise<SendFriendRequestResult> {
@@ -31,14 +33,17 @@ export async function sendFriendRequest(
   });
 }
 
+/** Fetches the authenticated user's confirmed friends list. */
 export async function fetchFriends(): Promise<FriendUser[]> {
   return apiFetch('/users/me/friends', { method: 'GET' });
 }
 
+/** Fetches pending incoming friend requests for the authenticated user. */
 export async function fetchIncomingRequests(): Promise<FriendRequestItem[]> {
   return apiFetch('/users/me/friend-requests', { method: 'GET' });
 }
 
+/** Accepts an incoming friend request by ID. */
 export async function acceptFriendRequest(
   requestId: number
 ): Promise<{ message: string }> {
@@ -47,6 +52,7 @@ export async function acceptFriendRequest(
   });
 }
 
+/** Rejects an incoming friend request by ID. */
 export async function rejectFriendRequest(
   requestId: number
 ): Promise<{ message: string }> {
@@ -55,6 +61,7 @@ export async function rejectFriendRequest(
   });
 }
 
+/** Removes an existing friend by username. */
 export async function removeFriend(
   username: string
 ): Promise<{ message: string }> {
@@ -63,10 +70,12 @@ export async function removeFriend(
   });
 }
 
+/** Fetches all users blocked by the authenticated account. */
 export async function getBlockedUsers(): Promise<BlockedUser[]> {
   return apiFetch('/users/me/blocked', { method: 'GET' });
 }
 
+/** Blocks a user by username, severing friendship and pending requests. */
 export async function blockUser(username: string): Promise<unknown> {
   return apiFetch('/users/me/blocked', {
     method: 'POST',
@@ -74,6 +83,7 @@ export async function blockUser(username: string): Promise<unknown> {
   });
 }
 
+/** Unblocks a previously blocked user by username. */
 export async function unblockUser(
   username: string
 ): Promise<{ message: string }> {

@@ -1,18 +1,4 @@
-/**
- * HTTP API client.
- * Category: API Client
- *
- * Responsible for:
- * - Sending HTTP requests to the backend.
- * - Configuring common request options.
- * - Handling common HTTP responses and errors.
- * - Providing a typed interface for API requests.
- *
- * Does not:
- * - Contain feature-specific business logic.
- * - Manage React state.
- * - Render UI.
- */
+/** Shared HTTP API client with cookie credentials and 401 session-expiry handling. */
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -27,6 +13,7 @@ const AUTH_LIFECYCLE_ENDPOINTS = new Set([
 type UnauthorizedHandler = () => void;
 let unauthorizedHandler: UnauthorizedHandler | null = null;
 
+/** Registers a callback invoked when a non-auth endpoint responds with 401. */
 export function setUnauthorizedHandler(
   handler: UnauthorizedHandler | null
 ): void {
@@ -41,6 +28,7 @@ export class ApiError extends Error {
   }
 }
 
+/** Sends a credentialed JSON/FormData request to the backend API and parses the response. */
 export async function apiFetch<T>(
   endpoint: string,
   options: RequestInit = {}

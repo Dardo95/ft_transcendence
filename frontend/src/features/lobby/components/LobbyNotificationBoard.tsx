@@ -1,3 +1,4 @@
+/** Collapsible notification board prioritizing live match status, alerts, and incoming requests. */
 import { useEffect, useId, useRef, useState } from 'react';
 import { Bell, ChevronDown } from 'lucide-react';
 

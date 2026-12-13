@@ -1,3 +1,4 @@
+/** Terms and conditions of use page rendered via the shared legal layout. */
 import { Scale, ShieldCheck } from 'lucide-react';
 import { LegalPageLayout } from '@/features/legal/components/LegalPageLayout';
 import type { LegalPageContent } from '@/features/legal/types';

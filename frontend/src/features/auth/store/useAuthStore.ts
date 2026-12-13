@@ -1,18 +1,4 @@
-/**
- * Authentication state store.
- * Category: State Management
- *
- * Responsible for:
- * - Storing the current authenticated user.
- * - Tracking authentication state.
- * - Providing authentication state actions.
- *
- * Does not:
- * - Render UI.
- * - Contain React components.
- * - Perform API requests directly.
- */
-
+/** Zustand store managing authenticated user state, session lifecycle, and cross-tab logout sync. */
 import { create } from 'zustand';
 import { toast } from 'sonner';
 import { setUnauthorizedHandler } from '@/api/api';
@@ -48,6 +34,7 @@ export interface AuthState {
   setAuthErrorKey: (key: TranslationKey | null) => void;
 }
 
+/** Global authentication store wired to HTTP/socket 401 handlers and cross-tab logout events. */
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isAuthenticated: false,
@@ -180,12 +167,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setAuthErrorKey: (key: TranslationKey | null) => set({ authErrorKey: key }),
 }));
 
-// Set up the unauthorized handlers to expire the session when a 401 is received
+// Expire the local session whenever an HTTP or socket request reports 401.
 setUnauthorizedHandler(() => {
   useAuthStore.getState().expireSession();
 });
 
-// Set up the socket unauthorized handler to expire the session when a 401 is received
 setSocketUnauthorizedHandler(() => {
   useAuthStore.getState().expireSession();
 });

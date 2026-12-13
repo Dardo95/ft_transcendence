@@ -1,3 +1,4 @@
+/** Top header card identifying live spectator mode outside the game bar. */
 import { EyeIcon } from 'lucide-react';
 
 import { Card } from '../../../components/ui/card';
