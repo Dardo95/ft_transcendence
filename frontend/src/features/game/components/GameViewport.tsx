@@ -126,7 +126,7 @@ export function GameViewport({
     return () => {
       disarmGuard();
     };
-  }, [guardArmed, armGuard, disarmGuard]);
+  }, [guardArmed, armGuard, disarmGuard, engineRef]);
 
   const localPlayerId = hudModel?.local?.id ?? null;
 
@@ -146,7 +146,7 @@ export function GameViewport({
 
     engine.setFocusedPlayerId(activeFocusedPlayerId);
     engine.setFitWholeMap(spectator ? !focusedPlayerId : !isZoomedIn);
-  }, [focusedPlayerId, isZoomedIn, localPlayerId, runId, spectator]);
+  }, [engineRef, focusedPlayerId, isZoomedIn, localPlayerId, runId, spectator]);
 
   // Demo restart: clears end-screen state and recreates the engine with all players alive.
   const restartDemo = (): void => {
