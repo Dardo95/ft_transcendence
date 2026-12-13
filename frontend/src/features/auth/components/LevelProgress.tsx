@@ -1,3 +1,8 @@
+import {
+  levelFromXp,
+  XP_PER_LEVEL,
+  xpProgressInLevel,
+} from '@transcendence/shared';
 import { useLanguage } from '../../../locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
 
@@ -12,9 +17,10 @@ interface LevelProgressProps {
  */
 export function LevelProgress({ xp, variant = 'primary' }: LevelProgressProps) {
   const { t } = useLanguage();
-  const level = Math.floor(xp / 100);
-  const progress = xp % 100;
-  const remaining = 100 - progress;
+  const level = levelFromXp(xp);
+  const progress = xpProgressInLevel(xp);
+  const remaining = XP_PER_LEVEL - progress;
+  const progressPercent = Math.round((progress / XP_PER_LEVEL) * 100);
   const levelTextClass =
     variant === 'secondary' ? 'text-secondary' : 'text-primary';
   const barFillClass = variant === 'secondary' ? 'bg-secondary' : 'bg-primary';
@@ -35,13 +41,13 @@ export function LevelProgress({ xp, variant = 'primary' }: LevelProgressProps) {
         className="bg-tertiary h-2.5 w-full overflow-hidden rounded-full"
         role="progressbar"
         aria-valuemin={0}
-        aria-valuemax={100}
+        aria-valuemax={XP_PER_LEVEL}
         aria-valuenow={progress}
         aria-label={`${t('profile.level') || 'Level'} ${level}`}
       >
         <div
           className={`${barFillClass} h-full rounded-full transition-all duration-300`}
-          style={{ width: `${progress}%` }}
+          style={{ width: `${progressPercent}%` }}
         />
       </div>
 

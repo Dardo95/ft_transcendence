@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { levelFromXp } from '@transcendence/shared';
 import { Gamepad2 } from 'lucide-react';
 import { useLanguage } from '@/locales/useLanguage';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
@@ -69,7 +70,7 @@ export function Leaderboard({
         <tbody>
           {entries.map((entry) => {
             const isMe = entry.username === me;
-            const level = Math.floor(entry.xp / 100);
+            const level = levelFromXp(entry.xp);
             return (
               <tr
                 key={entry.username}

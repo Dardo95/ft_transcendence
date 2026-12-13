@@ -6,6 +6,7 @@ export const TIMING_DEFAULTS = {
   // Matchmaking y conexión
   lobbyCountdownMs: 15_000,
   lobbyConnectingTimeoutMs: 15_000,
+  lobbyInviteTtlMs: 5 * 60 * 1000,
   gameJoinTimeoutMs: 3_000,
 
   // Presencia y reconexión

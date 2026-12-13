@@ -83,3 +83,23 @@ export function tilesPerSecondToSpeedLevel(speedTilesPerSecond: number): number 
 
   return Math.max(GAME_DEFAULTS.defaultSpeedLevel, Math.min(MAX_SPEED_LEVEL, raw));
 }
+
+/** XP necesaria para subir cada nivel de jugador. */
+export const XP_PER_LEVEL = 100;
+
+/** XP otorgada al finalizar una partida persistida (pública o privada). */
+export const MATCH_XP = {
+  WIN: 40,
+  DRAW: 20,
+  LOSS: 5,
+} as const;
+
+/** Nivel actual derivado de la XP acumulada. */
+export function levelFromXp(xp: number): number {
+  return Math.floor(Math.max(0, xp) / XP_PER_LEVEL);
+}
+
+/** XP acumulada dentro del nivel actual (0..XP_PER_LEVEL - 1). */
+export function xpProgressInLevel(xp: number): number {
+  return Math.max(0, xp) % XP_PER_LEVEL;
+}

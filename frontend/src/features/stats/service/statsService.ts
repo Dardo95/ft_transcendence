@@ -1,3 +1,4 @@
+import { STATS_LIMITS } from '@transcendence/shared';
 import { apiFetch } from '../../../api/api';
 
 export type MatchResult = 'WIN' | 'LOSS' | 'DRAW';
@@ -61,7 +62,7 @@ export interface GlobalStats {
   leaderboard: LeaderboardEntry[];
 }
 
-export const MATCH_HISTORY_PAGE_SIZE = 10;
+export const MATCH_HISTORY_PAGE_SIZE = STATS_LIMITS.matchHistoryPageSize;
 
 export async function fetchMyStats(): Promise<UserStats> {
   return apiFetch('/users/me/stats', { method: 'GET' });

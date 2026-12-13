@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { GameMode } from '@prisma/client';
+import { STATS_LIMITS } from '@transcendence/shared';
 import { PrismaService } from '../database/prisma.service.js';
 import { MatchHistoryQueryDto } from './dto/match-history-query.dto.js';
 
@@ -114,7 +115,7 @@ export class StatsService {
     query: MatchHistoryQueryDto
   ): Promise<MatchHistoryPage> {
     const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
+    const limit = query.limit ?? STATS_LIMITS.matchHistoryPageSize;
 
     const where = { players: { some: { userId } } };
 
@@ -207,7 +208,9 @@ export class StatsService {
     };
   }
 
-  async getGlobalStats(limit = 10): Promise<GlobalStats> {
+  async getGlobalStats(
+    limit = STATS_LIMITS.leaderboardLimit
+  ): Promise<GlobalStats> {
     const [users, matches, matchPlayers] = await Promise.all([
       this.prisma.user.findMany({
         select: { id: true, username: true, avatarUrl: true, xp: true },

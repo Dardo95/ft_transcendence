@@ -1,9 +1,11 @@
 import {
-  DEFAULT_GAME_SETTINGS,
-  GAME_SETTINGS_LIMITS,
+  GAME_PRESETS,
+  QUICK_GAME_SETTINGS,
   speedLevelToTilesPerSecond,
   type GameSettings as SharedGameSettings,
 } from '@transcendence/shared';
+
+export { QUICK_GAME_SETTINGS };
 
 export type GameMode = 'practice' | 'private' | 'public';
 
@@ -64,53 +66,30 @@ export interface SettingsPreset {
   values: GameSettings;
 }
 
-export const QUICK_GAME_SETTINGS: GameSettings = {
-  initialBombs: 2,
-  initialSpeed: 4,
-  initialBlastRadius: 3,
-  fuseTime: 2,
-  powerUpDropRate: 80,
-  matchDurationSeconds: 60,
-};
-
 export const SETTINGS_PRESETS: readonly SettingsPreset[] = [
   {
     id: 'classic',
     labelKey: 'app.lobby.presetClassic',
     fallback: 'Classic',
-    values: DEFAULT_GAME_SETTINGS,
+    values: GAME_PRESETS.classic,
   },
   {
     id: 'chaos',
     labelKey: 'app.lobby.presetChaos',
     fallback: 'Chaos',
-    values: {
-      initialBombs: GAME_SETTINGS_LIMITS.initialBombs.max,
-      initialSpeed: 6,
-      initialBlastRadius: 6,
-      fuseTime: 3,
-      powerUpDropRate: 100,
-      matchDurationSeconds: 90,
-    },
+    values: GAME_PRESETS.chaos,
   },
   {
     id: 'pure',
     labelKey: 'app.lobby.presetPure',
     fallback: 'Pure',
-    values: {
-      initialBombs: 1,
-      initialSpeed: 1,
-      initialBlastRadius: 1,
-      fuseTime: 3,
-      powerUpDropRate: 0,
-      matchDurationSeconds: DEFAULT_GAME_SETTINGS.matchDurationSeconds,
-    },
+    values: GAME_PRESETS.pure,
   },
   {
     id: 'quick',
     labelKey: 'app.lobby.presetQuick',
     fallback: 'Quick',
-    values: QUICK_GAME_SETTINGS,
+    values: GAME_PRESETS.quick,
   },
 ];
 

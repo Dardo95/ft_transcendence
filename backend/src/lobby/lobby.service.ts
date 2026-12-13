@@ -8,6 +8,7 @@ import {
   MAP_IDS,
   PLAYER_COLORS,
   PLAYER_LIMITS,
+  TIMING_DEFAULTS,
   type GameMode,
   type LobbyConfig,
   type MapId,
@@ -373,7 +374,7 @@ export class LobbyService {
       inviterUsername: inviter.username,
       targetUserId: target.id,
       createdAt: new Date(now).toISOString(),
-      expiresAt: new Date(now + 5 * 60 * 1000).toISOString(),
+      expiresAt: new Date(now + TIMING_DEFAULTS.lobbyInviteTtlMs).toISOString(),
     };
 
     this.invitations.set(invitation.id, invitation);

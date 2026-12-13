@@ -2,13 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../../locales/useLanguage';
 
-import type {
-  ChangePasswordInput,
-  ChangePasswordResponse,
-  UpdateProfileInput,
-  UpdateProfileOutcome,
-  UpdateProfileResponse,
-  UserPrivate,
+import {
+  levelFromXp,
+  type ChangePasswordInput,
+  type ChangePasswordResponse,
+  type UpdateProfileInput,
+  type UpdateProfileOutcome,
+  type UpdateProfileResponse,
+  type UserPrivate,
 } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
@@ -316,7 +317,7 @@ export function ProfilePagePrivate({ user }: ProfilePagePrivateProps) {
     },
   ];
 
-  const level = Math.floor(user.xp / 100);
+  const level = levelFromXp(user.xp);
 
   return (
     <div className={UI.shell.page}>

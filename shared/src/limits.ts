@@ -54,6 +54,12 @@ export const DEFAULT_LOBBY_CONFIG: LobbyConfig = {
   settings: DEFAULT_GAME_SETTINGS,
 };
 
+/** Límites por defecto de las consultas de estadísticas. */
+export const STATS_LIMITS = {
+  matchHistoryPageSize: 10,
+  leaderboardLimit: 10,
+} as const;
+
 /** Límites compartidos de los datos de cuenta. */
 export const EMAIL_MAX_LENGTH = 254;
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;

@@ -5,16 +5,13 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import type { MatchPlayerResult } from '@prisma/client';
+import { MATCH_XP as SHARED_MATCH_XP } from '@transcendence/shared';
 import { PrismaService } from '../database/prisma.service.js';
 import type { GamePlayer, GameSession } from '../game/engine/game-state.js';
 import { GameManagerService } from '../game/sessions/game-manager.service.js';
 
-// XP each human player earns when a match is saved.
-export const MATCH_XP: Record<MatchPlayerResult, number> = {
-  WIN: 40,
-  DRAW: 20,
-  LOSS: 5,
-};
+// XP each human player earns when a match is saved (source of truth in shared).
+export const MATCH_XP: Record<MatchPlayerResult, number> = SHARED_MATCH_XP;
 
 // Saves every finished game (except PRACTICE) and awards XP.
 @Injectable()

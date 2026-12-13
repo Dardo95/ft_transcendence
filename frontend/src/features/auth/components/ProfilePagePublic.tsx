@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLanguage } from '../../../locales/useLanguage';
 import { useFriendsStore } from '../../friends/store/useFriendsStore';
 
-import type { UserPublic } from '@transcendence/shared';
+import { levelFromXp, type UserPublic } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
 import { chatSocket } from '@/lib/socket';
@@ -97,7 +97,7 @@ export function ProfilePagePublic({ user }: ProfilePagePublicProps) {
     };
   }, [user.id]);
 
-  const level = Math.floor(user.xp / 100);
+  const level = levelFromXp(user.xp);
   const registrationDate = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString(undefined, {
         year: 'numeric',
