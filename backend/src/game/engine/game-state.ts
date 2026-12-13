@@ -1,3 +1,4 @@
+/** Core mutable state interfaces for active game sessions, entities, and overtime. */
 import type {
   BotBrainState,
   GameMode,
@@ -41,12 +42,12 @@ export interface GamePlayer {
 
   activeBombIds: Set<string>;
 
-  /** Dirección efectiva del último subpaso (compatibilidad/diagnóstico). */
+  /** Effective direction from the last substep (compatibility/diagnostics). */
   movementInput: MovementInput;
-  /** Teclas mantenidas, de la más prioritaria a la menos prioritaria. */
+  /** Held movement keys ordered from highest to lowest priority. */
   movementPriorities: MovementPriorityInput;
 
-  /** Estado interno del piloto de servidor para bots activos en práctica. */
+  /** Server-side pilot state for active practice bots. */
   botBrainState?: BotBrainState;
   botLastPosition?: WorldPosition;
   botBombSeq?: number;
@@ -56,15 +57,14 @@ export interface BombState {
   id: string;
   ownerId: string;
 
-  // Coordenadas enteras de la casilla que ocupa.
+  // Integer tile coordinates occupied by the bomb.
   position: Position;
 
   placedAtMs: number;
   detonateAtMs: number;
   blastRadius: number;
 
-  // Jugadores que ya estaban dentro de la bomba
-  // cuando apareció y pueden salir de ella.
+  // Players already overlapping the tile at placement time who may walk out.
   passThroughPlayerIds: Set<string>;
 }
 
@@ -83,11 +83,11 @@ export interface PowerUpState {
 }
 
 export interface OvertimeState {
-  /** Momento exacto en que se agotó el tiempo reglamentario. */
+  /** Exact engine timestamp when regulation time expired. */
   startedAtMs: number;
-  /** Casillas interiores ordenadas en espiral, desde fuera hacia el centro. */
+  /** Interior tiles ordered in an inward spiral toward the center. */
   tileOrder: Position[];
-  /** Índice de la próxima casilla que debe cerrarse. */
+  /** Index of the next tile scheduled to close. */
   nextTileIndex: number;
 }
 

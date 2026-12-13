@@ -1,3 +1,4 @@
+/** HTTP guard that verifies the access_token cookie and attaches the decoded user to req.user. */
 import {
   CanActivate,
   ExecutionContext,

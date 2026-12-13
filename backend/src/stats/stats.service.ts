@@ -1,3 +1,4 @@
+/** Queries and aggregates per-user statistics, paginated match history, and global leaderboards. */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { GameMode } from '@prisma/client';
 import { STATS_LIMITS } from '@transcendence/shared';
@@ -84,6 +85,7 @@ function resolvePlayerResult(player: PlayerResultSource): MatchPlayerResult {
 export class StatsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Fetches a user by ID and computes their aggregated match statistics. */
   async getByUserId(userId: number): Promise<UserStats> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -97,6 +99,7 @@ export class StatsService {
     return this.buildStats(user);
   }
 
+  /** Fetches a user by username and computes their aggregated match statistics. */
   async getByUsername(username: string): Promise<UserStats> {
     const user = await this.prisma.user.findUnique({
       where: { username },
@@ -110,6 +113,7 @@ export class StatsService {
     return this.buildStats(user);
   }
 
+  /** Returns a paginated list of completed matches involving the given user. */
   async getMatches(
     userId: number,
     query: MatchHistoryQueryDto
@@ -208,6 +212,7 @@ export class StatsService {
     };
   }
 
+  /** Aggregates platform-wide player, match, kill, and map totals alongside the ranked leaderboard. */
   async getGlobalStats(
     limit = STATS_LIMITS.leaderboardLimit
   ): Promise<GlobalStats> {

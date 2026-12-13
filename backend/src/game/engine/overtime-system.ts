@@ -1,3 +1,4 @@
+/** Overtime activation and inward spiral wall-closing simulation. */
 import {
   createOvertimeSpiral,
   overlapsTile,
@@ -9,8 +10,7 @@ import { GAME_DEFAULTS } from '../config/game-defaults.js';
 import { getTerrainAt } from './game-board.js';
 import type { GameSession, OvertimeState } from './game-state.js';
 
-// La lógica pura vive en shared (fuente única con la demo):
-// se re-exporta aquí para no romper los imports existentes.
+// Re-exported from @transcendence/shared to preserve existing backend imports.
 export { createOvertimeSpiral } from '@transcendence/shared';
 export type { OvertimeStartCorner } from '@transcendence/shared';
 
@@ -38,8 +38,7 @@ function createOvertimeState(
   session: GameSession,
   startedAtMs: number
 ): OvertimeState {
-  // Todas las casillas forman parte de la espiral, independientemente
-  // del terreno que tengan inicialmente.
+  // Every tile is included in the spiral regardless of its initial terrain.
   const tileOrder = createOvertimeSpiral(
     session.board.width,
     session.board.height,
@@ -61,11 +60,10 @@ function closeTile(session: GameSession, position: Position): string[] {
     return [];
   }
 
-  // Sobrescribimos SIEMPRE el terreno con WALL.
-  // Esto también sustituye muros destructibles e indestructibles.
+  // Always overwrite terrain with WALL, replacing destructible and indestructible walls alike.
   session.board.tiles[y][x] = 'WALL';
 
-  // El muro consume bombas y power-ups presentes en su casilla.
+  // Closing walls consume any bombs or power-ups on the tile.
   for (const [bombId, bomb] of session.bombs) {
     if (bomb.position.x === x && bomb.position.y === y) {
       session.bombs.delete(bombId);
@@ -79,7 +77,7 @@ function closeTile(session: GameSession, position: Position): string[] {
     }
   }
 
-  // El nuevo muro también extingue cualquier llama de su casilla.
+  // Extinguish any active flame cells on the closed tile.
   for (const [explosionId, explosion] of session.explosions) {
     explosion.cells = explosion.cells.filter(
       (cell) => cell.x !== x || cell.y !== y
@@ -92,7 +90,7 @@ function closeTile(session: GameSession, position: Position): string[] {
 
   const killedPlayerIds: string[] = [];
 
-  // El muro elimina a cualquier jugador cuya hitbox se solape con él.
+  // Eliminate any player whose hitbox overlaps the newly closed tile.
   for (const player of session.players.values()) {
     if (player.alive && overlapsTile(player.position, position)) {
       player.alive = false;
@@ -165,8 +163,7 @@ export function updateOvertime(
 
     const killed = closeTile(session, position);
 
-    // Notificamos también las casillas que ya tenían algún tipo de muro.
-    // Es importante para que el frontend actualice su representación.
+    // Also notify tiles that already held a wall so the frontend updates its visual state.
     if (terrainBeforeClose !== null) {
       closedTiles.push({ ...position });
     }

@@ -1,3 +1,4 @@
+/** Core fixed-timestep simulation engine advancing a game session by one tick. */
 import { GAME_DEFAULTS } from '../config/game-defaults.js';
 import type { GameSession, PowerUpState } from './game-state.js';
 
@@ -20,22 +21,22 @@ import type { GameOutcomeUpdate } from './victory-system.js';
 import type { OvertimeUpdateResult } from './overtime-system.js';
 
 export interface GameTickResult {
-  /** La cuenta atrás terminó en esta actualización. */
+  /** True when the countdown finished on this tick. */
   started: boolean;
 
-  /** Resultado de procesar bombas y explosiones. */
+  /** Bomb detonations, wall destructions, and kills processed on this tick. */
   explosions: ExplosionUpdateResult | null;
 
-  /** Mejoras que aparecieron en este paso. */
+  /** Power-ups spawned from destroyed walls on this tick. */
   spawnedPowerUps: PowerUpState[];
 
-  /** Mejoras recogidas en este paso. */
+  /** Power-ups collected by players on this tick. */
   collectedPowerUps: CollectedPowerUp[];
 
-  /** Resultado de comprobar la victoria. */
+  /** Victory/draw check result for this tick. */
   outcome: GameOutcomeUpdate | null;
 
-  /** Transición a overtime y muros cerrados en este tick. */
+  /** Overtime transition and walls closed on this tick. */
   overtime: OvertimeUpdateResult | null;
 }
 
@@ -52,10 +53,8 @@ function emptyTickResult(started = false): GameTickResult {
 
 export class GameEngine {
   /**
-   * Avanza una sesión exactamente un paso de simulación.
-   *
-   * deltaSeconds debe ser el paso fijo proporcionado
-   * por GameLoop, no el tiempo medido por el navegador.
+   * Advances a session by one fixed simulation step.
+   * deltaSeconds must be the fixed step from GameLoop, not client-measured time.
    */
   tick(
     session: GameSession,
@@ -74,7 +73,7 @@ export class GameEngine {
       return emptyTickResult();
     }
 
-    // 1. Gestionar la cuenta atrás.
+    // 1. Handle countdown phase.
     if (session.status === 'COUNTDOWN') {
       const startAtMs = session.createdAtMs + GAME_DEFAULTS.countdownMs;
 
@@ -85,8 +84,7 @@ export class GameEngine {
       session.status = 'RUNNING';
       session.startedAtMs = startAtMs;
 
-      // La primera actualización de gameplay se hará
-      // en el siguiente paso fijo.
+      // Gameplay begins on the next fixed tick.
       return emptyTickResult(true);
     }
 
@@ -94,15 +92,14 @@ export class GameEngine {
       return emptyTickResult();
     }
 
-    // 2. Decisiones de bots activos (solo PRACTICE) y movimiento continuo.
+    // 2. Step active practice bots and continuous player movement.
     updatePracticeBots(session, nowMs);
     updatePlayerMovement(session, deltaSeconds);
 
-    // 3. Detonaciones, cadenas, destrucción y daño.
+    // 3. Process detonations, chain reactions, wall destruction, and hits.
     const explosions = updateBombsAndExplosions(session, nowMs);
 
-    // 4. Comprobar primero las bajas causadas por bombas. Si ya hay
-    // un ganador o empate, el límite de tiempo no debe iniciar overtime.
+    // 4. Check bomb-induced kills first so a decided match never enters overtime.
     const outcomeBeforeOvertime = checkGameOutcome(session, nowMs);
 
     if (outcomeBeforeOvertime.finished) {
@@ -116,12 +113,10 @@ export class GameEngine {
       };
     }
 
-    // 5. El reloj del servidor inicia overtime al superar los 180 s
-    // reglamentarios y va cerrando el tablero en espiral.
+    // 5. Trigger overtime once regulation time expires and close walls inward in a spiral.
     const overtime = updateOvertime(session, nowMs);
 
-    // Una pared puede eliminar a uno o varios jugadores. Comprobar de
-    // nuevo el resultado solo cuando el overtime haya producido bajas.
+    // Re-check outcome only if overtime walls crushed at least one player.
     const overtimeOutcome =
       overtime.killedPlayerIds.length > 0
         ? checkGameOutcome(session, nowMs)
@@ -139,14 +134,13 @@ export class GameEngine {
       };
     }
 
-    // 6. Generar las mejoras en los muros destruidos. El sistema comprueba
-    // que la casilla siga siendo suelo (una pared de overtime no da drops).
+    // 6. Spawn power-ups on destroyed walls (overtime walls overwrite floor, preventing drops).
     const spawnedPowerUps = spawnPowerUpsFromDestroyedWalls(
       session,
       explosions.destroyedWalls
     );
 
-    // 7. Recoger mejoras con los jugadores vivos.
+    // 7. Collect power-ups for living players.
     const collectedPowerUps = collectPowerUps(session);
 
     return {

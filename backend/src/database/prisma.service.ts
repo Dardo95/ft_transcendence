@@ -1,3 +1,4 @@
+/** PrismaClient wrapper with slow-query logging, graceful shutdown hooks, and DB health ping. */
 import {
   Injectable,
   Logger,

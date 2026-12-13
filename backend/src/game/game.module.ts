@@ -1,3 +1,4 @@
+/** NestJS module wiring game sessions, map registry, matchmaking, and the /game gateway. */
 import { Module } from '@nestjs/common';
 
 import { AuthModule } from '../auth/auth.module.js';

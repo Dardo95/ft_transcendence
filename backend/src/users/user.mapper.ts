@@ -1,3 +1,4 @@
+/** Prisma user projections and mappers to the shared `UserPublic` and `UserPrivate` contracts. */
 import type { UserPrivate, UserPublic } from '@transcendence/shared';
 
 // Prisma select shared by every endpoint that exposes public user data.

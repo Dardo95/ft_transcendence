@@ -1,3 +1,4 @@
+/** Request DTO for local account registration. */
 import { IsEmail, MaxLength } from 'class-validator';
 import { EMAIL_MAX_LENGTH } from '@transcendence/shared';
 import { IsPassword } from '../../users/password.rules.js';

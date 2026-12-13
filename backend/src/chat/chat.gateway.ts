@@ -1,3 +1,4 @@
+/** Socket.IO `/chat` gateway handling global chat, online presence, friend status, and lobby events. */
 import { randomUUID } from 'node:crypto';
 import { CHAT_LIMITS, TIMING_DEFAULTS } from '@transcendence/shared';
 import { UseFilters } from '@nestjs/common';
@@ -60,17 +61,16 @@ export class ChatGateway
     // browser's session is replaced.
     this.registry.register('chat', user.id, client);
 
-    //  Sala personal: invitaciones y avisos llegan a todas sus pestañas.
+    // Personal room so invitations and notifications reach all tabs of this user.
     await client.join(`user:${user.id}`);
 
-    // Avisa a los amigos solo si este socket sigue siendo el activo.
+    // Notify friends only if this socket is still the active one.
     if (!this.registry.isCurrent('chat', user.id, client.id)) return;
     try {
       await this.notifyFriendsStatus(user.id, true);
     } catch {
-      // Si falla la BD no tumbamos el gateway.
+      // Ignore DB failures so the gateway stays up.
     }
-    // Si este socket no es el activo, no toca presencia ni lobby.
     if (!this.registry.isCurrent('chat', user.id, client.id)) return;
     // Do not announce replacement or grace-period reconnects as new presence.
     if (!wasOnline && !wasPendingDisconnect) {
@@ -82,7 +82,7 @@ export class ChatGateway
     const user = client.data.user as WsUser | undefined;
     if (!user?.id) return;
 
-    // Si fue reemplazado, no toca presencia ni lobby.
+    // If superseded by a newer session, leave presence and lobby untouched.
     if (!this.registry.unregister('chat', user.id, client.id)) return;
 
     // We wait a grace period before marking the user as offline, in case they reconnect quickly.
@@ -169,12 +169,12 @@ export class ChatGateway
           .emit('friend:status', { userId, isOnline });
       }
 
-      // También notificar al propio usuario conectado por si refresca
+      // Also notify the user's own tabs in case they refreshed.
       this.server
         .to(`user:${userId}`)
         .emit('friend:status', { userId, isOnline });
     } catch {
-      // Silenciar errores de notificación
+      // Ignore notification errors.
     }
   }
 
@@ -182,6 +182,7 @@ export class ChatGateway
     this.wsAuth.attach(server);
   }
 
+  /** Validates friendship and sends a lobby invitation to the target user. */
   @SubscribeMessage('lobby:invite')
   async handleInvite(
     @ConnectedSocket() client: Socket,
@@ -197,7 +198,6 @@ export class ChatGateway
 
       const inviter = client.data.user as WsUser;
 
-      // 1. Buscar al destinatario por su nombre de usuario.
       // Usernames are unique case-insensitively (see registration), so match the same way.
       const invitee = await this.prisma.user.findFirst({
         where: { username: { equals: username, mode: 'insensitive' } },
@@ -209,7 +209,6 @@ export class ChatGateway
         return;
       }
 
-      // 2. Comprobar que existe una amistad aceptada.
       const friendship = await this.prisma.friendship.findFirst({
         where: {
           status: 'ACCEPTED',
@@ -236,13 +235,10 @@ export class ChatGateway
         return;
       }
 
-      // 3. Crear la invitación en memoria.
       const invitation = this.lobbyService.createInvitation(inviter, invitee);
 
-      // 4. Notificar al destinatario si está conectado.
       this.server.to(`user:${invitee.id}`).emit('lobby:invitation', invitation);
 
-      // 5. Confirmar el envío al anfitrión.
       client.emit('lobby:invitationSent', {
         lobbyId: invitation.lobbyId,
         username: invitee.username,
@@ -296,6 +292,7 @@ export class ChatGateway
     client.emit('lobby:error', { event, message });
   }
 
+  /** Accepts a lobby invitation, moves the user's sockets to the new lobby room, and broadcasts updates. */
   @SubscribeMessage('lobby:accept')
   async handleAcceptInvitation(
     @ConnectedSocket() client: Socket,
@@ -315,30 +312,24 @@ export class ChatGateway
 
       const user = client.data.user as WsUser;
 
-      // 1. Recordar el lobby anterior antes de modificar el servicio.
       const previousLobby = this.lobbyService.getLobbyForUser(user.id);
-
-      // 2. Validar la invitación y actualizar los mapas en memoria.
       const lobby = this.lobbyService.acceptInvitation(invitationId, user);
 
-      // 3. Abandonar la sala anterior si hemos cambiado de lobby.
       if (previousLobby && previousLobby.id !== lobby.id) {
         this.leaveLobbyRoom(client, user.id, previousLobby.id);
       }
 
-      // 4. Entrar en la sala del lobby de destino.
       this.joinLobbyRoom(client, user.id, lobby.id);
 
-      // 5. Actualizar el estado del usuario que acepta, en todas sus pestañas.
+      // Sync the accepting user across all tabs, then notify lobby members.
       this.server.to(`user:${user.id}`).emit('lobby:joined', lobby);
-
-      // 6. Notificar a los miembros del lobby de destino.
       this.server.to(`lobby:${lobby.id}`).emit('lobby:updated', lobby);
     } catch (error) {
       this.emitLobbyError(client, 'lobby:accept', error);
     }
   }
 
+  /** Rejects a pending lobby invitation and acknowledges the rejection to the sender. */
   @SubscribeMessage('lobby:reject')
   handleRejectInvitation(
     @ConnectedSocket() client: Socket,
@@ -368,56 +359,43 @@ export class ChatGateway
     }
   }
 
+  /** Joins the user's current or solo lobby room and emits full lobby state and pending invitations. */
   @SubscribeMessage('lobby:sync')
   handleLobbySync(@ConnectedSocket() client: Socket): void {
     const user = client.data.user as WsUser;
 
-    // Obtener el lobby actual o crear uno individual.
     const lobby = this.lobbyService.getOrCreateLobby(user);
-
-    // Asegurar que las pestañas del usuario pertenecen a su sala.
     this.joinLobbyRoom(client, user.id, lobby.id);
-
-    // Recuperar las invitaciones pendientes.
     const invitations = this.lobbyService.getPendingInvitations(user.id);
 
-    // Enviar el estado inicial al frontend.
     client.emit('lobby:state', {
       lobby,
       invitations,
     });
   }
 
+  /** Ensures the user has a lobby, joins its room, and emits the lobby payload. */
   @SubscribeMessage('lobby:create')
   handleCreateLobby(@ConnectedSocket() client: Socket): void {
     const user = client.data.user as WsUser;
 
-    // 1. Crear el lobby en memoria.
     const lobby = this.lobbyService.getOrCreateLobby(user);
-
-    // 2. Unir las pestañas del usuario a la sala de Socket.IO.
     this.joinLobbyRoom(client, user.id, lobby.id);
-
-    // 3. Enviar el estado inicial al creador.
     client.emit('lobby:created', lobby);
   }
 
+  /** Removes the user from their current lobby, notifies remaining members, and creates a new solo lobby. */
   @SubscribeMessage('lobby:leave')
   handleLeaveLobby(@ConnectedSocket() client: Socket): void {
     const user = client.data.user as WsUser;
 
-    // Recordamos el lobby anterior.
     const previousLobby = this.lobbyService.getLobbyForUser(user.id);
-
-    // Salimos del grupo actual.
     const result = this.lobbyService.leaveLobby(user.id);
 
-    // Abandonamos la sala anterior de Socket.IO.
     if (previousLobby) {
       this.leaveLobbyRoom(client, user.id, previousLobby.id);
     }
 
-    // Notificar salida del lobby
     if (result?.lobby) {
       // Tell the leaving client first, so its store shows the notice
       // before lobby:state hands it its new solo lobby.
@@ -425,25 +403,21 @@ export class ChatGateway
         .to(`user:${user.id}`)
         .emit('lobby:left', { lobbyId: result.lobbyId });
 
-      // Actualizamos a los antiguos compañeros.
       this.server
         .to(`lobby:${result.lobbyId}`)
         .emit('lobby:updated', result.lobby);
     }
 
-    // Creamos o recuperamos el lobby individual.
     const soloLobby = this.lobbyService.getOrCreateLobby(user);
-
-    // Entramos en la nueva sala.
     this.joinLobbyRoom(client, user.id, soloLobby.id);
 
-    // Actualizamos la interfaz de todas sus pestañas con el estado definitivo.
     this.server.to(`user:${user.id}`).emit('lobby:state', {
       lobby: soloLobby,
       invitations: this.lobbyService.getPendingInvitations(user.id),
     });
   }
 
+  /** Updates the member's paddle color in the lobby and broadcasts the updated lobby state. */
   @SubscribeMessage('lobby:setColor')
   handleSetLobbyColor(
     @ConnectedSocket() client: Socket,
@@ -458,6 +432,7 @@ export class ChatGateway
     }
   }
 
+  /** Updates the lobby's match configuration and broadcasts the updated lobby state. */
   @SubscribeMessage('lobby:setConfig')
   handleSetLobbyConfig(
     @ConnectedSocket() client: Socket,
@@ -472,6 +447,7 @@ export class ChatGateway
     }
   }
 
+  /** Validates length and rate limits, attaches the sender's avatar, and broadcasts a global chat message. */
   @SubscribeMessage('chat:send')
   async handleSend(
     @ConnectedSocket() client: Socket,
@@ -479,7 +455,6 @@ export class ChatGateway
   ): Promise<void> {
     const user = client.data.user as WsUser;
 
-    // 1. Leer y validar el texto.
     const text = this.readString(body, 'text').trim();
 
     // Errors reach the client through WsExceptionsFilter as `exception`
@@ -494,7 +469,6 @@ export class ChatGateway
       throw new WsException('You are sending messages too fast');
     }
 
-    // 2. Recuperar el avatar actual del remitente para adjuntarlo al mensaje.
     let avatarUrl: string | null = null;
 
     try {
@@ -505,10 +479,9 @@ export class ChatGateway
 
       avatarUrl = account?.avatarUrl ?? null;
     } catch {
-      // Si la BD falla, el mensaje se envía igualmente con el avatar por defecto.
+      // Fall back to the default avatar if the DB lookup fails.
     }
 
-    // 3. Construir el mensaje con la identidad autenticada.
     const message = {
       id: randomUUID(),
       senderId: user.id,
@@ -518,7 +491,6 @@ export class ChatGateway
       timestamp: new Date().toISOString(),
     };
 
-    // 4. El chat es global: se envía a todos los clientes conectados.
     this.server.emit('chat:message', message);
   }
 }

@@ -1,3 +1,4 @@
+/** Power-up spawning from destroyed walls and collection by living players. */
 import { randomUUID } from 'node:crypto';
 
 import {
@@ -25,11 +26,7 @@ function isActiveGame(session: GameSession): boolean {
   return session.status === 'RUNNING' || session.status === 'OVERTIME';
 }
 
-/**
- * Genera las mejoras de las cajas destruidas. El cálculo del drop, la
- * ocupación de casillas y la elección del tipo vive en shared; aquí solo se
- * conecta el RNG/UUID del servidor y se actualiza el Map de la sesión.
- */
+/** Spawns power-ups on destroyed walls using the shared drop logic and updates session state. */
 export function spawnPowerUpsFromDestroyedWalls(
   session: GameSession,
   destroyedWalls: Position[],
@@ -58,10 +55,7 @@ export function spawnPowerUpsFromDestroyedWalls(
   return spawned;
 }
 
-/**
- * Recoge las mejoras solapadas por jugadores vivos que estén fuera de llamas.
- * El cálculo compartido también se utiliza desde DemoWorld.
- */
+/** Collects power-ups overlapped by living players outside active flames. */
 export function collectPowerUps(session: GameSession): CollectedPowerUp[] {
   if (!isActiveGame(session)) {
     return [];

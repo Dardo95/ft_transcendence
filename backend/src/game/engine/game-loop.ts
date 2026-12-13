@@ -1,3 +1,4 @@
+/** Fixed-timestep server loop driving all active game sessions. */
 import { GAME_DEFAULTS } from '../config/game-defaults.js';
 import type { GameSession } from './game-state.js';
 
@@ -40,12 +41,7 @@ export class GameLoop {
     }
   }
 
-  /**
-   * Tiempo que utiliza la simulación.
-   *
-   * Al crear sesiones o colocar bombas desde otros servicios,
-   * se debe utilizar este reloj cuando el bucle esté activo.
-   */
+  /** Returns the active simulation clock; services creating sessions or bombs should use this while running. */
   nowMs(): number {
     return this.running ? this.simulationTimeMs : monotonicNowMs();
   }
@@ -109,8 +105,7 @@ export class GameLoop {
       const nowMs = this.simulationTimeMs;
       const deltaSeconds = this.stepMs / 1000;
 
-      // Copia la colección para evitar problemas si una
-      // sesión se añade o retira mientras se procesa.
+      // Snapshot the collection so sessions added or removed mid-tick do not break iteration.
       const sessions = [...this.options.getSessions()];
 
       for (const session of sessions) {
@@ -138,8 +133,7 @@ export class GameLoop {
       steps++;
     }
 
-    // Evitar una espiral de actualizaciones atrasadas si el
-    // servidor se bloquea durante demasiado tiempo.
+    // Drop excess accumulated time to prevent a spiral of death after server stalls.
     if (steps === MAX_CATCH_UP_STEPS && this.accumulatorMs >= this.stepMs) {
       this.accumulatorMs %= this.stepMs;
     }

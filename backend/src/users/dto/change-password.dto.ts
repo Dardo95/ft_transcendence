@@ -1,3 +1,4 @@
+/** Request DTO for changing the authenticated user's password. */
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import { PASSWORD_MAX_LENGTH } from '@transcendence/shared';
 import { IsPassword } from '../password.rules.js';

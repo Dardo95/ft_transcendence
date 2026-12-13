@@ -1,3 +1,4 @@
+/** Per-user cooldown rate limiter for global chat messages. */
 import { TIMING_DEFAULTS } from '@transcendence/shared';
 
 /**

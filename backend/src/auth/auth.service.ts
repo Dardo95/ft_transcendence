@@ -1,3 +1,4 @@
+/** Authentication business logic for local credentials, Google OAuth, sessions, and JWT issuance. */
 import {
   ConflictException,
   Injectable,
@@ -25,6 +26,7 @@ export class AuthService {
     private readonly jwtService: JwtService
   ) {}
 
+  /** Hashes the password, creates a local user account, and returns a signed JWT. */
   async register(data: RegisterDto) {
     const email = data.email.trim().toLowerCase();
     const username = data.username.trim();
@@ -74,6 +76,7 @@ export class AuthService {
     }
   }
 
+  /** Verifies email and password credentials and returns a signed JWT. */
   async login(data: LoginDto) {
     const email = data.email.trim().toLowerCase();
 
@@ -92,6 +95,7 @@ export class AuthService {
     return this.sign({ id: user.id, username: user.username });
   }
 
+  /** Exchanges a Google OAuth code, links or creates the user account, and returns a signed JWT. */
   async googleLogin(code: string, callbackUrl?: string) {
     const redirectUri = callbackUrl || process.env.GOOGLE_CALLBACK_URL!;
 
@@ -191,6 +195,7 @@ export class AuthService {
     return this.sign({ id: user.id, username: user.username });
   }
 
+  /** Verifies a JWT token and returns the corresponding private user profile, or null. */
   async getSession(token?: string): Promise<{ user: UserPrivate | null }> {
     if (!token) {
       return { user: null };
@@ -207,8 +212,6 @@ export class AuthService {
       return { user: null };
     }
   }
-
-  /*----------utils-----------*/
 
   /**
    * Re-issues a token, e.g. after a username change. Pass the current `sid`

@@ -1,3 +1,4 @@
+/** Authentication module configuring global JWT signing and HTTP/WebSocket auth services. */
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from '../database/prisma.module.js';

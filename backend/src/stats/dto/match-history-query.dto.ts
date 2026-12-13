@@ -1,3 +1,4 @@
+/** Query DTO for paginated match history requests (`page`, `limit`). */
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 

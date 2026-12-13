@@ -1,3 +1,4 @@
+/** Loads, validates, and serves defensive copies of map definitions from disk. */
 import {
   Injectable,
   Logger,
@@ -29,19 +30,11 @@ export class MapRegistryService implements OnModuleInit {
 
   private maps = new Map<string, LoadedMap>();
 
-  /**
-   * NestJS carga los mapas automáticamente al arrancar.
-   */
   async onModuleInit(): Promise<void> {
     await this.loadFromDirectory();
   }
 
-  /**
-   * Lee y valida todos los archivos .txt.
-   *
-   * La sustitución del registro se realiza únicamente
-   * cuando todos los mapas se han cargado correctamente.
-   */
+  /** Reads and validates all .txt map files, swapping the registry atomically only if all succeed. */
   async loadFromDirectory(
     directory: string = this.mapsDirectory
   ): Promise<void> {
@@ -77,7 +70,7 @@ export class MapRegistryService implements OnModuleInit {
       const extension = extname(file.name);
       const id = basename(file.name, extension);
 
-      // Los identificadores no pueden contener rutas.
+      // Disallow path separators or unsafe characters in map IDs.
       if (!/^[a-zA-Z0-9_-]+$/.test(id)) {
         throw new Error(`Invalid map filename: "${file.name}"`);
       }
@@ -109,19 +102,13 @@ export class MapRegistryService implements OnModuleInit {
       }
     }
 
-    // Solo reemplazamos el registro si todos los mapas
-    // han sido cargados y validados correctamente.
+    // Atomically swap the registry only after every map loads and validates.
     this.maps = loadedMaps;
 
     this.logger.log(`Loaded ${this.maps.size} maps successfully`);
   }
 
-  /**
-   * Obtiene una copia independiente del mapa.
-   *
-   * Evita que un consumidor pueda modificar accidentalmente
-   * la plantilla almacenada en el registro.
-   */
+  /** Returns a deep copy of the map so callers cannot mutate the cached template. */
   getMap(id: string): LoadedMap {
     const map = this.maps.get(id);
 
@@ -143,17 +130,11 @@ export class MapRegistryService implements OnModuleInit {
     };
   }
 
-  /**
-   * Devuelve los identificadores disponibles.
-   */
   getMapIds(): string[] {
     return [...this.maps.keys()].sort();
   }
 
-  /**
-   * Devuelve información pública de los mapas.
-   * No devuelve las matrices completas.
-   */
+  /** Returns public map metadata without full tile matrices. */
   getAvailableMaps(): MapSummary[] {
     return [...this.maps.values()]
       .map((map) => ({

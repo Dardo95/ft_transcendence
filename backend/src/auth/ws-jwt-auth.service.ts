@@ -1,3 +1,4 @@
+/** Socket.IO middleware that authenticates WebSocket handshakes using the access_token cookie. */
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { parseCookie } from 'cookie';
@@ -30,7 +31,6 @@ export class WsJwtAuthService {
     next: (err?: Error) => void
   ): Promise<void> {
     try {
-      // La cookie llega en la cabecera del handshake.
       const cookieHeader = socket.handshake.headers.cookie ?? '';
       const token = parseCookie(cookieHeader).access_token;
 
@@ -39,7 +39,6 @@ export class WsJwtAuthService {
         return;
       }
 
-      // Verifica la firma y la expiración del JWT.
       const payload =
         await this.jwtService.verifyAsync<AccessTokenPayload>(token);
 
@@ -53,7 +52,6 @@ export class WsJwtAuthService {
         return;
       }
 
-      // Guardamos la identidad verificada en el socket.
       // Tokens issued before `sid` existed count as their own session,
       // which keeps the old one-socket-per-user behaviour for them.
       socket.data.user = {
@@ -67,7 +65,6 @@ export class WsJwtAuthService {
 
       next();
     } catch {
-      // No aceptamos tokens inválidos, ausentes o caducados.
       next(new Error('Unauthorized'));
     }
   }

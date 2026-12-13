@@ -1,3 +1,4 @@
+/** Listens for finished game sessions and persists match results and player XP. */
 import {
   Injectable,
   Logger,

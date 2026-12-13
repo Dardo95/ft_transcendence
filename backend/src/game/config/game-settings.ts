@@ -1,3 +1,4 @@
+/** Validation, normalization, and engine-unit resolution for match game settings. */
 import { WsException } from '@nestjs/websockets';
 
 import {
@@ -19,9 +20,7 @@ export {
   GAME_SETTINGS_LIMITS,
 } from '@transcendence/shared';
 
-/**
- * Ajustes ya traducidos a las unidades que usa el motor.
- */
+/** Match settings converted into units used by the game engine. */
 export interface ResolvedGameSettings {
   bombCapacity: number;
   speedTilesPerSecond: number;
@@ -93,10 +92,7 @@ function readInteger(
   return value;
 }
 
-/**
- * Valida y normaliza los ajustes recibidos del cliente.
- * Los campos ausentes toman el valor por defecto.
- */
+/** Validates and normalizes client-provided settings, filling missing fields with defaults. */
 export function normalizeGameSettings(settings: unknown): GameSettings {
   if (settings === undefined || settings === null) {
     return { ...DEFAULT_GAME_SETTINGS };
@@ -148,13 +144,8 @@ export function normalizeGameSettings(settings: unknown): GameSettings {
 }
 
 /**
- * Convierte los ajustes públicos a valores del motor.
- *
- * - Cada nivel de velocidad parte de la velocidad por defecto.
- * - La mecha y la duración se expresan en segundos en el lobby y en milisegundos en el motor.
- * - La probabilidad de potenciadores pasa de porcentaje entero (0–100) a proporción (0–1).
- *
- * Sin ajustes explícitos se conservan los valores base del backend.
+ * Converts public lobby settings into engine units (ms for timers, 0–1 drop ratio, tiles/sec speed).
+ * Falls back to backend defaults when no explicit settings are provided.
  */
 export function resolveGameSettings(
   settings?: GameSettings

@@ -1,3 +1,4 @@
+/** Health-check service pinging the database and reporting status and latency. */
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 

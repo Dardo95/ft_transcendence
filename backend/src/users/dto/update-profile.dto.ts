@@ -1,3 +1,4 @@
+/** Request DTO for updating the authenticated user's username or email. */
 import { IsOptional, IsString, MaxLength } from 'class-validator';
 import {
   EMAIL_MAX_LENGTH,
