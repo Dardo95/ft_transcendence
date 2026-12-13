@@ -1,6 +1,12 @@
+/**
+ * Shared bot decision brain and pacing constants.
+ * Used by: backend Practice bot system and frontend Rules demo bots.
+ */
+
 import type { MovementInput, Position, TerrainType } from "./game.js";
 import { PLAYER_HALF_SIZE } from "./overtime.js";
 
+/** Idle movement vector with all cardinal directions released. */
 export const STOPPED_MOVEMENT: MovementInput = {
   up: false,
   down: false,
@@ -15,16 +21,16 @@ const DIRS = [
   { dx: 1, dy: 0, movement: { up: false, down: false, left: false, right: true } },
 ] as const;
 
-/** Parámetros de ritmo del bot — todo junto para ajustar rápido. */
+/** Bot pacing and cooldown parameters. */
 export const BOT_AI_TUNING = {
-  idleChance: 0.4, // Probabilidad de pausa al caminar sin peligro (0..1).
-  idleMinMs: 900, // Duración mínima de pausa (ms).
-  idleJitterMs: 900, // Extra aleatorio de pausa (ms → 900..1800 ms).
-  walkMinMs: 500, // Duración mínima de un paseo (ms).
-  walkJitterMs: 900, // Extra aleatorio de paseo (ms → 500..1400 ms).
-  bombCooldownMs: 4000, // Espera entre bombas por defecto (demo).
-  practiceBombCooldownMs: 4500, // Espera entre bombas en Práctica.
-  practiceInitialDelayMs: 1500, // Espera inicial antes de la 1.ª bomba en Práctica.
+  idleChance: 0.4, // Pause probability while wandering safely (0..1).
+  idleMinMs: 900, // Minimum pause duration when idling (ms).
+  idleJitterMs: 900, // Random extra pause duration (ms -> 900..1800 ms).
+  walkMinMs: 500, // Minimum walk segment duration before picking a new direction (ms).
+  walkJitterMs: 900, // Random extra walk duration (ms -> 500..1400 ms).
+  bombCooldownMs: 4000, // Default cooldown between bot bombs in the Rules demo (ms).
+  practiceBombCooldownMs: 4500, // Cooldown between bot bombs in Practice matches (ms).
+  practiceInitialDelayMs: 1500, // Initial grace delay before bots place their first bomb in Practice (ms).
 } as const;
 
 const CENTER_TOLERANCE = 0.18;
@@ -68,12 +74,14 @@ export interface BotBrainInputs {
   rng: () => number;
 }
 
+/** Creates a fresh idle bot brain state at t = 0. */
 export const initialBotBrainState = (): BotBrainState => ({
   direction: STOPPED_MOVEMENT,
   directionUntilMs: 0,
   nextBombAtMs: 0,
 });
 
+/** Returns true if any cardinal direction flag is active. */
 export const isMoving = (m: MovementInput): boolean => m.up || m.down || m.left || m.right;
 
 const keyOf = (x: number, y: number): string => `${x},${y}`;
@@ -110,7 +118,7 @@ function touchesDanger(pos: { x: number; y: number }, danger: ReadonlySet<string
   return false;
 }
 
-/** Alinea el eje perpendicular al centro de la casilla antes de girar (evita atascos y temblor). */
+/** Centers the perpendicular axis before turning to avoid corner sticking and jitter. */
 function steerTo(
   pos: { x: number; y: number },
   tx: number,
@@ -175,9 +183,8 @@ function findEscape(
 }
 
 /**
- * Cerebro compartido (Práctica activa y demo de Rules): escapa de explosiones
- * alineándose al centro al girar, solo bombea si tiene salida segura y alterna
- * paseos con pausas breves para resultar natural y alcanzable.
+ * Pure bot brain: flees blast danger, only plants bombs when a safe escape exists,
+ * and mixes safe wandering with brief pauses.
  */
 export function nextSharedBotDecision(
   state: BotBrainState,
@@ -217,7 +224,7 @@ export function nextSharedBotDecision(
       s.movement.right === state.direction.right,
   );
 
-  // 1. Escapar de peligro activo o centrarse si la hitbox roza fuego vecino.
+  // 1. Escape active blast danger or re-center if hitbox grazes a neighboring flame.
   if (danger.has(curKey)) {
     const esc = findEscape(tiles, tx, ty, bombTiles, danger, maxEscapeDepth + 2, rng, curStep);
     const movement = esc ? steerTo(position, tx, ty, esc) : STOPPED_MOVEMENT;
@@ -236,7 +243,7 @@ export function nextSharedBotDecision(
 
   let { direction, directionUntilMs, nextBombAtMs } = state;
 
-  // 2. Poner bomba junto a cajas destructibles o jugadores cercanos solo si existe escapatoria segura.
+  // 2. Plant a bomb next to destructible blocks or nearby players only if an escape route exists.
   const hasTarget =
     DIRS.some(({ dx, dy }) => {
       const t = tiles[ty + dy]?.[tx + dx];
@@ -270,7 +277,7 @@ export function nextSharedBotDecision(
     }
   }
 
-  // 3. Deambular por pasillos seguros con pausas breves cuando no hay peligro.
+  // 3. Wander safe corridors with occasional short pauses when out of danger.
   const nextUnsafe =
     curStep !== undefined &&
     (tiles[ty + curStep.dy]?.[tx + curStep.dx] !== "FLOOR" ||

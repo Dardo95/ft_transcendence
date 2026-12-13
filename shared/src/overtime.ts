@@ -1,12 +1,9 @@
-import type { Position, WorldPosition } from "./game.js";
-
 /**
- * Lógica pura de la muerte súbita (overtime): espiral de cierre,
- * esquina de arranque estable por hash y hitbox de muerte. El
- * backend la consume desde sus módulos originales (re-export)
- * y la demo de frontend la usa para cerrar muros igual que el
- * servidor.
+ * Pure sudden-death overtime spiral geometry, deterministic corner hashing, and tile overlap check.
+ * Used by: backend overtime/collision systems, `shared/src/physics.ts`, and frontend demo overtime.
  */
+
+import type { Position, WorldPosition } from "./game.js";
 
 export type OvertimeStartCorner = "top-left" | "top-right" | "bottom-right" | "bottom-left";
 
@@ -87,11 +84,7 @@ export function createOvertimeSpiral(
   return positions;
 }
 
-/**
- * FNV-1a: orientación estable por partida, sin depender de
- * Math.random. El backend lo aplica al sessionId de la partida
- * y la demo al mapId.
- */
+/** Deterministic FNV-1a hash so the overtime starting corner is stable per match/map seed. */
 export function pickOvertimeCorner(seed: string): OvertimeStartCorner {
   let hash = 0x811c9dc5;
 
@@ -103,17 +96,12 @@ export function pickOvertimeCorner(seed: string): OvertimeStartCorner {
   return OVERTIME_START_CORNERS[(hash >>> 0) % OVERTIME_START_CORNERS.length];
 }
 
+/** Half-width of a player's square collision hitbox in tile units (total width = 0.6 tiles). */
 export const PLAYER_HALF_SIZE = 0.3;
 
 const EPSILON = 1e-9;
 
-/**
- * Las casillas ocupan:
- * [tile.x, tile.x + 1] × [tile.y, tile.y + 1]
- *
- * Los jugadores tienen una hitbox cuadrada centrada
- * en su posición continua.
- */
+/** Returns true when a player's square hitbox overlaps `[tile.x, tile.x + 1] x [tile.y, tile.y + 1]`. */
 export function overlapsTile(position: WorldPosition, tile: Position): boolean {
   const left = position.x - PLAYER_HALF_SIZE + EPSILON;
   const right = position.x + PLAYER_HALF_SIZE - EPSILON;
