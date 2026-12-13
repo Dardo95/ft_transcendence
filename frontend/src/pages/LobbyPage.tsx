@@ -17,7 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { FriendList } from '@/features/friends/components/FriendListCard';
 import { GlobalChat } from '@/features/chat/components/GlobalChat';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { gameSocket } from '@/lib/socket';
 import { fetchActiveGameId } from '@/features/lobby/activeMatch';
 import { useLanguage } from '@/locales/useLanguage';

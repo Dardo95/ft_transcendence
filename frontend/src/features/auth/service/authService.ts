@@ -1,5 +1,5 @@
 /** HTTP service for authentication, session bootstrap, and profile/avatar mutations. */
-import { apiFetch } from '../../../api/api';
+import { apiFetch } from '@/lib/api';
 import type {
   AuthCredentials,
   ChangePasswordInput,

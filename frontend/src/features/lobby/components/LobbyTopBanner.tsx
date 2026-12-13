@@ -4,7 +4,7 @@ import { useId } from 'react';
 import {
   setCollapsibleStates,
   useCollapsibleState,
-} from '@/lib/useCollapsibleState';
+} from '@/hooks/useCollapsibleState';
 import { useLanguage } from '@/locales/useLanguage';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 

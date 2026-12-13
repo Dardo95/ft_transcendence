@@ -1,6 +1,6 @@
 /** Shared teardown helper that resets all user-scoped stores and sockets on logout or expiration. */
 import { useChatStore } from '@/features/chat/store/useChatStore';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { useFriendsStore } from '@/features/friends/store/useFriendsStore';
 import { useMatchGuardStore } from '@/features/game/store/useMatchGuardStore';
 import { useSocketStore } from '@/stores/useSocketStore';

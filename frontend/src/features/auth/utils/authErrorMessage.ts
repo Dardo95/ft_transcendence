@@ -1,5 +1,5 @@
 /** Maps authentication API and network failures to translation error keys. */
-import { ApiError } from '@/api/api';
+import { ApiError } from '@/lib/api';
 import type { TranslationKey } from '@/locales/translations';
 
 type AuthMode = 'login' | 'register';

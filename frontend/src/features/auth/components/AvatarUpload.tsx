@@ -1,11 +1,11 @@
 /** Avatar upload control that validates, square-crops, previews, and persists user avatars. */
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Loader2 } from 'lucide-react';
-import { cropImageToSquare } from '../../../lib/imageCrop';
+import { cropImageToSquare } from '../utils/imageCrop';
 import { useLanguage } from '../../../locales/useLanguage';
 import { Button } from '../../../components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
-import { useAutoDismiss } from '@/lib/useAutoDismiss';
+import { useAutoDismiss } from '@/hooks/useAutoDismiss';
 import type { TranslationKey } from '../../../locales/translations';
 import { validateAvatarFile } from '../utils/validation';
 import defaultAvatar from '../../../assets/default.jpg';

@@ -1,7 +1,7 @@
 /** Zustand store managing friends, incoming requests, blocked users, and realtime presence updates. */
 import { create } from 'zustand';
 import type { UserPublic } from '@transcendence/shared';
-import { ApiError } from '@/api/api';
+import { ApiError } from '@/lib/api';
 import { chatSocket } from '@/lib/socket';
 import {
   type FriendUser,

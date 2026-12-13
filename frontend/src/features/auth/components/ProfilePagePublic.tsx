@@ -7,7 +7,7 @@ import { levelFromXp, type UserPublic } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
 import { chatSocket } from '@/lib/socket';
-import { useAutoDismiss } from '@/lib/useAutoDismiss';
+import { useAutoDismiss } from '@/hooks/useAutoDismiss';
 import { LevelProgress } from './LevelProgress';
 import { ProfileStatsSection } from './ProfileStatsSection';
 import { Button } from '../../../components/ui/button';

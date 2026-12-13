@@ -12,7 +12,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LobbyPage } from './LobbyPage';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 
 const socket = vi.hoisted(() => {
   const gameListeners = new Map<string, Set<(payload?: unknown) => void>>();

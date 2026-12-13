@@ -28,7 +28,7 @@ import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useSocketStore } from '@/stores/useSocketStore';
 import { useChatStore } from '../store/useChatStore';
 import { useLanguage } from '@/locales/useLanguage';
-import { useCollapsibleState } from '@/lib/useCollapsibleState';
+import { useCollapsibleState } from '@/hooks/useCollapsibleState';
 
 import { cn } from '@/lib/utils';
 

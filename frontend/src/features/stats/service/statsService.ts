@@ -1,6 +1,6 @@
 /** Stats API client functions and response types for player and global metrics. */
 import { STATS_LIMITS } from '@transcendence/shared';
-import { apiFetch } from '../../../api/api';
+import { apiFetch } from '@/lib/api';
 
 export type MatchResult = 'WIN' | 'LOSS' | 'DRAW';
 export type MatchGameMode = 'PUBLIC' | 'PRIVATE' | 'PRACTICE';

@@ -5,10 +5,10 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PlayerStatsSummary } from './PlayerStatsSummary';
-import { apiFetch } from '../../../api/api';
+import { apiFetch } from '@/lib/api';
 import type { UserStats } from '../service/statsService';
 
-vi.mock('../../../api/api', () => ({ apiFetch: vi.fn() }));
+vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
 
 vi.mock('../../../locales/useLanguage', () => ({
   useLanguage: () => ({ t: () => '', language: 'en' }),

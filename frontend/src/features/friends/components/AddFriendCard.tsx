@@ -13,7 +13,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
-import { useAutoDismiss } from '@/lib/useAutoDismiss';
+import { useAutoDismiss } from '@/hooks/useAutoDismiss';
 
 type FeedbackState = {
   text: string;

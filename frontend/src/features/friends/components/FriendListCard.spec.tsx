@@ -30,7 +30,7 @@ vi.mock('../store/useFriendsStore', () => ({
   ) => (selector ? selector(friendsStore.state) : friendsStore.state),
 }));
 
-vi.mock('@/features/chat/store/useLobbyStore', () => ({
+vi.mock('@/features/lobby/store/useLobbyStore', () => ({
   useLobbyStore: (
     selector: (state: { inviteFriendToLobby: () => void }) => unknown
   ) => selector({ inviteFriendToLobby: () => undefined }),

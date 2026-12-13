@@ -6,7 +6,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { UI } from '@/components/layout/layoutStyles';
-import type { LobbyInvitation } from '@/features/chat/store/useLobbyStore';
+import type { LobbyInvitation } from '@/features/lobby/store/useLobbyStore';
 import { useMatchGuardStore } from '@/features/game/store/useMatchGuardStore';
 import { chatSocket } from '@/lib/socket';
 import { useLanguage } from '@/locales/useLanguage';

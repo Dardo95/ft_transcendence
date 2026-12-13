@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 
 import { useLanguage } from '@/locales/useLanguage';
-import { useCollapsibleState } from '@/lib/useCollapsibleState';
+import { useCollapsibleState } from '@/hooks/useCollapsibleState';
 
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';

@@ -2,9 +2,9 @@
 import { useEffect, useId, useMemo } from 'react';
 import { useFriendsStore } from '../store/useFriendsStore';
 import type { FriendUser } from '../service/friendsService';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { useLanguage } from '@/locales/useLanguage';
-import { useCollapsibleState } from '@/lib/useCollapsibleState';
+import { useCollapsibleState } from '@/hooks/useCollapsibleState';
 
 import { ChevronDown, UserPlus, UsersIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';

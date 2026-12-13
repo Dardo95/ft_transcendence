@@ -3,7 +3,7 @@ import { IncomingGroupRequest } from './IncomingGroupRequest';
 import { IncomingFriendRequest } from './IncomingFriendRequest';
 
 import { UI } from '@/components/layout/layoutStyles';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { useFriendsStore } from '@/features/friends/store/useFriendsStore';
 import { useLanguage } from '@/locales/useLanguage';
 

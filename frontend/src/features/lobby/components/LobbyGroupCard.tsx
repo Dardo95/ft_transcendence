@@ -13,7 +13,7 @@ import charBlueUrl from '@/assets/sprites/char_blue_spritesheet.png';
 import charGreenUrl from '@/assets/sprites/char_green_spritesheet.png';
 import charRedUrl from '@/assets/sprites/char_red_spritesheet.png';
 import charYellowUrl from '@/assets/sprites/char_yellow_spritesheet.png';
-import { ApiError, apiFetch } from '@/api/api';
+import { ApiError, apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UI } from '@/components/layout/layoutStyles';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { useFriendsStore } from '@/features/friends/store/useFriendsStore';
 import {
   assignRosterColors,

@@ -1,6 +1,6 @@
 /** HTTP service for friends, incoming friend requests, and blocked user management. */
 import type { BlockedUser, UserPublic } from '@transcendence/shared';
-import { apiFetch } from '../../../api/api';
+import { apiFetch } from '@/lib/api';
 
 export interface FriendUser extends UserPublic {
   status?: 'online' | 'in_game' | 'offline';

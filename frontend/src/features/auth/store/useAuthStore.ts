@@ -1,7 +1,7 @@
 /** Zustand store managing authenticated user state, session lifecycle, and cross-tab logout sync. */
 import { create } from 'zustand';
 import { toast } from 'sonner';
-import { setUnauthorizedHandler } from '@/api/api';
+import { setUnauthorizedHandler } from '@/lib/api';
 import { setSocketUnauthorizedHandler } from '@/stores/useSocketStore';
 import {
   loginUser,

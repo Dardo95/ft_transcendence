@@ -4,7 +4,7 @@
 
 import { Sprite, Texture } from 'pixi.js';
 
-import { ObjectPool } from '../lib/pool';
+import { ObjectPool } from './pool';
 
 /** Recycles sprites for transient effects (e.g. explosions) instead of allocating/destroying per blast. */
 export const spritePool = new ObjectPool<Sprite>(

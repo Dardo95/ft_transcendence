@@ -4,7 +4,7 @@ import { Check, ChevronDown, Map as MapIcon } from 'lucide-react';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
-import { useCollapsibleState } from '@/lib/useCollapsibleState';
+import { useCollapsibleState } from '@/hooks/useCollapsibleState';
 
 import map1Url from '@/assets/map1_lobby.png';
 import map2Url from '@/assets/map2_lobby.png';

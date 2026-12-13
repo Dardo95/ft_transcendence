@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { StatsPage } from './StatsPage';
-import { apiFetch } from '../api/api';
+import { apiFetch } from '@/lib/api';
 import type {
   GlobalStats,
   MatchHistoryItem,
@@ -19,7 +19,7 @@ vi.mock('../features/auth/store/useAuthStore', () => ({
   useAuthStore: (selector: (state: typeof authState) => unknown) =>
     selector(authState),
 }));
-vi.mock('../api/api', () => ({ apiFetch: vi.fn() }));
+vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
 vi.mock('../locales/useLanguage', () => ({
   useLanguage: () => ({ t: () => '', language: 'en' }),
 }));

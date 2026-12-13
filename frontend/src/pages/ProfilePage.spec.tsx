@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ProfilePage } from './ProfilePage';
-import { ApiError, apiFetch } from '../api/api';
+import { ApiError, apiFetch } from '@/lib/api';
 
 const authState = vi.hoisted(() => ({
   user: { username: 'viewer' },
@@ -18,7 +18,7 @@ vi.mock('../features/auth/store/useAuthStore', () => ({
     selector(authState),
 }));
 
-vi.mock('../api/api', () => {
+vi.mock('@/lib/api', () => {
   class ApiError extends Error {
     status: number;
 

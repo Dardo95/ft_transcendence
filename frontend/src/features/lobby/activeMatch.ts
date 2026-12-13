@@ -1,6 +1,6 @@
 /** Active match detection helpers for reading and fetching the user's current game ID. */
 
-import { apiFetch } from '@/api/api';
+import { apiFetch } from '@/lib/api';
 
 export interface ActiveGameResponse {
   gameId: string | null;

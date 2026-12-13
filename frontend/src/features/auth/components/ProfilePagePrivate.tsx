@@ -14,7 +14,7 @@ import {
 } from '@transcendence/shared';
 
 import { UI } from '@/components/layout/layoutStyles';
-import { useAutoDismiss } from '@/lib/useAutoDismiss';
+import { useAutoDismiss } from '@/hooks/useAutoDismiss';
 import { Check, CheckCircle2, Pencil, UserRound, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
@@ -41,7 +41,7 @@ import {
   validateUsername,
   type ValidationErrorKey,
 } from '../utils/validation';
-import { ApiError } from '../../../api/api';
+import { ApiError } from '@/lib/api';
 
 type AccountField = 'username' | 'email';
 type EditableField = AccountField | 'password';

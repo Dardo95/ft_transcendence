@@ -66,12 +66,12 @@ vi.mock('sonner', () => ({
   },
 }));
 
-import { ApiError, apiFetch } from '@/api/api';
+import { ApiError, apiFetch } from '@/lib/api';
 import { ProtectedRoute } from '@/components/layout/guards/ProtectedRoute';
 import { PublicOnlyRoute } from '@/components/layout/guards/PublicOnlyRoute';
 import { useAuthStore } from './useAuthStore';
 import { useChatStore } from '@/features/chat/store/useChatStore';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { useFriendsStore } from '@/features/friends/store/useFriendsStore';
 import { useMatchGuardStore } from '@/features/game/store/useMatchGuardStore';
 import { useSocketStore } from '@/stores/useSocketStore';

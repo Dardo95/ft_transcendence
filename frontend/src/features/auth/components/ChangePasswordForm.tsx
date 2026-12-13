@@ -10,7 +10,7 @@ import type {
 } from '@transcendence/shared';
 import { Check, X } from 'lucide-react';
 
-import { ApiError } from '@/api/api';
+import { ApiError } from '@/lib/api';
 import { Button } from '../../../components/ui/button';
 import { FieldError } from '../../../components/ui/field';
 import { UI } from '@/components/layout/layoutStyles';

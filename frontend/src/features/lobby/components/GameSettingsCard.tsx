@@ -8,7 +8,7 @@ import {
 } from '@transcendence/shared';
 
 import { useLanguage } from '@/locales/useLanguage';
-import { useCollapsibleState } from '@/lib/useCollapsibleState';
+import { useCollapsibleState } from '@/hooks/useCollapsibleState';
 
 import {
   Bomb,
