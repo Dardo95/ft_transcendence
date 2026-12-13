@@ -88,7 +88,7 @@ export const SETTINGS_PRESETS: readonly SettingsPreset[] = [
       initialBombs: GAME_SETTINGS_LIMITS.initialBombs.max,
       initialSpeed: 6,
       initialBlastRadius: 6,
-      fuseTime: 2,
+      fuseTime: 3,
       powerUpDropRate: 100,
       matchDurationSeconds: 90,
     },

@@ -44,6 +44,8 @@ const PLATE_RADIUS = 4;
 const DEAD_ALPHA = 0.35;
 /** Vistas laterales: solo zancadas, el torso del arte se mueve. */
 const LEGS_ONLY_DIRECTIONS: readonly PlayerDirection[] = ['LEFT', 'RIGHT'];
+/** Margen de gracia antes de volver a idle tras detenerse (evita parpadeos). */
+const IDLE_GRACE_MS = 100;
 
 const NAME_TAG_FONT_SIZE = 12;
 const NAME_TAG_SUPERSAMPLE = 2;
@@ -129,6 +131,7 @@ export class PlayerSprite extends Container {
   private readonly shadowPhase: number;
   private walkFrame = 0;
   private walkElapsedMs = 0;
+  private idleElapsedMs = IDLE_GRACE_MS;
 
   private direction: PlayerDirection = DEFAULT_PLAYER_DIRECTION;
 
@@ -322,7 +325,7 @@ export class PlayerSprite extends Container {
     // Caminando: front/back recorren las tres poses; las vistas
     // laterales solo alternan las zancadas (torso quieto). Sin
     // frames disponibles, se queda en la pose de reposo.
-    if (this.isMoving() && walk.length > 0) {
+    if (this.isVisuallyMoving() && walk.length > 0) {
       const cycle = LEGS_ONLY_DIRECTIONS.includes(this.direction)
         ? 'legs'
         : 'full';
@@ -348,18 +351,31 @@ export class PlayerSprite extends Container {
     return this.prevX !== this.currX || this.prevY !== this.currY;
   }
 
+  /** true mientras se mueve o sigue dentro del margen de gracia antes de idle. */
+  private isVisuallyMoving(): boolean {
+    return this.isMoving() || this.idleElapsedMs < IDLE_GRACE_MS;
+  }
+
   /**
    * Avanza el ciclo de caminar mientras hay movimiento (un frame
-   * cada `WALK_FRAME_MS`) y vuelve a la pose en reposo al
-   * detenerse.
+   * cada `WALK_FRAME_MS`), conserva la fase durante `IDLE_GRACE_MS`
+   * en micro-pausas y vuelve a reposo al agotarse el margen.
    */
   private animateBody(deltaMs: number): void {
     if (this.isMoving()) {
+      this.idleElapsedMs = 0;
       this.walkElapsedMs += deltaMs;
 
       while (this.walkElapsedMs >= WALK_FRAME_MS) {
         this.walkElapsedMs -= WALK_FRAME_MS;
         this.walkFrame += 1;
+      }
+    } else if (this.idleElapsedMs < IDLE_GRACE_MS) {
+      this.idleElapsedMs += deltaMs;
+
+      if (this.idleElapsedMs >= IDLE_GRACE_MS) {
+        this.walkElapsedMs = 0;
+        this.walkFrame = 0;
       }
     } else {
       this.walkElapsedMs = 0;
@@ -377,7 +393,7 @@ export class PlayerSprite extends Container {
   private animateShadow(): void {
     const elapsedMs = this.sceneMs + this.shadowPhase;
 
-    if (this.isMoving()) {
+    if (this.isVisuallyMoving()) {
       this.shadow.scale.x = walkShadowScaleX(elapsedMs);
       this.shadow.alpha = walkShadowAlpha(elapsedMs);
     } else {
@@ -440,6 +456,9 @@ export class PlayerSprite extends Container {
     this.renderedX = x;
     this.renderedY = y;
     this.hasPosition = true;
+    this.idleElapsedMs = IDLE_GRACE_MS;
+    this.walkElapsedMs = 0;
+    this.walkFrame = 0;
 
     this.position.set(Math.round(x), Math.round(y));
     this.zIndex = entityDepth(this.renderedY);

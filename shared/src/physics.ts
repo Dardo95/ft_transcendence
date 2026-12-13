@@ -68,9 +68,7 @@ const STOPPED_MOVEMENT: MovementInput = {
 
 const COLLISION_EPSILON = 1e-9;
 const MAX_SUBSTEP_DISTANCE = 0.05;
-const WORLD_PIXELS_PER_TILE = 64;
-const CORNER_CORRECTION_STEP = 1 / WORLD_PIXELS_PER_TILE;
-const MAX_CORNER_CORRECTION = 4 / WORLD_PIXELS_PER_TILE;
+const MAX_CORNER_CORRECTION = 0.48;
 
 function tileKey(position: Position): string {
   return `${position.x},${position.y}`;
@@ -210,39 +208,37 @@ function movePlayerStep(
     return { position: next, moved: true };
   }
 
-  // Al rozar una esquina, solo se permite corregir el eje perpendicular.
+  // Al rozar una esquina, se busca el centro de la casilla en el eje perpendicular.
   const perpendicularPosition = direction.x !== 0 ? position.y : position.x;
   const perpendicularCenter = Math.floor(perpendicularPosition) + 0.5;
-  const correctionDirection = Math.sign(perpendicularCenter - perpendicularPosition);
+  const distanceToCenter = perpendicularCenter - perpendicularPosition;
 
-  if (correctionDirection === 0) {
+  if (distanceToCenter === 0 || Math.abs(distanceToCenter) > MAX_CORNER_CORRECTION) {
     return { position, moved: false };
   }
 
-  const correctionSteps = Math.floor(MAX_CORNER_CORRECTION / CORNER_CORRECTION_STEP);
+  // Solo desliza si la casilla de delante (ya centrado) está libre.
+  const centeredNext =
+    direction.x !== 0
+      ? { x: next.x, y: perpendicularCenter }
+      : { x: perpendicularCenter, y: next.y };
 
-  for (let step = 1; step <= correctionSteps; step++) {
-    const correction = correctionDirection * step * CORNER_CORRECTION_STEP;
-    const corrected =
-      direction.x !== 0
-        ? { x: position.x, y: position.y + correction }
-        : { x: position.x + correction, y: position.y };
-    const correctedNext = {
-      x: corrected.x + direction.x * distance,
-      y: corrected.y + direction.y * distance,
-    };
-
-    if (
-      collidesWithPhysicsObstacle(corrected, playerId, tiles, bombs) ||
-      collidesWithPhysicsObstacle(correctedNext, playerId, tiles, bombs)
-    ) {
-      continue;
-    }
-
-    return { position: correctedNext, moved: true };
+  if (collidesWithPhysicsObstacle(centeredNext, playerId, tiles, bombs)) {
+    return { position, moved: false };
   }
 
-  return { position, moved: false };
+  // Desliza gradualmente un paso hacia el centro sin teletransportar.
+  const slide = Math.sign(distanceToCenter) * Math.min(distance, Math.abs(distanceToCenter));
+  const corrected =
+    direction.x !== 0
+      ? { x: position.x, y: position.y + slide }
+      : { x: position.x + slide, y: position.y };
+
+  if (collidesWithPhysicsObstacle(corrected, playerId, tiles, bombs)) {
+    return { position, moved: false };
+  }
+
+  return { position: corrected, moved: true };
 }
 
 export interface MovePlayerOptions {
