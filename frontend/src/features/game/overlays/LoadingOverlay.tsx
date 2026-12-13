@@ -1,12 +1,12 @@
+/**
+ * Loading overlay shown over the canvas during initial server connection.
+ */
 import { Loader2Icon } from 'lucide-react';
 
 import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '@/locales/useLanguage';
 
-/**
- * Overlay centrado sobre el tablero mientras se establece la conexión
- * inicial con la partida en el servidor.
- */
+/** Renders a centered spinner overlay while establishing the initial match connection. */
 export function LoadingOverlay() {
   const { t } = useLanguage();
 

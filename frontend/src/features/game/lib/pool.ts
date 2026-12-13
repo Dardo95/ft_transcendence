@@ -1,10 +1,8 @@
 /**
- * Pool de objetos genérico: reutiliza instancias en vez de
- * crear y destruir en el bucle de render (menos churn de GC).
- *
- * Genérico y sin dependencias: la factory y el reset los aporta
- * el consumidor, así que se puede testear sin Pixi.
+ * Generic object pool to reuse instances across render frames and reduce GC churn.
  */
+
+/** Dependency-free object pool; callers supply `create` and `reset` callbacks. */
 export class ObjectPool<T> {
   private readonly free: T[] = [];
   private readonly create: () => T;
@@ -15,10 +13,7 @@ export class ObjectPool<T> {
     this.reset = reset;
   }
 
-  /**
-   * Devuelve un elemento listo para usar: reciclado (con su
-   * `reset` aplicado) si hay en el pool, o recién creado.
-   */
+  /** Returns a recycled (reset) instance from the pool, or creates a new one. */
   acquire(): T {
     const item = this.free.pop();
 
@@ -30,12 +25,12 @@ export class ObjectPool<T> {
     return item;
   }
 
-  /** Devuelve un elemento al pool para su próxima reutilización. */
+  /** Returns an instance to the pool for later reuse. */
   release(item: T): void {
     this.free.push(item);
   }
 
-  /** Elementos esperando ser reciclados. */
+  /** Number of idle instances currently waiting in the pool. */
   get available(): number {
     return this.free.length;
   }

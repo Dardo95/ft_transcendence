@@ -1,7 +1,5 @@
 /**
- * API pública del feature: los consumidores de fuera (páginas,
- * espectador) importan solo de aquí y no conocen la distribución
- * interna de carpetas.
+ * Public API for the game feature; external consumers import only from here.
  */
 export { GameViewport } from './components/GameViewport';
 export { EndScreenOverlay } from './overlays/EndScreenOverlay';

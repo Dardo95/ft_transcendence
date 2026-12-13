@@ -1,14 +1,18 @@
+/**
+ * Tile size constants and pure texture-selection helpers for the arena tile map.
+ */
+
 import { TileType } from './types';
 
 export const TILE_SIZE = 64;
 
 /**
- * Textura de las casillas que la muerte súbita convierte en muro.
- * Se pinta en la capa superior de `GameScene` (por encima de todo),
- * así que no participa en la selección por cara de `getWallTexture`.
+ * Texture for sudden-death overtime walls, rendered on the top `GameScene` layer
+ * so it bypasses `getWallTexture` neighbor selection.
  */
 export const OVERTIME_WALL_TEXTURE = 'the-wall-down.png';
 
+/** Maps a numeric `TileType` to its base sprite texture filename, or `null` for empty tiles. */
 export function getTileTexture(tile: number): string | null {
   switch (tile) {
     case TileType.FLOOR:
@@ -26,25 +30,17 @@ export function getTileTexture(tile: number): string | null {
 }
 
 /**
- * Textura de una casilla de muro según la cara que da al piso.
+ * Selects a wall tile texture based on which adjacent non-wall face it borders.
  *
- * Cada pieza `the-wall-*` lleva la banda oscura en el lado que
- * marca la unión muro-piso:
+ * Each `the-wall-*` asset carries a dark seam along the wall-floor edge:
+ * - open left & right (vertical divider, e.g. map3 center column) → `tile_wall.png` (plain)
+ * - open below → `the-wall-up.png` (bottom seam)
+ * - open above → `tile_wall.png` (plain)
+ * - open right → `the-wall-left.png` (right seam)
+ * - open left → `the-wall-right.png` (left seam)
+ * - no open faces (corner or surrounded border) → `tile_wall.png` (plain)
  *
- * - piso a izq y dcha (pared vertical que parte el mapa, como la
- *   columna central del map3) → `tile_wall` (lisa)
- * - piso abajo  → `the-wall-up`   (banda abajo)
- * - piso arriba → `tile_wall`     (liso)
- * - piso dcha   → `the-wall-left` (banda dcha)
- * - piso izq    → `the-wall-right`(banda izq)
- * - sin caras (esquina o muro de borde rodeado) → `tile_wall` (liso)
- *
- * Las casillas que cierra el overtime no pasan por aquí: usan
- * `OVERTIME_WALL_TEXTURE` en la capa superior de la escena.
- *
- * "Cara" es un vecino dentro del mapa que no es muro. Con varias
- * caras (laberinto de map3) la prioridad es izq+dcha → abajo →
- * arriba → dcha → izq. Módulo puro (sin pixi) para poder testearlo.
+ * Priority when multiple faces are open: left+right → down → up → right → left.
  */
 export function getWallTexture(map: number[][], x: number, y: number): string {
   const height = map.length;
@@ -56,8 +52,7 @@ export function getWallTexture(map: number[][], x: number, y: number): string {
     ty < height &&
     map[ty][tx] !== TileType.WALL;
 
-  // Pared vertical con piso a ambos lados: se pinta lisa, sin
-  // banda (columna central del map3).
+  // Vertical divider wall with open floor on both sides renders plain (map3 center column).
   if (open(x - 1, y) && open(x + 1, y)) {
     return 'tile_wall.png';
   }

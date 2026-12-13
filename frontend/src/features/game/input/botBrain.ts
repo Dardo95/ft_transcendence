@@ -1,3 +1,7 @@
+/**
+ * Thin demo adapter over the shared bot decision engine in `@transcendence/shared`.
+ */
+
 import {
   initialBotBrainState,
   isMoving,
@@ -51,7 +55,7 @@ function toTerrain(tile: number | undefined): TerrainType {
   }
 }
 
-/** Adaptador fino de la demo sobre el cerebro compartido en `@transcendence/shared`. */
+/** Runs one bot decision step using numeric demo tile maps. */
 export function nextBotDecision(
   state: BotBrainState,
   inputs: BotBrainInputs

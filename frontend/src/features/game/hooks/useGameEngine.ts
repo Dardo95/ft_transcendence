@@ -1,3 +1,6 @@
+/**
+ * Hook bridging the imperative `GameEngine` lifecycle and callbacks to React state.
+ */
 import {
   useCallback,
   useEffect,
@@ -15,62 +18,58 @@ import type { CountdownStep } from '../overlays/countdown';
 import type { EndScreenState } from '../overlays/endScreen';
 
 interface UseGameEngineOptions {
-  /** Contenedor del canvas (del componente o del padre en espectador). */
+  /** Canvas container ref (internal or provided by the spectator page). */
   containerRef: RefObject<HTMLDivElement | null>;
-  /** Id de la partida en la ruta (`/game/:id`), ref para el tick. */
+  /** Match id from `/game/:id`, held in a ref for tick reads. */
   gameIdRef: RefObject<string>;
-  /** Mapa en `?map=`, en mayúsculas, ref para el tick. */
+  /** Uppercased map id from `?map=`, held in a ref for tick reads. */
   mapIdRef: RefObject<string>;
-  /** true → partida real contra el backend; false → demo local. */
+  /** True for local demo mode; false for a live backend match. */
   demo: boolean;
-  /** Modo espectador (sin input ni pantalla de fin propia). */
+  /** Spectator mode (no keyboard input or personal end screen). */
   spectator: boolean;
-  /** Resultado de partida; debe llegar estable (useCallback). */
+  /** Match outcome callback; must be stable (`useCallback`). */
   onEndScreen: (state: EndScreenState, winnerName: string | null) => void;
-  /** Aviso breve del HUD; debe llegar estable (useCallback). */
+  /** Brief HUD flash callback; must be stable (`useCallback`). */
   onHudFlash: (flash: HudFlash) => void;
-  /** Último snapshot; vive en ref para no recrear el motor. */
+  /** Latest server snapshot callback; stored in a ref to avoid recreating the engine. */
   onSnapshotUpdate?: (snapshot: GameSnapshot) => void;
-  /** Falló el join inicial; vive en ref para no recrear el motor. */
+  /** Initial join failure callback; stored in a ref to avoid recreating the engine. */
   onJoinFailure?: (reason: GameJoinFailure) => void;
 }
 
 interface GameEngineController {
-  /** Motor en vuelo (guardia de salida y foco de cámara). */
+  /** Active engine instance (used by exit guard and camera focus). */
   engineRef: RefObject<GameEngine | null>;
-  /** Id de montaje: incrementarlo recrea el motor entero. */
+  /** Mount counter; incrementing it recreates the engine. */
   runId: number;
-  /** Modelo de HUD más reciente (`null` hasta el primer onHud). */
+  /** Latest HUD model (`null` until the first `onHud` update). */
   hudModel: HudModel | null;
-  /** Fase actual: `connecting` → `server`/`demo`. */
+  /** Current engine phase: `connecting` -> `server` or `demo`. */
   viewMode: ViewMode;
-  /** Muestreo de FPS del overlay (?debug=1). */
+  /** Sampled FPS for the `?debug=1` overlay. */
   debugFps: number | null;
-  /** Falló el join inicial: sin sala o sin servidor. */
+  /** Initial join failure (missing room or unreachable server). */
   joinFailure: GameJoinFailure | null;
-  /** Fallo al inicializar el renderer WebGL/Pixi (FE-05). */
+  /** WebGL/Pixi renderer initialization failure (FE-05). */
   rendererError: boolean;
-  /** Caída temporal de red o socket durante la partida. */
+  /** Temporary network or socket drop during an active match. */
   isReconnecting: boolean;
-  /** Paso actual de la cuenta atrás inicial. */
+  /** Current initial countdown step. */
   countdownStep: CountdownStep | null;
-  /** false → la demo de Rules empieza pausada (GAME-F-29). */
+  /** False while the Rules demo is waiting to be started (GAME-F-29). */
   demoStarted: boolean;
-  /** Reintento limpio dentro de la SPA (sin recargar). */
+  /** Clean in-SPA retry without a full page reload. */
   retry: () => void;
-  /** Reinicio de la demo: limpia avisos y recrea el motor. */
+  /** Restarts the demo by clearing alerts and recreating the engine. */
   restart: () => void;
-  /** Arranque explícito de la demo (GAME-F-29). */
+  /** Explicitly starts the paused demo (GAME-F-29). */
   startDemo: () => void;
 }
 
 /**
- * Ciclo de vida del `GameEngine`: creación/destrucción atada al
- * montaje, replicación de sus callbacks al estado de React y
- * acciones de reintento y reinicio.
- *
- * `onEndScreen` y `onHudFlash` deben llegar estables
- * (useCallback) para que el motor no se recree en cada render.
+ * Manages `GameEngine` creation/destruction and mirrors its callbacks into React state.
+ * `onEndScreen` and `onHudFlash` must be stable (`useCallback`) to avoid recreating the engine.
  */
 export function useGameEngine(
   options: UseGameEngineOptions
@@ -91,22 +90,19 @@ export function useGameEngine(
   const [viewMode, setViewMode] = useState<ViewMode>(
     demo ? 'demo' : 'connecting'
   );
-  // Overlay de rendimiento: solo con ?debug=1 en la URL.
+  // Performance overlay enabled only with `?debug=1`.
   const [debugFps, setDebugFps] = useState<number | null>(null);
-  // Fallo del join inicial (GAME-F-13): sin sala o sin
-  // servidor. La demo ya no es el fallback de /game.
+  // Initial join failure (GAME-F-13): missing room or unreachable server (no demo fallback on `/game`).
   const [joinFailure, setJoinFailure] = useState<GameJoinFailure | null>(null);
-  // Fallo al inicializar el renderer Pixi/WebGL (FE-05): también cubre la demo de Rules.
+  // Pixi/WebGL renderer initialization failure (FE-05), including the Rules demo.
   const [rendererError, setRendererError] = useState(false);
-  // Caída temporal de red o socket durante una partida activa (GAME-F-11).
+  // Temporary network or socket drop during an active match (GAME-F-11).
   const [isReconnecting, setIsReconnecting] = useState(false);
-  // En RulesPage (`demo`), el tablero empieza visible pero pausado
-  // hasta pulsar "Empezar demo" (GAME-F-29). La ref evita recrear
-  // el motor al iniciar y mantiene arrancada la demo al reiniciar.
+  // In RulesPage (`demo`), the board starts paused until "Start demo" is clicked (GAME-F-29).
+  // The ref avoids recreating the engine on start and keeps the demo running across restarts.
   const [demoStarted, setDemoStarted] = useState(!demo);
   const demoStartedRef = useRef(!demo);
-  // Id de montaje del motor: incrementarlo lo recrea entero
-  // (botón "Reiniciar" de la demo en Rules).
+  // Engine mount counter; incrementing it recreates the engine (e.g. demo restart).
   const [runId, setRunId] = useState(0);
   const [countdownStep, setCountdownStep] = useState<CountdownStep | null>(
     null
@@ -168,11 +164,9 @@ export function useGameEngine(
       engineRef.current = null;
       engine.destroy();
     };
-    // Las refs del hook son estables (useRef) y `onEndScreen`/
-    // `onHudFlash` llegan como useCallback: listarlas calma a
-    // exhaustive-deps sin recrear el motor. `demo` cambia el
-    // modo, `spectator` el rol y `runId` lo recrea entero
-    // (reiniciar la demo).
+    // Refs are stable and `onEndScreen`/`onHudFlash` are memoized, so listing them
+    // satisfies exhaustive-deps without recreating the engine. `demo`, `spectator`,
+    // and `runId` intentionally trigger a full engine recreate.
   }, [
     containerRef,
     gameIdRef,
@@ -184,7 +178,7 @@ export function useGameEngine(
     onEndScreen,
   ]);
 
-  // Reintento limpio dentro de la SPA (sin recargar la página completa).
+  // Clean in-SPA retry without a full page reload.
   const retry = useCallback(() => {
     setJoinFailure(null);
     setRendererError(false);
@@ -194,8 +188,7 @@ export function useGameEngine(
     setRunId((id) => id + 1);
   }, [demo]);
 
-  // Reinicio de la demo: limpia los avisos y recrea el motor
-  // (el nuevo empieza con todos los jugadores en pie).
+  // Demo restart: clears alerts and recreates the engine with all players alive.
   const restart = useCallback(() => {
     demoStartedRef.current = true;
     setDemoStarted(true);
@@ -206,7 +199,7 @@ export function useGameEngine(
     setRunId((id) => id + 1);
   }, []);
 
-  // Arranque explícito de la demo en RulesPage (GAME-F-29).
+  // Explicit start for the RulesPage demo (GAME-F-29).
   const startDemo = useCallback(() => {
     demoStartedRef.current = true;
     setDemoStarted(true);

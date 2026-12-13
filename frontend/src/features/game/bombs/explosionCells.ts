@@ -1,3 +1,7 @@
+/**
+ * Classifies explosion cell positions into oriented sprite kinds (center, arms, and tips).
+ */
+
 import type { Position } from '@transcendence/shared';
 
 export type ExplosionCellKind =
@@ -18,20 +22,14 @@ function tileKey(x: number, y: number): string {
 }
 
 /**
- * Clasifica cada celda de una explosión para elegir su textura.
+ * Infers the texture kind for each explosion cell from its neighbors.
  *
- * `ExplosionSnapshot` solo trae las posiciones (la forma en cruz),
- * sin indicar dónde estaba la bomba ni la orientación, así que se
- * infiere de la geometría:
- * - vecinos en ambos ejes → centro
- * - brazo horizontal → extremo izquierdo, medio o extremo derecho
- *   según los vecinos presentes en el eje
- * - brazo vertical → extremo superior, medio o extremo inferior
- * - sin centro aparente (línea recta, muros a los lados) → se
- *   promueve la celda con más vecinos
- * - celda aislada sin vecinos → centro
+ * `ExplosionSnapshot` only provides cell positions (no bomb origin or arm orientation):
+ * - neighbors on both axes → `center`
+ * - horizontal/vertical arms → end cap or middle segment based on adjacent cells
+ * - straight line with no crossing (e.g. walled corridor) → promotes the cell with most neighbors
+ * - isolated single cell → `center`
  */
-
 export function classifyExplosionCells(
   cells: readonly Position[]
 ): ClassifiedExplosionCell[] {
@@ -96,8 +94,7 @@ export function classifyExplosionCells(
         kind = 'horizontalRight';
       }
     } else {
-      // Celda sin vecinos (entrada degenerada): explosión de una
-      // sola casilla → centro.
+      // Isolated cell with no neighbors (degenerate single-tile blast) renders as center.
       kind = 'center';
     }
 

@@ -1,3 +1,7 @@
+/**
+ * Looping ambient bomb and explosion fixture generator for local demo mode.
+ */
+
 import type {
   BombSnapshot,
   ExplosionSnapshot,
@@ -7,8 +11,7 @@ import { GAME_DEFAULTS } from '@transcendence/shared';
 
 export const FUSE_MS = GAME_DEFAULTS.defaultFuseTime * 1000;
 export const EXPLOSION_MS = GAME_DEFAULTS.explosionDurationMs;
-// Solo de la demo: el backend no expone esta pausa del bucle
-// ambiental del fixture.
+// Demo-only pause between cycles in the ambient fixture loop (not exposed by backend).
 const PAUSE_MS = 500;
 const CYCLE_MS = FUSE_MS + EXPLOSION_MS + PAUSE_MS;
 
@@ -17,7 +20,7 @@ interface DemoSpot {
   cells: Position[];
 }
 
-// Casillas libres de `demoMap` (sin muros ni cajas) con su explosión en cruz.
+// Open `demoMap` tiles (no walls or crates) paired with their cross-shaped blast cells.
 const SPOTS: readonly DemoSpot[] = [
   {
     bomb: { x: 10, y: 1 },
@@ -56,10 +59,8 @@ export interface DemoBombState {
 }
 
 /**
- * Estado demo de bombas en bucle, en el mismo dominio de tiempo
- * que reciba `nowMs` (el reloj local de la escena).
- *
- * Ciclo por posición: mecha -> explosión -> pausa -> siguiente.
+ * Returns the looping demo bomb/explosion state for `nowMs` (local scene clock).
+ * Cycles through spots as: fuse → explosion → pause → next spot.
  */
 export function demoBombStateAt(nowMs: number): DemoBombState {
   const cycleIndex = Math.floor(nowMs / CYCLE_MS);

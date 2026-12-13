@@ -1,12 +1,12 @@
+/**
+ * Shared PixiJS sprite pool for short-lived bomb and explosion FX sprites.
+ */
+
 import { Sprite, Texture } from 'pixi.js';
 
 import { ObjectPool } from '../lib/pool';
 
-/**
- * Pool de sprites para efectos de corta vida (explosiones): se
- * reciclan en vez de crear/destruir uno por bomba. Los sprites
- * se reconfiguran por completo al sacarlos del pool.
- */
+/** Recycles sprites for transient effects (e.g. explosions) instead of allocating/destroying per blast. */
 export const spritePool = new ObjectPool<Sprite>(
   () => new Sprite(),
   (sprite) => {

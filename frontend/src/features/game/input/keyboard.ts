@@ -1,3 +1,8 @@
+/**
+ * Keyboard input controller tracking held movement directions in priority order
+ * and bomb placement without stealing focus from editable inputs.
+ */
+
 import type {
   MovementDirection,
   MovementPriorityInput,
@@ -30,7 +35,7 @@ const PREVENT_DEFAULT_KEYS = new Set([
 const STOPPED: MovementPriorityInput = [];
 
 export interface KeyboardHandlers {
-  /** Direcciones mantenidas, de mayor a menor prioridad. */
+  /** Held directions ordered from highest to lowest priority. */
   onMovement: (movement: MovementPriorityInput) => void;
   onPlaceBomb: () => void;
 }
@@ -40,9 +45,8 @@ function normalizeKey(key: string): string {
 }
 
 function getPressedKeyId(event: KeyboardEvent): string {
-  // `code` distingue teclas físicas distintas que producen la misma
-  // dirección (por ejemplo, W y ArrowUp). En entornos sin `code`,
-  // usamos `key` como alternativa.
+  // `code` distinguishes physical keys mapped to the same direction (e.g. W and ArrowUp);
+  // fall back to `key` when `code` is unavailable.
   return event.code || event.key;
 }
 
@@ -62,17 +66,9 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 /**
- * Captura de teclado para el juego.
- *
- * - `preventDefault` en flechas y espacio: la página no hace scroll.
- * - Ignora `event.repeat`: mantener la tecla no dispara eventos nuevos.
- * - Mantiene las direcciones pulsadas por orden de prioridad: la última
- *   tecla pulsada va primero y las anteriores quedan como fallback.
- * - Al soltar una tecla, desaparece de la lista y las demás conservan
- *   su orden relativo.
- * - No roba teclas si el foco está en un campo de texto.
- * - Al perder foco (`blur`) se limpia el estado para que el jugador
- *   no quede "atorado" moviéndose.
+ * Captures keyboard input for gameplay, preventing arrow/space page scroll,
+ * ignoring key repeats, ordering held directions by recency, ignoring editable
+ * fields, and clearing state on window blur.
  */
 export class KeyboardController {
   private readonly pressedKeys = new Map<string, DirectionKey>();
@@ -115,7 +111,7 @@ export class KeyboardController {
       event.preventDefault();
     }
 
-    // Sin repeat: mantener la tecla no vuelve a emitir.
+    // Ignore key repeats so holding a key does not re-emit events.
     if (event.repeat) {
       return;
     }
@@ -133,8 +129,7 @@ export class KeyboardController {
 
     const keyId = getPressedKeyId(event);
 
-    // Map conserva el orden de inserción. Reinsertar esta tecla hace
-    // que pase a ser la más reciente, sin mezclar teclas físicas.
+    // Map preserves insertion order; re-inserting promotes this key to most recent.
     this.pressedKeys.delete(keyId);
     this.pressedKeys.set(keyId, direction);
     this.emitMovement();

@@ -1,3 +1,8 @@
+/**
+ * Socket.IO match connection handling join, 20 Hz state snapshots, player input,
+ * and automatic rejoin after transient disconnects.
+ */
+
 import { TIMING_DEFAULTS } from '@transcendence/shared';
 import type {
   GameSnapshot,
@@ -6,23 +11,9 @@ import type {
   MovementPriorityInput,
 } from '@transcendence/shared';
 
-/**
- * Conexión de la partida con el backend.
- *
- * Responsable:
- * - Unirse a una partida (`game:join`) y notificar el snapshot inicial.
- * - Recibir snapshots autoritativos (`game:state`, 20 Hz).
- * - Enviar input (`game:input`).
- * - Re-join automático tras una reconexión.
- *
- * No:
- * - Dibujar (lo hace `GameViewport`).
- * - Gestionar el ciclo de vida del socket (lo hace `useSocketStore`).
- */
-
 export type GameJoinFailure = 'timeout' | 'rejected';
 
-/** Payload de `game:inputRejected`: qué input y por qué. */
+/** Payload of `game:inputRejected`: rejected action and reason. */
 export interface GameInputRejected {
   action: 'place-bomb' | 'movement' | string;
   reason: string;
@@ -37,11 +28,9 @@ export interface GameConnectionCallbacks {
 }
 
 /**
- * Mínimo de `socket.io-client` que usa la conexión. Permite
- * inyectar un doble en los tests sin montar un socket real.
- *
- * Los handlers reciben `unknown` (no `any[]`): es asignable a
- * la firma de `socket.io` y evita `@typescript-eslint/no-explicit-any`.
+ * Minimal `socket.io-client` surface used by `GameConnection`, allowing tests
+ * to inject a lightweight fake without a real socket. Handlers accept `unknown`
+ * to stay assignable to socket.io without `any`.
  */
 export interface GameSocketLike {
   connected: boolean;
@@ -108,23 +97,23 @@ function toMovementPriorities(
   return directions.length > 1 ? [] : directions;
 }
 
+/** Manages the Socket.IO protocol for a single active match session. */
 export class GameConnection {
   private readonly socket: GameSocketLike;
   private readonly callbacks: GameConnectionCallbacks;
 
   private gameId: string | null = null;
   private joined = false;
-  /** Al menos un `game:joined` llegó en esta sesión (distingue join inicial de reconexión). */
+  /** True after the first `game:joined` in this session (distinguishes initial join from reconnect). */
   private hasJoined = false;
   private spectator = false;
   private gameFinished = false;
-  /** El intento actual terminó (éxito o fallo): evita dobles avisos. */
+  /** True once the current join attempt succeeded or failed, preventing duplicate callbacks. */
   private settled = false;
   private active = false;
   /**
-   * Hubo una desconexión tras el último join: `socket.io`
-   * bufferiza el `game:join` emitido sin conexión, así que sin
-   * este flag `handleConnect` lo reenviaría (join duplicado).
+   * True after a disconnect following the last join; socket.io buffers `game:join`
+   * emitted while disconnected, so `handleConnect` only re-emits when this flag is set.
    */
   private needsRejoin = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -134,7 +123,7 @@ export class GameConnection {
     this.callbacks = callbacks;
   }
 
-  /** Se une a `gameId` y arranca la espera del snapshot inicial. */
+  /** Joins `gameId` and waits for the initial snapshot. */
   join(gameId: string, options: { spectator?: boolean } = {}): void {
     this.removeListeners();
     this.gameId = gameId;
@@ -153,11 +142,7 @@ export class GameConnection {
     this.requestJoin();
   }
 
-  /**
-   * Fuerza un intento inmediato de reconexión si la sesión quedó pendiente
-   * de re-join (por ejemplo, cuando el navegador recupera red antes del
-   * siguiente backoff de socket.io).
-   */
+  /** Forces an immediate reconnect attempt if the session is awaiting rejoin (e.g. browser came online). */
   reconnectIfNeeded(): void {
     if (
       this.active &&
@@ -169,6 +154,7 @@ export class GameConnection {
     }
   }
 
+  /** Sends prioritized movement directions to the server. */
   sendMovement(movement: MovementPriorityInput | MovementInput): void {
     if (!this.joined || this.spectator) {
       return;
@@ -180,6 +166,7 @@ export class GameConnection {
     });
   }
 
+  /** Requests bomb placement on the server. */
   sendBomb(): void {
     if (!this.joined || this.spectator) {
       return;
@@ -188,10 +175,7 @@ export class GameConnection {
     this.socket.emit('game:input', { action: 'place-bomb' });
   }
 
-  /**
-   * Abandona voluntariamente la partida. A diferencia de `destroy()`,
-   * esta acción elimina la vida del jugador en el servidor.
-   */
+  /** Voluntarily abandons the match (eliminates the player on the server) and cleans up. */
   abandon(): void {
     if (
       this.active &&
@@ -200,7 +184,7 @@ export class GameConnection {
       !this.gameFinished &&
       this.socket.connected
     ) {
-      // Evita que destroy() envíe un input STOP después del abandono.
+      // Prevent destroy() from emitting a STOP input after abandoning.
       this.gameFinished = true;
       this.socket.emit('game:abandon');
     }
@@ -208,10 +192,7 @@ export class GameConnection {
     this.destroy();
   }
 
-  /**
-   * Detiene al jugador en el servidor y deja de escuchar. El
-   * socket es global: sin este stop el jugador seguiría andando.
-   */
+  /** Stops the player on the shared global socket and detaches all listeners. */
   destroy(): void {
     this.sendStop();
     this.removeListeners();
@@ -292,8 +273,7 @@ export class GameConnection {
   };
 
   private readonly handleException = (): void => {
-    // Un rechazo posterior (input inválido, partida terminada) no
-    // debe tumbar una partida ya unida.
+    // Post-join exceptions (invalid input, finished match) must not tear down an active session.
     if (this.joined) {
       return;
     }
@@ -326,9 +306,8 @@ export class GameConnection {
   };
 
   private readonly handleConnect = (): void => {
-    // Solo re-entrar tras una desconexión real: si el socket
-    // estaba caído al hacer `join()`, socket.io ya bufferizó y
-    // envió ese mismo `game:join` al conectar.
+    // Only rejoin after an actual disconnect; if the socket was disconnected on
+    // initial `join()`, socket.io already buffered and sent that `game:join`.
     if (this.gameId && this.needsRejoin && !this.gameFinished) {
       this.needsRejoin = false;
       this.requestJoin();
@@ -347,8 +326,7 @@ export class GameConnection {
     this.needsRejoin = true;
 
     if (this.hasJoined) {
-      // Cancela cualquier timeout de re-join en vuelo para no
-      // disparar un fallo prematuro si el socket vuelve a caer.
+      // Cancel any in-flight rejoin timeout so a second drop does not fail prematurely.
       this.clearTimer();
       this.callbacks.onDisconnected?.();
     }

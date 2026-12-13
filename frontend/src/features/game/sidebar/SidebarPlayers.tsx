@@ -1,3 +1,6 @@
+/**
+ * Sidebar player roster panel with color badges, avatars, and alive status.
+ */
 import { usePlayerAvatars } from '../hud/usePlayerAvatars';
 import { useLanguage } from '../../../locales/useLanguage';
 
@@ -32,6 +35,7 @@ interface SidebarPlayersProps {
   responsive?: boolean;
 }
 
+/** Renders the match player roster and survivor counter in the sidebar. */
 export function SidebarPlayers({
   local,
   rivals,
@@ -81,7 +85,6 @@ export function SidebarPlayers({
             : UI.game.sidebarPanel
       }
     >
-      {/* Jugadores de la partida */}
       <div className={UI.game.sidebarHeader}>
         <h2
           className={

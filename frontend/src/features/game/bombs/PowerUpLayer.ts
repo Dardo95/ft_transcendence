@@ -1,3 +1,7 @@
+/**
+ * PixiJS container layer rendering ground power-ups with lobby-matched hop animations and shadows.
+ */
+
 import type { PowerUpSnapshot } from '@transcendence/shared';
 import { Container, Sprite, type Graphics } from 'pixi.js';
 
@@ -15,19 +19,15 @@ import type { FxTextureMap } from './textures';
 interface PowerUpView {
   container: Container;
   sprite: Sprite;
-  /** Sombra en el suelo: dibujada una vez, solo cambian scale/alpha. */
+  /** Ground shadow drawn once; only scale and alpha animate per frame. */
   shadow: Graphics;
-  /** Desfase del ciclo de salto, único por ítem. */
+  /** Per-item hop cycle phase offset. */
   phase: number;
 }
 
 /**
- * Capa de power-ups en el suelo. Dif por id: el backend los
- * elimina del snapshot al recogerlos, así que desaparecen solos.
- *
- * Cada ítem es un Container con su sombra y su sprite; el ciclo
- * de salto es el mismo del lobby (`motion.ts`), con fase dorada
- * por ítem para que no salten todos juntos.
+ * Renders active ground power-ups by diffing snapshots by ID.
+ * Each item uses a golden-ratio phase offset so pickups do not hop in unison.
  */
 export class PowerUpLayer extends Container {
   private readonly views = new Map<string, PowerUpView>();
@@ -39,6 +39,7 @@ export class PowerUpLayer extends Container {
     this.textures = textures;
   }
 
+  /** Diffs incoming power-up snapshots, spawning new views and removing collected ones. */
   setPowerUps(powerUps: readonly PowerUpSnapshot[]): void {
     const currentIds = new Set(powerUps.map((powerUp) => powerUp.id));
 
@@ -88,7 +89,7 @@ export class PowerUpLayer extends Container {
     }
   }
 
-  /** Flota y respira cada ítem con la curva del lobby. */
+  /** Animates each power-up's hop offset and ground shadow using the lobby curve. */
   update(nowMs: number): void {
     for (const view of this.views.values()) {
       view.sprite.y = hopOffset(view.phase, nowMs);

@@ -1,17 +1,14 @@
+/**
+ * Hook returning a match-guarded click handler for internal layout links.
+ */
 import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useMatchGuardStore } from './useMatchGuardStore';
 
 /**
- * `onClick` protegido para los links internos del layout
- * (GAME-F-17): con el guard armado aplaza la navegación y abre
- * el modal de confirmación; sin partida en vuelo navega directo.
- *
- * El helper comparte la lógica de Header, SideDrawer y Footer
- * para que ningún link nuevo se quede sin confirmación.
- * `beforeProceed` corre tras el chequeo de modificadores (cerrar
- * dropdown o drawer) antes de pedir confirmación.
+ * Returns a click handler that defers internal navigation through the match guard when armed.
+ * Shared by Header, SideDrawer, and Footer; runs `beforeProceed` after modifier checks.
  */
 export function useGuardedLink() {
   const navigate = useNavigate();

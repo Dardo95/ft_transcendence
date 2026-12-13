@@ -1,24 +1,24 @@
-/** Último fixture ya aplicado a la escena (longitudes). */
+/**
+ * Change-detection gate so demo mode only pushes bomb/explosion updates on actual state transitions.
+ */
+
+/** Last fixture list lengths applied to the scene. */
 export interface DemoGateState {
   bombs: number;
   explosions: number;
 }
 
 export interface DemoGateInputs {
-  /** Cambios del piloto desde el último consumo (bomba puesta/detonada). */
+  /** Whether the demo pilot placed or detonated a bomb since the last sync. */
   pilotChanged: boolean;
-  /** Longitudes actuales del fixture del modo demo. */
+  /** Current demo fixture list lengths. */
   fixtureBombs: number;
   fixtureExplosions: number;
 }
 
 /**
- * Devuelve el próximo estado si hay que repintar bombas y
- * explosiones de la demo, o `null` si las listas no cambiaron.
- *
- * La demo aplica `setBombs`/`setExplosions` solo en cambios
- * reales (fases del fixture o bombas del piloto) en vez de a
- * 60 Hz — regla de rendimiento de F-09.
+ * Returns the next gate state when demo bombs or explosions need re-syncing, or `null` if unchanged.
+ * Avoids calling `setBombs`/`setExplosions` at 60 Hz when neither the fixture nor pilot changed.
  */
 export function nextDemoGate(
   prev: DemoGateState,

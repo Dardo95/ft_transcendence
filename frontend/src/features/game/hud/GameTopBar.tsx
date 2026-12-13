@@ -1,3 +1,6 @@
+/**
+ * Match top bar displaying match identity, clock, survivors, and viewport controls.
+ */
 import {
   ClockIcon,
   LogOutIcon,
@@ -30,16 +33,11 @@ interface GameTopBarProps {
   zoomMode?: 'game' | 'spectator';
   isZoomedIn?: boolean;
   showMap?: boolean;
-  /** Ausente en la demo (Rules): no hay sala de la que salir. */
+  /** Omitted in demo mode (Rules), where there is no room to leave. */
   onLeave?: () => void;
 }
 
-/**
- * Cabecera de la partida sobre el canvas: identidad del juego
- * (modo, dimensiones e id), fila de estadísticas generales
- * (tiempo, supervivientes y mapa), salir de la partida y
- * botón de pantalla completa.
- */
+/** Renders the match header above the canvas with stats, zoom, leave, and fullscreen controls. */
 export function GameTopBar({
   model,
   isFullscreen,
@@ -53,8 +51,8 @@ export function GameTopBar({
   const { t } = useLanguage();
   const totalPlayers = (model.local ? 1 : 0) + model.rivals.length;
   const spectatorZoom = zoomMode === 'spectator';
-  // Espectadores hacen zoom al seleccionar una tarjeta de jugador, así que
-  // su botón es siempre "Zoom out" y deshabilitado hasta que se siga a alguien.
+  // Spectators zoom in by clicking a player card, so this button is always "Zoom out"
+  // and stays disabled until someone is focused.
   const zoomLabel =
     spectatorZoom || isZoomedIn
       ? t('app.topbar.zoomOut') || 'Zoom out'

@@ -1,3 +1,6 @@
+/**
+ * Temporary non-blocking alert banner for final seconds and sudden-death overtime.
+ */
 import { SkullIcon, TimerIcon, type LucideIcon } from 'lucide-react';
 
 import { UI } from '@/components/layout/layoutStyles';
@@ -15,13 +18,8 @@ const ICONS: Record<LastSecondsKind, LucideIcon> = {
 };
 
 /**
- * Aviso temporal centrado sobre el canvas: cuenta atrás de
- * los últimos segundos del reloj regular y anuncio de muerte
- * súbita al llegar a 0. Usa los tokens semánticos del tema
- * (`UI.game.alertBannerCard`).
- *
- * Sin eventos (pointer-events-none, z-10) para no tapar el
- * juego ni interferir con los overlays bloqueantes (z-20).
+ * Displays the final-seconds or sudden-death banner over the canvas.
+ * Non-interactive (`pointer-events-none`, `z-10`) so it never blocks gameplay or `z-20` overlays.
  */
 export function LastSecondsOverlay({ kind }: LastSecondsOverlayProps) {
   const { t } = useLanguage();

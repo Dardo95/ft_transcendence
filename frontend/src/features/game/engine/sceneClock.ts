@@ -1,34 +1,30 @@
+/**
+ * Anchors server monotonic timestamps to the local scene clock so bomb fuses
+ * and explosion fades stay smooth despite network jitter.
+ */
+
 import type { BombSnapshot, ExplosionSnapshot } from '@transcendence/shared';
 
 /**
- * Desfase mínimo para reanclar el reloj del servidor al de la escena.
+ * Minimum drift before re-anchoring the server clock to the scene clock.
  *
- * El desfase se calcula una sola vez para que las marcas de tiempo de
- * una misma bomba no cambien en cada snapshot (20 Hz): si cambiaran,
- * `BombSprite` reiniciaría su ventana de mecha y la animación nunca
- * llegaría a pintarse de rojo. Solo se vuelve a calcular cuando se
- * desvía más de este umbral (p. ej. al volver de una pestaña en
- * segundo plano, donde el reloj de la escena salta).
+ * The offset is computed once so a bomb's timestamps do not shift on every
+ * 20 Hz snapshot (which would reset `BombSprite`'s fuse window before it turns
+ * red). It only re-anchors on larger jumps, such as returning from a background
+ * tab.
  */
 export const SCENE_CLOCK_REANCHOR_MS = 500;
 
 /**
- * Desfase escena − servidor: sumado a cualquier marca de tiempo del
- * servidor (`serverNowMs`, `detonateAt`, `expiresAt`) la expresa en el
- * reloj de la escena.
- *
- * `currentOffsetMs` es el desfase ya anclado (`null` en el primer
- * snapshot). Se conserva mientras la nueva medición no se desvíe más
- * de `SCENE_CLOCK_REANCHOR_MS`, para absorber el jitter de red sin
- * reiniciar las animaciones en marcha.
+ * Returns the `sceneNowMs - serverNowMs` offset, keeping `currentOffsetMs`
+ * until drift exceeds `SCENE_CLOCK_REANCHOR_MS` to absorb network jitter.
  */
 export function nextSceneClockOffsetMs(
   currentOffsetMs: number | null,
   serverNowMs: number,
   sceneNowMs: number
 ): number {
-  // Un servidor sin el ancla (o un valor corrupto) no debe romper el
-  // pintado: se mantiene el desfase actual y, si no lo hay, 0.
+  // Keep the current offset (or 0) if the server timestamp is missing/corrupt.
   if (!Number.isFinite(serverNowMs)) {
     return currentOffsetMs ?? 0;
   }
@@ -44,7 +40,7 @@ export function nextSceneClockOffsetMs(
   return driftedMs >= SCENE_CLOCK_REANCHOR_MS ? nextOffsetMs : currentOffsetMs;
 }
 
-/** `bombs.detonateAt` (reloj del servidor) expresado en el de la escena. */
+/** Converts server `detonateAt` timestamps to the scene clock. */
 export function bombsToSceneClock(
   bombs: readonly BombSnapshot[],
   offsetMs: number
@@ -55,7 +51,7 @@ export function bombsToSceneClock(
   }));
 }
 
-/** `explosions.expiresAt` (reloj del servidor) expresado en el de la escena. */
+/** Converts server `expiresAt` timestamps to the scene clock. */
 export function explosionsToSceneClock(
   explosions: readonly ExplosionSnapshot[],
   offsetMs: number

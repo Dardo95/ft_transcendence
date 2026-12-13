@@ -1,3 +1,7 @@
+/**
+ * Animated PixiJS bomb sprite with escalating fuse pulse, frame cycling, and red warning tint.
+ */
+
 import type { BombSnapshot } from '@transcendence/shared';
 import { Container, Sprite, Texture } from 'pixi.js';
 
@@ -27,6 +31,7 @@ function lerpTint(from: number, to: number, t: number): number {
   return (channel(16) << 16) | (channel(8) << 8) | channel(0);
 }
 
+/** Renders a single ticking bomb with urgency-scaled pulse and tint feedback. */
 export class BombSprite extends Container {
   readonly bombId: string;
 
@@ -57,6 +62,7 @@ export class BombSprite extends Container {
     this.setBomb(bomb);
   }
 
+  /** Syncs sprite position and resets fuse timing if `detonateAt` changes. */
   setBomb(bomb: BombSnapshot): void {
     this.position.set(
       (bomb.position.x + 0.5) * TILE_SIZE,
@@ -73,10 +79,10 @@ export class BombSprite extends Container {
     }
   }
 
+  /** Updates scale pulse, fuse frame, and red urgency tint for the current timestamp. */
   update(nowMs: number): void {
     if (!this.hasFuseWindow) {
-      // Ventana de mecha observada en el primer frame: evita
-      // asumir una duración fija y funciona con cualquier fusible.
+      // Observed fuse window on first frame avoids assuming a fixed backend fuse duration.
       this.fuseWindowMs = Math.max(this.detonateAt - nowMs, MIN_FUSE_MS);
       this.hasFuseWindow = true;
     }

@@ -1,3 +1,7 @@
+/**
+ * PixiJS container rendering a single multi-cell explosion using pooled sprites.
+ */
+
 import type { ExplosionSnapshot } from '@transcendence/shared';
 import { Container, Sprite, type DestroyOptions } from 'pixi.js';
 
@@ -27,6 +31,7 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
+/** Renders a classified cross-shaped explosion with pop-in scale and fade-out alpha. */
 export class ExplosionView extends Container {
   readonly explosionId: string;
 
@@ -75,8 +80,7 @@ export class ExplosionView extends Container {
   }
 
   override destroy(options?: DestroyOptions): void {
-    // Los sprites vuelven al pool en vez de destruirse: las
-    // explosiones generan mucho churn entre los efectos temporales.
+    // Return sprites to the pool instead of destroying them to avoid GC churn on transient FX.
     for (const sprite of this.cellSprites) {
       this.removeChild(sprite);
       spritePool.release(sprite);
@@ -91,10 +95,10 @@ export class ExplosionView extends Container {
     return nowMs >= this.expiresAt;
   }
 
+  /** Updates pop-in scale and fade-out alpha for the current timestamp. */
   update(nowMs: number): void {
     if (!this.hasDuration) {
-      // Duración observada en el primer frame, igual que la mecha
-      // de la bomba: no asume una duración fija del backend.
+      // Observed duration on first frame avoids assuming a fixed backend explosion duration.
       this.durationMs = Math.max(this.expiresAt - nowMs, MIN_DURATION_MS);
       this.hasDuration = true;
     }

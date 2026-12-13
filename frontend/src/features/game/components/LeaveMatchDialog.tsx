@@ -1,3 +1,6 @@
+/**
+ * Match exit confirmation dialog and `beforeunload` guard (GAME-F-17).
+ */
 import { useEffect } from 'react';
 
 import { ConfirmDialog } from '@/components/ui/alert-dialog';
@@ -5,14 +8,8 @@ import { useLanguage } from '../../../locales/useLanguage';
 import { useMatchGuardStore } from '../store/useMatchGuardStore';
 
 /**
- * Confirmación de salida (GAME-F-17): montado en
- * `AppLayout` para cubrir todas las salidas (topbar, logout,
- * navegación interna). Con la partida en acción ofrece
- * abandonarla (derrota) o cancelar y seguir jugando, con el
- * mismo estilo de modal que el resto de la app.
- *
- * Mientras está también añade el aviso nativo de
- * `beforeunload` al refrescar o cerrar la pestaña.
+ * Mounted in `AppLayout` to confirm leaving an active match across all exit paths
+ * and attach a native `beforeunload` prompt while armed.
  */
 export function LeaveMatchDialog() {
   const { t } = useLanguage();
@@ -28,8 +25,7 @@ export function LeaveMatchDialog() {
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
-      // Compatibilidad con navegadores antiguos: sin `returnValue`
-      // no muestran el aviso nativo.
+      // Legacy browser compatibility: setting `returnValue` triggers the native prompt.
       event.returnValue = '';
     };
 

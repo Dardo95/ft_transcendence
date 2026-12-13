@@ -1,3 +1,8 @@
+/**
+ * Root Pixi scene container composing layered tilemap, power-ups, bombs,
+ * Y-sorted world entities, nameplates, explosions, and overtime walls.
+ */
+
 import type {
   BombSnapshot,
   ExplosionSnapshot,
@@ -23,10 +28,7 @@ import { PlayerLayer } from '../players/PlayerLayer';
 import { loadPlayerTextures } from '../players/textures';
 import { decorDepth, tileDepth } from './depth';
 
-/**
- * Carga los overlays de mesa. Devuelve `null` en las posiciones
- * cuyo asset faltó para no romper el pintado del tablero.
- */
+/** Loads table decor overlay textures, returning `null` for any missing asset. */
 async function loadTableDecorTextures(): Promise<(Texture | null)[]> {
   const results = await Promise.allSettled(
     TABLE_DECOR_URLS.map(async (url) => {
@@ -43,46 +45,31 @@ async function loadTableDecorTextures(): Promise<(Texture | null)[]> {
   });
 }
 
+/** Pixi scene graph for the game board and all active match entities. */
 export class GameScene extends Container {
   private floorLayer = new Container();
   private bombLayer = new BombLayer();
   private powerUpLayer = new PowerUpLayer();
-  // Tiles del mapa y cuerpos de jugadores en un mismo contenedor
-  // ordenado por profundidad (`depth.ts`): quien pisa más abajo
-  // se dibuja encima (Y-sort).
+  // Map obstacles and player bodies share this Y-sorted container (`depth.ts`).
   private worldLayer = new Container();
-  // Capa propia para las placas de nombre: `PlayerLayer` monta
-  // cada `nameGroup` aquí para que las placas queden por encima
-  // de los objetos sin mover el cuerpo del jugador arriba.
+  // Separate nameplate layer so labels stay above obstacles without raising player bodies.
   private labelLayer = new Container();
   private playerLayer = new PlayerLayer(this.worldLayer, this.labelLayer);
   private explosionLayer = new ExplosionLayer();
-  // Última capa: los muros que cierra el overtime se pintan por
-  // encima de todo lo demás (decoraciones de mesa, cajas, power-ups,
-  // bombas, jugadores y explosiones).
+  // Topmost layer: overtime closing walls render above all other layers.
   private overtimeWallLayer = new Container();
-  // Sprites de casillas (cajas, muros, indestructibles y su
-  // decoración) dentro de `worldLayer`: se repintan juntos sin
-  // tocar los jugadores que comparten el contenedor.
+  // Tile sprites inside `worldLayer`, tracked so they can be rebuilt without touching players.
   private readonly mapSprites: Sprite[] = [];
 
-  // Claves `x:y` de las casillas WALL vistas en el primer pintado
-  // (bordes del mapa) y de las que el overtime convirtió en muro.
-  // Disjuntas: una casilla es estática o es un cierre, nunca ambas.
+  // Disjoint `x:y` sets distinguishing initial border walls from overtime-closed walls.
   private readonly staticWallTiles = new Set<string>();
   private readonly closedWallTiles = new Set<string>();
 
   private map: number[][];
-  // true cuando `buildMap` ya pintó el tablero: hasta entonces
-  // `setTiles` solo guarda el mapa para que `init()` lo use.
   private mapBuilt = false;
-  // true cuando `init()` cargó atlas y texturas: hasta entonces
-  // los setters solo guardan el snapshot, para que los sprites no
-  // nazcan con `Texture.EMPTY` (una fuente sin píxeles que Firefox
-  // avisa al dibujarla: "lazy initialization").
+  // Defer sprite creation until textures load so sprites never bind `Texture.EMPTY`
+  // (which triggers Firefox's WebGL "lazy initialization" warning).
   private assetsReady = false;
-  // Overlays de mesa por índice de `TABLE_DECOR_URLS` (`null`
-  // donde el asset faltó).
   private tableDecorTextures: (Texture | null)[] = [];
   private indestructibleDecorIndices = new Map<string, number>();
   private players: readonly GamePlayerSnapshot[];
@@ -94,31 +81,19 @@ export class GameScene extends Container {
   constructor(map: number[][], players: readonly GamePlayerSnapshot[] = []) {
     super();
 
-    // Copia defensiva: la demo muta su mapa en el sitio y la
-    // escena debe poder detectar el cambio en `setTiles`
-    // (`sameBoard` compara contra su propio mapa).
+    // Defensive copy: demo mode mutates its map in place, and `setTiles` diffs via `sameBoard`.
     this.map = map.map((row) => [...row]);
     this.players = players;
 
-    // Ambas capas ordenan a sus hijos por `zIndex`.
     this.worldLayer.sortableChildren = true;
     this.labelLayer.sortableChildren = true;
 
-    // Orden fijo entre capas; dentro de `worldLayer` manda la
-    // profundidad (Y-sort): detrás solo al norte de un objeto,
-    // por encima al sur, este y oeste.
     this.addChild(this.floorLayer);
-    // Power-ups sobre el piso y bajo los jugadores: se ven al
-    // destruir la caja y se pisan para recogerlos.
     this.addChild(this.powerUpLayer);
     this.addChild(this.bombLayer);
     this.addChild(this.worldLayer);
-    // Placas de nombre en su propia capa: siempre visibles por
-    // encima de los objetos, sin subir el cuerpo del jugador.
     this.addChild(this.labelLayer);
     this.addChild(this.explosionLayer);
-    // Última capa de la escena: los cierres del overtime quedan
-    // por encima de decoraciones, cajas, jugadores y explosiones.
     this.addChild(this.overtimeWallLayer);
 
     void this.init();
@@ -169,12 +144,8 @@ export class GameScene extends Container {
   }
 
   /**
-   * Aplica el tablero autoritativo del servidor. Los snapshots
-   * llegan a 20 Hz, así que:
-   * - Si el mapa no cambia (`sameBoard`), no se hace nada.
-   * - Si cambia, se repintan los tiles de cajas y muros; el piso
-   *   permanece pintado debajo de las casillas cambiantes.
-   * - Si el atlas aún no cargó, `init()` construirá este mapa.
+   * Applies an authoritative tile map, skipping unchanged boards and rebuilding
+   * only obstacle/wall sprites while preserving the floor layer underneath.
    */
   setTiles(map: number[][]): void {
     if (sameBoard(this.map, map)) {
@@ -191,9 +162,7 @@ export class GameScene extends Container {
     }
 
     if (sizeChanged) {
-      // Caso teórico: el backend no cambia las dimensiones del
-      // tablero en una partida. Si llegara a pasar, se repinta
-      // entero en vez de dejar sprites fuera del nuevo tamaño.
+      // Rebuild everything if board dimensions ever change mid-match.
       this.clearLayer(this.floorLayer);
       this.clearMapSprites();
       this.clearLayer(this.overtimeWallLayer);
@@ -244,8 +213,6 @@ export class GameScene extends Container {
         }
       }
 
-      // Texturas listas: a partir de aquí los setters aplican a
-      // las capas en vez de solo guardar el snapshot.
       this.assetsReady = true;
 
       this.playerLayer.setTextures(playerTextures);
@@ -268,9 +235,7 @@ export class GameScene extends Container {
       for (let x = 0; x < this.map[y].length; x++) {
         const tile = this.map[y][x];
 
-        // El piso se pinta siempre debajo de las cajas: cuando
-        // una explosión la elimine, quedará el suelo y no un
-        // hueco en el tablero.
+        // Always place floor under destructible crates so destroying them reveals floor.
         if (tile === TileType.DESTRUCTIBLE) {
           const floor = this.createTileSprite(TileType.FLOOR, x, y);
 
@@ -312,12 +277,8 @@ export class GameScene extends Container {
   }
 
   /**
-   * Repinta los tiles de cajas destructibles, obstáculos
-   * indestructibles y muros dentro de `worldLayer`. Normalmente
-   * solo desaparecen cajas al explotar, pero durante
-   * overtime también aparecen muros (`WALL`) sobre casillas de suelo o cajas:
-   * esos cierres van a la capa superior (`overtimeWallLayer`) con
-   * `OVERTIME_WALL_TEXTURE`, mientras los bordes siguen en `worldLayer`.
+   * Rebuilds destructible crates, indestructibles, and walls. Newly closed
+   * overtime walls go to `overtimeWallLayer` with `OVERTIME_WALL_TEXTURE`.
    */
   private rebuildObstacles(): void {
     this.clearMapSprites();
@@ -362,14 +323,8 @@ export class GameScene extends Container {
   }
 
   /**
-   * Pinta una casilla `WALL` en la capa que le corresponde.
-   *
-   * - `atBuild: true` (primer pintado o cambio de tamaño): toda
-   *   casilla `WALL` es un borde del mapa y se registra como
-   *   estática, salvo que ya fuera un cierre del overtime.
-   * - `atBuild: false` (repintado tras un cambio de tablero): una
-   *   casilla `WALL` sin registrar es una que acaba de cerrar el
-   *   overtime → capa superior con `OVERTIME_WALL_TEXTURE`.
+   * Places a `WALL` tile on either `worldLayer` (static border recorded at
+   * build) or `overtimeWallLayer` (newly closed overtime wall).
    */
   private addWallSprite(x: number, y: number, atBuild: boolean): void {
     const key = `${x}:${y}`;
@@ -402,25 +357,18 @@ export class GameScene extends Container {
   }
 
   private clearLayer(layer: Container): void {
-    // `destroy({ children: true })` no destruye las texturas
-    // (compartidas del atlas), igual que en BombLayer/PlayerLayer.
+    // `destroy({ children: true })` preserves shared atlas textures.
     for (const child of layer.removeChildren()) {
       child.destroy({ children: true });
     }
   }
 
-  /**
-   * Añade un tile a `worldLayer` con su profundidad de fila y lo
-   * registra para poder repintarlo sin tocar los jugadores que
-   * comparten el contenedor.
-   */
   private addMapSprite(sprite: Sprite, depth: number): void {
     sprite.zIndex = depth;
     this.worldLayer.addChild(sprite);
     this.mapSprites.push(sprite);
   }
 
-  /** Destruye solo los tiles de `worldLayer` (los jugadores no). */
   private clearMapSprites(): void {
     for (const sprite of this.mapSprites) {
       sprite.removeFromParent();
@@ -430,10 +378,6 @@ export class GameScene extends Container {
     this.mapSprites.length = 0;
   }
 
-  /**
-   * Overlay aleatorio del electrodoméstico sobre la mesa: cada
-   * casilla tira la suya al construir el mapa.
-   */
   private createIndestructibleDecorSprite(x: number, y: number): Sprite | null {
     const key = `${x}:${y}`;
     let decorIndex = this.indestructibleDecorIndices.get(key);
@@ -465,9 +409,7 @@ export class GameScene extends Container {
     y: number,
     textureOverride?: string
   ): Sprite | null {
-    // Los muros eligen su pieza según la cara que dan al piso
-    // (banda de unión); el resto de las casillas es fijo. Los
-    // cierres del overtime fuerzan `OVERTIME_WALL_TEXTURE`.
+    // Walls pick their texture based on adjacent floor; overtime closures force `OVERTIME_WALL_TEXTURE`.
     const textureName =
       textureOverride ??
       (tile === TileType.WALL

@@ -1,13 +1,13 @@
+/**
+ * Match sidebar combining player roster, local stats, and board legend.
+ */
 import { UI } from '../../../components/layout/layoutStyles';
 import type { HudFlash, HudModel } from '../hud/hudModel';
 import { SidebarLegend } from './SidebarLegend';
 import { SidebarPlayers } from './SidebarPlayers';
 import { SidebarStats } from './SidebarStats';
 
-/**
- * Panel lateral de la partida: jugadores, estadísticas del jugador
- * local y leyenda del tablero.
- */
+/** Renders the match sidebar with players, local player stats, and board legend. */
 export function GameSidebar({
   model,
   demo = false,

@@ -1,12 +1,12 @@
+/**
+ * Maps shared `PowerUpType` values to their corresponding FX texture keys.
+ */
+
 import type { PowerUpType } from '@transcendence/shared';
 
 import type { FxTextureName } from './textures';
 
-/**
- * Textura de cada power-up. Devuelve `null` para un tipo que la
- * app aún no conoce: la capa simplemente no lo pinta en vez de
- * romper.
- */
+/** Returns the texture key for a power-up type, or `null` for unknown types so the layer skips them safely. */
 export function powerUpTextureName(type: PowerUpType): FxTextureName | null {
   switch (type) {
     case 'EXTRA_BOMB':

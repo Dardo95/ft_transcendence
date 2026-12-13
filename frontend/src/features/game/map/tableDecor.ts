@@ -1,8 +1,8 @@
 /**
- * Assets que se dibujan encima de la casilla de mesa
- * (`tile_table`): cada tabla elige uno al azar al construir
- * el mapa. Módulo puro (sin pixi) para poder testearlo.
+ * Cosmetic table decoration asset list and random picker for indestructible table tiles.
  */
+
+/** Overlay textures drawn on top of `tile_table` tiles, chosen randomly per table. */
 export const TABLE_DECOR_URLS = [
   '/game/decor/on-the-table-op-1.png',
   '/game/decor/on-the-table-op-2.png',
@@ -12,12 +12,7 @@ export const TABLE_DECOR_URLS = [
   '/game/decor/on-the-table-op-6.png',
 ] as const;
 
-/**
- * Índice de decoración para una casilla. `rng` se inyecta en
- * los tests; en el juego cada tabla tira la suya con
- * `Math.random` (las mesas distintas no necesitan coincidir
- * entre clientes: es cosmético).
- */
+/** Picks a random decor index (cosmetic only, so clients do not need to match). */
 export function pickTableDecorIndex(rng: () => number = Math.random): number {
   return Math.floor(rng() * TABLE_DECOR_URLS.length);
 }

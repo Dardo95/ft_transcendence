@@ -1,3 +1,6 @@
+/**
+ * Initial start overlay shown over the paused RulesPage demo board (GAME-F-29).
+ */
 import { PlayIcon } from 'lucide-react';
 
 import { UI } from '@/components/layout/layoutStyles';
@@ -9,9 +12,7 @@ interface DemoStartOverlayProps {
 }
 
 /**
- * Overlay inicial sobre la demo de RulesPage (GAME-F-29):
- * mantiene el tablero visible en pausa sin arrancar bots ni
- * capturar teclado hasta que el usuario pulsa "Empezar demo".
+ * Keeps the RulesPage demo visible and paused until the user clicks "Start demo" (GAME-F-29).
  */
 export function DemoStartOverlay({ onStart }: DemoStartOverlayProps) {
   const { t } = useLanguage();

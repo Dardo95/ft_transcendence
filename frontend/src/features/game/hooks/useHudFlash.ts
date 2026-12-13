@@ -1,3 +1,6 @@
+/**
+ * Hook managing temporary HUD flash highlights (power-up pickup or rejected bomb).
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TIMING_DEFAULTS } from '@transcendence/shared';
@@ -5,13 +8,8 @@ import { TIMING_DEFAULTS } from '@transcendence/shared';
 import type { HudFlash } from '../hud/hudModel';
 
 /**
- * Aviso breve del HUD (power-up recogido o bomba rechazada):
- * el estado, el temporizador que lo limpia solo tras
- * `hudFlashMs` (para no dejar la clase de resalte pegada) y su
- * cancelación al desmontar.
- *
- * Devuelve `[hudFlash, triggerHudFlash]`; el disparador es
- * estable (`useCallback([])`) para no recrear el motor.
+ * Manages a brief HUD flash that auto-clears after `TIMING_DEFAULTS.hudFlashMs`.
+ * Returns a stable trigger (`useCallback([])`) so the engine is not recreated.
  */
 export function useHudFlash(): [HudFlash | null, (flash: HudFlash) => void] {
   const [hudFlash, setHudFlash] = useState<HudFlash | null>(null);
@@ -30,7 +28,7 @@ export function useHudFlash(): [HudFlash | null, (flash: HudFlash) => void] {
     }, TIMING_DEFAULTS.hudFlashMs);
   }, []);
 
-  // Limpia el temporizador del flash al desmontar.
+  // Clear any pending flash timer on unmount.
   useEffect(() => {
     return () => {
       if (flashTimerRef.current !== null) {

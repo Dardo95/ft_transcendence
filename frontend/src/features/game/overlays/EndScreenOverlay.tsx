@@ -1,3 +1,6 @@
+/**
+ * Unified end-of-match overlay for live matches, demo mode, and spectator view.
+ */
 import { CrownIcon, ScaleIcon, SkullIcon, type LucideIcon } from 'lucide-react';
 
 import { UI } from '@/components/layout/layoutStyles';
@@ -7,24 +10,18 @@ import type { EndScreenState } from './endScreen';
 
 interface EndScreenOverlayProps {
   state: Exclude<EndScreenState, 'playing'>;
-  /** Ganador cuando gana otro jugador o bot (o en modo espectador). */
+  /** Winner name when another player or bot wins (or in spectator mode). */
   winnerName?: string | null;
   onReturnToLobby: () => void;
   onKeepWatching?: () => void;
-  /** En la demo (Rules), reinicia la partida en vez de volver. */
+  /** In demo mode (Rules), restarts the demo instead of returning to the lobby. */
   onRestart?: () => void;
   /** Optional eyebrow label shown above the heading (e.g. spectator mode). */
   subtitle?: string;
 }
 
 /**
- * Pantalla de fin de partida unificada sobre el canvas para partida
- * real, demo y espectador:
- * - Victoria local: "¡Ganaste!" / "You win".
- * - Ganador rival o bot: "Ganó <nombre>" con subtítulo de derrota
- *   si eras jugador (o subtítulo neutral en espectador).
- * - Empate: "Empate" / "Draw".
- * - Muerte en curso: "Has muerto" con seguir viendo o volver.
+ * Renders victory, defeat, draw, or mid-match death outcomes over the canvas.
  */
 export function EndScreenOverlay({
   state,

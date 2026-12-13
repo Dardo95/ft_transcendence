@@ -1,3 +1,6 @@
+/**
+ * Sidebar panel displaying local player bomb, blast, and speed stats.
+ */
 import { useLanguage } from '../../../locales/useLanguage';
 import { UI } from '../../../components/layout/layoutStyles';
 import type { HudStatKey } from '../hud/hudGate';
@@ -20,6 +23,7 @@ interface SidebarStatsProps {
   responsive?: boolean;
 }
 
+/** Renders the local player's live stats with flash highlights on changes. */
 export function SidebarStats({
   local,
   flash,
@@ -56,7 +60,6 @@ export function SidebarStats({
             : UI.game.sidebarPanel
       }
     >
-      {/* Estadísticas del jugador local */}
       <h2
         className={
           responsive

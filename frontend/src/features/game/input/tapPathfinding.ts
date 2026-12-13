@@ -1,3 +1,8 @@
+/**
+ * Grid BFS pathfinder for tap/click-to-move navigation, falling back to the
+ * nearest reachable tile when the target is blocked or isolated.
+ */
+
 import { TileType } from '../map/types';
 
 export interface GridPosition {
@@ -10,16 +15,10 @@ export interface PathfindingBomb {
 }
 
 /**
- * Encuentra una ruta mínima sobre la cuadrícula usando BFS (todas las
- * transiciones entre casillas tienen el mismo coste).
- *
- * Si el destino no es transitable o está aislado, devuelve la ruta hasta la
- * casilla alcanzable más cercana al destino según distancia Manhattan. Si
- * varias casillas empatan, elige la que requiere menos pasos desde el inicio.
- *
- * Solo FLOOR es transitable, igual que en la física compartida. Las bombas
- * activas también bloquean casillas, salvo la casilla inicial para permitir
- * que el jugador pueda salir de una bomba que ya está pisando.
+ * Finds a shortest grid path via BFS, or the reachable tile closest to `target`
+ * by Manhattan distance (ties broken by fewest steps). Only FLOOR tiles are
+ * walkable; bombs block movement except on `start` so the player can step off
+ * a freshly placed bomb.
  */
 export function findShortestTilePath(
   map: readonly (readonly number[])[],
@@ -67,8 +66,8 @@ export function findShortestTilePath(
   let head = 0;
   let tail = 0;
 
-  // Se permite empezar desde la casilla actual incluso si una bomba acaba
-  // de aparecer ahí; sus vecinos, en cambio, deben ser transitables.
+  // Allow starting on the current tile even if a bomb was just placed there;
+  // neighboring tiles must still be walkable.
   distances[startIndex] = 0;
   queue[tail++] = startIndex;
 
@@ -103,8 +102,8 @@ export function findShortestTilePath(
     }
   }
 
-  // Escoge el destino alcanzable con menor distancia Manhattan al objetivo.
-  // En empate, BFS conserva la ruta de menos pasos desde el inicio.
+  // Pick the reachable tile with the lowest Manhattan distance to target;
+  // BFS order breaks ties by fewest steps from start.
   let bestIndex = startIndex;
   let bestManhattan = manhattan(start.x, start.y, target.x, target.y);
   let bestSteps = 0;

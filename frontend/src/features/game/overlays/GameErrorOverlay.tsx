@@ -1,3 +1,6 @@
+/**
+ * Unified error overlay for join failures, connection timeouts, and renderer errors.
+ */
 import { TriangleAlertIcon } from 'lucide-react';
 
 import { UI } from '@/components/layout/layoutStyles';
@@ -11,10 +14,7 @@ interface GameErrorOverlayProps {
   onReturnToLobby?: () => void;
 }
 
-/**
- * Overlay unificado de fallo sobre el canvas de partida (join rechazado,
- * timeout de conexión o error al inicializar el renderer WebGL/Pixi).
- */
+/** Renders a centered error card over the canvas with optional retry and lobby actions. */
 export function GameErrorOverlay({
   title,
   description,

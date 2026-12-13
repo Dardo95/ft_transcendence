@@ -1,3 +1,6 @@
+/**
+ * Centered non-blocking overlay for the initial match countdown (3 -> 2 -> 1 -> GO!).
+ */
 import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '@/locales/useLanguage';
 
@@ -8,9 +11,8 @@ interface CountdownOverlayProps {
 }
 
 /**
- * Overlay centrado sobre el tablero para la cuenta atrás inicial
- * (`3 → 2 → 1 → GO!`). Sin eventos (`pointer-events-none`, `z-10`)
- * para no bloquear clics ni tapar `EndScreenOverlay` (`z-20`).
+ * Renders the centered countdown step (`3`, `2`, `1`, or `GO!`).
+ * Uses `pointer-events-none` and `z-10` so it never blocks clicks or `EndScreenOverlay` (`z-20`).
  */
 export function CountdownOverlay({ step }: CountdownOverlayProps) {
   const { t } = useLanguage();

@@ -1,3 +1,6 @@
+/**
+ * Sidebar legend panel showing board elements, power-ups, and controls.
+ */
 import { InfoIcon, Keyboard, Zap } from 'lucide-react';
 
 import bombUrl from '../../../assets/sprites/bomb_pressure_cooker.png';
@@ -21,6 +24,7 @@ interface SidebarLegendProps {
   demo?: boolean;
 }
 
+/** Renders the board items, power-ups, and responsive controls legend. */
 export function SidebarLegend({
   gridLayout,
   responsive = false,
@@ -100,7 +104,6 @@ export function SidebarLegend({
             : UI.game.sidebarPanel
       }
     >
-      {/* Leyenda del tablero */}
       <h2 className={headingClass}>
         <InfoIcon
           className={`${headingIconSize} text-primary`}
@@ -110,7 +113,7 @@ export function SidebarLegend({
       </h2>
       {renderList(boardItems, demo)}
 
-      {/* Mejoras / Power-ups (en Rules ya tienen su propia tarjeta arriba) */}
+      {/* Power-ups are omitted in demo mode because RulesPage displays them above. */}
       {!demo && (
         <div className="border-border/80 mt-2.5 border-t pt-2.5 lg:mt-3 lg:pt-3">
           <h3 className={headingClass}>

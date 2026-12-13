@@ -1,3 +1,6 @@
+/**
+ * Pure countdown state machine driving the initial 3-2-1-GO! match overlay.
+ */
 import { GAME_DEFAULTS, type GameSnapshot } from '@transcendence/shared';
 
 export type CountdownStep = 3 | 2 | 1 | 'GO';
@@ -27,28 +30,25 @@ export function countdownNumberFromMs(remainingMs: number): 3 | 2 | 1 | null {
   return 1;
 }
 
-/** Estado persistente de la cuenta atrás del servidor. */
+/** Persistent state for tracking the server-driven match countdown. */
 export interface ServerCountdownState {
-  /** true mientras el snapshot sigue en COUNTDOWN. */
+  /** True while snapshots remain in `COUNTDOWN`. */
   wasInCountdown: boolean;
-  /** Reserva local cuando el servidor no manda ms (null = sin cuenta atrás). */
+  /** Local fallback timer when the server omits remaining ms (`null` when inactive). */
   fallbackRemainingMs: number | null;
-  /** ms restantes del flash "GO!" (0 = sin flash en curso). */
+  /** Remaining ms for the "GO!" flash (`0` when inactive). */
   goRemainingMs: number;
 }
 
-/** Siguiente estado + paso a mostrar en el overlay. */
+/** Next countdown state and the overlay step to display. */
 export interface ServerCountdownResult {
   state: ServerCountdownState;
   step: CountdownStep | null;
 }
 
 /**
- * Avanza la cuenta atrás del servidor un `deltaMs`: usa el
- * tiempo del snapshot si lo trae, si no decae con la reserva
- * local; al salir de COUNTDOWN encadena el flash "GO!" (solo
- * en RUNNING) y en FINISHED limpia el estado. Función pura:
- * el motor aplica el estado y notifica el paso resultante.
+ * Advances the server countdown by `deltaMs`, falling back to a local timer if needed,
+ * triggering the brief "GO!" flash on `RUNNING`, and clearing on `FINISHED`.
  */
 export function nextServerCountdown(
   state: ServerCountdownState,

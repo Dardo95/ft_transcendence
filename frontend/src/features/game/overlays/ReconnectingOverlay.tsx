@@ -1,12 +1,13 @@
+/**
+ * Reconnection overlay shown during temporary network drops in an active match (GAME-F-11).
+ */
 import { Loader2Icon, WifiOffIcon } from 'lucide-react';
 
 import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '@/locales/useLanguage';
 
 /**
- * Overlay centrado sobre el tablero durante una caída temporal de red
- * o socket en una partida activa (GAME-F-11). Desaparece en cuanto el
- * cliente se reconecta y recibe el snapshot actualizado del servidor.
+ * Displays a centered reconnecting banner until the socket recovers and receives a snapshot.
  */
 export function ReconnectingOverlay() {
   const { t } = useLanguage();

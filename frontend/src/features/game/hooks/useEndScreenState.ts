@@ -1,27 +1,28 @@
+/**
+ * Hook managing end-screen outcome state and manual dismissal ("keep watching").
+ */
 import { useCallback, useState } from 'react';
 
 import type { EndScreenState } from '../overlays/endScreen';
 
 export interface EndScreenController {
-  /** Resultado actual (`playing` = partido en curso). */
+  /** Current match outcome (`playing` while the match is in progress). */
   state: EndScreenState;
-  /** Ganador cuando gana otro jugador o bot; nombra al bot que ganó la demo. */
+  /** Winner display name when another player or bot wins. */
   winnerName: string | null;
-  /** Tras "seguir viendo", oculta la pantalla hasta el próximo resultado. */
+  /** Hides the overlay after "keep watching" until the outcome changes. */
   dismissed: boolean;
-  /** Resultado nuevo: lo registra y (re)abre la pantalla. */
+  /** Records a new outcome and re-opens the overlay. */
   show: (state: EndScreenState, winnerName: string | null) => void;
-  /** Oculta la pantalla sin perder el resultado ("seguir viendo"). */
+  /** Hides the overlay without clearing the outcome ("keep watching"). */
   dismiss: () => void;
-  /** Vuelve a `playing` (reinicia la demo). */
+  /** Resets back to `playing` (used when restarting the demo). */
   reset: () => void;
 }
 
 /**
- * Estado de la pantalla de fin de partida (muerte/victoria/
- * derrota): resultado, ganador y su descarte manual hasta que
- * cambie el resultado. `show` es estable (`useCallback([])`) para
- * poder cablearlo al motor sin recrearlo.
+ * Tracks end-screen outcome, winner name, and manual dismissal.
+ * `show` is memoized (`useCallback([])`) so it can be wired to the engine without recreating it.
  */
 export function useEndScreenState(): EndScreenController {
   const [state, setState] = useState<EndScreenState>('playing');
@@ -31,8 +32,7 @@ export function useEndScreenState(): EndScreenController {
   const show = useCallback((next: EndScreenState, winner: string | null) => {
     setState(next);
     setWinnerName(winner);
-    // Un resultado nuevo vuelve a mostrar la pantalla (si el
-    // jugador había descartado la de muerte).
+    // A new outcome re-opens the overlay even if the player previously dismissed death.
     setDismissed(false);
   }, []);
 

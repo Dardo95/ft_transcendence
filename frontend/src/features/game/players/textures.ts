@@ -1,3 +1,7 @@
+/**
+ * Loads idle and walk-cycle character textures for all player colors and directions.
+ */
+
 import { Assets, type Texture } from 'pixi.js';
 
 import {
@@ -40,10 +44,7 @@ export const PLAYER_TEXTURES: Record<
 
 export type PlayerTextureMap = Partial<Record<PlayerColor, PlayerTextureSet>>;
 
-/**
- * Segmento de nombre de los frames de caminar por dirección:
- * `char_blue-front_walk_1.png`, `char_blue-back_walk_2.png`, ...
- */
+/** Filename segment for directional walk frames (e.g. `char_blue-front_walk_1.png`). */
 const WALK_SEGMENT: Record<PlayerDirection, string> = {
   DOWN: 'front',
   UP: 'back',
@@ -51,7 +52,6 @@ const WALK_SEGMENT: Record<PlayerDirection, string> = {
   RIGHT: 'right',
 };
 
-/** Frames del ciclo de caminar por dirección (assets disponibles). */
 const WALK_FRAME_COUNT = 3;
 
 function walkUrl(
@@ -64,7 +64,6 @@ function walkUrl(
   return `/game/characters/char_${color}-${segment}_walk_${frame}.png`;
 }
 
-/** Carga una textura con el filtrado del juego (lineal, sin mipmaps). */
 async function loadGameTexture(url: string): Promise<Texture> {
   const texture = await Assets.load<Texture>(url);
 
@@ -74,6 +73,7 @@ async function loadGameTexture(url: string): Promise<Texture> {
   return texture;
 }
 
+/** Loads idle and walk-cycle textures for every player color and facing direction. */
 export async function loadPlayerTextures(): Promise<PlayerTextureMap> {
   const requests = PLAYER_COLORS.flatMap((color) =>
     PLAYER_DIRECTIONS.map((direction) => ({
@@ -109,12 +109,7 @@ export async function loadPlayerTextures(): Promise<PlayerTextureMap> {
   return textures;
 }
 
-/**
- * Rellena el ciclo de caminar de cada dirección. Los frames
- * faltantes (assets incompletos) se omiten sin ruido: la
- * dirección se queda con los que haya y, sin ninguno, el sprite
- * permanece en la pose de reposo.
- */
+/** Attaches available walk frames to each direction, silently skipping missing assets. */
 async function attachWalkFrames(textures: PlayerTextureMap): Promise<void> {
   const requests = PLAYER_COLORS.flatMap((color) =>
     PLAYER_DIRECTIONS.flatMap((direction) =>
@@ -134,8 +129,7 @@ async function attachWalkFrames(textures: PlayerTextureMap): Promise<void> {
     })
   );
 
-  // `allSettled` conserva el orden de las peticiones: empujar en
-  // este orden deja los frames siempre en secuencia 1..3.
+  // `allSettled` preserves request order, keeping walk frames in 1..3 sequence.
   for (const result of results) {
     if (result.status === 'fulfilled') {
       const [color, direction, texture] = result.value;

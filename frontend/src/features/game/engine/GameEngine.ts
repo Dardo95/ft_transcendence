@@ -1,3 +1,8 @@
+/**
+ * Imperative game engine coordinating the shared Pixi WebGL host, game scene,
+ * server connection, input controllers, demo mode, camera rig, and tick loop.
+ */
+
 import {
   demoMap,
   GAME_DEFAULTS,
@@ -23,8 +28,7 @@ import { useAuthStore } from '../../auth/store/useAuthStore';
 import { gameSocket } from '../../../lib/socket';
 
 import { nextDemoGate, type DemoGateState } from '../bombs/demoGate';
-// Bombas ambientales del fixture, desactivadas de momento.
-// Descomentar para reactivarlas
+// Ambient fixture bombs, disabled for now. Uncomment to re-enable.
 // import { demoBombStateAt } from '../bombs/demoBombs';
 import {
   deriveDemoEndScreen,
@@ -74,93 +78,80 @@ import {
 } from './sceneClock';
 
 const LOCAL_PLAYER_ID = 'bren';
-// Suavizado de la cámara (mismo enfoque exponencial que la
-// interpolación de jugadores): estable a 60 y 120 fps.
+// Exponential camera smoothing (same model as player interpolation): frame-rate independent.
 const CAMERA_FOLLOW = 8;
-// Cadencia del muestreo del overlay de FPS (?debug=1).
+// Sampling cadence for the ?debug=1 FPS overlay.
 const FPS_SAMPLE_MS = 1000;
 
 /**
- * Fases de la vista:
- * - `connecting`: esperando el snapshot inicial del servidor.
- * - `server`: la partida la gobierna el backend (snapshots 20 Hz).
- * - `demo`: sin servidor, la demo local (F-01..F-07) como fallback.
+ * View lifecycle modes:
+ * - `connecting`: waiting for the initial server snapshot.
+ * - `server`: live match driven by backend snapshots (20 Hz).
+ * - `demo`: local offline demo without a server connection.
  */
 export type ViewMode = 'connecting' | 'server' | 'demo';
 
-/** Un bot de la demo: su piloto (físicas) + su brain (comportamiento). */
+/** Local demo bot pairing a physics pilot with its AI brain state. */
 interface DemoBot {
   player: GamePlayerSnapshot;
   pilot: DemoPilot;
   state: BotBrainState;
-  /** Teclas pedidas en el tick anterior (para detectar muros). */
+  /** Movement keys requested on the previous tick (used to detect walls). */
   asked: MovementInput;
-  /** Avanzó en el tick anterior (false = estaba bloqueado). */
+  /** Whether the bot moved on the previous tick (false means blocked). */
   movedLast: boolean;
 }
 
-/** Datos de un frame de `tick`, compartidos por sus fases. */
+/** Per-tick frame data shared across server and demo branches. */
 interface TickFrame {
-  /** Jugadores de la escena (alimentan el HUD y el guard). */
   scenePlayers: readonly GamePlayerSnapshot[];
-  /** Bombas para el HUD (piloto en demo, snapshot en servidor). */
   sceneBombs: readonly BombSnapshot[];
-  /** Cronómetro de partida (0 durante la cuenta atrás). */
   elapsedMs: number;
-  /** Duración fijada por el servidor (`undefined` en la demo). */
   matchDurationMs: number | undefined;
-  /** true cuando el backend ya ha entrado en muerte súbita. */
   isOvertime: boolean;
-  /** Jugador local para el HUD (`null` en espectador). */
+  /** Local player ID for the HUD (`null` in spectator mode). */
   hudLocalId: string | null;
-  /** Resultado a emitir si cambia respecto al frame anterior. */
   endScreen: EndScreenState;
-  /** Nombre del ganador si ha ganado otro jugador o bot. */
   winnerName: string | null;
 }
 
 export interface GameEngineCallbacks {
-  /** Modelo de HUD reconstruido (solo cuando cambia algo visible). */
+  /** Rebuilt HUD model (emitted only when visible fields change). */
   onHud: (model: HudModel) => void;
-  /** Resultado nuevo de la partida (muerte/victoria/derrota). */
+  /** Match end state transition (death, victory, or defeat). */
   onEndScreen: (state: EndScreenState, winnerName: string | null) => void;
-  /** Cambio de fase (solo cuando cambia de verdad). */
+  /** View mode transition. */
   onMode: (mode: ViewMode) => void;
-  /** Muestreo de FPS del overlay (?debug=1). */
+  /** FPS sample for the ?debug=1 overlay. */
   onFps: (fps: number) => void;
-  /** El join inicial falló: sin sala (`rejected`) o sin servidor (`timeout`). */
+  /** Initial join or rejoin failed (`rejected` or `timeout`). */
   onJoinFailed: (reason: GameJoinFailure) => void;
-  /** Caída temporal de red o socket en una partida activa (GAME-F-11). */
+  /** Temporary socket or network drop during an active match. */
   onReconnecting?: (reconnecting: boolean) => void;
-  /** Fallo al inicializar el renderer WebGL/Pixi (FE-05). */
+  /** WebGL/Pixi renderer initialization failure. */
   onRendererFailed?: () => void;
-  /** Aviso breve del HUD: power-up recogido o bomba rechazada. */
+  /** Brief HUD flash (power-up picked up or bomb rejected). */
   onHudFlash?: (flash: HudFlash) => void;
-  /** Paso actual de la cuenta atrás inicial (`3, 2, 1, GO` o `null`). */
+  /** Current initial countdown step (`3, 2, 1, GO`, or `null`). */
   onCountdown?: (step: CountdownStep | null) => void;
-  /**
-   * Latest server snapshot (only when a new one arrives).
-   * The spectator view uses it for its neutral HUD.
-   */
+  /** Latest server snapshot (used by the spectator HUD). */
   onSnapshotUpdate?: (snapshot: GameSnapshot) => void;
 }
 
 export interface GameEngineOptions {
   container: HTMLElement;
-  /** Id de la partida en la ruta (`/game/:id`), ref para el tick. */
+  /** Match ID from `/game/:id`, passed as a ref for the tick loop. */
   gameIdRef: RefObject<string>;
-  /** Mapa en `?map=`, en mayúsculas, ref para el tick. */
+  /** Uppercase map ID from `?map=`, passed as a ref for the tick loop. */
   mapIdRef: RefObject<string>;
   /**
-   * false → arranca directo en modo demo local, sin join ni
-   * socket (la demo embebida en Rules, GAME-F-13). Por defecto
-   * true: partida real contra el backend.
+   * When false, starts directly in local demo mode without a socket join
+   * (e.g. embedded Rules demo). Defaults to true.
    */
   server?: boolean;
   /**
-   * En modo demo (`server: false`), arranca con el tablero visible
-   * en pausa (sin bots, sin cuenta atrás ni teclado) hasta llamar a
-   * `startDemo()` (GAME-F-29).
+   * In demo mode (`server: false`), keeps the board visible and paused
+   * (no bots, countdown, or keyboard) until `startDemo()` is called.
    */
   demoPaused?: boolean;
   /**
@@ -172,21 +163,17 @@ export interface GameEngineOptions {
 }
 
 /**
- * Único anfitrión Pixi para toda la SPA: renderer WebGL, stage
- * raíz y ticker compartidos por todos los `GameEngine`.
+ * Single SPA-wide Pixi host (WebGL renderer, root stage, and ticker) shared
+ * across all `GameEngine` instances.
  *
- * Se crea el `WebGLRenderer` directamente en vez de pasar por
- * `Application`: el auto-detect de Pixi prueba el soporte WebGL
- * con un canvas temporal (`isWebGLSupported`) y lo libera con
- * `WEBGL_lose_context.loseContext()`, que Firefox registra en
- * consola como "WebGL context was lost." en cada página que
- * monta el juego. Sin auto-detect no hay sonda ni pérdida.
+ * `WebGLRenderer` is instantiated directly instead of `Application`: Pixi's
+ * auto-detect probes WebGL on a temporary canvas (`isWebGLSupported`) and
+ * releases it via `WEBGL_lose_context.loseContext()`, causing Firefox to log
+ * "WebGL context was lost." on every mount.
  *
- * El anfitrión nunca se destruye en vida de la SPA: los motores
- * se limitan a enganchar/denganchar escena, ticker y canvas.
- * Destruirlo (o perder su contexto) acumularía contextos vivos
- * o reintroduciría el aviso anterior; el contexto solo muere
- * con la página.
+ * The host is never destroyed during the SPA's lifetime: engines only attach
+ * and detach their scene, ticker callback, and canvas so WebGL contexts do not
+ * accumulate or trigger context-loss warnings.
  */
 interface PixiHost {
   renderer: WebGLRenderer;
@@ -203,8 +190,8 @@ function getSharedPixiHost(): PixiHost {
     const stage = new Container();
     const ticker = new Ticker();
 
-    // Mismo orden que el TickerPlugin de `Application`: primero
-    // el tick del motor (prioridad normal) y el render al final.
+    // Same ordering as Application's TickerPlugin: engine tick runs at normal
+    // priority, then the renderer draws at LOW priority.
     ticker.add(
       () => renderer.render({ container: stage }),
       undefined,
@@ -221,20 +208,15 @@ function initSharedPixiHost(): Promise<PixiHost> {
   sharedPixiHostReady ??= (async (): Promise<PixiHost> => {
     const host = getSharedPixiHost();
 
-    // Firefox avisa "Alpha-premult and y-flip are deprecated for
-    // non-DOM-Element uploads" al subir píxeles sin elemento DOM:
-    // WHITE (mallas y Graphics) es un array de píxeles. El
-    // premultiplicado no altera un blanco opaco, así que se sube
-    // sin la bandera: mismo resultado, sin el aviso en consola.
+    // Firefox warns "Alpha-premult and y-flip are deprecated for non-DOM-Element
+    // uploads" when uploading raw pixel arrays like Texture.WHITE. Premultiply
+    // is a no-op for opaque white, so disabling it silences the warning cleanly.
     Texture.WHITE.source.alphaMode = 'no-premultiply-alpha';
 
-    // `Texture.EMPTY` no tiene píxeles: Pixi la reserva en GPU
-    // con `texImage2D(..., null)` y, si acaba muestreada en un
-    // draw, Firefox la rellena a cero perezosamente y avisa
-    // "Tex image TEXTURE_2D level 0 is incurring lazy
-    // initialization". Respaldarla con un texel transparente
-    // real la sube completa desde el primer bind, sin aviso y
-    // con el mismo aspecto (invisible).
+    // `Texture.EMPTY` allocates a null GPU texture via `texImage2D(..., null)`.
+    // Sampling it in a draw triggers Firefox's "Tex image TEXTURE_2D level 0 is
+    // incurring lazy initialization" warning. Backing it with a real 1x1
+    // transparent texel uploads it eagerly with identical visual output.
     Texture.EMPTY.source = new BufferImageSource({
       resource: new Uint8Array([0, 0, 0, 0]),
       width: 1,
@@ -245,8 +227,7 @@ function initSharedPixiHost(): Promise<PixiHost> {
     await host.renderer.init({
       background: '#0f1026',
       antialias: false,
-      // Pide la GPU dedicada al navegador: la animación y la
-      // sombra son casi gratis, lo caro es el relleno del zoom.
+      // Prefer the discrete GPU: zooming fills a large pixel area.
       powerPreference: 'high-performance',
       resolution: window.devicePixelRatio || 1,
       autoDensity: true,
@@ -254,8 +235,7 @@ function initSharedPixiHost(): Promise<PixiHost> {
 
     return host;
   })().catch((error: unknown) => {
-    // Sin renderer no se reutiliza la instancia: el reintento
-    // (runId nuevo) debe poder crear otra limpia.
+    // Discard failed host state so a subsequent retry starts cleanly.
     sharedPixiHost = null;
     sharedPixiHostReady = null;
     throw error;
@@ -265,98 +245,73 @@ function initSharedPixiHost(): Promise<PixiHost> {
 }
 
 /**
- * Motor imperativo de la partida: usa el anfitrión Pixi
- * compartido (renderer, stage y ticker), la escena, la conexión,
- * el teclado, el piloto de la demo, la cámara y el loop de tick.
+ * Imperative match engine owning the scene, connection, keyboard/tap input,
+ * demo pilot/bots, camera rig, and tick loop on top of the shared Pixi host.
  *
- * La vista React (`GameViewport`) solo lo crea, replica sus
- * callbacks a `useState` y lo destruye al desmontar. La semántica
- * de StrictMode es idéntica a la del efecto original: `start()` es
- * idempotente por guardas y `destroy()` es seguro aunque la
- * inicialización del renderer siga en vuelo.
+ * Safe under React StrictMode: `start()` is guarded and `destroy()` handles
+ * teardown even if renderer initialization is still in flight.
  */
 export class GameEngine {
   private readonly container: HTMLElement;
   private readonly gameIdRef: RefObject<string>;
   private readonly mapIdRef: RefObject<string>;
   private readonly callbacks: GameEngineCallbacks;
-  // false → arranca en modo demo sin tocar el backend.
   private readonly serverMode: boolean;
 
   private readonly host = getSharedPixiHost();
   private connection!: GameConnection;
   private keyboard!: KeyboardController;
-  /** Destino solicitado con puntero, expresado en coordenadas de casilla. */
+  /** Pointer tap destination in tile coordinates. */
   private tapTarget: GridPosition | null = null;
-  /** Ruta mínima de casillas, incluida la casilla de origen. */
+  /** Shortest tile path including the starting tile. */
   private tapPath: GridPosition[] = [];
   private tapPathIndex = 0;
-  /** Firma del tablero y bombas con los que se calculó la ruta actual. */
+  /** Board and bomb signature for which `tapPath` was computed. */
   private tapPathSignature = '';
   private tapMovement: MovementPriorityInput = [];
   private resizeObserver: ResizeObserver | null = null;
 
   private scene: GameScene | null = null;
   private destroyed = false;
-  // true cuando este motor ya enganchó la app compartida
-  // (canvas en su contenedor y ticker dado de alta): solo
-  // entonces `destroy()` tiene ticker/canvas que desenganchar.
+  // True once this engine has attached the shared canvas and ticker;
+  // `destroy()` only detaches them if `initialized` is true.
   private initialized = false;
 
-  // Fase actual (se refleja en el estado de React para el
-  // overlay de "Conectando..." vía `onMode`).
   private currentMode: ViewMode = 'connecting';
-  // Caída temporal de socket o red durante una partida activa (GAME-F-11).
   private socketDisconnected = false;
   private browserOffline = false;
   private reconnecting = false;
 
-  // Copia local del fixture: el piloto mueve a Bren y no
-  // debemos mutar el array compartido de demoPlayers
+  // Local copy of the fixture so DemoPilot does not mutate shared `demoPlayers`.
   private readonly players = demoPlayers.map((player) => ({
     ...player,
     position: { ...player.position },
   }));
   private readonly pilot: DemoPilot;
-  /** Un piloto + brain por bot del fixture (sin el local). */
   private readonly bots: DemoBot[];
-  /** Mundo vivo de la demo: mapa (cajas quemadas) y power-ups. */
   private readonly demoWorld: DemoWorld;
-  /** Muerte súbita de la demo: cierra muros como el backend. */
   private readonly demoOvertime: DemoOvertime;
 
-  // Estado del modo servidor: el último snapshot recibido y
-  // el último ya aplicado a la escena (20 Hz, por identidad).
+  // Server state: latest received snapshot and last snapshot applied to the scene.
   private latestSnapshot: GameSnapshot | null = null;
   private appliedSnapshot: GameSnapshot | null = null;
-  // Desfase reloj servidor → escena (ver `sceneClock.ts`): las
-  // marcas de tiempo del snapshot viajan en el reloj monotónico del
-  // backend y hay que expresarlas en el de la escena (arranca en 0)
-  // para que la mecha de las bombas avance y se pinte de rojo.
+  // Offset converting server monotonic timestamps to the scene clock (see `sceneClock.ts`).
   private serverSceneOffsetMs: number | null = null;
 
-  // Mapa activo: la demo vive en `demoWorld.map` (cajas
-  // quemadas); el servidor, el board del snapshot. La cámara,
-  // el HUD y el brain de los bots leen estas medidas.
   private activeMap: readonly number[][];
   private readonly mapSize = {
     width: demoMap.width * TILE_SIZE,
     height: demoMap.height * TILE_SIZE,
   };
 
-  // Resuelto cuando la app de Pixi termina de inicializar:
   private resolveAppReady: () => void = () => undefined;
   private readonly appReady: Promise<void>;
 
-  // Debug (?debug=1): muestreo del FPS a 1 Hz.
   private debugFpsEnabled!: boolean;
-  // ?mode=spectator → sin pantalla de fin ni input propio.
   private spectatorMode!: boolean;
   private lastFpsAt = 0;
 
-  // Último estado del HUD aplicado: el modelo solo se
-  // reconstruye cuando cambia algo visible (reloj, bombas
-  // propias, jugadores en pie o stats) en vez de a 60 Hz.
+  // Gate state so the HUD model is only rebuilt when visible values change, not at 60 Hz.
   private lastHudGate: HudGateState = {
     second: -1,
     ownBombs: -1,
@@ -368,29 +323,20 @@ export class GameEngine {
     speed: -1,
     isOvertime: false,
   };
-  // Último estado de fin de partida aplicado: solo avisamos a
-  // React cuando cambia el resultado.
   private lastEndScreen: EndScreenState = 'playing';
 
-  /** Nombre del bot que ganó la demo (último en pie), si lo hay. */
   private lastWinnerName: string | null = null;
-  // Fases del fixture de demo ya aplicadas a la escena.
   private lastDemoGate: DemoGateState = { bombs: -1, explosions: -1 };
 
-  // Cámara: viewport visible + desplazamiento actual de la
-  // escena. El objetivo se recalcula cada tick siguiendo al
-  // jugador local.
   private readonly viewport: CameraViewport = { width: 0, height: 0 };
   private readonly camera = { x: 0, y: 0 };
-  // Geometría de encuadre: comparte cámara/viewport/mapSize
-  // con este motor por referencia y lee escena vía getters.
   private readonly rig: CameraRig;
   private fitWholeMap = false;
 
-  // Jugador seguido por la cámara (null = zoom out al mapa completo).
+  // Player followed by the camera (null = zoomed out to full map).
   private focusedPlayerId: string | null = null;
 
-  // Cuenta atrás inicial (GAME-F-23): 3 → 2 → 1 → GO! → null.
+  // Initial countdown state: 3 -> 2 -> 1 -> GO! -> null.
   private lastCountdownStep: CountdownStep | null = null;
   private serverWasInCountdown = false;
   private serverCountdownFallbackRemainingMs: number | null = null;
@@ -409,8 +355,7 @@ export class GameEngine {
 
     this.applyOptions(options);
 
-    // El rig comparte el estado de cámara que vive en este
-    // motor y se actualiza por referencia en cada uso.
+    // CameraRig shares camera/viewport/mapSize by reference with this engine.
     this.rig = new CameraRig({
       container: this.container,
       renderer: this.host.renderer,
@@ -421,17 +366,14 @@ export class GameEngine {
       isDestroyed: () => this.destroyed,
     });
 
-    // Mundo de la demo: copia viva del mapa compartido (`demoMap`)
-    // para no mutar la definición entre montajes, compartida por
-    // Bren, los bots y la escena.
+    // Live copy of `demoMap` shared by the local pilot, bots, and scene without mutating the fixture.
     this.demoWorld = new DemoWorld(boardToTileMap(demoMap.tiles));
     this.activeMap = this.demoWorld.map;
     this.demoOvertime = new DemoOvertime(this.demoWorld, this.mapIdRef.current);
 
     this.pilot = new DemoPilot(this.demoWorld, this.players, LOCAL_PLAYER_ID);
 
-    // Un piloto por bot: mismas físicas que el local (muro,
-    // bomba, muerte), gobernado por su brain en cada tick.
+    // Each bot gets its own DemoPilot (same physics as local player) driven by its brain each tick.
     this.bots = this.players
       .filter((player) => player.id !== LOCAL_PLAYER_ID)
       .map((player) => ({
@@ -449,22 +391,13 @@ export class GameEngine {
     this.registerListeners();
   }
 
-  /**
-   * Aplica las options de arranque y los flags de la URL:
-   * fase inicial, pausa de la demo y overlay de rendimiento.
-   */
   private applyOptions(options: GameEngineOptions): void {
-    // Fase inicial según el modo: demo local sin "Conectando..."
-    // (asignación simple, sin `setMode`, para no sincronizar
-    // setState con el effect que nos crea).
+    // Set initial mode directly (without `setMode`) to avoid synchronous setState during mount effect.
     this.currentMode = this.serverMode ? 'connecting' : 'demo';
     this.demoPaused = !this.serverMode && options.demoPaused === true;
     this.demoCountdownRemainingMs =
       this.serverMode || this.demoPaused ? 0 : GAME_DEFAULTS.countdownMs;
 
-    // `debug`/`mode` se leen de la URL en el arranque, igual
-    // que los leía el efecto original antes de crear la
-    // conexión.
     this.debugFpsEnabled =
       new URLSearchParams(window.location.search).get('debug') === '1';
     this.spectatorMode =
@@ -472,7 +405,6 @@ export class GameEngine {
       new URLSearchParams(window.location.search).get('mode') === 'spectator';
   }
 
-  /** Crea la conexión de partida y el teclado con sus listeners. */
   private registerListeners(): void {
     // GameConnection owns join/reconnect/input protocol details. This
     // engine translates its snapshots into the Pixi scene and HUD.
@@ -522,9 +454,7 @@ export class GameEngine {
         this.syncReconnecting();
       },
       onFailed: (reason) => {
-        // Rinde el join inicial o un re-join fallido (p. ej.
-        // ventana de gracia agotada o partida terminada durante
-        // la desconexión). Sin fallback a la demo (GAME-F-13).
+        // Initial join or rejoin failed (e.g. grace window expired or match ended); no demo fallback.
         if (
           this.destroyed ||
           (this.currentMode !== 'connecting' && !this.reconnecting)
@@ -543,7 +473,7 @@ export class GameEngine {
           return;
         }
 
-        // Solo interesa la bomba para el aviso del HUD.
+        // Only bomb rejections trigger a HUD flash.
         if (rejected.action === 'place-bomb') {
           this.callbacks.onHudFlash?.({ kind: 'bombRejected' });
         }
@@ -552,7 +482,7 @@ export class GameEngine {
 
     this.keyboard = new KeyboardController({
       onMovement: (movement) => {
-        // El teclado toma el control y cancela cualquier destino táctil.
+        // Keyboard input takes over and cancels any active tap navigation.
         this.clearTapNavigation();
         this.setMovement(movement);
       },
@@ -566,11 +496,7 @@ export class GameEngine {
     });
   }
 
-  /**
-   * Arranca el motor: teclado, Pixi, escena (demo) o join al
-   * servidor, y observer de resize. Llamar una sola vez por
-   * montado (el shell lo hace dentro de su effect).
-   */
+  /** Starts the engine: input, Pixi init, server join or demo scene, and resize observer. */
   start(): void {
     // Spectators do not control any player and paused demos wait for
     // explicit user opt-in (`startDemo()`), so keyboard is not attached yet.
@@ -583,17 +509,11 @@ export class GameEngine {
     if (this.serverMode) {
       window.addEventListener('offline', this.handleBrowserOffline);
       window.addEventListener('online', this.handleBrowserOnline);
-      // Unirse al servidor. Si el id no existe o el backend no
-      // responde, `onFailed` avisa a la vista (GAME-F-13) para
-      // que muestre su pantalla — y como ese camino es
-      // asíncrono (timer/excepción), nunca hay setState
-      // síncrono en el effect (regla react-hooks/set-state-in-effect).
+      // Join asynchronously so `onFailed` never triggers synchronous setState inside the mount effect.
       this.connection.join(this.gameIdRef.current, {
         spectator: this.spectatorMode,
       });
     } else {
-      // Demo local (Rules): escena del mapa vivo sin tocar el
-      // backend (sin join ni socket).
       void this.ensureScene(this.demoWorld.map, this.players);
     }
 
@@ -603,7 +523,7 @@ export class GameEngine {
     this.resizeObserver.observe(this.container);
   }
 
-  /** Redimensiona el renderer al contenedor y reencuadra el mapa. */
+  /** Resizes the renderer to fit the container and refits the map framing. */
   resize(): void {
     if (this.destroyed || !this.initialized) {
       return;
@@ -616,10 +536,7 @@ export class GameEngine {
     this.fitMap();
   }
 
-  /**
-   * Arranca la demo desde el estado pausado inicial (GAME-F-29):
-   * engancha el teclado e inicia la cuenta atrás 3-2-1-GO!.
-   */
+  /** Starts a paused local demo, attaching keyboard input and starting the countdown. */
   startDemo(): void {
     if (this.destroyed || this.serverMode || !this.demoPaused) {
       return;
@@ -633,12 +550,13 @@ export class GameEngine {
     this.keyboard.attach();
   }
 
-  /** El jugador ha elegido salir: se notifica como abandono voluntario. */
+  /** Voluntarily leaves the active match and tears down keyboard input. */
   abandon(): void {
     this.keyboard.destroy();
     this.connection.abandon();
   }
 
+  /** Toggles whole-map camera framing. */
   setFitWholeMap(enabled: boolean): void {
     if (this.fitWholeMap === enabled) {
       return;
@@ -648,6 +566,7 @@ export class GameEngine {
     this.fitMap();
   }
 
+  /** Sets the player followed by the camera (`null` for whole-map view) and snaps immediately. */
   setFocusedPlayerId(playerId: string | null): void {
     if (this.focusedPlayerId === playerId) {
       return;
@@ -657,7 +576,7 @@ export class GameEngine {
     this.rig.snap(this.cameraAim());
   }
 
-  /** Limpieza total. Segura aunque la init del renderer siga en vuelo. */
+  /** Tears down listeners, scene, and shared host attachment; safe while init is in flight. */
   destroy(): void {
     this.destroyed = true;
     if (this.serverMode) {
@@ -672,12 +591,11 @@ export class GameEngine {
     this.clearTapNavigation();
     this.resizeObserver?.disconnect();
 
-    // El ticker compartido siempre existe, pero este motor puede
-    // no haber llegado a registrarse: retirar es seguro igual.
+    // Shared ticker always exists, though this engine may not have registered yet.
     try {
       this.host.ticker.remove(this.tick);
     } catch {
-      // Sin ticker que retirar.
+      // Nothing to remove.
     }
 
     this.keyboard.destroy();
@@ -687,20 +605,16 @@ export class GameEngine {
       this.scene = null;
     }
 
-    // El anfitrión Pixi es compartido por toda la SPA (ver
-    // `getSharedPixiHost`): nunca se destruye por montaje. Solo
-    // se desengancha este motor: ticker parado y canvas fuera
-    // del contenedor, para que el siguiente monte sobre el mismo
-    // contexto sin crearlo ni perderlo. Si el desmontaje llega
-    // con la init en vuelo, `initialized` sigue false y este
-    // motor nunca llegó a engancharse (ver `init()`).
+    // The Pixi host is shared across the SPA (see `getSharedPixiHost`) and is
+    // never destroyed per mount. Only stop its ticker and detach the canvas if
+    // this engine finished `init()` before `destroy()`.
     if (this.initialized) {
       this.initialized = false;
 
       try {
         this.host.ticker.stop();
       } catch {
-        // Ticker ya parado.
+        // Ticker already stopped.
       }
 
       this.host.renderer.canvas.remove();
@@ -751,7 +665,6 @@ export class GameEngine {
     }
   }
 
-  /** Delega la cuenta atrás del servidor en su helper puro. */
   private updateServerCountdown(snapshot: GameSnapshot, deltaMs: number): void {
     const { state, step } = nextServerCountdown(
       {
@@ -769,8 +682,7 @@ export class GameEngine {
     this.setCountdownStep(step);
   }
 
-  // Se lee en cada uso: `checkAuth` es asíncrono y `user`
-  // puede seguir siendo null cuando este motor arranca.
+  // Read on demand because `checkAuth` is async and `user` may still be null at engine startup.
   private serverLocalId(): string | null {
     const userId = useAuthStore.getState().user?.id;
     return userId != null ? String(userId) : null;
@@ -801,7 +713,6 @@ export class GameEngine {
     );
   }
 
-  /** Estado de partida que la cámara necesita para encuadrar. */
   private cameraAim(): CameraAim {
     return {
       focused: this.focusedPlayer(),
@@ -810,7 +721,6 @@ export class GameEngine {
     };
   }
 
-  /** Player followed by the camera, if still in the match. */
   private focusedPlayer(): GamePlayerSnapshot | null {
     if (!this.focusedPlayerId) {
       return null;
@@ -826,7 +736,6 @@ export class GameEngine {
     );
   }
 
-  /** Ajusta el renderer al contenedor y (re)encuadra el mapa. */
   private fitMap(): void {
     this.rig.fit(this.cameraAim());
   }
@@ -856,16 +765,11 @@ export class GameEngine {
 
   private readonly init = async (): Promise<void> => {
     try {
-      // Una sola inicialización para el anfitrión compartido de
-      // la SPA: montajes posteriores lo reutilizan sin recrear
-      // el contexto.
+      // Single initialization for the SPA-wide host; later mounts reuse it.
       const host = await initSharedPixiHost();
 
       if (this.destroyed) {
-        // `destroy()` corrió mientras el anfitrión se
-        // inicializaba: este motor nunca se engancha (ni canvas,
-        // ni ticker, ni escena) y el anfitrión queda listo para
-        // el siguiente montaje.
+        // `destroy()` ran while init was in flight: skip attaching canvas/ticker.
         this.resolveAppReady();
         return;
       }
@@ -874,15 +778,14 @@ export class GameEngine {
         this.container.clientWidth,
         this.container.clientHeight
       );
-      // Sacar el canvas del flujo de layout: evita que el tamaño inline que
-      // escribe Pixi (`autoDensity`) impida encoger al contenedor al salir
-      // de pantalla completa.
+      // Take canvas out of layout flow so Pixi's inline `autoDensity` size does
+      // not prevent the container from shrinking when exiting fullscreen.
       const canvas = host.renderer.canvas;
 
       canvas.style.position = 'absolute';
       canvas.style.inset = '0';
       canvas.style.display = 'block';
-      // El canvas recibe pointerdown tanto de ratón como de pantalla táctil.
+      // Allow pointerdown events from both mouse and touch screens.
       canvas.style.touchAction = 'none';
       canvas.addEventListener('pointerdown', this.handleCanvasPointerDown);
       this.container.appendChild(canvas);
@@ -917,15 +820,11 @@ export class GameEngine {
 
     scene.update(ticker.deltaMS);
 
-    // Fin de partida: la rama servidor lo deriva del snapshot;
-    // la demo, de sus jugadores (último en pie). Ambas ramas
-    // comparten `EndScreenResult` (`state` + `winnerName`).
     const frame =
       this.currentMode === 'server'
         ? this.tickServer(scene, ticker)
         : this.tickDemo(scene, ticker);
 
-    // Sin snapshot inicial la rama servidor se detiene aquí.
     if (!frame) {
       return;
     }
@@ -954,11 +853,6 @@ export class GameEngine {
     }
   };
 
-  /**
-   * Fase servidor de `tick`: cuenta atrás, aplicación del
-   * snapshot nuevo y derivación de HUD y resultado. Devuelve
-   * `null` mientras no llega el snapshot inicial.
-   */
   private tickServer(scene: GameScene, ticker: Ticker): TickFrame | null {
     const snapshot = this.latestSnapshot;
 
@@ -969,9 +863,7 @@ export class GameEngine {
     this.updateServerCountdown(snapshot, ticker.deltaMS);
 
     const isNewSnapshot = snapshot !== this.appliedSnapshot;
-    // Mismo fallback que la cámara: si la identidad local no
-    // está disponible aún, se pinta con el primer jugador en
-    // vez de dejar el HUD vacío.
+    // Same fallback as camera: if local identity is not ready yet, use the first player.
     const hudLocalId = this.spectatorMode
       ? null
       : (this.serverLocalId() ?? snapshot.players[0]?.id ?? null);
@@ -979,15 +871,12 @@ export class GameEngine {
     let endScreen: EndScreenState;
     let winnerName: string | null;
 
-    // Aplicar el snapshot solo cuando llega uno nuevo: el
-    // resto de frames se encarga la interpolación.
+    // Only apply state when a new snapshot arrives; interpolation handles frames in between.
     if (isNewSnapshot) {
       this.appliedSnapshot = snapshot;
       this.callbacks.onSnapshotUpdate?.(snapshot);
 
-      // `detonateAt`/`expiresAt` llegan en el reloj del servidor:
-      // se anclan al de la escena para que bombas y explosiones
-      // (se pinta de rojo, desvanecimiento).
+      // Anchor server `detonateAt`/`expiresAt` timestamps to the scene clock.
       this.serverSceneOffsetMs = nextSceneClockOffsetMs(
         this.serverSceneOffsetMs,
         snapshot.serverNowMs,
@@ -1004,8 +893,7 @@ export class GameEngine {
         explosionsToSceneClock(snapshot.explosions, this.serverSceneOffsetMs)
       );
       scene.setPowerUps(snapshot.powerUps);
-      // El tablero viaja en cada snapshot; la escena decide
-      // si repinta (solo cuando una explosión cambia casillas).
+      // Scene diffs tiles internally and only redraws when cells actually change.
       const nextMap = boardToTileMap(snapshot.board.tiles);
       const dimensionsChanged =
         nextMap.length !== this.activeMap.length ||
@@ -1022,7 +910,6 @@ export class GameEngine {
       endScreen = serverEnd.state;
       winnerName = serverEnd.winnerName;
     } else {
-      // Sin snapshot nuevo no hay nada nuevo que derivar.
       endScreen = this.lastEndScreen;
       winnerName = this.lastWinnerName;
     }
@@ -1039,11 +926,6 @@ export class GameEngine {
     };
   }
 
-  /**
-   * Fases de demo de `tick`: pausa previa, cuenta atrás
-   * inicial, resultado ya cerrado o partido en curso con bots.
-   * Todas devuelven el frame; solo cambia su contenido.
-   */
   private tickDemo(scene: GameScene, ticker: Ticker): TickFrame {
     if (this.demoPaused) {
       this.pilot.syncTime(scene.timeMs);
@@ -1121,25 +1003,16 @@ export class GameEngine {
 
     this.demoElapsedMs += ticker.deltaMS;
 
-    // Bombas ambientales del fixture, desactivadas de momento:
-    // solo viven las que colocan Bren y los bots. Para
-    // reactivarlas, descomentar el import y la línea `fixture`
-    // y borrar este stub (todos los usos de abajo leen de él);
-    // además habrá que registrarlas y olvidarlas en el mundo
-    // (`registerBomb`/`forgetBomb`) para que bloqueen como
-    // las demás.
+    // Ambient fixture bombs are disabled; only bombs placed by Bren and bots are active.
+    // To re-enable, uncomment `demoBombStateAt` above and register/forget them in `demoWorld`.
     // const fixture = demoBombStateAt(scene.timeMs);
     const fixture = {
       bombs: [] as BombSnapshot[],
       explosions: [] as ExplosionSnapshot[],
     };
-    // Primero se mueve todo el mundo. Así, igual que en el backend,
-    // ningún jugador puede esquivar una explosión por resolverse después
-    // de mover a otro piloto.
+    // Move all players before resolving explosions so movement order cannot dodge blasts.
     this.pilot.move(ticker.deltaMS);
 
-    // Bots: brain → teclas → movimiento. Las explosiones se resolverán
-    // después de mover también al último bot.
     const allDemoBombs = [
       ...this.pilot.getBombs(),
       ...this.bots.flatMap((entry) => entry.pilot.getBombs()),
@@ -1181,16 +1054,13 @@ export class GameEngine {
       bot.pilot.move(ticker.deltaMS);
     }
 
-    // Resolver una única vez las bombas de todos los pilotos (incluidas
-    // las cadenas entre propietarios) y después aplicar el daño a todos.
+    // Resolve all bombs once (including cross-owner chains), then apply blast damage to every pilot.
     this.demoWorld.updateBombsAndExplosions(scene.timeMs);
     this.pilot.resolve(scene.timeMs, fixture.explosions);
     for (const bot of this.bots) {
       bot.pilot.resolve(scene.timeMs, fixture.explosions);
     }
 
-    // Repintar jugadores solo cuando algo se movió o murió
-    // (el sprite pone DEAD_ALPHA al marcar `alive`).
     const pilotMoved = this.pilot.consumeMoved();
     const pilotChanged = this.pilot.consumeChanged();
     let botsMoved = false;
@@ -1207,9 +1077,6 @@ export class GameEngine {
       scene.setPlayers(this.players);
     }
 
-    // Repintar bombas/explosiones solo cuando las listas
-    // cambian (fases del fixture o bombas de cualquiera); los
-    // power-ups y las cajas se repintan abajo, con sus flags.
     const pilotBombs = this.pilot.getBombs();
     const nextDemo = nextDemoGate(this.lastDemoGate, {
       pilotChanged: pilotChanged || botsChanged,
@@ -1231,9 +1098,7 @@ export class GameEngine {
       ]);
     }
 
-    // Muerte súbita: al superar la duración de la partida
-    // cierra muros en espiral igual que `overtime-system` del
-    // backend; mata a quien pise una casilla recién cerrada.
+    // Sudden death: closes walls in a spiral like the backend overtime system.
     const wallKills = this.demoOvertime.update(
       this.demoElapsedMs,
       this.players
@@ -1243,24 +1108,18 @@ export class GameEngine {
       scene.setPlayers(this.players);
     }
 
-    // Cajas destruidas y power-ups: el mundo ya ha procesado las
-    // detonaciones globales; aquí se aplican sus cambios a la escena.
     if (this.demoWorld.consumeMapChanged()) {
-      // Copia: `setTiles` compara contra el mapa propio de
-      // la escena y el del mundo se muta en el sitio.
+      // Clone rows because `demoWorld.map` mutates in place while `setTiles` diffs against its own copy.
       scene.setTiles(this.demoWorld.map.map((row) => [...row]));
     }
 
-    // DemoWorld ya conoce las explosiones de todos sus pilotos; solo
-    // añadimos las llamas externas del fixture para evitar duplicados.
+    // Only pass external fixture explosions; `demoWorld` already tracks pilot explosions.
     this.demoWorld.collect(this.players, fixture.explosions, scene.timeMs);
 
     if (this.demoWorld.consumePowerUpsChanged()) {
       scene.setPowerUps(this.demoWorld.getPowerUps());
     }
 
-    // Para el HUD solo cuentan las bombas del piloto (las
-    // de los bots y del fixture son de otro propietario).
     const demoEnd = deriveDemoEndScreen(
       this.players,
       LOCAL_PLAYER_ID,
@@ -1284,7 +1143,6 @@ export class GameEngine {
     };
   }
 
-  /** Envía movimiento por el mismo canal autoritativo que el teclado. */
   private setMovement(movement: MovementPriorityInput): void {
     if (this.currentMode === 'server') {
       this.connection.sendMovement(movement);
@@ -1293,7 +1151,6 @@ export class GameEngine {
     }
   }
 
-  /** Coloca una bomba respetando las mismas reglas que la barra espaciadora. */
   private placeBomb(): void {
     if (this.currentMode === 'server') {
       this.connection.sendBomb();
@@ -1314,9 +1171,8 @@ export class GameEngine {
   }
 
   /**
-   * Un toque/clic en el tablero fija un destino. Si cae sobre el jugador
-   * local, coloca una bomba. La transformación de Pixi invierte cámara y
-   * zoom para que el destino coincida también al seguir al jugador.
+   * Handles pointer tap/click on the board: tapping the local player places a
+   * bomb; tapping elsewhere sets a BFS destination using Pixi's inverse transform.
    */
   private readonly handleCanvasPointerDown = (event: PointerEvent): void => {
     if (
@@ -1364,8 +1220,7 @@ export class GameEngine {
       Math.max(0.5, worldPoint.y / TILE_SIZE)
     );
 
-    // Pulsar sobre el propio personaje equivale a colocar una bomba.
-    // En pantallas táctiles se amplía ligeramente la zona para facilitar el toque.
+    // Tapping on the local player places a bomb; touch uses a slightly wider hit radius.
     const selfTapRadius = event.pointerType === 'touch' ? 0.75 : 0.5;
     if (
       Math.abs(targetX - localPlayer.position.x) <= selfTapRadius &&
@@ -1391,7 +1246,6 @@ export class GameEngine {
     event.preventDefault();
   };
 
-  /** Cancela el destino, la ruta calculada y la dirección táctil activa. */
   private clearTapNavigation(): void {
     this.tapTarget = null;
     this.tapPath = [];
@@ -1400,10 +1254,7 @@ export class GameEngine {
     this.tapMovement = [];
   }
 
-  /**
-   * Devuelve una firma estable del terreno y las bombas. La ruta solo se
-   * recalcula cuando cambia uno de esos obstáculos, no en cada frame.
-   */
+  /** Stable terrain + bomb signature so BFS only recomputes when obstacles change. */
   private tapNavigationSignature(): string {
     const mapSignature = this.activeMap.map((row) => row.join(',')).join(';');
     const bombs =
@@ -1419,9 +1270,8 @@ export class GameEngine {
   }
 
   /**
-   * Sigue la ruta mínima con movimientos cardinales. Si el destino está
-   * bloqueado o aislado, BFS selecciona la casilla alcanzable más cercana.
-   * El servidor continúa siendo autoritativo para colisiones y movimiento.
+   * Steers along the BFS tile path using cardinal inputs; the server remains
+   * authoritative for collisions and movement.
    */
   private updateTapMovement(players: readonly GamePlayerSnapshot[]): void {
     const target = this.tapTarget;
@@ -1468,8 +1318,7 @@ export class GameEngine {
 
     const tolerance = 0.18;
 
-    // Cada punto es el centro de una casilla. El primer punto centra al
-    // jugador en su casilla actual antes de seguir los tramos del camino.
+    // Each waypoint is a tile center; the first aligns the player on their current tile.
     while (this.tapPathIndex < this.tapPath.length) {
       const waypoint = this.tapPath[this.tapPathIndex];
       const dx = waypoint.x + 0.5 - player.position.x;
@@ -1496,22 +1345,13 @@ export class GameEngine {
       return;
     }
 
-    // Se han alcanzado todos los puntos de la ruta.
     this.clearTapNavigation();
     this.setMovement([]);
   }
 
-  /**
-   * Destaca al jugador seguido por la cámara y suaviza el
-   * encuadre hacia su posición.
-   */
   private tickCamera(scene: GameScene, ticker: Ticker): void {
-    // Destaca el sprite del jugador seguido por la cámara (local
-    // cuando se hace zoom, o el jugador elegido por el espectador)
-    // con su color de roster.
     scene.setHighlightedPlayer(this.focusedPlayerId);
 
-    // Cámara siguiendo al jugador local con suavizado.
     if (this.viewport.width > 0 && this.viewport.height > 0) {
       const target = this.rig.target(this.cameraAim());
 
@@ -1534,11 +1374,6 @@ export class GameEngine {
     }
   }
 
-  /**
-   * Reconstruye el modelo de HUD solo cuando cambia algo que
-   * se muestra (reloj, bombas propias, vivos o stats). El
-   * modelo y su comparación dejan de correr a 60 Hz.
-   */
   private tickHud(frame: TickFrame): void {
     const {
       scenePlayers,
@@ -1558,7 +1393,6 @@ export class GameEngine {
     });
 
     if (nextHud) {
-      // Aviso de power-up: solo el stat que subió.
       const prevHud = this.lastHudGate;
       const isFirstGate = prevHud.second === -1;
       const increased = isFirstGate ? [] : increasedHudStats(prevHud, nextHud);

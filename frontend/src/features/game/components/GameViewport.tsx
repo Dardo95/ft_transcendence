@@ -1,3 +1,6 @@
+/**
+ * Main React shell for the match canvas, HUD, overlays, and sidebar.
+ */
 import { useNavigate } from 'react-router-dom';
 import {
   useEffect,
@@ -29,16 +32,6 @@ import { LoadingOverlay } from '../overlays/LoadingOverlay';
 import { ReconnectingOverlay } from '../overlays/ReconnectingOverlay';
 import { UI } from '../../../components/layout/layoutStyles';
 
-/**
- * Shell React de la partida: delega en `useGameEngine` la
- * creación/destrucción del motor y la réplica de sus callbacks
- * al estado, y renderiza la UI alrededor del canvas (topbar,
- * overlays y sidebar). Toda la lógica imperativa (Pixi,
- * conexión, teclado, tick) vive en el motor.
- *
- * Con `demo` (embebida en Rules) arranca en modo local sin
- * backend, oculta "Salir" y la pantalla de fin ofrece reiniciar.
- */
 interface GameViewportProps {
   demo?: boolean;
   /**
@@ -58,6 +51,10 @@ interface GameViewportProps {
   children?: ReactNode;
 }
 
+/**
+ * Renders the game canvas and surrounding UI (topbar, overlays, sidebar).
+ * Delegates imperative engine lifecycle to `useGameEngine`.
+ */
 export function GameViewport({
   demo = false,
   spectator = false,
@@ -71,24 +68,15 @@ export function GameViewport({
   const internalContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = viewportRef ?? internalContainerRef;
 
-  // Jugador y demo enmarcan el mapa completo por defecto y pueden
-  // hacer zoom sobre el jugador local con el toggle "Zoom in".
+  // Player and demo modes frame the full map by default and can zoom in on the local player.
   const [isZoomedIn, setIsZoomedIn] = useState(false);
-  // Pantalla de fin (muerte/victoria/derrota) y su descarte
-  // manual ("seguir viendo") hasta que cambie el resultado.
   const endScreen = useEndScreenState();
-  // Aviso breve del HUD (power-up recogido / bomba rechazada).
   const [hudFlash, triggerHudFlash] = useHudFlash();
   const navigate = useNavigate();
 
   const { gameIdRef, mapIdRef, debugEnabled } = useGameParams();
-  // Opción fullscreen sobre el canvas: solo el viewport del
-  // juego entra en pantalla completa y el FullscreenHud es la
-  // única UI visible (el topbar y el sidebar quedan fuera).
+  // Fullscreen targets only the canvas container, so FullscreenHud is the only visible UI.
   const { isFullscreen, toggleFullscreen } = useFullscreen(containerRef);
-  // Ciclo de vida del motor: crea/destruye el `GameEngine`,
-  // replica sus callbacks a estado y expone las acciones de
-  // reintento y reinicio.
   const {
     engineRef,
     runId,
@@ -115,7 +103,7 @@ export function GameViewport({
     onJoinFailure,
   });
 
-  // Guardia de salida (GAME-F-17).
+  // Match exit guard (GAME-F-17).
   const armGuard = useMatchGuardStore((state) => state.arm);
   const disarmGuard = useMatchGuardStore((state) => state.disarm);
   const requestGuard = useMatchGuardStore((state) => state.request);
@@ -142,8 +130,8 @@ export function GameViewport({
 
   const localPlayerId = hudModel?.local?.id ?? null;
 
-  // Enmarcado y foco de cámara: los espectadores siguen al jugador seleccionado o enmarcan el mapa completo
-  // los jugadores y la demo empiezan con zoom out y hacen zoom sobre el jugador local.
+  // Camera focus and framing: spectators follow the selected player or fit the whole map;
+  // players and demo start zoomed out and zoom in on the local player.
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) {
@@ -160,8 +148,7 @@ export function GameViewport({
     engine.setFitWholeMap(spectator ? !focusedPlayerId : !isZoomedIn);
   }, [focusedPlayerId, isZoomedIn, localPlayerId, runId, spectator]);
 
-  // Reinicio de la demo: limpia los avisos y recrea el motor
-  // (el nuevo empieza con todos los jugadores en pie).
+  // Demo restart: clears end-screen state and recreates the engine with all players alive.
   const restartDemo = (): void => {
     endScreen.reset();
     restart();
@@ -279,7 +266,6 @@ export function GameViewport({
               demo
                 ? undefined
                 : () => {
-                    // (GAME-F-17) salida del juego
                     requestGuard({
                       abandon: () => engineRef.current?.abandon(),
                       proceed: () => {
@@ -290,7 +276,6 @@ export function GameViewport({
             }
           />
         )}
-        {/* El contenedor define el tamaño del canvas: +64 px en modos de 70vh, espacio flexible en escritorio y pantalla completa al maximizar. */}
         <div
           ref={containerRef}
           className={`${UI.game.viewportFrame} ${
@@ -329,11 +314,7 @@ export function GameViewport({
           {debugEnabled && debugFps !== null && (
             <div className={UI.game.debugBadge}>FPS {debugFps}</div>
           )}
-          {/* Avisos de reloj: "¡Últimos 20 segundos!" solo los
-              primeros 5 s de la ventana (20→15 s restantes) y
-              muerte súbita los primeros 5 s de overtime.
-              Dentro del viewport para verse en modo ventana y
-              fullscreen; z-10 < EndScreenOverlay (z-20). */}
+          {/* Rendered inside the viewport so alerts appear in both windowed and fullscreen modes (z-10 < EndScreenOverlay z-20). */}
           {hudModel && showFinalSecondsAlert(hudModel) && (
             <LastSecondsOverlay kind="finalSeconds" />
           )}
@@ -341,10 +322,7 @@ export function GameViewport({
             <LastSecondsOverlay kind="suddenDeath" />
           )}
           <CountdownOverlay step={countdownStep} />
-          {/* HUD superpuesto solo en pantalla completa: el
-              topbar y el sidebar quedan fuera del elemento
-              fullscreen, así que este overlay es la única UI.
-              z-10 < EndScreenOverlay (z-20); sin eventos. */}
+          {/* Overlay HUD for fullscreen only, since topbar and sidebar sit outside the fullscreen element. */}
           {isFullscreen && hudModel && (
             <FullscreenHud model={hudModel} flash={hudFlash} demo={demo} />
           )}

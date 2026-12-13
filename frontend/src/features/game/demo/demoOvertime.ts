@@ -1,3 +1,7 @@
+/**
+ * Client-side sudden-death overtime wall-closing simulation for the local demo mode.
+ */
+
 import {
   GAME_DEFAULTS,
   createOvertimeSpiral,
@@ -9,12 +13,7 @@ import {
 import type { DemoWorld } from './demoWorld';
 
 /**
- * Muerte súbita de la demo (GAME-F-15): reproduce el cierre de
- * muros de `overtime-system` del backend con la misma espiral,
- * la misma esquina estable por hash (el `mapId` de la partida)
- * y la misma cadencia de `GAME_DEFAULTS`. Al llegar la duración
- * de la partida cierra una casilla tras el aviso y después una
- * por intervalo, matando a quien pise una casilla ya cerrada.
+ * Mirrors the backend `overtime-system` spiral wall-closing cadence for demo mode.
  */
 export class DemoOvertime {
   private readonly world: DemoWorld;
@@ -29,16 +28,12 @@ export class DemoOvertime {
     this.mapId = mapId;
   }
 
-  /** true una vez superada la duración de la partida. */
+  /** Returns `true` once the match duration has elapsed and overtime is active. */
   get isOvertime(): boolean {
     return this.active;
   }
 
-  /**
-   * Cierra los muros vencidos en `nowMs` (todos los que ya
-   * deberían haberse cerrado, por si el tick va tarde) y
-   * devuelve los ids de los jugadores muertos al cerrar.
-   */
+  /** Closes all walls due by `nowMs` (catching up on late ticks) and returns killed player IDs. */
   update(nowMs: number, players: readonly GamePlayerSnapshot[]): string[] {
     if (!this.active) {
       if (nowMs < GAME_DEFAULTS.matchDurationMs) {
@@ -76,9 +71,8 @@ export class DemoOvertime {
 
     this.startedAtMs = GAME_DEFAULTS.matchDurationMs;
     this.nextTileIndex = 0;
-    // Todas las casillas interiores forman parte de la espiral,
-    // igual que en `overtime-system` del backend (sobrescribiendo
-    // también casillas INDESTRUCTIBLE con WALL).
+    // All interior tiles are part of the spiral, matching backend overtime-system
+    // (which also overwrites INDESTRUCTIBLE tiles with WALL).
     this.tileOrder = createOvertimeSpiral(
       map[0]?.length ?? 0,
       map.length,

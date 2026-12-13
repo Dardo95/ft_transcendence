@@ -1,8 +1,9 @@
+/**
+ * Tailwind color class maps and deterministic roster color assignment for HUD players.
+ */
 import { PLAYER_COLORS, type PlayerColor } from '../players/types';
 
-// Mismos colores que los sprites de jugadores del canvas
-// (PLAYER_COLORS), para que el gorrito del HUD coincida con el
-// personaje que se ve en el tablero.
+// Matches the canvas player sprite colors (`PLAYER_COLORS`) so HUD badges align with board characters.
 export const PLAYER_COLOR_CLASSES: Record<PlayerColor, string> = {
   blue: 'bg-blue-950 text-blue-300 border-blue-700',
   green: 'bg-emerald-950 text-emerald-300 border-emerald-700',
@@ -10,7 +11,7 @@ export const PLAYER_COLOR_CLASSES: Record<PlayerColor, string> = {
   yellow: 'bg-yellow-950 text-yellow-300 border-yellow-700',
 };
 
-/** Subrayado de color bajo la fila de cada jugador. */
+/** Bottom border accent under each player row. */
 export const PLAYER_COLOR_UNDERLINE_CLASSES: Record<PlayerColor, string> = {
   blue: 'border-b-blue-700',
   green: 'border-b-emerald-700',
@@ -18,7 +19,7 @@ export const PLAYER_COLOR_UNDERLINE_CLASSES: Record<PlayerColor, string> = {
   yellow: 'border-b-yellow-700',
 };
 
-/** Resaltado de foco con el color de roster asignado a cada jugador.*/
+/** Focus ring highlight matching each player's assigned roster color. */
 export const PLAYER_COLOR_RING_CLASSES: Record<PlayerColor, string> = {
   blue: 'ring-blue-500',
   green: 'ring-emerald-500',
@@ -26,7 +27,7 @@ export const PLAYER_COLOR_RING_CLASSES: Record<PlayerColor, string> = {
   yellow: 'ring-yellow-500',
 };
 
-/** Halo luminoso detrás del sprite del personaje en el lobby. */
+/** Background glow behind the character sprite in the lobby. */
 export const PLAYER_COLOR_GLOW_CLASSES: Record<PlayerColor, string> = {
   blue: 'bg-blue-500/50',
   green: 'bg-emerald-500/45',
@@ -34,7 +35,7 @@ export const PLAYER_COLOR_GLOW_CLASSES: Record<PlayerColor, string> = {
   yellow: 'bg-yellow-400/45',
 };
 
-/** Relleno y borde de los círculos selectores de color en ajustes. */
+/** Fill and border classes for color picker swatches in settings. */
 export const PLAYER_COLOR_SWATCH_CLASSES: Record<PlayerColor, string> = {
   blue: 'bg-blue-500 border-blue-300/70',
   green: 'bg-emerald-500 border-emerald-300/70',
@@ -42,11 +43,13 @@ export const PLAYER_COLOR_SWATCH_CLASSES: Record<PlayerColor, string> = {
   yellow: 'bg-yellow-400 border-yellow-200/80',
 };
 
+/** Returns the player's saved character color from localStorage, or the default color. */
 export function getSavedCharacterColor(): PlayerColor {
   const saved = localStorage.getItem('character_color');
   return PLAYER_COLORS.find((color) => color === saved) ?? PLAYER_COLORS[0];
 }
 
+/** Assigns unique roster colors to entries, honoring requested colors when unused. */
 export function assignRosterColors<T extends object>(
   entries: readonly T[]
 ): (T & { color: PlayerColor })[] {

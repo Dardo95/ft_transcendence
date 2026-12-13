@@ -1,3 +1,7 @@
+/**
+ * Numeric tile type enum used by the PixiJS tile map renderer.
+ */
+
 export const TileType = {
   EMPTY: 0,
   FLOOR: 1,

@@ -1,3 +1,8 @@
+/**
+ * Manages player sprite lifecycles, roster color assignment, and mounting
+ * bodies into `worldLayer` and nameplates into `labelLayer`.
+ */
+
 import type { GamePlayerSnapshot } from '@transcendence/shared';
 import { Container } from 'pixi.js';
 
@@ -5,12 +10,12 @@ import { PlayerSprite } from './PlayerSprite';
 import type { PlayerTextureMap } from './textures';
 import { PLAYER_COLORS, PLAYER_DIRECTIONS, type PlayerColor } from './types';
 
+/** Synchronizes `PlayerSprite` instances against incoming player snapshots. */
 export class PlayerLayer extends Container {
   private readonly sprites = new Map<string, PlayerSprite>();
   private readonly colorById = new Map<string, PlayerColor>();
-  // Contenedores externos: el cuerpo va en `worldLayer` (ordenado
-  // por profundidad con los tiles) y la placa en `labelLayer`
-  // (siempre por encima de los objetos).
+  // External layers: bodies live in `worldLayer` (Y-sorted with tiles),
+  // nameplates live in `labelLayer` (always above obstacles).
   private readonly worldLayer: Container;
   private readonly labelLayer: Container;
 
@@ -36,9 +41,8 @@ export class PlayerLayer extends Container {
         continue;
       }
 
-      // Ni el cuerpo ni la placa son hijos de esta capa: quitarlos
-      // y destruirlos aquí, porque `sprite.destroy` solo llega a
-      // sus propios hijos.
+      // Neither body nor nameplate are children of this container, so detach
+      // and destroy both explicitly.
       sprite.removeFromParent();
       sprite.nameGroup.removeFromParent();
       sprite.nameGroup.destroy({ children: true });
@@ -70,8 +74,6 @@ export class PlayerLayer extends Container {
       sprite.setHighlighted(player.id === this.highlightedPlayerId);
 
       this.sprites.set(player.id, sprite);
-      // Cuerpo en el mundo (Y-sort con los tiles) y placa en su
-      // capa; el sprite sincroniza ambos en cada actualización.
       this.worldLayer.addChild(sprite);
       this.labelLayer.addChild(sprite.nameGroup);
     }
