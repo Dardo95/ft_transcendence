@@ -10,6 +10,10 @@ export const TABLE_DECOR_URLS = [
   '/game/decor/on-the-table-op-4.png',
   '/game/decor/on-the-table-op-5.png',
   '/game/decor/on-the-table-op-6.png',
+  '/game/decor/on-the-table-op-7.png',
+  '/game/decor/on-the-table-op-8.png',
+  '/game/decor/on-the-table-op-9.png',
+  '/game/decor/on-the-table-op-10.png',
 ] as const;
 
 /** Picks a random decor index (cosmetic only, so clients do not need to match). */

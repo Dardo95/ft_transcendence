@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Generado por scripts/sync-assets.mjs + scripts/generate-atlas.mjs
+# (cableado en los scripts "dev" y "build"; fuente: src/assets/sprites/)
+public/game/
