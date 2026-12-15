@@ -11,6 +11,13 @@ COPY pnpm-workspace.yaml package.json* pnpm-lock.yaml .npmrc* ./
 COPY shared ./shared
 COPY backend ./backend
 
+# Seed the uploads directory for a new Docker volume.
+# Development runs as root; production runs as node (UID/GID 1000).
+RUN mkdir -p /app/backend/uploads/avatars \
+    && chown -R node:node /app/backend/uploads \
+    && find /app/backend/uploads -type d -exec chmod 2775 {} \; \
+    && find /app/backend/uploads -type f -exec chmod 664 {} \;
+
 RUN pnpm install --frozen-lockfile
 
 # Build shared package first
@@ -57,6 +64,7 @@ COPY --chown=node:node --from=builder /app/backend/package*.json ./backend/
 COPY --chown=node:node --from=builder /app/backend/tsconfig*.json ./backend/
 COPY --chown=node:node --from=builder /app/backend/prisma ./backend/prisma
 COPY --chown=node:node --from=builder /app/backend/src ./backend/src
+COPY --chown=node:node --from=builder /app/backend/uploads ./backend/uploads
 COPY --chown=node:node backend/maps ./backend/maps
 
 COPY --chown=node:node --from=builder /app/shared/package.json ./shared/package.json

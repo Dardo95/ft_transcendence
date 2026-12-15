@@ -1,4 +1,5 @@
-// Coordinates session recovery and logout across tabs of the same browser.
+/** Cross-tab BroadcastChannel bridge coordinating session recovery and logout. */
+
 const SESSION_CHANNEL = 'transcendence:session';
 
 export type SessionChannelEvent = 'resumed' | 'logged-out';
@@ -12,6 +13,7 @@ const channel =
 
 const localHandlers = new Set<SessionChannelHandler>();
 
+/** Broadcasts a session lifecycle event to other tabs and optionally local subscribers. */
 export function notifySessionChannel(
   event: SessionChannelEvent,
   options?: { notifyLocal?: boolean }
@@ -24,6 +26,7 @@ export function notifySessionChannel(
   channel?.postMessage(event);
 }
 
+/** Subscribes to cross-tab (and optionally same-tab) session lifecycle events. */
 export function onSessionChannel(
   handler: SessionChannelHandler,
   options?: { includeLocal?: boolean }

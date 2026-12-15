@@ -1,3 +1,5 @@
+/** Configured Socket.IO client instances for the chat and game namespaces. */
+
 import { io } from 'socket.io-client';
 
 const SOCKET_URL = import.meta.env.VITE_WS_URL || window.location.origin;

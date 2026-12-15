@@ -1,9 +1,11 @@
+/**
+ * Built-in 17x12 demo arena parsed with the shared plain-text map format.
+ * Used by: frontend Rules page playable demo (`GameEngine` demo mode).
+ */
+
 import { parseMapText, type LoadedMap } from "./map-parser.js";
 
-/**
- * Arena de demostración para la vista Rules (17x12).
- * Usa el mismo formato de símbolos y parser que `backend/maps/map1..3.txt`.
- */
+/** Plain-text layout of the Rules demo arena (`.` floor, `#` border, `X` solid, `O` destructible, `1..4` spawns). */
 export const DEMO_MAP_TEXT = [
   "#################",
   "#1.............2#",
@@ -19,4 +21,5 @@ export const DEMO_MAP_TEXT = [
   "#################",
 ].join("\n");
 
+/** Pre-parsed `LoadedMap` instance for the Rules demo arena. */
 export const demoMap: LoadedMap = parseMapText("demo", DEMO_MAP_TEXT);

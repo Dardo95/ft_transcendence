@@ -11,8 +11,14 @@
 !.env.example
 certs
 
-# Datos de usuario (se montan como volumen)
+# User-uploaded avatars are stored in the Docker volume.
+# Keep the default/demo avatars in the image to seed a newly created volume.
 backend/uploads/avatars/*
+!backend/uploads/avatars/default.jpg
+!backend/uploads/avatars/member1.jpg
+!backend/uploads/avatars/member2.png
+!backend/uploads/avatars/member3.jpg
+!backend/uploads/avatars/member4.jpg
 
 # Git y herramientas locales
 .git

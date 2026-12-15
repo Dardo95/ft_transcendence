@@ -1,16 +1,19 @@
+/** Live spectator view composing shared game primitives with spectator cards. */
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { GamePlayerSnapshot, GameSnapshot } from '@transcendence/shared';
 
 import { UI } from '../../../components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
-import { GameViewport } from '@/features/game';
-import { EndScreenOverlay } from '../../game/hud/EndScreenOverlay';
-import { deriveEndScreen } from '../../game/hud/endScreen';
-import { useFullscreen } from '../../game/hooks/useFullscreen';
-import { GameTopBar } from '../../game/hud/GameTopBar';
-import { buildHudModel } from '../../game/hud/hudModel';
-import type { GameJoinFailure } from '../../game/net/gameConnection';
+import {
+  EndScreenOverlay,
+  GameTopBar,
+  GameViewport,
+  buildHudModel,
+  deriveEndScreen,
+  useFullscreen,
+  type GameJoinFailure,
+} from '@/features/game';
 import { SpectatorErrorCard } from './SpectatorErrorCard';
 import { SpectatorHeaderCard } from './SpectatorHeaderCard';
 import { SpectatorScoreboard } from './SpectatorScoreboard';
@@ -74,9 +77,11 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
 
   return (
     <div className={UI.spectator.pageLayout} data-game-id={gameId}>
+      {/* Spectator header */}
       <SpectatorHeaderCard />
 
       <div className={UI.spectator.bodyLayout}>
+        {/* Top bar & game viewport */}
         <div className={UI.spectator.arenaColumn}>
           {hudModel && (
             <GameTopBar
@@ -118,6 +123,7 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
           )}
         </div>
 
+        {/* Spectator scoreboard */}
         <SpectatorScoreboard
           players={players}
           bombs={snapshot?.bombs ?? []}

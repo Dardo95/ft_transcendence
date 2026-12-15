@@ -1,3 +1,2 @@
-// El parser de mapas vive en shared para que el backend y la demo
-// compartan formato, símbolos y límites de tamaño.
+/** Re-exports the shared map text parser and LoadedMap type from @transcendence/shared. */
 export { parseMapText, type LoadedMap } from '@transcendence/shared';

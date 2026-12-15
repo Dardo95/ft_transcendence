@@ -1,3 +1,4 @@
+/** Shared Socket.IO CORS options derived from `FRONTEND_URL` and `NODE_ENV`. */
 const defaultOrigins =
   process.env.NODE_ENV === 'production'
     ? 'https://localhost:8443'

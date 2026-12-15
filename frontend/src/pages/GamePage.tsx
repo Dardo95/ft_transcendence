@@ -1,3 +1,4 @@
+/** Route wrapper mounting either the player viewport or spectator view for a match. */
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { GameViewport } from '@/features/game';

@@ -1,3 +1,4 @@
+/** Realtime module exporting the shared SocketRegistryService. */
 import { Module } from '@nestjs/common';
 import { SocketRegistryService } from './socket-registry.service.js';
 

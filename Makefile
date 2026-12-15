@@ -51,13 +51,13 @@ RESET  := \033[0m
 
 define ASCII_ART
 
-──────────────────────────────────────────────────────────────
- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
- ░░░░░▀█▀░█▀█░█▀█░█▀▀░█▀▀░█▀▀░█▀█░█▀█░█▀▀░█▀█░█▀▀░█▀▀░░░░░░░░
- ░░░░░░█░░█▀▄░█▀█░▀▀█░█░░░█▀▀░█░█░█░█░█▀▀░█░█░█░░░█▀▀░░░░░░░░
- ░░░░░░▀░░▀░▀░▀░▀░▀▀▀░▀▀▀░▀▀▀░▀░▀░▀▀░░▀▀▀░▀░▀░▀▀▀░▀▀▀░░░░░░░░
- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                      
-──────── by raperez-, ozamora-, brivera and enogueir ─────────
+──────────────────────────────────────────────────────────────────
+ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ ░░░░░▀█▀░█▀█░█▀█░█▀█░█▀▀░█▀▀░█▀▀░█▀█░█▀█░█▀▀░█▀█░█▀▀░█▀▀░░░░░░░░
+ ░░░░░░█░░█▀▄░█▀█░█░█░▀▀█░█░░░█▀▀░█░█░█░█░█▀▀░█░█░█░░░█▀▀░░░░░░░░
+ ░░░░░░▀░░▀░▀░▀░▀░▀░▀░▀▀▀░▀▀▀░▀▀▀░▀░▀░▀▀░░▀▀▀░▀░▀░▀▀▀░▀▀▀░░░░░░░░
+ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+────────── by raperez-, ozamora-, brivera and enogueir ───────────
 
 endef
 export ASCII_ART
@@ -210,10 +210,10 @@ prune:
 
 clean-db:
 	@echo "$(YELLOW)Cleaning database volume...$(RESET)"
-	docker compose --profile tunnel down --volumes --remove-orphans
+	docker compose --profile tunnel down --remove-orphans
 	docker volume rm ft_postgres_data 2>/dev/null || true
 	@rm -f .make/up
-	@echo "$(GREEN)Database volume cleaned!$(RESET)"
+	@echo "$(GREEN)Database volume cleaned; avatar uploads preserved!$(RESET)"
 	@echo ""
 
 # **************************************************************************** #
@@ -460,11 +460,11 @@ help:
 	@echo "  make tunnel         - Like make, plus the Cloudflare tunnel (TUNNEL_TOKEN, TUNNEL_URL in .env)"
 	@echo ""
 	@echo "  $(CYAN)Clean and Rebuild:$(RESET)"
-	@echo "  make clean          - Remove containers and anonymous volumes"
-	@echo "  make fclean         - Remove this project's containers, database volume and certs"
+	@echo "  make clean          - Remove containers and all project volumes (including avatars)"
+	@echo "  make fclean         - Remove containers, images, all project volumes and certs"
 	@echo "  make re             - Start from scratch and rebuild the database"
 	@echo "  make prune          - Remove all Docker resources and volumes (use with caution!)"
-	@echo "  make clean-db       - Remove the database volume only (data will be lost!)"
+	@echo "  make clean-db       - Remove the database volume only; preserve avatars"
 	@echo ""
 	@echo "  $(CYAN)Development:$(RESET)"
 	@echo "  make dev            - Dev mode: hot reload at http://localhost:5173"

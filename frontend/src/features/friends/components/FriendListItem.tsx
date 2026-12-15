@@ -1,3 +1,4 @@
+/** Friend row item displaying presence status and spectate, invite, block, and remove actions. */
 import { useState } from 'react';
 import { useLanguage } from '@/locales/useLanguage';
 
@@ -47,7 +48,6 @@ export function FriendListItem({
   const blockUser = useFriendsStore((state) => state.blockUser);
   const isProfile = variant === 'profile';
 
-  // Handle removing a friend with loading state and localized error feedback
   const handleRemove = async () => {
     if (!onRemove || isRemoving) return;
 
@@ -65,7 +65,6 @@ export function FriendListItem({
     }
   };
 
-  // Handle blocking a user
   const handleBlock = async () => {
     setIsBlocking(true);
     try {
@@ -129,7 +128,6 @@ export function FriendListItem({
       </Link>
 
       <div className={UI.row.friendActions}>
-        {/* Spectate button */}
         {isPlaying && friend.currentGameId && (
           <Button
             type="button"
@@ -143,7 +141,6 @@ export function FriendListItem({
           </Button>
         )}
 
-        {/* Invite to lobby button (+) */}
         {onInviteToLobby && isOnline && (
           <Button
             type="button"
@@ -157,7 +154,6 @@ export function FriendListItem({
           </Button>
         )}
 
-        {/* Block user button */}
         <ConfirmDialog
           open={isBlockOpen}
           onOpenChange={setIsBlockOpen}
@@ -190,7 +186,6 @@ export function FriendListItem({
           onConfirm={() => void handleBlock()}
         />
 
-        {/* Remove friend button */}
         {onRemove && (
           <ConfirmDialog
             open={isDeleteOpen}

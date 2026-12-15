@@ -1,3 +1,7 @@
+/**
+ * Shared local demo world state synchronizing PixiJS numeric tiles with shared physics terrain.
+ */
+
 import type {
   BombSnapshot,
   ExplosionSnapshot,
@@ -32,7 +36,7 @@ const TILE_TO_TERRAIN: Record<number, TerrainType | null> = {
 };
 
 export interface DemoWorldOptions {
-  /** RNG inyectado: en producción `Math.random`, en tests una secuencia. */
+  /** Injectable RNG (`Math.random` in production, deterministic sequence in tests). */
   random?: () => number;
 }
 
@@ -41,12 +45,11 @@ interface DemoBomb extends PhysicsBomb {
 }
 
 /**
- * Mundo compartido de los pilotos de la demo. Conserva los números que
- * necesita PixiJS, pero mantiene en paralelo el terreno tipado que consume
- * exactamente la misma física que el backend.
+ * Shared world state for demo pilots, keeping PixiJS numeric tiles in sync
+ * with the typed terrain consumed by shared backend physics.
  */
 export class DemoWorld {
-  /** Copia privada: `demoMap` nunca se muta. */
+  /** Private copy so `demoMap` is never mutated. */
   readonly map: number[][];
   private readonly terrain: TerrainType[][];
   private powerUps: PowerUpSnapshot[] = [];
@@ -100,10 +103,7 @@ export class DemoWorld {
       }));
   }
 
-  /**
-   * Registra una bomba global de la demo. Los jugadores cuya hitbox ya pisa
-   * la bomba pueden salir, pero no volver a entrar.
-   */
+  /** Registers a demo bomb; players already overlapping it can exit but not re-enter. */
   registerBomb(
     bomb: Pick<BombSnapshot, 'id' | 'position'> &
       Partial<Omit<BombSnapshot, 'id' | 'position'>>,
@@ -121,14 +121,14 @@ export class DemoWorld {
       id: bomb.id,
       ownerId: bomb.ownerId ?? 'demo',
       position: { ...bomb.position },
-      // Los registros antiguos usados solo para probar colisión no detonan.
+      // Legacy collision-only registrations never detonate.
       detonateAtMs: bomb.detonateAt ?? Number.POSITIVE_INFINITY,
       blastRadius: bomb.blastRadius ?? 1,
       passThroughPlayerIds,
     });
   }
 
-  /** La bomba ya no existe (se usa también al eliminarla por otros efectos). */
+  /** Removes a bomb from the world (e.g. when cleared by external effects). */
   forgetBomb(bombId: string): void {
     this.bombs.delete(bombId);
   }
@@ -139,7 +139,7 @@ export class DemoWorld {
     );
   }
 
-  /** Bombas en formato mínimo para el algoritmo compartido de movimiento. */
+  /** Returns active bombs in the minimal shape expected by shared movement physics. */
   getCollisionBombs(): PhysicsBomb[] {
     return [...this.bombs.values()];
   }
@@ -160,11 +160,7 @@ export class DemoWorld {
     }
   }
 
-  /**
-   * Resuelve una sola explosión inmediata. Se mantiene como utilidad de
-   * pruebas; los pilotos reales usan updateBombsAndExplosions para resolver
-   * también las cadenas entre bombas de distintos jugadores.
-   */
+  /** Resolves a single immediate explosion (test utility; pilots use `updateBombsAndExplosions`). */
   detonate(bomb: { position: Position; blastRadius: number }): Position[] {
     const calculation = calculateBombExplosion(
       this.terrain,
@@ -176,10 +172,7 @@ export class DemoWorld {
     return calculation.cells;
   }
 
-  /**
-   * Actualiza una sola vez por tick todas las bombas del mundo, incluidas las
-   * de otros pilotos. Las cadenas y sus celdas se calculan en shared.
-   */
+  /** Advances all world bombs and chain-reaction explosions once per tick using shared logic. */
   updateBombsAndExplosions(nowMs: number): void {
     if (!Number.isFinite(nowMs)) {
       throw new RangeError('nowMs must be finite');
@@ -207,10 +200,7 @@ export class DemoWorld {
     this.explosions.push(...resolution.explosions);
   }
 
-  /**
-   * Recoge mejoras con la función compartida. En la demo `speed` representa
-   * nivel entero; el backend usa tiles/s y configura su propio incremento.
-   */
+  /** Collects power-ups via shared logic; demo `speed` is an integer level (backend uses tiles/s). */
   collect(
     players: readonly GamePlayerSnapshot[],
     explosions: readonly ExplosionSnapshot[],
@@ -270,10 +260,7 @@ export class DemoWorld {
     }
   }
 
-  /**
-   * Cierra una casilla con un muro. Conserva la política previa de la demo:
-   * solo transforma piso/caja; el sistema de overtime puede ampliarla aparte.
-   */
+  /** Closes a tile with a wall, clearing bombs/power-ups on it and killing overlapping players. */
   closeWall(
     x: number,
     y: number,

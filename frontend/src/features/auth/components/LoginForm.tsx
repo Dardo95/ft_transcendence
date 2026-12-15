@@ -1,3 +1,4 @@
+/** Email/password and Google OAuth login form with validation and post-auth redirect. */
 import { useEffect, useRef, useState } from 'react';
 import { MailIcon } from 'lucide-react';
 import { useLanguage } from '../../../locales/useLanguage';
@@ -29,12 +30,10 @@ export function LoginForm() {
   const login = useAuthStore((state) => state.login);
   const redirectAfterAuth = useAuthRedirect();
 
-  // Handle form submission for user login: validate inputs, call login, and redirect on success.
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clearError();
 
-    // Validate the form fields before submitting.
     const errors = validateLogin({ email, password });
     setFieldErrors(errors);
 
@@ -57,7 +56,6 @@ export function LoginForm() {
     }
   }
 
-  // Update the email state and clear any existing field error for email when the user types.
   function updateEmail(value: string) {
     setEmail(value);
     if (fieldErrors.email) {
@@ -65,7 +63,6 @@ export function LoginForm() {
     }
   }
 
-  // Update the password state and clear any existing field error for password when the user types.
   function updatePassword(value: string) {
     setPassword(value);
     if (fieldErrors.password) {
@@ -73,7 +70,7 @@ export function LoginForm() {
     }
   }
 
-  // Focus the error message when an authentication error occurs.
+  // Move focus to the error banner for screen-reader announcement.
   const errorRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (authErrorKey && errorRef.current) {
@@ -83,7 +80,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className={UI.form.container}>
-      {/* Header of the Form */}
+      {/* Header & auth error banner */}
       <div className="mb-6">
         <h2 className={UI.text.formTitle}>
           {t('auth.login.heading') || 'Welcome back!'}{' '}
@@ -105,6 +102,7 @@ export function LoginForm() {
         </div>
       )}
 
+      {/* Credentials form */}
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="login-email">
@@ -173,7 +171,7 @@ export function LoginForm() {
         </Field>
       </FieldGroup>
 
-      {/* Separator */}
+      {/* OAuth divider & Google login */}
       <div className={UI.form.divider}>
         <div className={UI.form.dividerLine} />
         <span className={UI.form.dividerLabel}>
@@ -182,7 +180,6 @@ export function LoginForm() {
         <div className={UI.form.dividerLine} />
       </div>
 
-      {/* Google OAuth */}
       <Button
         type="button"
         variant="outline"

@@ -1,9 +1,10 @@
+/** Collapsible notification board prioritizing live match status, alerts, and incoming requests. */
 import { useEffect, useId, useRef, useState } from 'react';
 import { Bell, ChevronDown } from 'lucide-react';
 
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { useFriendsStore } from '@/features/friends/store/useFriendsStore';
-import { useCollapsibleState } from '@/lib/useCollapsibleState';
+import { useCollapsibleState } from '@/hooks/useCollapsibleState';
 import { useLanguage } from '@/locales/useLanguage';
 
 import { Card } from '@/components/ui/card';

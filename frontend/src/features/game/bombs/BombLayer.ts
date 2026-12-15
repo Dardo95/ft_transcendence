@@ -1,9 +1,14 @@
+/**
+ * PixiJS container layer that reconciles active bomb snapshots with `BombSprite` instances.
+ */
+
 import type { BombSnapshot } from '@transcendence/shared';
 import { Container } from 'pixi.js';
 
 import { BombSprite } from './BombSprite';
 import type { FxTextureMap } from './textures';
 
+/** Renders and updates active bombs by diffing snapshots by bomb ID. */
 export class BombLayer extends Container {
   private readonly sprites = new Map<string, BombSprite>();
 
@@ -13,6 +18,7 @@ export class BombLayer extends Container {
     this.textures = textures;
   }
 
+  /** Diffs incoming bomb snapshots, creating, updating, or destroying sprites as needed. */
   setBombs(bombs: readonly BombSnapshot[]): void {
     const currentIds = new Set(bombs.map((bomb) => bomb.id));
 
@@ -50,6 +56,7 @@ export class BombLayer extends Container {
     }
   }
 
+  /** Advances fuse pulse and frame animations for all active bombs. */
   update(nowMs: number): void {
     for (const sprite of this.sprites.values()) {
       sprite.update(nowMs);

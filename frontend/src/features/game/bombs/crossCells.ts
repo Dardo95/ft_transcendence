@@ -1,3 +1,7 @@
+/**
+ * Compatibility adapter translating PixiJS numeric maps to shared explosion propagation logic.
+ */
+
 import {
   calculateBombExplosion,
   type Position,
@@ -14,10 +18,7 @@ const TILE_TO_TERRAIN: Record<number, TerrainType | null> = {
   [TileType.INDESTRUCTIBLE]: 'INDESTRUCTIBLE',
 };
 
-/**
- * Adaptador de compatibilidad para la demo. La propagación real se calcula
- * en shared; aquí solo se traduce el mapa numérico que utiliza PixiJS.
- */
+/** Computes cross-shaped explosion cells on a numeric demo map via shared physics. */
 export function crossCellsAt(
   map: number[][],
   origin: Position,

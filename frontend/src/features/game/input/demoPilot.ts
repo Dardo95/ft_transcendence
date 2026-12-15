@@ -1,3 +1,8 @@
+/**
+ * Local demo player controller delegating movement, collisions, and explosions
+ * to `@transcendence/shared` via `DemoWorld`.
+ */
+
 import type {
   BombSnapshot,
   ExplosionSnapshot,
@@ -16,16 +21,11 @@ import {
 import { FUSE_MS } from '../bombs/demoBombs';
 import { DemoWorld } from '../demo/demoWorld';
 
-// Tope de delta para que una pestaña suspendida no atraviese muros: un tick
-// de `tickRateHz` (50 ms a 20 Hz), igual que el paso fijo del backend.
+// Cap frame delta to one backend tick (50 ms at 20 Hz) so a suspended tab cannot tunnel through walls.
 const MAX_STEP_MS = 1000 / GAME_DEFAULTS.tickRateHz;
 const STOPPED: MovementPriorityInput = [];
 
-/**
- * Controla un jugador local de la demo. El movimiento, las colisiones y la
- * resolución de explosiones se delegan a @transcendence/shared a través del
- * mundo común, también compartido por los pilotos de los bots.
- */
+/** Drives a single player or bot in the local demo world. */
 export class DemoPilot {
   private readonly world: DemoWorld;
   private readonly players: GamePlayerSnapshot[];
@@ -60,15 +60,12 @@ export class DemoPilot {
     this.movement = normalizeMovementPriorities(movement) ?? [];
   }
 
-  /** Mantiene el reloj interno alineado durante fases pausadas (p. ej. countdown). */
+  /** Keeps the internal clock aligned during paused phases (e.g. countdown). */
   syncTime(nowMs: number): void {
     this.lastNowMs = nowMs;
   }
 
-  /**
-   * Coloca una bomba en la casilla actual. Devuelve false si la rechaza por
-   * muerte, terreno, ocupación o capacidad agotada.
-   */
+  /** Places a bomb on the current tile; returns false if rejected. */
   placeBomb(nowMs: number = this.lastNowMs): boolean {
     if (!this.localPlayer.alive || !Number.isFinite(nowMs)) {
       return false;
@@ -121,14 +118,14 @@ export class DemoPilot {
     return moved;
   }
 
-  /** true si cambió la lista de bombas/explosiones de este piloto. */
+  /** Returns true if this pilot's bombs or explosions changed since the last check. */
   consumeChanged(): boolean {
     const changed = this.changed;
     this.changed = false;
     return changed;
   }
 
-  /** Fase de movimiento; el llamador puede mover a todos antes de detonar. */
+  /** Advances player movement so all pilots can move before resolving blasts. */
   move(deltaMs: number): void {
     if (this.localPlayer.alive) {
       this.moveLocalPlayer(Math.min(deltaMs, MAX_STEP_MS));
@@ -140,20 +137,19 @@ export class DemoPilot {
     );
   }
 
-  /** Fase de efectos: detonaciones globales, sincronización visual y daño. */
+  /** Resolves global detonations, syncs visual state, and applies blast damage. */
   resolve(
     nowMs: number,
     externalExplosions: readonly ExplosionSnapshot[] = []
   ): void {
     this.lastNowMs = nowMs;
-    // DemoWorld lo procesa una sola vez por timestamp: las bombas de todos
-    // los pilotos participan en las mismas cadenas.
+    // DemoWorld runs once per timestamp so bombs from all pilots chain together.
     this.world.updateBombsAndExplosions(nowMs);
     this.syncVisualState();
     this.checkDeath(nowMs, externalExplosions);
   }
 
-  /** API cómoda para tests y usos aislados: mueve y resuelve en un paso. */
+  /** Moves and resolves in one step (convenience API for tests and isolated use). */
   update(
     nowMs: number,
     deltaMs: number,

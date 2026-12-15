@@ -1,24 +1,22 @@
+/**
+ * Linear snapshot-pair interpolation and snap-distance helpers for smooth
+ * player movement at 20 Hz server tick rates.
+ */
+
 import { TILE_SIZE } from '../map/TileMap';
 
 export const PLAYER_SNAP_DISTANCE_PX = TILE_SIZE * 2;
 
-// Duración del tramo entre dos snapshots: el intervalo medido
-// entre llegadas, acotado para que una ráfaga de paquetes no
-// dispare el sprite y una pausa larga no lo deje en cámara lenta.
+// Clamped arrival interval so packet bursts do not launch sprites forward
+// and long pauses do not put them in slow motion.
 const MIN_SEGMENT_MS = 25;
 const MAX_SEGMENT_MS = 100;
 
 /**
- * Posición dentro de un tramo lineal entre dos snapshots.
- *
- * La interpolación es lineal (velocidad constante, la del
- * servidor) en vez de exponencial: perseguir la escalera de
- * 20 Hz con suavizado exponencial hacía ondular la velocidad
- * dentro de cada ciclo y se veía como pequeños tirones.
- *
- * `t` se acota a [0, 1]: si el siguiente snapshot tarda, el
- * sprite espera en el objetivo en vez de sobrepasarlo; un
- * `ageMs` negativo empieza en el origen.
+ * Linearly interpolates between two snapshots over `durationMs`, clamped to
+ * `[0, 1]` so late snapshots wait at `to` instead of overshooting. Linear
+ * interpolation keeps server speed constant and avoids the velocity wobble
+ * of exponential smoothing on 20 Hz step updates.
  */
 export function segmentPosition(
   from: number,
@@ -31,14 +29,12 @@ export function segmentPosition(
   return from + (to - from) * t;
 }
 
-/**
- * Duración de la reproducción del par: intervalo medido entre
- * llegadas, con tope.
- */
+/** Clamps a measured snapshot arrival interval to `[MIN_SEGMENT_MS, MAX_SEGMENT_MS]`. */
 export function segmentDuration(intervalMs: number): number {
   return Math.min(MAX_SEGMENT_MS, Math.max(MIN_SEGMENT_MS, intervalMs));
 }
 
+/** Returns true when the distance to the target exceeds `maxDistance` (triggers an immediate snap). */
 export function exceedsSnapDistance(
   currentX: number,
   currentY: number,

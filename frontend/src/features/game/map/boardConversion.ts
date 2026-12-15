@@ -1,11 +1,11 @@
+/**
+ * Helpers converting authoritative `TerrainType` boards to numeric `TileType` grids and diffing them.
+ */
+
 import type { TerrainType } from '@transcendence/shared';
 
 import { TileType } from './types';
 
-/**
- * Conversión del tablero autoritativo (`TerrainType`, string) a
- * los números que usan `GameScene` y `TileMap`.
- */
 const TERRAIN_TO_TILE: Record<TerrainType, TileType> = {
   FLOOR: TileType.FLOOR,
   WALL: TileType.WALL,
@@ -13,6 +13,7 @@ const TERRAIN_TO_TILE: Record<TerrainType, TileType> = {
   INDESTRUCTIBLE: TileType.INDESTRUCTIBLE,
 };
 
+/** Converts an authoritative `TerrainType` grid to numeric `TileType` values for `GameScene`. */
 export function boardToTileMap(
   tiles: readonly (readonly TerrainType[])[]
 ): number[][] {
@@ -22,12 +23,8 @@ export function boardToTileMap(
 }
 
 /**
- * ¿Dos tableros representan el mismo mapa? Compara dimensiones
- * y celda a celda.
- *
- * Los snapshots del servidor traen el tablero cada tick (20 Hz);
- * con esta comparación la escena solo se repinta cuando una
- * explosión cambia algo (p. ej. una caja pasa a piso).
+ * Compares two numeric tile grids cell by cell so the scene only redraws when
+ * a server tick (20 Hz) actually changes terrain (e.g. a crate destroyed into floor).
  */
 export function sameBoard(
   a: readonly (readonly number[])[],

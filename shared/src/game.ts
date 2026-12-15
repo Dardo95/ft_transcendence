@@ -1,19 +1,29 @@
+/**
+ * Shared game domain types, WebSocket snapshots, and movement input shapes.
+ * Used by: backend game/lobby gateways & engine and frontend game/lobby/spectator features.
+ */
+
+/** Selectable player sprite colors in lobby and matches. */
 export const PLAYER_COLORS = ["blue", "green", "red", "yellow"] as const;
 
 export type PlayerColor = (typeof PLAYER_COLORS)[number];
 
+/** Built-in arena map identifiers matching `backend/maps/<id>.txt`. */
 export const MAP_IDS = ["map1", "map2", "map3"] as const;
 
 export type MapId = (typeof MAP_IDS)[number];
 
+/** Supported matchmaking and session modes. */
 export const GAME_MODES = ["PUBLIC", "PRIVATE", "PRACTICE"] as const;
 
 export type GameMode = (typeof GAME_MODES)[number];
 
+/** Practice-mode bot AI behavior options (`static` stands still, `active` moves and bombs). */
 export const PRACTICE_BOT_BEHAVIORS = ["static", "active"] as const;
 
 export type PracticeBotBehavior = (typeof PRACTICE_BOT_BEHAVIORS)[number];
 
+/** Allowed number of practice bots selectable in the lobby. */
 export const PRACTICE_BOT_COUNTS = [1, 2, 3] as const;
 
 export type PracticeBotCount = (typeof PRACTICE_BOT_COUNTS)[number];
@@ -32,10 +42,10 @@ export interface Position {
 }
 
 /**
- * Ajustes configurables de una partida.
- * - `fuseTime` se expresa en segundos.
- * - `powerUpDropRate` es un porcentaje entero (0–100).
- * - `matchDurationSeconds` es la duración reglamentaria en segundos antes de overtime.
+ * Configurable match settings:
+ * - `fuseTime` in seconds
+ * - `powerUpDropRate` as an integer percentage (0-100)
+ * - `matchDurationSeconds` before sudden-death overtime begins
  */
 export interface GameSettings {
   initialBombs: number;
@@ -48,29 +58,19 @@ export interface GameSettings {
   botCount?: PracticeBotCount;
 }
 
-/**
- * Configuración compartida del grupo en el lobby (sincronizada en vivo desde el host).
- */
+/** Group configuration synchronized live from the lobby host. */
 export interface LobbyConfig {
   mode: GameMode;
   mapId: MapId;
   settings: GameSettings;
 }
 
-/**
- * Petición para solicitar una partida.
- * El servidor deberá validar estos datos.
- */
 export interface MatchmakingRequest {
   mapId: string;
   mode: GameMode;
   settings?: GameSettings;
 }
 
-/**
- * Representación pública de un jugador.
- * No contiene datos privados de la cuenta.
- */
 export interface GamePlayerSnapshot {
   id: string;
   displayName?: string;
@@ -83,9 +83,6 @@ export interface GamePlayerSnapshot {
   speed: number;
 }
 
-/**
- * Representación pública del tablero.
- */
 export interface BoardSnapshot {
   width: number;
   height: number;
@@ -116,6 +113,8 @@ export interface GameSnapshot {
   gameId: string;
   mode: GameMode;
   status: GameStatus;
+  /** Monotonic server clock when this snapshot was emitted; anchors `detonateAt` and `expiresAt`. */
+  serverNowMs: number;
   elapsedMs: number;
   matchDurationMs?: number;
   countdownRemainingMs?: number;
@@ -134,14 +133,9 @@ export interface WorldPosition {
 
 export type MovementDirection = "up" | "down" | "left" | "right";
 
-/**
- * Direcciones mantenidas por el jugador, ordenadas por prioridad
- * (la primera es la última tecla pulsada). Una lista vacía detiene
- * el movimiento.
- */
+/** Held movement directions ordered by priority (first is most recent; empty stops movement). */
 export type MovementPriorityInput = MovementDirection[];
 
-/** Dirección cardinal efectiva, utilizada también por los pilotos locales. */
 export interface MovementInput {
   up: boolean;
   down: boolean;

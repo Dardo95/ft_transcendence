@@ -1,3 +1,5 @@
+/** Blocking dialog shown when the user's session is taken over by another browser. */
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 

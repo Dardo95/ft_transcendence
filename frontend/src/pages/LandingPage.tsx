@@ -1,3 +1,4 @@
+/** Public authentication landing page with login and registration tabs. */
 import { useState } from 'react';
 import { useLanguage } from '../locales/useLanguage';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
@@ -36,12 +37,10 @@ export function LandingPage() {
         <div className={UI.landing.scrimOverlay} />
       </div>
 
-      {/* Main content area: Compact centered 2-column layout preserving side artwork */}
       <div className={UI.landing.content}>
         <div className={UI.landing.grid}>
-          {/* Left side: Branding, Logo and Motto */}
+          {/* Brand column */}
           <div className={UI.landing.brandCol}>
-            {/* Logo */}
             <div className={UI.landing.logoWrap}>
               <img
                 src={logoUrl}
@@ -49,23 +48,12 @@ export function LandingPage() {
                 className={UI.landing.logo}
               />
             </div>
-
-            {/* Subtitle / Battle Badge */}
-            {/* <div className={UI.landing.badge}>
-              <span aria-hidden="true">❖</span>
-              <span>{t('app.general.battlefield') || 'ENTER THE ARENA'}</span>
-              <span aria-hidden="true">❖</span>
-            </div> */}
-
-            {/* <p className={UI.landing.subtitle}>
-              {t('app.general.subTitle') ||
-                'Register or log in to join multiplayer matches, compete with other players, and connect with friends.'}
-            </p> */}
           </div>
 
-          {/* Right side: Floating card with Tabs and Forms */}
+          {/* Auth card */}
           <div className={UI.landing.authCol}>
             <Card className={UI.landing.authCard}>
+              {/* Auth mode tabs */}
               <div role="tablist" className={UI.landing.tabList}>
                 <button
                   id="auth-tab-login"
@@ -97,7 +85,7 @@ export function LandingPage() {
                 </button>
               </div>
 
-              {/* Render of Forms */}
+              {/* Active auth form */}
               <div
                 id={
                   authTab === 'login'

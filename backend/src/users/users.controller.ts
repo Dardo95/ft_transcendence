@@ -1,3 +1,4 @@
+/** HTTP endpoints for user profiles, avatars, search, friendships, and blocking. */
 import {
   BadRequestException,
   Body,
@@ -53,20 +54,19 @@ export class UsersController {
     server.to(`user:${userId}`).emit(event, data);
   }
 
+  /** Returns the authenticated user's private profile. */
   @Get('me')
   me(@CurrentUser('sub') userId: number) {
     return this.usersService.findPrivateById(userId);
   }
 
-  /**
-   * Devuelve la partida activa del usuario autenticado, si existe.
-   * La consulta incluye todos los modos de juego, también PRACTICE.
-   */
+  /** Returns the authenticated user's active game ID, if any (including PRACTICE mode). */
   @Get('me/active-game')
   activeGame(@CurrentUser('sub') userId: number): { gameId: string | null } {
     return { gameId: this.gameManager.getActiveGameIdForUser(userId) };
   }
 
+  /** Updates the authenticated user's profile and refreshes the JWT cookie and live sockets on rename. */
   @Patch('me')
   @HttpCode(HttpStatus.OK)
   async updateMe(
@@ -95,6 +95,7 @@ export class UsersController {
     return result;
   }
 
+  /** Changes the authenticated user's password after verifying the current one. */
   @Patch('me/password')
   @HttpCode(HttpStatus.OK)
   changePassword(
@@ -104,6 +105,7 @@ export class UsersController {
     return this.usersService.changePassword(userId, dto);
   }
 
+  /** Validates and saves an uploaded avatar image for the authenticated user. */
   @Post('me/avatar')
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
@@ -128,6 +130,7 @@ export class UsersController {
     return this.usersService.updateAvatar(userId, file);
   }
 
+  /** Sends or auto-accepts a friend request and notifies affected users over WebSocket. */
   @Post('me/friend-requests')
   @HttpCode(HttpStatus.OK)
   async requestFriend(
@@ -155,6 +158,7 @@ export class UsersController {
     return result;
   }
 
+  /** Lists incoming or outgoing pending friend requests for the authenticated user. */
   @Get('me/friend-requests')
   listRequests(
     @CurrentUser('sub') userId: number,
@@ -165,6 +169,7 @@ export class UsersController {
     throw new BadRequestException('type must be incoming or outgoing');
   }
 
+  /** Accepts a pending friend request and notifies both users over WebSocket. */
   @Post('me/friend-requests/:id/accept')
   async acceptFriend(
     @CurrentUser('sub') userId: number,
@@ -182,6 +187,7 @@ export class UsersController {
     return result;
   }
 
+  /** Rejects a pending friend request and notifies the requester over WebSocket. */
   @Post('me/friend-requests/:id/reject')
   async rejectFriend(
     @CurrentUser('sub') userId: number,
@@ -196,11 +202,13 @@ export class UsersController {
     return result;
   }
 
+  /** Lists accepted friends with their live online and in-game presence status. */
   @Get('me/friends')
   listFriends(@CurrentUser('sub') userId: number) {
     return this.friendships.listFriends(userId);
   }
 
+  /** Removes an accepted friendship and notifies the other user over WebSocket. */
   @Delete('me/friends/:username')
   async removeFriend(
     @CurrentUser('sub') userId: number,
@@ -217,11 +225,13 @@ export class UsersController {
     return result;
   }
 
+  /** Lists users currently blocked by the authenticated user. */
   @Get('me/blocked')
   listBlocked(@CurrentUser('sub') userId: number) {
     return this.friendships.listBlocked(userId);
   }
 
+  /** Blocks a user, drops any existing relationship, and notifies them to refresh their lists. */
   @Post('me/blocked')
   async blockUser(
     @CurrentUser('sub') userId: number,
@@ -245,6 +255,7 @@ export class UsersController {
     return result;
   }
 
+  /** Removes a block previously placed on the target user. */
   @Delete('me/blocked/:username')
   unblockUser(
     @CurrentUser('sub') userId: number,
@@ -253,11 +264,13 @@ export class UsersController {
     return this.friendships.unblock(userId, username);
   }
 
+  /** Returns a user's public profile and live online status by username. */
   @Get(':username')
   findByUsername(@Param('username') username: string) {
     return this.usersService.findByUsername(username);
   }
 
+  /** Searches users by username substring with pagination. */
   @Get()
   search(@Query() query: SearchUsersDto) {
     return this.usersService.search(query);

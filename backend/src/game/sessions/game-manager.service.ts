@@ -1,3 +1,4 @@
+/** In-memory lifecycle manager for active game sessions and their shared simulation loop. */
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 
@@ -64,16 +65,10 @@ export class GameManagerService implements OnModuleInit, OnModuleDestroy {
     this.gameLoop.stop();
   }
 
-  /**
-   * Crea y registra una sesión nueva.
-   *
-   * El identificador y el momento de creación los
-   * determina el servidor.
-   */
+  /** Creates and registers a new session using server-assigned ID and simulation clock. */
   createSession(input: CreateManagedGameInput): GameSession {
     this.assertPlayersAvailable(input.players);
 
-    // Resolver el mapa mediante su identificador.
     const map = this.mapRegistry.getMap(input.mapId);
 
     const session = createGameSession({
@@ -98,6 +93,7 @@ export class GameManagerService implements OnModuleInit, OnModuleDestroy {
     return this.sessions.get(gameId);
   }
 
+  /** Returns all in-memory sessions that have not yet finished. */
   getActiveSessions(): GameSession[] {
     return [...this.sessions.values()].filter(
       (session) => session.status !== 'FINISHED'
@@ -105,20 +101,17 @@ export class GameManagerService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Indica si un usuario sigue vivo en una sesión no finalizada.
-   * Los jugadores eliminados o que han abandonado quedan libres para
-   * solicitar otra partida aunque la sesión anterior siga activa.
-   * Acepta IDs numéricos (identidad de Prisma) y cadenas
-   * para mantener compatible el motor con sus identificadores.
+   * Returns true while the user is alive in an unfinished session.
+   * Eliminated or abandoned players are free to join another match immediately.
+   * Accepts both numeric Prisma IDs and string engine IDs.
    */
   hasActiveSessionForUser(userId: number | string): boolean {
     return this.getActiveGameIdForUser(userId) !== null;
   }
 
   /**
-   * Devuelve el id de la partida activa del usuario, o `null` si no está
-   * jugando. La presencia `in_game` se basa en las sesiones en memoria
-   * porque las partidas vivas todavía no se persisten como `Match`.
+   * Returns the user's active game ID, or null if not playing.
+   * Presence (`in_game`) relies on in-memory sessions because live matches are not persisted yet.
    */
   getActiveGameIdForUser(userId: number | string): string | null {
     const targetId = String(userId);
@@ -140,10 +133,7 @@ export class GameManagerService implements OnModuleInit, OnModuleDestroy {
     return null;
   }
 
-  /**
-   * Elimina a un jugador humano de una partida activa. La comprobación
-   * del resultado se realiza en el siguiente tick del motor.
-   */
+  /** Eliminates a human player from an active match; outcome is resolved on the next engine tick. */
   eliminatePlayer(gameId: string, userId: number | string): boolean {
     const session = this.sessions.get(gameId);
 
@@ -182,12 +172,7 @@ export class GameManagerService implements OnModuleInit, OnModuleDestroy {
     return this.gameLoop.isRunning();
   }
 
-  /**
-   * Solo elimina partidas que ya han terminado.
-   *
-   * La persistencia y notificación del resultado deberán
-   * procesarse antes de retirar una sesión.
-   */
+  /** Removes a session only after it is FINISHED (persistence and notifications must run first). */
   removeFinishedSession(gameId: string): boolean {
     const session = this.sessions.get(gameId);
 
@@ -198,10 +183,7 @@ export class GameManagerService implements OnModuleInit, OnModuleDestroy {
     return this.sessions.delete(gameId);
   }
 
-  /**
-   * Permite que otros servicios reciban las actualizaciones
-   * del motor. Devuelve una función para cancelar la suscripción.
-   */
+  /** Subscribes to engine tick updates and returns an unsubscribe callback. */
   subscribeToTicks(listener: GameTickListener): () => void {
     this.tickListeners.add(listener);
 
@@ -245,8 +227,7 @@ export class GameManagerService implements OnModuleInit, OnModuleDestroy {
       try {
         listener(session, result);
       } catch (error) {
-        // Un consumidor defectuoso no debe impedir
-        // que el resto reciba la actualización.
+        // Isolate listener failures so other subscribers still receive tick updates.
         console.error(
           `Error notifying game tick listener for ${session.id}:`,
           error

@@ -1,3 +1,8 @@
+/**
+ * Plain-text arena map parser and validator.
+ * Used by: backend `MapRegistryService` and frontend Rules demo (`demo-map.ts`).
+ */
+
 import { MAP_LIMITS } from "./defaults.js";
 import { PLAYER_LIMITS } from "./limits.js";
 import type { Position, TerrainType } from "./game.js";
@@ -15,21 +20,18 @@ const MAP_SYMBOLS: Record<string, TerrainType> = {
   "#": "WALL",
   O: "DESTRUCTIBLE",
   X: "INDESTRUCTIBLE",
-  // Alias retrocompatible para fixtures antiguos de tests.
+  // Legacy alias kept for older test fixtures.
   "+": "DESTRUCTIBLE",
 };
 
-/**
- * Parsea y valida un mapa en texto plano (`.`, `#`, `O`, `X`, spawns `1..4`).
- * Fuente única para el backend (`MapRegistryService`) y el frontend (demo).
- */
+/** Parses and validates a plain-text map (`.`, `#`, `O`, `X`, and spawns `1..4`). */
 export function parseMapText(mapId: string, rawText: string): LoadedMap {
   const lines = rawText
     .replace(/^\uFEFF/, "")
     .replace(/\r/g, "")
     .split("\n");
 
-  // Permitir saltos de línea al final del archivo.
+  // Allow trailing blank lines at EOF.
   while (lines.length > 0 && lines[lines.length - 1] === "") {
     lines.pop();
   }

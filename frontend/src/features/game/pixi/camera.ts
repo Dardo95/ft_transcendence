@@ -1,10 +1,15 @@
+/**
+ * Pure camera math for whole-map viewport fitting, clamped player tracking,
+ * and frame-rate-independent exponential smoothing.
+ */
+
 export interface CameraViewport {
   width: number;
   height: number;
 }
 
 export interface CameraTarget {
-  /** Punto focal en píxeles (normalmente el centro del jugador local). */
+  /** Focal point in pixels (typically the local player's center). */
   x: number;
   y: number;
 }
@@ -14,7 +19,7 @@ export interface MapViewportFit {
   offset: { x: number; y: number };
 }
 
-/** Calcula escala y centrado para mostrar el mapa entero sin ampliarlo. */
+/** Computes scale and centered offset to fit the whole map without upscaling. */
 export function computeMapViewportFit(
   mapWidth: number,
   mapHeight: number,
@@ -36,13 +41,8 @@ export function computeMapViewportFit(
 }
 
 /**
- * Desplazamiento de la escena (píxeles) para que el viewport
- * enfoque al jugador sin mostrar el vacío fuera del mapa:
- *
- * - Mapa más chico que el viewport → centrado (offset negativo).
- * - Mapa más grande → se sigue al foco con clamp en los bordes.
- *
- * Función pura: sin estado, fácil de testear eje por eje.
+ * Computes scene offset in pixels to center smaller maps or follow `target`
+ * while clamping to map bounds so empty space outside the board never shows.
  */
 export function computeSceneOffset(
   mapWidth: number,
@@ -61,14 +61,11 @@ function computeAxisOffset(
   viewportSize: number,
   focus: number
 ): number {
-  // Mapa más chico (o igual): centrado, sin importar el foco.
   if (mapSize <= viewportSize) {
     return Math.round((viewportSize - mapSize) / 2);
   }
 
-  // Mapa más grande: el foco al centro del viewport, pero
-  // clampéado para que el borde del mapa nunca se meta en
-  // pantalla (offset válido en [viewportSize - mapSize, 0]).
+  // Clamp focus so valid offsets stay within [viewportSize - mapSize, 0].
   const half = Math.round(viewportSize / 2);
   const clamped = clamp(focus, half, mapSize - half);
   return -clamped + half;
@@ -78,10 +75,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-/**
- * Interpolación exponencial independiente del framerate
- * (mismo enfoque que la interpolación de jugadores).
- */
+/** Frame-rate-independent exponential smoothing toward `target`. */
 export function approach(
   current: number,
   target: number,

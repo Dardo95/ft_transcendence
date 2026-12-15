@@ -1,8 +1,9 @@
+/** Safe internal redirect URL validation and `/login?redirect=...` builder. */
 import { createPath, createSearchParams, type Path } from 'react-router-dom';
 
 export const DEFAULT_AUTH_REDIRECT = '/lobby';
 
-// Used as the base for parsing redirect targets to ensure they are internal and safe.
+// Synthetic origin used to parse and verify that redirect targets stay internal.
 const DUMMY_ORIGIN = 'https://app.local';
 
 function hasControlOrBackslash(value: string): boolean {
@@ -15,11 +16,7 @@ function hasControlOrBackslash(value: string): boolean {
   return false;
 }
 
-/**
- * Validates and normalizes an internal post-login redirect target.
- * Rejects external URLs, protocol-relative paths, backslash/control-character
- * tricks, and auth-loop routes (`/` or `/login`), falling back safely.
- */
+/** Validates an internal post-login redirect path, rejecting external URLs and auth-loop routes. */
 export function sanitizeRedirectTarget(
   rawTarget: string | null | undefined,
   fallback: string = DEFAULT_AUTH_REDIRECT
@@ -47,17 +44,13 @@ export function sanitizeRedirectTarget(
       return fallback;
     }
 
-    // Returns the normalized path, including search and hash, without the origin.
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
     return fallback;
   }
 }
 
-/**
- * Builds the `/login?redirect=...` URL for a protected location so the user
- * returns to the requested route after signing in.
- */
+/** Builds a `/login?redirect=...` URL for returning to a protected route after sign-in. */
 export function buildLoginRedirectUrl(location: Partial<Path>): string {
   const safeTarget = sanitizeRedirectTarget(createPath(location), '');
 

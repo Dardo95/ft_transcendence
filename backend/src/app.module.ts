@@ -1,3 +1,4 @@
+/** Root NestJS module wiring all feature modules together. */
 import { Module } from '@nestjs/common';
 import { HealthModule } from './health/health.module.js';
 import { UsersModule } from './users/users.module.js';

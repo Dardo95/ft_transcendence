@@ -1,3 +1,4 @@
+/** Primary lobby action button for starting or cancelling matchmaking with mode-specific hints. */
 import { PLAYER_LIMITS } from '@transcendence/shared';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
@@ -107,11 +108,6 @@ export function MatchmakingButton({
           <span className={UI.matchmaking.spinner} aria-hidden="true" />
         )}
         {actionLabel(mode, isHost, isSearching, countdown, t)}
-        {!isSearching && (
-          <span className="ms-2" aria-hidden="true">
-            ↗
-          </span>
-        )}
       </Button>
 
       <p className={statusClass}>{statusText}</p>

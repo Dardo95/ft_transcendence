@@ -1,15 +1,4 @@
-/**
- * Application entry point.
- * Category: Entry Point
- *
- * Responsible for:
- * - Initializing the React application.
- * - Mounting the root App component.
- * - Registering global providers.
- * - Loading global styles.
- *
- * This file should contain only application bootstrap logic.
- */
+/** Application entry point that mounts the React root into the DOM. */
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

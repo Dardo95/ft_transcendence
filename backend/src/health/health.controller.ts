@@ -1,3 +1,4 @@
+/** HTTP `GET /health` endpoint reporting database connectivity. */
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { HealthService } from './health.service.js';
 

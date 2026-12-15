@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GamePage } from './GamePage';
 
-vi.mock('@/features/game', () => ({
+vi.mock('@/features/game/components/GameViewport', () => ({
   GameViewport: () => <div data-testid="game-viewport" />,
 }));
 

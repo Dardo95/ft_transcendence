@@ -1,3 +1,7 @@
+/**
+ * Default player roster fixture used by the local offline demo mode.
+ */
+
 import type { GamePlayerSnapshot } from '@transcendence/shared';
 import { demoMap, GAME_DEFAULTS } from '@transcendence/shared';
 

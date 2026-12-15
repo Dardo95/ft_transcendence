@@ -1,3 +1,6 @@
+/**
+ * Fullscreen canvas HUD overlay and reusable player stat card (`PlayerPanel`).
+ */
 import { usePlayerAvatars } from './usePlayerAvatars';
 import { useLanguage } from '../../../locales/useLanguage';
 
@@ -31,9 +34,9 @@ export interface PlayerPanelProps {
   alive: boolean;
   isLocal?: boolean;
   color: PlayerColor;
-  /** Stats bombas/fuego/velocidad: solo se muestran en el local. */
+  /** Bomb/blast/speed stats; shown only for the local player. */
   local?: LocalHud;
-  /** Aviso breve del HUD (solo se pinta en el panel local). */
+  /** Brief HUD flash highlight (applied only on the local player card). */
   flash?: HudFlash | null;
   /** Explicit stats override (used by the spectator scoreboard for all players). */
   stats?: PlayerPanelStat[];
@@ -48,13 +51,8 @@ export interface PlayerPanelProps {
 }
 
 /**
- * Tarjeta de jugador del overlay de pantalla completa: fila con
- * los estilos del sidebar de partida (avatar redondo con borde
- * de color, subrayado de color y nombre tachado si está fuera),
- * indicador de vida y, en el local, sus stats.
- *
- * Also reused by the spectator scoreboard with explicit stats and
- * click-to-focus support.
+ * Compact player card showing avatar, color accents, alive status, and optional stats.
+ * Shared by the fullscreen HUD overlay and the interactive spectator scoreboard.
  */
 export function PlayerPanel({
   name,
@@ -72,8 +70,7 @@ export function PlayerPanel({
 }: PlayerPanelProps) {
   const { t } = useLanguage();
 
-  // `key` solo lo producen las stats locales: sirve para el
-  // resalte de aviso; las stats explícitas (espectador) no brillan.
+  // Only local stats attach a `key` for flash highlights; explicit spectator stats do not flash.
   const statEntries: (PlayerPanelStat & { key?: HudStatKey })[] =
     stats ??
     (local
@@ -181,12 +178,8 @@ export function PlayerPanel({
 }
 
 /**
- * HUD superpuesto al canvas solo en pantalla completa (el
- * topbar y el sidebar quedan fuera del elemento a pantalla
- * completa). Caja de tiempo centrada arriba con la tipografía
- * del HUD y tarjetas de jugador apiladas en una sola columna
- * a la derecha. Capa sin eventos: no interfiere con el juego
- * y la salida es con Escape.
+ * Pointer-events-none HUD overlay shown over the canvas in fullscreen mode
+ * (since topbar and sidebar sit outside the fullscreen element).
  */
 export function FullscreenHud({
   model,
@@ -253,8 +246,6 @@ export function FullscreenHud({
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
-      {/* Caja de tiempo centrada arriba, con el chasis y la
-          tipografía del resto del HUD. */}
       <div
         className={`${UI.hud.surface.timerBox} absolute top-3 left-1/2 -translate-x-1/2`}
         role="timer"
@@ -265,7 +256,6 @@ export function FullscreenHud({
         <p className={UI.hud.text.valueTimer}>{formatMatchClock(model)}</p>
       </div>
 
-      {/* Single column on the right: up to four compact player cards. */}
       <div className="absolute top-1/2 right-3 flex -translate-y-1/2 flex-col gap-2">
         {roster.map(renderPanel)}
       </div>

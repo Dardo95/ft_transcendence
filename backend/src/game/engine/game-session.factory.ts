@@ -1,3 +1,4 @@
+/** Factory for initializing game sessions, spawn assignments, and practice bots. */
 import {
   PLAYER_COLORS,
   PLAYER_LIMITS,
@@ -19,15 +20,10 @@ import type { GamePlayer, GameSession } from './game-state.js';
 import { monotonicNowMs } from './clock.js';
 
 export interface GameSessionPlayerInput {
-  /**
-   * Identificador del participante en esta partida.
-   */
+  /** Participant identifier within this match. */
   id: string;
 
-  /**
-   * Identificador de la cuenta, si existe.
-   * Los bots no tienen cuenta de usuario.
-   */
+  /** Account identifier when present (bots have no user account). */
   userId?: string;
 
   displayName: string;
@@ -41,19 +37,13 @@ export interface CreateGameSessionOptions {
   mode: GameMode;
   map: LoadedMap;
 
-  /**
-   * Participantes humanos.
-   * En PRACTICE debe haber exactamente uno:
-   * el bot se crea automáticamente.
-   */
+  /** Human participants (PRACTICE requires exactly one; bots are added automatically). */
   players: GameSessionPlayerInput[];
 
-  /** Ajustes de partida elegidos en el lobby. */
+  /** Lobby-configured match settings. */
   settings?: GameSettings;
 
-  /**
-   * Permite fijar el tiempo durante las pruebas.
-   */
+  /** Optional clock override for deterministic tests. */
   nowMs?: number;
 }
 
@@ -84,7 +74,7 @@ function validatePlayers(
 function getSpawnOrder(playerCount: number): number[] {
   switch (playerCount) {
     case PLAYER_LIMITS.minPlayersPerMatch:
-      // Posiciones opuestas del tablero.
+      // Place 2-player matches in opposite corners.
       return [1, 4];
 
     case PLAYER_LIMITS.maxPlayersPerMatch - 1:
@@ -112,7 +102,7 @@ function createPlayer(
     color,
     isBot,
 
-    // Aparecer en el centro de la casilla.
+    // Spawn at the center of the tile.
     position: {
       x: spawnPoint.x + 0.5,
       y: spawnPoint.y + 0.5,
@@ -154,7 +144,6 @@ export function createGameSession(
 
   const settings = resolveGameSettings(options.settings);
 
-  // Evita participantes duplicados.
   const participantIds = players.map((player) => player.id);
 
   if (
@@ -168,7 +157,7 @@ export function createGameSession(
     throw new Error('Player display names cannot be empty');
   }
 
-  // El bot se genera exclusivamente en el servidor.
+  // Bots are generated exclusively on the server.
   const roster: Array<{
     input: GameSessionPlayerInput;
     isBot: boolean;

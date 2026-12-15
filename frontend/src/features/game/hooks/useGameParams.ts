@@ -1,23 +1,24 @@
+/**
+ * Hook extracting match route params and query flags for the game view.
+ */
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
 const DEFAULT_MAP_ID = 'map1';
 
 interface GameParams {
-  /** Id de la partida en la ruta (`/game/:id`), ref para el tick. */
+  /** Match id from `/game/:id`, stored in a ref for tick reads. */
   gameIdRef: RefObject<string>;
-  /** Mapa en `?map=`, en mayúsculas, ref para el tick. */
+  /** Uppercased map id from `?map=`, stored in a ref for tick reads. */
   mapIdRef: RefObject<string>;
-  /** `?debug=1` → overlays de rendimiento. */
+  /** `?debug=1` enables performance overlays. */
   debugEnabled: boolean;
-  /** `?mode=spectator` → sin pantalla de fin ni input propio. */
+  /** `?mode=spectator` disables input and personal end screen. */
   isSpectator: boolean;
 }
 
 /**
- * Parámetros de la vista de partida: id en la ruta y flags en
- * la query string. Los ids viven en refs para que el tick los
- * lea sin recrear el effect del motor.
+ * Reads match route id and query flags, keeping ids in refs so the engine effect is not recreated.
  */
 export function useGameParams(): GameParams {
   const { id: routeGameId } = useParams();
@@ -28,8 +29,7 @@ export function useGameParams(): GameParams {
     (searchParams.get('map') ?? DEFAULT_MAP_ID).toUpperCase()
   );
 
-  // Mantener la ref al día sin recrear el motor: el tick lee
-  // `gameIdRef.current` en cada uso.
+  // Keep the ref up to date without recreating the engine; the tick reads `gameIdRef.current`.
   useEffect(() => {
     gameIdRef.current = routeGameId ?? 'demo';
   }, [routeGameId]);

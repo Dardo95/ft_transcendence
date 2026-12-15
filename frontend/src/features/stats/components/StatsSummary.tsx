@@ -1,3 +1,4 @@
+/** Player stats tile grid and proportional win/draw/loss breakdown bar. */
 import { useLanguage } from '@/locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
 import type { UserStats } from '../service/statsService';

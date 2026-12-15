@@ -1,3 +1,4 @@
+/** WebSocket gateway handling /game matchmaking, session joins, player inputs, and state broadcasts. */
 import {
   Logger,
   type OnModuleDestroy,
@@ -141,6 +142,7 @@ export class GameGateway
   // MATCHMAKING
   // --------------------------------------------------
 
+  /** Enqueues or creates a match for the caller and emits the initial matchmaking status. */
   @SubscribeMessage('game:matchmaking')
   handleMatchmaking(
     @ConnectedSocket() client: Socket,
@@ -169,6 +171,7 @@ export class GameGateway
     }
   }
 
+  /** Cancels the caller's active matchmaking search and emits the cancellation result. */
   @SubscribeMessage('game:cancelMatchmaking')
   handleCancelMatchmaking(@ConnectedSocket() client: Socket): void {
     const user = this.getAuthenticatedUser(client);
@@ -180,6 +183,7 @@ export class GameGateway
     });
   }
 
+  /** Starts the caller's active public matchmaking batch immediately if enough players are ready. */
   @SubscribeMessage('game:startMatchmakingNow')
   handleStartMatchmakingNow(@ConnectedSocket() client: Socket): void {
     const user = this.getAuthenticatedUser(client);
@@ -190,6 +194,7 @@ export class GameGateway
   // JOIN / RECONNECTION
   // --------------------------------------------------
 
+  /** Joins or reconnects a socket to an active match room as a player or spectator and emits a snapshot. */
   @SubscribeMessage('game:join')
   async handleJoinGame(
     @ConnectedSocket() client: Socket,
@@ -259,6 +264,7 @@ export class GameGateway
   // VOLUNTARY ABANDONMENT
   // --------------------------------------------------
 
+  /** Eliminates an abandoning player from their match, notifies the room, and detaches their socket. */
   @SubscribeMessage('game:abandon')
   async handleAbandonGame(@ConnectedSocket() client: Socket): Promise<void> {
     const user = this.getAuthenticatedUser(client);
@@ -271,8 +277,7 @@ export class GameGateway
 
     this.cancelPendingDisconnect(gameId, user.id);
 
-    // Los espectadores solo abandonan la sala; no tienen una vida
-    // en la partida que pueda eliminarse.
+    // Spectators only leave the room; they do not occupy a player slot in the match.
     if (!data.spectator) {
       const eliminated = this.gameManager.eliminatePlayer(gameId, user.id);
 
@@ -285,10 +290,8 @@ export class GameGateway
       }
     }
 
-    // El socket que pulsa Salir abandona la sala. Las otras pestañas de
-    // la misma cuenta pasan a modo espectador: siguen viendo la partida,
-    // pero ya no pueden controlar al jugador eliminado. Un espectador
-    // solo abandona su propia vista.
+    // The abandoning socket leaves the room; other tabs of the same account
+    // become spectators so they can keep watching without controlling the dead player.
     const userSockets = data.spectator
       ? [client]
       : [...this.server.sockets.values()].filter((socket) => {
@@ -319,6 +322,7 @@ export class GameGateway
   // GAME INPUT
   // --------------------------------------------------
 
+  /** Applies a player's movement or bomb-placement input to their active match session. */
   @SubscribeMessage('game:input')
   handleInput(
     @ConnectedSocket() client: Socket,
@@ -346,7 +350,6 @@ export class GameGateway
 
     const input = this.parseInput(body);
 
-    // Colocación de bombas.
     if (input.action === 'place-bomb' || input.action === 'place-pot') {
       const result = placeBomb(
         session,
@@ -369,7 +372,6 @@ export class GameGateway
       return;
     }
 
-    // Movimiento continuo.
     let movement: MovementPriorityInput;
 
     if (input.action === 'movement') {
@@ -394,6 +396,7 @@ export class GameGateway
   // DISCONNECTION / RECONNECTION GRACE PERIOD
   // --------------------------------------------------
 
+  /** Starts the disconnect grace period when a player's last active socket leaves an ongoing match. */
   handleDisconnect(client: Socket): void {
     const data = client.data as GameSocketData;
     const user = data.user;
@@ -403,8 +406,7 @@ export class GameGateway
       return;
     }
 
-    // Si queda otra pestaña conectada como jugador, la partida sigue
-    // normalmente y no se inicia el periodo de gracia.
+    // If another tab is still connected as a player, keep the match running without starting the grace timer.
     this.beginDisconnectGracePeriod(gameId, user.id, client.id);
   }
 
@@ -424,7 +426,7 @@ export class GameGateway
 
     const snapshot = this.toGameSnapshot(session);
 
-    // Unir automáticamente a todos los jugadores conectados.
+    // Auto-join all connected sockets belonging to matched players.
     for (const socket of this.server.sockets.values()) {
       const data = socket.data as GameSocketData;
       const user = data.user;
@@ -452,7 +454,7 @@ export class GameGateway
       });
     }
 
-    // La partida acaba de empezar: los amigos deben pasar a `in_game`.
+    // Match just started: update friends' presence to `in_game`.
     await Promise.all(
       userIds.map((userId) =>
         this.chatGateway.notifyFriendsStatus(userId, true)
@@ -499,7 +501,6 @@ export class GameGateway
 
     const room = this.server.to(`match:${session.id}`);
 
-    // Estado autoritativo actualizado.
     room.emit('game:state', snapshot);
 
     if (result.started) {
@@ -518,7 +519,7 @@ export class GameGateway
         snapshot,
       });
 
-      // La sesión ya está FINISHED: los jugadores vuelven a `online`.
+      // Session is now FINISHED: return players' presence to `online`.
       const userIds = [...session.players.values()]
         .filter((player) => !player.isBot && player.userId)
         .map((player) => Number(player.userId));
@@ -542,6 +543,9 @@ export class GameGateway
       gameId: session.id,
       mode: session.mode,
       status: session.status,
+
+      // Clock anchor for `bombs.detonateAt` and `explosions.expiresAt`.
+      serverNowMs: nowMs,
 
       elapsedMs:
         session.startedAtMs === null
@@ -663,8 +667,7 @@ export class GameGateway
   private expireDisconnectGracePeriod(gameId: string, userId: number): void {
     const key = this.disconnectKey(gameId, userId);
 
-    // Un timeout cancelado puede haber quedado ya en la cola del event
-    // loop. En ese caso no debe eliminar al jugador.
+    // A cancelled timeout may already be queued in the event loop; do not eliminate if so.
     if (!this.pendingDisconnects.has(key)) {
       return;
     }
@@ -790,7 +793,7 @@ export class GameGateway
 
     const value = body as Record<string, unknown>;
 
-    // Compatibilidad con el movimiento direccional anterior.
+    // Backward compatibility with legacy single-direction movement events.
     if (
       value.action === 'move' &&
       ['up', 'down', 'left', 'right'].includes(value.direction as string)
@@ -801,9 +804,7 @@ export class GameGateway
       };
     }
 
-    // Movimiento continuo: lista de direcciones mantenidas, de la
-    // más prioritaria a la menos prioritaria. Se acepta también el
-    // objeto antiguo para clientes que aún no hayan actualizado.
+    // Priority-ordered list of held directions; also accepts the legacy boolean-map payload.
     if (value.action === 'movement') {
       const movement = value.input;
       const directions: readonly Direction[] = ['up', 'down', 'left', 'right'];
@@ -853,7 +854,7 @@ export class GameGateway
       return { action: 'place-bomb' };
     }
 
-    // Compatibilidad con el nombre antiguo.
+    // Backward compatibility with legacy action name.
     if (value.action === 'place-pot') {
       return { action: 'place-pot' };
     }

@@ -1,3 +1,5 @@
+/** Radix Separator primitive for horizontal and vertical dividers. */
+
 'use client';
 
 import * as React from 'react';

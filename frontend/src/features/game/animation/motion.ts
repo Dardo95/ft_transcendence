@@ -1,31 +1,25 @@
 /**
- * Criterios de animación compartidos entre el canvas (Pixi) y el
- * lobby (CSS). `HOP_KEYFRAMES` replica `lobby-char-hop` y
- * `lobby-char-shadow-pulse` de `index.css`; `motion.spec.ts`
- * verifica que ambos sigan coincidiendo.
- *
- * Funciones puras: primitivos → primitivos, sin pixi y sin
- * alocaciones por frame.
+ * Pure animation curves and shadow math shared between the Pixi canvas and lobby CSS.
+ * `HOP_KEYFRAMES` mirrors `lobby-char-hop` and `lobby-char-shadow-pulse` in `index.css` (verified by `motion.spec.ts`).
  */
 
-/** Duración del ciclo, igual al `2.2s` de las animaciones del lobby. */
+/** Cycle duration, matching the `2.2s` lobby CSS animations. */
 export const HOP_DURATION_MS = 2200;
 
 export interface HopKeyframe {
-  /** Porcentaje del ciclo (0..100), como en el CSS. */
+  /** Cycle percentage (0..100), matching CSS keyframes. */
   readonly atPercent: number;
-  /** Desplazamiento vertical en px (negativo = hacia arriba). */
+  /** Vertical offset in px (negative = upward). */
   readonly offsetPx: number;
-  /** Escala horizontal de la sombra (1 = reposo). */
+  /** Horizontal shadow scale (1 = resting). */
   readonly shadowScaleX: number;
-  /** Alfa de la sombra (0.95 en reposo). */
+  /** Shadow alpha (0.95 at rest). */
   readonly shadowAlpha: number;
 }
 
 /**
- * Keyframes de `lobby-char-hop` + `lobby-char-shadow-pulse`:
- * doble salto (pico en 14%, rebote chico en 36%) con la sombra
- * síncrona, más angosta y más tenue en cada pico.
+ * Keyframes for `lobby-char-hop` and `lobby-char-shadow-pulse`:
+ * double hop (peak at 14%, small bounce at 36%) with a synced shadow that narrows and fades at each peak.
  */
 export const HOP_KEYFRAMES: readonly HopKeyframe[] = [
   { atPercent: 0, offsetPx: 0, shadowScaleX: 1, shadowAlpha: 0.95 },
@@ -37,29 +31,24 @@ export const HOP_KEYFRAMES: readonly HopKeyframe[] = [
 ];
 
 /**
- * Elipse de suelo: mismas proporciones que el shadow del lobby
- * (char de 64 px = TILE_SIZE, `inset-x-1.5`, `h-3`, `bottom-0`).
+ * Ground ellipse proportions matching the lobby shadow
+ * (64 px character = TILE_SIZE, `inset-x-1.5`, `h-3`, `bottom-0`).
  */
 export const SHADOW_OFFSET_Y_RATIO = 0.5625;
 export const SHADOW_RX_RATIO = 0.40625;
 export const SHADOW_RY_RATIO = 0.09375;
 export const SHADOW_COLOR = 0x1c53ca;
-/** Aproximación del radial-gradient del lobby (radio y alfa). */
+/** Concentric ring radii and alphas approximating the lobby radial-gradient. */
 export const SHADOW_RING_RADII: readonly number[] = [1, 0.7, 0.45];
 export const SHADOW_RING_ALPHAS: readonly number[] = [0.25, 0.5, 0.85];
 
-/**
- * Opacidad de las sombras de los power-ups contra la curva del
- * lobby: 1 = idéntica al CSS, 0.5 = media. Un solo número para
- * bajar o subir todas las sombras de golpe.
- */
+/** Global opacity multiplier for power-up shadows relative to the lobby curve. */
 export const SHADOW_ALPHA_SCALE = 0.25;
 
 const CHANNEL_OFFSET = 0;
 const CHANNEL_SCALE_X = 1;
 const CHANNEL_ALPHA = 2;
 
-/** Resto siempre no negativo (fase + tiempo creciente). */
 function positiveMod(value: number, modulus: number): number {
   return ((value % modulus) + modulus) % modulus;
 }
@@ -76,7 +65,7 @@ function keyframeValue(keyframe: HopKeyframe, channel: number): number {
   return keyframe.shadowAlpha;
 }
 
-/** Muestrea un canal de la curva del lobby en el instante dado. */
+/** Samples one channel of the lobby hop curve at the given timestamp. */
 function sampleHop(
   phaseMs: number,
   elapsedMs: number,
@@ -112,10 +101,7 @@ function sampleHop(
   return start + (end - start) * progress;
 }
 
-/**
- * `ease-in-out` del CSS: cubic-bezier(0.42, 0, 0.58, 1). Newton
- * sobre x(s) para recuperar el parámetro y evaluar y(s).
- */
+/** CSS `ease-in-out` (`cubic-bezier(0.42, 0, 0.58, 1)`) solved via Newton's method. */
 function easeInOut(t: number): number {
   const clamped = t <= 0 ? 0 : t >= 1 ? 1 : t;
   let parameter = clamped;
@@ -141,46 +127,108 @@ function easeInOut(t: number): number {
   return bezierAxis(0, 1, bounded);
 }
 
-/** B(t) de la bezier con extremos 0 y 1 (p1 = `start`, p2 = `end`). */
 function bezierAxis(start: number, end: number, t: number): number {
   const u = 1 - t;
 
   return 3 * u * u * t * start + 3 * u * t * t * end + t * t * t;
 }
 
-/** B'(t) de la misma bezier, para Newton. */
 function bezierSlope(start: number, end: number, t: number): number {
   const u = 1 - t;
 
   return 3 * u * u * start + 6 * u * t * (end - start) + 3 * t * t * (1 - end);
 }
 
-/** Desplazamiento vertical del salto en px para la fase dada. */
+/** Vertical hop offset in px for the given phase and elapsed time. */
 export function hopOffset(phaseMs: number, elapsedMs: number): number {
   return sampleHop(phaseMs, elapsedMs, CHANNEL_OFFSET);
 }
 
-/** Escala horizontal de la sombra, síncrona con el salto. */
+/** Horizontal shadow scale synced with the hop animation. */
 export function hopShadowScale(phaseMs: number, elapsedMs: number): number {
   return sampleHop(phaseMs, elapsedMs, CHANNEL_SCALE_X);
 }
 
-/** Alfa de la sombra, síncrona con el salto. */
+/** Shadow alpha synced with the hop animation. */
 export function hopShadowAlpha(phaseMs: number, elapsedMs: number): number {
   return sampleHop(phaseMs, elapsedMs, CHANNEL_ALPHA);
 }
 
-/** Alfa de la sombra de un power-up: curva del lobby × opacidad. */
+/** Power-up shadow alpha scaled by `SHADOW_ALPHA_SCALE`. */
 export function powerUpShadowAlpha(phaseMs: number, elapsedMs: number): number {
   return hopShadowAlpha(phaseMs, elapsedMs) * SHADOW_ALPHA_SCALE;
 }
 
-/**
- * Fase en ms del ítem `index`: reparto dorado para que los ítems
- * no salten todos juntos.
- */
+/** Golden-ratio phase offset in ms so items do not hop in unison. */
 export function itemPhase(index: number): number {
   const fraction = index * 0.6180339887498949;
 
   return (fraction - Math.floor(fraction)) * HOP_DURATION_MS;
+}
+
+/* --- Players (canvas only): walk cycle and ground shadow --- */
+
+/** Duration of each walk cycle frame (~7.7 fps). */
+export const WALK_FRAME_MS = 130;
+
+/** Walk cycle mode: `full` ping-pongs all poses; `legs` alternates first and last to keep the torso still. */
+export type WalkCycle = 'full' | 'legs';
+
+/**
+ * Computes the walk frame index for a step.
+ * `legs` skips the middle frame, which shifts the torso in side views and reads as a bounce.
+ */
+export function walkFrameIndex(
+  step: number,
+  frameCount: number,
+  cycle: WalkCycle
+): number {
+  if (frameCount <= 1) {
+    return 0;
+  }
+
+  if (cycle === 'legs') {
+    return step % 2 === 0 ? 0 : frameCount - 1;
+  }
+
+  const period = 2 * (frameCount - 1);
+  const position = step % period;
+
+  return position < frameCount ? position : period - position;
+}
+
+/**
+ * Player shadow Y offset (+27.5 px) anchored right at the character's feet (+24..26 px)
+ * so players look grounded; power-ups keep `SHADOW_OFFSET_Y_RATIO` because they hop above it.
+ */
+export const PLAYER_SHADOW_OFFSET_Y_RATIO = 0.43;
+
+/** Walk shadow pulse period (2 frames per step). */
+export const WALK_SHADOW_PULSE_MS = WALK_FRAME_MS * 2;
+
+/** Idle shadow breathing period. */
+export const IDLE_SHADOW_BREATH_MS = 1800;
+
+function waveAngle(periodMs: number, elapsedMs: number): number {
+  return (2 * Math.PI * elapsedMs) / periodMs;
+}
+
+/** Horizontal shadow scale while walking (1 at foot contact, 0.90 mid-stride). */
+export function walkShadowScaleX(elapsedMs: number): number {
+  return 0.95 + 0.05 * Math.cos(waveAngle(WALK_SHADOW_PULSE_MS, elapsedMs));
+}
+
+/** Shadow alpha while walking (0.85..1), in phase with `walkShadowScaleX`. */
+export function walkShadowAlpha(elapsedMs: number): number {
+  return 0.925 + 0.075 * Math.cos(waveAngle(WALK_SHADOW_PULSE_MS, elapsedMs));
+}
+
+/** Subtle ±1.5% horizontal shadow breathing while idle. */
+export function idleShadowScaleX(elapsedMs: number): number {
+  return 1 + 0.015 * Math.sin(waveAngle(IDLE_SHADOW_BREATH_MS, elapsedMs));
+}
+
+/** Subtle shadow alpha breathing (0.94..1) while idle. */
+export function idleShadowAlpha(elapsedMs: number): number {
+  return 0.97 + 0.03 * Math.sin(waveAngle(IDLE_SHADOW_BREATH_MS, elapsedMs));
 }

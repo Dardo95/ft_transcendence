@@ -1,3 +1,4 @@
+/** Bomb detonation, flame expiration, wall destruction, and player hit resolution. */
 import {
   activePhysicsExplosions,
   findPlayersHitByExplosions,
@@ -16,8 +17,8 @@ export interface ExplosionUpdateResult {
 }
 
 /**
- * Actualiza bombas y explosiones usando el mismo cálculo puro que la demo.
- * El adaptador conserva el estado autoritativo y las estadísticas del backend.
+ * Updates bombs and explosions using the shared pure physics solver
+ * while keeping authoritative session state and kill stats on the backend.
  */
 export function updateBombsAndExplosions(
   session: GameSession,
@@ -27,7 +28,7 @@ export function updateBombsAndExplosions(
     throw new RangeError('nowMs must be finite');
   }
 
-  // Eliminar primero las llamas vencidas, también durante fases no activas.
+  // Remove expired flames first, even during non-active phases.
   for (const [id, explosion] of session.explosions) {
     if (explosion.expiresAtMs <= nowMs) {
       session.explosions.delete(id);
@@ -49,8 +50,8 @@ export function updateBombsAndExplosions(
     explosionDurationMs: GAME_DEFAULTS.explosionDurationMs,
   });
 
-  // La simulación calcula todos los rayos antes de destruir las cajas,
-  // por lo que una caja alcanzada sigue deteniendo otros rayos del mismo tick.
+  // The shared solver computes all rays before destroying crates,
+  // so a hit crate still blocks other rays on the same tick.
   const destroyedWalls: Position[] = [];
   for (const position of resolution.destroyedWalls) {
     if (destroyDestructibleWallAt(session.board, position.x, position.y)) {
@@ -58,7 +59,7 @@ export function updateBombsAndExplosions(
     }
   }
 
-  // Retirar bombas detonadas y devolver capacidad a sus propietarios.
+  // Remove detonated bombs and return bomb capacity to their owners.
   for (const bombId of resolution.detonatedBombIds) {
     const bomb = session.bombs.get(bombId);
     if (!bomb) {

@@ -1,3 +1,5 @@
+/** Route guard that redirects unauthenticated users to the login page. */
+
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../../features/auth/store/useAuthStore';
 import { buildLoginRedirectUrl } from '../../../features/auth/utils/redirect';

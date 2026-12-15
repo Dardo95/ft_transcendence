@@ -1,3 +1,4 @@
+/** Collapsible global lobby chat panel with auto-scrolling messages, unread badge, and error notices. */
 import * as React from 'react';
 import { CHAT_LIMITS, TIMING_DEFAULTS } from '@transcendence/shared';
 import { Link } from 'react-router-dom';
@@ -27,7 +28,7 @@ import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useSocketStore } from '@/stores/useSocketStore';
 import { useChatStore } from '../store/useChatStore';
 import { useLanguage } from '@/locales/useLanguage';
-import { useCollapsibleState } from '@/lib/useCollapsibleState';
+import { useCollapsibleState } from '@/hooks/useCollapsibleState';
 
 import { cn } from '@/lib/utils';
 
@@ -117,7 +118,7 @@ function GlobalChatInner() {
           : 'flex shrink-0 flex-col p-3'
       }
     >
-      {/* Chat header */}
+      {/* Header & connection status */}
       <div
         className={`flex items-center justify-between gap-2 ${
           isOpen ? 'border-border mb-2 border-b pb-2' : ''
@@ -181,7 +182,7 @@ function GlobalChatInner() {
 
       {isOpen && (
         <div id={panelId} className="flex min-h-0 flex-1 flex-col">
-          {/* Message scroller */}
+          {/* Message list */}
           <div className="min-h-0 flex-1">
             <MessageScroller>
               <MessageScrollerViewport>
@@ -341,7 +342,7 @@ function GlobalChatInner() {
             </div>
           )}
 
-          {/* Message input */}
+          {/* Composer form */}
           <form onSubmit={handleSubmit} className={`mt-3 ${UI.row.actions}`}>
             <Input
               type="text"

@@ -1,9 +1,10 @@
+/** Collapsible arena map selector card with artwork previews and size labels. */
 import { useId } from 'react';
 import { Check, ChevronDown, Map as MapIcon } from 'lucide-react';
 import { useLanguage } from '@/locales/useLanguage';
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
-import { useCollapsibleState } from '@/lib/useCollapsibleState';
+import { useCollapsibleState } from '@/hooks/useCollapsibleState';
 
 import map1Url from '@/assets/map1_lobby.png';
 import map2Url from '@/assets/map2_lobby.png';
@@ -38,8 +39,7 @@ export function MapSelector({
   const panelId = useId();
   const [isOpen, setIsOpen] = useCollapsibleState('lobby_panel_map', true);
 
-  // Cada arena muestra su propio arte. El id que se envía al backend
-  // sigue siendo map1, map2 o map3 y determina el .txt cargado.
+  // Each arena shows its own artwork; the ID sent to the backend remains map1/map2/map3 to load its .txt layout.
   const maps: MapOption[] = [
     {
       id: 'map1',

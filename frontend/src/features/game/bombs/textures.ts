@@ -1,3 +1,7 @@
+/**
+ * Asset URL manifests and async loader for bomb, explosion, and power-up textures.
+ */
+
 import { Assets, type Texture } from 'pixi.js';
 
 export const BOMB_FRAME_URLS = [
@@ -38,6 +42,7 @@ async function loadTexture(url: string): Promise<Texture> {
   return texture;
 }
 
+/** Loads all FX textures and animated bomb frames, tolerating individual asset failures. */
 export async function loadFxTextures(): Promise<FxTextureMap> {
   const results = await Promise.allSettled(
     Object.entries(FX_TEXTURES).map(async ([name, url]) => {

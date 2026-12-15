@@ -1,3 +1,4 @@
+/** Matchmaking queues, public countdown batches, and session creation for all game modes. */
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 import { randomUUID } from 'node:crypto';
@@ -127,6 +128,7 @@ export class MatchmakingService implements OnModuleDestroy {
     this.matchCreatedListeners.clear();
   }
 
+  /** Subscribes to public matchmaking status updates and returns an unsubscribe callback. */
   subscribeToStatusChanges(listener: MatchmakingStatusListener): () => void {
     this.statusListeners.add(listener);
 
@@ -170,7 +172,6 @@ export class MatchmakingService implements OnModuleDestroy {
    * Cancels the caller's search. Public searches are lobby-wide, so cancelling
    * any member removes the complete group rather than splitting it.
    */
-
   cancelMatchmaking(userId: number): boolean {
     const groupId = this.groupIdByUserId.get(userId);
 
@@ -181,7 +182,7 @@ export class MatchmakingService implements OnModuleDestroy {
     const cancelled = this.cancelGroup(groupId);
 
     if (!cancelled) {
-      // Limpieza defensiva de reservas huérfanas.
+      // Defensive cleanup for orphaned reservations.
       this.groupIdByUserId.delete(userId);
     }
 
@@ -234,8 +235,7 @@ export class MatchmakingService implements OnModuleDestroy {
       expected.every((userId, index) => userId === actual[index]);
 
     if (!membershipIsUnchanged) {
-      // La composición del grupo ha cambiado.
-      // Cancelamos el grupo completo, nunca lo dividimos.
+      // Lobby membership changed: cancel the entire group rather than splitting it.
       this.cancelGroup(group.id);
     }
   }

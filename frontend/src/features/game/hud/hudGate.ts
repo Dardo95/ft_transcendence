@@ -1,6 +1,9 @@
+/**
+ * Lightweight HUD change-detection gate to avoid rebuilding `HudModel` every frame.
+ */
 import type { BombSnapshot, GamePlayerSnapshot } from '@transcendence/shared';
 
-/** Estado visible que el tick compara sin reconstruir el modelo. */
+/** Visible HUD primitives compared each tick before rebuilding the full model. */
 export interface HudGateState {
   second: number;
   ownBombs: number;
@@ -21,14 +24,11 @@ export interface HudGateInputs {
   isOvertime: boolean;
 }
 
-/** Stats locales que un power-up puede mejorar. */
+/** Local player stats that power-ups can upgrade. */
 export type HudStatKey = 'capacity' | 'blast' | 'speed';
 
 /**
- * Stats que subieron respecto al estado anterior. La lista es
- * la que decide qué caja del HUD se resalta: cada power-up
- * solo mejora su propio stat (dos recogidas en el mismo tick
- * podrían devolver más de uno).
+ * Returns the stat keys that increased since the previous tick to drive HUD flash highlights.
  */
 export function increasedHudStats(
   previous: Pick<HudGateState, 'capacity' | 'blast' | 'speed'>,
@@ -52,12 +52,8 @@ export function increasedHudStats(
 }
 
 /**
- * Devuelve el próximo estado del gate si algo visible cambió,
- * o `null` si el HUD no necesita repintarse.
- *
- * Comparar primitivos a 60 Hz es gratis; `buildHudModel` solo
- * se construye cuando cambia reloj, bombas propias, vivos o
- * stats del jugador local (regla de rendimiento de F-09).
+ * Returns the next gate state if any visible HUD value changed, or `null` to skip a redraw.
+ * Comparing primitives at 60 Hz avoids rebuilding `HudModel` on unchanged frames (F-09).
  */
 export function nextHudGate(
   prev: HudGateState,

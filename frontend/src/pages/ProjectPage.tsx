@@ -1,3 +1,4 @@
+/** Project overview page detailing mandatory modules, bonus modules, and extra features. */
 import {
   Bot,
   Database,
@@ -431,7 +432,7 @@ export function ProjectPage() {
   return (
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
-        {/* Header Section */}
+        {/* Page header & points summary */}
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
             <span>{PROJECT_VERSION_BADGE}</span>
@@ -445,7 +446,6 @@ export function ProjectPage() {
               'Technical specification, system architecture, and module breakdown evaluated under the official 42 guidelines (v21.2).'}
           </p>
 
-          {/* Quick Score Counter */}
           <div className={`${UI.badge.metaRow} mb-2 font-semibold sm:mb-6`}>
             <div className={UI.badge.metaPill}>
               <span className="text-muted-foreground">
@@ -471,7 +471,6 @@ export function ProjectPage() {
             </div>
           </div>
 
-          {/* Github Link to the project repository */}
           <Button
             variant="outline"
             size="sm"
@@ -492,7 +491,7 @@ export function ProjectPage() {
           </Button>
         </Card>
 
-        {/* Mandatory Modules Table */}
+        {/* Mandatory modules table */}
         <Card className={UI.card.section}>
           <div className={`mb-4 ${UI.row.header}`}>
             <h2 className={UI.text.sectionTitle}>
@@ -506,7 +505,7 @@ export function ProjectPage() {
           <ModuleTable modules={MANDATORY_MODULES} accent="orange" />
         </Card>
 
-        {/* Bonus Modules Table */}
+        {/* Bonus modules table */}
         <Card className={UI.card.section}>
           <div className={`mb-4 ${UI.row.header}`}>
             <h2 className={UI.text.sectionTitle}>
@@ -520,7 +519,7 @@ export function ProjectPage() {
           <ModuleTable modules={BONUS_MODULES} accent="amber" />
         </Card>
 
-        {/* Extra Features */}
+        {/* Extra features grid */}
         <Card className={UI.card.section}>
           <div className={`mb-2 ${UI.row.header}`}>
             <h2 className={UI.text.sectionTitle}>

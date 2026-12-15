@@ -1,3 +1,4 @@
+/** Health-check module exposing the `/health` endpoint. */
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../database/prisma.module.js';
 import { HealthController } from './health.controller.js';

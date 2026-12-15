@@ -1,3 +1,5 @@
+/** Public shell layout with header, main outlet, and footer for unauthenticated routes. */
+
 import { Outlet, useLocation } from 'react-router-dom';
 import { FooterPublic } from './FooterPublic';
 import { HeaderPublic } from './HeaderPublic';

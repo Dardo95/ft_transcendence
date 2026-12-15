@@ -1,3 +1,5 @@
+/** Radix Label primitive styled via theme design tokens. */
+
 import * as React from 'react';
 import { cn } from 'cn';
 import { Label as LabelPrimitive } from 'radix-ui';

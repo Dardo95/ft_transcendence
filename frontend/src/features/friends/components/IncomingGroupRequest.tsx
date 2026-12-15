@@ -1,8 +1,9 @@
+/** Incoming lobby group invitation cards with accept and reject actions. */
 import { Button } from '@/components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
 
 import { useSocketStore } from '@/stores/useSocketStore';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { useLanguage } from '@/locales/useLanguage';
 
 type IncomingGroupRequestVariant = 'lobby' | 'profile';

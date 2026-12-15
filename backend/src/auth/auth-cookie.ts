@@ -1,3 +1,4 @@
+/** Access-token cookie name, TTL, and shared Express cookie options. */
 import type { CookieOptions } from 'express';
 
 export const ACCESS_TOKEN_COOKIE = 'access_token';

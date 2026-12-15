@@ -1,9 +1,10 @@
+/** Auto-dismissing error and info notice alerts for lobby and matchmaking events. */
 import { TIMING_DEFAULTS } from '@transcendence/shared';
 
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
-import { useAutoDismiss } from '@/lib/useAutoDismiss';
+import { useAutoDismiss } from '@/hooks/useAutoDismiss';
 import { resolveLobbyErrorKey } from '@/features/lobby/lobbyErrorMessage';
 
 interface Props {

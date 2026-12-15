@@ -1,11 +1,11 @@
-/** Duración de cada fotograma de la mecha de la bomba. */
+/**
+ * Pure frame-index calculation for the animated bomb fuse sprite sequence.
+ */
+
+/** Duration of each bomb fuse animation frame in ms. */
 export const BOMB_FRAME_MS = 100;
 
-/**
- * Índice del fotograma de la bomba para un instante dado.
- * Función pura (sin pixi) para poder testearla sin entorno de
- * navegador.
- */
+/** Returns the bomb animation frame index for the given timestamp. */
 export function bombFrameIndex(
   nowMs: number,
   frameCount: number,

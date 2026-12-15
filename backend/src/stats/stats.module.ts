@@ -1,3 +1,4 @@
+/** Stats module wiring stats controllers, StatsService, and MatchRecorderService. */
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../database/prisma.module.js';
 import { GameModule } from '../game/game.module.js';

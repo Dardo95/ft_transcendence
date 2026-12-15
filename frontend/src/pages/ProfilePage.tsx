@@ -1,10 +1,11 @@
+/** Route page resolving private, public, loading, error, and unknown player profiles. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 import { useLanguage } from '../locales/useLanguage';
 
 import type { UserPrivate, UserPublic } from '@transcendence/shared';
-import { ApiError, apiFetch } from '../api/api';
+import { ApiError, apiFetch } from '@/lib/api';
 
 import { ArrowLeft, Loader2, TriangleAlert } from 'lucide-react';
 import { UI } from '@/components/layout/layoutStyles';

@@ -1,3 +1,4 @@
+/** Shared statistics section rendered inside private and public profile cards. */
 import { Link } from 'react-router-dom';
 import { Trophy } from 'lucide-react';
 
@@ -10,7 +11,6 @@ interface ProfileStatsSectionProps {
   username: string;
 }
 
-/** Shared statistics block used by both public and private profile cards. */
 export function ProfileStatsSection({ username }: ProfileStatsSectionProps) {
   const { t } = useLanguage();
 

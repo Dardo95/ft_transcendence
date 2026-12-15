@@ -1,18 +1,6 @@
+/** Maps raw game-gateway `exception` payloads from matchmaking to localized translation keys. */
 import { PLAYER_LIMITS } from '@transcendence/shared';
 import type { TranslationKey } from '@/locales/translations';
-
-/**
- * Translation key for an `exception` emitted by the game gateway.
- *
- * Responsible for:
- * - Turning a failed `game:matchmaking` request into its own localized key.
- *
- * Does not:
- * - Listen to the socket (it is handled by `LobbyPage`).
- * - Know the exact payload shape: the backend throws `WsException` with
- *   plain English text and no error code, so the known fragment is matched
- *   against the serialized payload.
- */
 
 interface MatchmakingErrorRule {
   marker: string;
@@ -66,6 +54,10 @@ function serialize(payload: unknown): string {
   }
 }
 
+/**
+ * Resolve a localized key from a serialized `WsException` payload.
+ * Matches known English fragments because the backend does not emit error codes.
+ */
 export function resolveMatchmakingErrorKey(payload: unknown): TranslationKey {
   const serialized = serialize(payload).toLowerCase();
   const rule = MATCHMAKING_ERROR_RULES.find(({ marker }) =>

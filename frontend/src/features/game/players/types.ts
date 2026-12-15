@@ -1,3 +1,7 @@
+/**
+ * Player facing directions, texture frame types, roster hex colors, and label helpers.
+ */
+
 import {
   PLAYER_COLORS,
   type GamePlayerSnapshot,
@@ -13,14 +17,17 @@ export type PlayerDirection = (typeof PLAYER_DIRECTIONS)[number];
 
 export const DEFAULT_PLAYER_DIRECTION: PlayerDirection = 'DOWN';
 
-export type PlayerTextureSet = Partial<Record<PlayerDirection, Texture>>;
+/** Idle pose and ordered walk-cycle frames for a single facing direction. */
+export interface PlayerFrames {
+  idle: Texture;
+  walk: Texture[];
+}
+
+export type PlayerTextureSet = Partial<Record<PlayerDirection, PlayerFrames>>;
 
 const DIRECTION_EPSILON = 0.001;
 
-/**
- * Devuelve la dirección de movimiento a partir del desplazamiento.
- * Conserva la última dirección (devuelve `null`) si no hay movimiento.
- */
+/** Returns the dominant facing direction from a movement delta, or `null` if stationary. */
 export function directionFromDelta(
   dx: number,
   dy: number
@@ -49,6 +56,7 @@ export const PLAYER_COLOR_HEX: Record<PlayerColor, number> = {
 
 const LABEL_FALLBACK_LENGTH = 8;
 
+/** Returns the player's trimmed display name, falling back to a truncated ID. */
 export function getPlayerLabel(
   player: Pick<GamePlayerSnapshot, 'id' | 'displayName'>
 ): string {

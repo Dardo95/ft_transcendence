@@ -154,22 +154,40 @@ describe('continuous movement', () => {
     expect(alice.position.x).toBeGreaterThan(1.64);
   });
 
-  it('does not over-correct a badly misaligned player', () => {
+  it('slides gradually around a moderate corner misalignment instead of sticking', () => {
+    const session = createCornerSession(
+      'corner-slide-test',
+      HORIZONTAL_CORNER_MAP
+    );
+    const alice = session.players.get('alice')!;
+
+    // Descentrado 0.40 casillas del centro (dentro del margen de 0.48):
+    // desliza gradualmente hacia y=1.5 y entra limpio en el pasillo.
+    alice.position = { x: 2.5, y: 1.9 };
+
+    setPlayerMovementInput(session, 'alice', RIGHT);
+    updatePlayerMovement(session, 0.25);
+
+    expect(alice.position.x).toBeGreaterThan(2.7);
+    expect(alice.position.y).toBeLessThan(1.72);
+  });
+
+  it('does not over-correct a player facing a solid wall', () => {
     const session = createCornerSession(
       'corner-limit-test',
       HORIZONTAL_CORNER_MAP
     );
     const alice = session.players.get('alice')!;
 
-    // Centrar esta posición requeriría más de los cuatro píxeles
-    // de tolerancia: el bloque debe seguir siendo infranqueable.
-    alice.position = { x: 2.5, y: 1.8 };
+    // En la propia fila del bloque (y=2.1): el centro de fila (2.5) está
+    // bloqueado por el muro y no debe deslizar hacia otra fila.
+    alice.position = { x: 2.5, y: 2.1 };
 
     setPlayerMovementInput(session, 'alice', RIGHT);
     updatePlayerMovement(session, 0.1);
 
     expect(alice.position.x).toBeLessThanOrEqual(2.700001);
-    expect(alice.position.y).toBeCloseTo(1.8);
+    expect(alice.position.y).toBeCloseTo(2.1);
   });
 
   it('falls back to older directions and restores the priority when clear', () => {

@@ -1,4 +1,8 @@
-// Represents the public information of a user that can be shared with others.
+/**
+ * Shared user profile, account update, and block-list types.
+ * Used by: backend users/friends controllers and frontend profile/friends views.
+ */
+
 export interface UserPublic {
   id: number;
   username: string;
@@ -19,7 +23,8 @@ export interface UserPrivate extends UserPublic {
 export interface UpdateProfileInput {
   username?: string;
   email?: string;
-  currentPassword?: string; // required to change the email
+  /** Required when changing the email address. */
+  currentPassword?: string;
 }
 
 // Possible outcomes of a profile update operation.
@@ -45,7 +50,8 @@ export interface ChangePasswordResponse {
 
 // Represents a blocked user, including the friendship row ID and the public information of the blocked user.
 export interface BlockedUser {
-  id: number; // friendship row id
+  /** Friendship row ID. */
+  id: number;
   createdAt: string;
-  user: UserPublic; // the blocked user
+  user: UserPublic;
 }

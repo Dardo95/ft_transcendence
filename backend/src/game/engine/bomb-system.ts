@@ -1,3 +1,4 @@
+/** Bomb placement validation and tile pass-through tracking for active sessions. */
 import { overlapsTile, type Position } from '@transcendence/shared';
 
 import { getTerrainAt } from './game-board.js';
@@ -33,13 +34,7 @@ export type PlaceBombResult =
     };
 
 /**
- * Coloca una bomba en la casilla que ocupa el jugador.
- *
- * El llamador proporciona un ID único para la bomba.
- * nowMs debe proceder del reloj del servidor.
- *
- * No programa la detonación todavía: eso se implementará
- * en el sistema de simulación.
+ * Places a bomb on the tile occupied by the player; detonation is handled by the simulation tick.
  */
 export function placeBomb(
   session: GameSession,
@@ -62,7 +57,7 @@ export function placeBomb(
     return { success: false, reason: 'GAME_NOT_RUNNING' };
   }
 
-  // Los clientes externos nunca pueden colocar bombas en nombre de un bot.
+  // External clients must never place bombs on behalf of a bot.
   if (player.isBot && !options?.allowBot) {
     return { success: false, reason: 'BOT_CONTROLLED' };
   }
@@ -75,8 +70,7 @@ export function placeBomb(
     return { success: false, reason: 'INVALID_TIME' };
   }
 
-  // Las bombas siempre ocupan una casilla entera,
-  // aunque el jugador se desplace con coordenadas decimales.
+  // Bombs always occupy an integer tile even though players move with fractional coordinates.
   const tilePosition: Position = {
     x: Math.floor(player.position.x),
     y: Math.floor(player.position.y),
@@ -105,8 +99,7 @@ export function placeBomb(
     };
   }
 
-  // Permitir que quienes ya estaban dentro de la casilla
-  // puedan salir, pero no volver a entrar después.
+  // Allow players already overlapping this tile to walk out, but not re-enter once they leave.
   const passThroughPlayerIds = new Set<string>();
 
   for (const candidate of session.players.values()) {
@@ -115,7 +108,7 @@ export function placeBomb(
     }
   }
 
-  // El propietario debe poder salir siempre.
+  // The owner must always be able to leave the tile.
   passThroughPlayerIds.add(player.id);
 
   const bomb: BombState = {
@@ -126,7 +119,7 @@ export function placeBomb(
     placedAtMs: nowMs,
     detonateAtMs: nowMs + session.settings.bombFuseMs,
 
-    // El alcance queda fijado al colocar la bomba.
+    // Blast radius is snapshotted at placement time.
     blastRadius: player.blastRadius,
 
     passThroughPlayerIds,

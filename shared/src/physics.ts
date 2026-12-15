@@ -1,3 +1,8 @@
+/**
+ * Shared game physics: continuous movement, gradual corner sliding, bomb explosions, and power-ups.
+ * Used by: backend game engine (`movement`, `explosion`, `power-up` systems) and frontend Rules demo.
+ */
+
 import type {
   MovementDirection,
   MovementInput,
@@ -9,10 +14,6 @@ import type {
 } from "./game.js";
 import { overlapsTile, PLAYER_HALF_SIZE } from "./overtime.js";
 
-/**
- * Tipos mínimos del estado físico. No dependen de NestJS, PixiJS, Node ni
- * del modelo de sesión concreto de cada consumidor.
- */
 export interface PhysicsBomb {
   id: string;
   ownerId: string;
@@ -44,17 +45,17 @@ export interface PhysicsPowerUp {
 export interface PowerUpPlayerStats extends PhysicsPlayer {
   bombCapacity: number;
   blastRadius: number;
-  /** El consumidor elige la unidad: tiles/s en backend o nivel en la demo. */
+  /** Caller chooses the unit: tiles/s in backend or integer level in the demo. */
   speed: number;
 }
 
 export type TerrainGrid = readonly (readonly TerrainType[])[];
 
 const DIRECTIONS: readonly Position[] = [
-  { x: 0, y: -1 }, // Arriba
-  { x: 0, y: 1 }, // Abajo
-  { x: -1, y: 0 }, // Izquierda
-  { x: 1, y: 0 }, // Derecha
+  { x: 0, y: -1 },
+  { x: 0, y: 1 },
+  { x: -1, y: 0 },
+  { x: 1, y: 0 },
 ];
 
 const MOVEMENT_DIRECTIONS: readonly MovementDirection[] = ["up", "down", "left", "right"];
@@ -68,15 +69,13 @@ const STOPPED_MOVEMENT: MovementInput = {
 
 const COLLISION_EPSILON = 1e-9;
 const MAX_SUBSTEP_DISTANCE = 0.05;
-const WORLD_PIXELS_PER_TILE = 64;
-const CORNER_CORRECTION_STEP = 1 / WORLD_PIXELS_PER_TILE;
-const MAX_CORNER_CORRECTION = 4 / WORLD_PIXELS_PER_TILE;
+const MAX_CORNER_CORRECTION = 0.48;
 
 function tileKey(position: Position): string {
   return `${position.x},${position.y}`;
 }
 
-/** Devuelve null para coordenadas fuera del tablero. */
+/** Returns null for coordinates outside the board. */
 export function terrainAt(tiles: TerrainGrid, x: number, y: number): TerrainType | null {
   if (
     !Number.isInteger(x) ||
@@ -92,10 +91,7 @@ export function terrainAt(tiles: TerrainGrid, x: number, y: number): TerrainType
   return tiles[y][x] ?? null;
 }
 
-/**
- * Normaliza el formato actual y el anterior de entrada. Una lista conserva
- * el orden de prioridad; el objeto legacy solo admite una dirección.
- */
+/** Normalizes both priority-array input and legacy single-direction object input. */
 export function normalizeMovementPriorities(
   input: MovementPriorityInput | MovementInput,
 ): MovementPriorityInput | null {
@@ -123,6 +119,7 @@ export function normalizeMovementPriorities(
   return directions;
 }
 
+/** Converts a single active direction into a four-way boolean `MovementInput`. */
 export function movementInputForDirection(direction?: MovementDirection): MovementInput {
   return {
     up: direction === "up",
@@ -145,10 +142,7 @@ function directionVector(direction: MovementDirection): Position {
   }
 }
 
-/**
- * Colisión autoritativa con terreno y bombas. Los jugadores que ya estaban
- * dentro de una bomba al colocarla pueden salir, pero no volver a entrar.
- */
+/** Checks terrain and bomb collisions; players inside a bomb they just placed can still walk out. */
 export function collidesWithPhysicsObstacle(
   position: WorldPosition,
   playerId: string,
@@ -174,7 +168,7 @@ export function collidesWithPhysicsObstacle(
   return collidesWithPhysicsBomb(position, playerId, bombs);
 }
 
-/** Comprueba exclusivamente las bombas (útil para consultas de compatibilidad). */
+/** Checks collisions against active bombs only, respecting pass-through exemptions. */
 export function collidesWithPhysicsBomb(
   position: WorldPosition,
   playerId: string,
@@ -210,39 +204,37 @@ function movePlayerStep(
     return { position: next, moved: true };
   }
 
-  // Al rozar una esquina, solo se permite corregir el eje perpendicular.
+  // When grazing a corner, find the tile center along the perpendicular axis.
   const perpendicularPosition = direction.x !== 0 ? position.y : position.x;
   const perpendicularCenter = Math.floor(perpendicularPosition) + 0.5;
-  const correctionDirection = Math.sign(perpendicularCenter - perpendicularPosition);
+  const distanceToCenter = perpendicularCenter - perpendicularPosition;
 
-  if (correctionDirection === 0) {
+  if (distanceToCenter === 0 || Math.abs(distanceToCenter) > MAX_CORNER_CORRECTION) {
     return { position, moved: false };
   }
 
-  const correctionSteps = Math.floor(MAX_CORNER_CORRECTION / CORNER_CORRECTION_STEP);
+  // Only slide if the corridor ahead is actually clear once centered.
+  const centeredNext =
+    direction.x !== 0
+      ? { x: next.x, y: perpendicularCenter }
+      : { x: perpendicularCenter, y: next.y };
 
-  for (let step = 1; step <= correctionSteps; step++) {
-    const correction = correctionDirection * step * CORNER_CORRECTION_STEP;
-    const corrected =
-      direction.x !== 0
-        ? { x: position.x, y: position.y + correction }
-        : { x: position.x + correction, y: position.y };
-    const correctedNext = {
-      x: corrected.x + direction.x * distance,
-      y: corrected.y + direction.y * distance,
-    };
-
-    if (
-      collidesWithPhysicsObstacle(corrected, playerId, tiles, bombs) ||
-      collidesWithPhysicsObstacle(correctedNext, playerId, tiles, bombs)
-    ) {
-      continue;
-    }
-
-    return { position: correctedNext, moved: true };
+  if (collidesWithPhysicsObstacle(centeredNext, playerId, tiles, bombs)) {
+    return { position, moved: false };
   }
 
-  return { position, moved: false };
+  // Slide gradually toward the corridor center without teleporting sideways.
+  const slide = Math.sign(distanceToCenter) * Math.min(distance, Math.abs(distanceToCenter));
+  const corrected =
+    direction.x !== 0
+      ? { x: position.x, y: position.y + slide }
+      : { x: position.x + slide, y: position.y };
+
+  if (collidesWithPhysicsObstacle(corrected, playerId, tiles, bombs)) {
+    return { position, moved: false };
+  }
+
+  return { position: corrected, moved: true };
 }
 
 export interface MovePlayerOptions {
@@ -261,10 +253,7 @@ export interface MovePlayerResult {
   moved: boolean;
 }
 
-/**
- * Movimiento continuo compartido por servidor y demo. Usa subpasos de 0,05
- * casillas, prioridades de teclas y la corrección de esquinas del backend.
- */
+/** Advances a player in 0.05-tile substeps with key priorities and gradual corner sliding. */
 export function movePlayerWithCollisions(options: MovePlayerOptions): MovePlayerResult {
   const { playerId, speedTilesPerSecond, priorities, deltaSeconds, tiles, bombs = [] } = options;
   let position = { ...options.position };
@@ -311,6 +300,7 @@ export function movePlayerWithCollisions(options: MovePlayerOptions): MovePlayer
   return { position, movementInput, moved };
 }
 
+/** Returns true once a player has walked completely clear of a bomb they were allowed to pass through. */
 export function shouldReleaseBombPassThrough(
   playerId: string,
   position: WorldPosition,
@@ -327,7 +317,7 @@ export interface BombExplosionCalculation {
   chainedBombIds: string[];
 }
 
-/** Calcula un único rayo en cruz sin modificar el tablero. */
+/** Computes a single cross-shaped blast without mutating the board. */
 export function calculateBombExplosion(
   tiles: TerrainGrid,
   bomb: Pick<PhysicsBomb, "id" | "position" | "blastRadius">,
@@ -393,9 +383,8 @@ export interface ResolveBombExplosionsResult {
 }
 
 /**
- * Resuelve las detonaciones vencidas y toda su cadena de forma determinista.
- * El tablero no se muta: los muros se devuelven para que cada consumidor
- * actualice su propio estado después de calcular todos los rayos.
+ * Deterministically resolves expired bombs and chain reactions without mutating the board
+ * so callers can apply destroyed walls after all rays are computed.
  */
 export function resolveBombExplosions(
   options: ResolveBombExplosionsOptions,
@@ -453,6 +442,7 @@ export function resolveBombExplosions(
   };
 }
 
+/** Filters explosions that are still active at `nowMs`. */
 export function activePhysicsExplosions(
   explosions: readonly PhysicsExplosion[],
   nowMs: number,
@@ -465,7 +455,7 @@ export interface ExplosionHit {
   killerId: string | null;
 }
 
-/** Devuelve una sola baja por jugador y el propietario de una llama rival. */
+/** Returns at most one hit per player, attributing the kill to a rival flame when present. */
 export function findPlayersHitByExplosions(
   players: readonly PhysicsPlayer[],
   explosions: readonly PhysicsExplosion[],
@@ -512,10 +502,7 @@ function readRandom(random: () => number): number {
   return value;
 }
 
-/**
- * Calcula los drops de los muros destruidos. La fuente aleatoria y la creación
- * de IDs se inyectan para mantener el módulo independiente de Node/browser.
- */
+/** Computes power-up drops for destroyed walls with injected RNG and ID factory. */
 export function spawnPowerUpsFromDestroyedWalls(
   tiles: TerrainGrid,
   destroyedWalls: readonly Position[],
@@ -585,11 +572,7 @@ export interface CollectPowerUpsResult {
   collected: { powerUpId: string; playerId: string; type: PowerUpType }[];
 }
 
-/**
- * Recogida compartida de mejoras. La conversión/unidad de velocidad queda
- * parametrizada para usar exactamente la misma regla con el modelo del juego
- * (tiles/s) y con el contador de niveles de la demo.
- */
+/** Applies power-up pickups for alive players not standing in active flames. */
 export function collectPowerUps(options: CollectPowerUpsOptions): CollectPowerUpsResult {
   const updatedPlayers = options.players.map((player) => ({ ...player }));
   const playerById = new Map(updatedPlayers.map((player) => [player.id, player]));

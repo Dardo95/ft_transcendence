@@ -1,3 +1,4 @@
+/** Paginated match history table for the signed-in player with mobile cards. */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {

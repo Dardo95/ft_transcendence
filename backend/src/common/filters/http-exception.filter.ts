@@ -1,3 +1,4 @@
+/** Global NestJS HTTP exception filter returning a uniform `{ statusCode, error, message }` body. */
 import {
   type ArgumentsHost,
   Catch,

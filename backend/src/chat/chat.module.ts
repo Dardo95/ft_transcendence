@@ -1,3 +1,4 @@
+/** Chat feature module wiring ChatGateway with auth, lobby, Prisma, and realtime registries. */
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { ChatGateway } from './chat.gateway.js';

@@ -1,39 +1,34 @@
+/**
+ * Zustand store coordinating match exit confirmation across the app.
+ */
 import { create } from 'zustand';
 
 /**
- * Guardia de salida de una partida (GAME-F-17).
- *
- * Mientras hay una partida de servidor en vuelo (`armed`),
- * cualquier salida —botón Salir, logout, navegación interna o
- * cerrar la pestaña— pasa por `request`, que abre el modal de
- * confirmación en vez de actuar directamente. Fuera de partida
- * `request` ejecuta la acción sin más (cero overhead).
- *
- * No:
- * - Interceptar el botón "atrás" del navegador (BrowserRouter
- *   no soporta `useBlocker` sin migrar a data router).
- * - Demo ni a los espectadores: lo decide `GameViewport`
+ * Intercepts match exits while a live server match is active (`armed`);
+ * outside a match `request` runs `proceed` immediately.
+ * Browser back navigation is not intercepted (BrowserRouter lacks `useBlocker`);
+ * demo and spectator exclusion is managed by `GameViewport`.
  */
 
 export interface MatchGuardState {
-  /** true solo con partida de servidor en juego y sin espectar. */
+  /** True only during an active non-spectator server match. */
   armed: boolean;
-  /** Abandono (derrota) registrado por `GameViewport`. */
+  /** Abandon callback registered by `GameViewport`. */
   abandon: (() => void) | null;
-  /** Modal visible. */
+  /** Whether the confirmation modal is visible. */
   open: boolean;
-  /** Salida aplazada hasta que el jugador elija. */
+  /** Deferred exit action awaiting player confirmation. */
   pending: PendingMatchExit | null;
   arm: (abandon: () => void) => void;
   disarm: () => void;
-  /** Pide confirmación; sin partida en vuelo ejecuta `proceed`. */
+  /** Opens confirmation when armed, or runs `proceed` immediately otherwise. */
   request: (exit: {
     abandon?: (() => void) | null;
     proceed: () => void;
   }) => void;
-  /** Abandonar (derrota) y continuar. */
+  /** Abandons the match (loss) and continues the deferred exit. */
   confirmAbandon: () => void;
-  /** Cerrar el modal sin actuar. */
+  /** Closes the modal without leaving. */
   cancel: () => void;
 }
 

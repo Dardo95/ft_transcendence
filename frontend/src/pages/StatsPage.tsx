@@ -1,3 +1,4 @@
+/** Statistics page combining global arena metrics, leaderboard, and personal match history. */
 import { useEffect, useState } from 'react';
 import { Globe, History, Loader2, TriangleAlert, Trophy } from 'lucide-react';
 import { useLanguage } from '../locales/useLanguage';
@@ -48,6 +49,7 @@ export function StatsPage() {
   return (
     <div className={UI.shell.page}>
       <div className={UI.shell.containerMedium}>
+        {/* Page header card */}
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
             <Trophy className={UI.icon.xs} aria-hidden="true" />
@@ -63,6 +65,7 @@ export function StatsPage() {
           </p>
         </Card>
 
+        {/* Global arena overview */}
         <Card className={UI.card.section}>
           <div className={UI.row.header}>
             <h2 className={UI.text.friendTitleProfile}>
@@ -127,6 +130,7 @@ export function StatsPage() {
           )}
         </Card>
 
+        {/* Player leaderboard */}
         {state.status === 'success' && (
           <Card className={UI.card.section}>
             <div className={UI.row.header}>
@@ -147,6 +151,7 @@ export function StatsPage() {
           </Card>
         )}
 
+        {/* Personal match history */}
         <Card className={UI.card.section}>
           <div className={UI.row.header}>
             <h2 className={UI.text.friendTitleProfile}>

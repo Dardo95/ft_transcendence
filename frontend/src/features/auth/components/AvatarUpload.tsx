@@ -1,10 +1,11 @@
+/** Avatar upload control that validates, square-crops, previews, and persists user avatars. */
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Loader2 } from 'lucide-react';
-import { cropImageToSquare } from '../../../lib/imageCrop';
+import { cropImageToSquare } from '../utils/imageCrop';
 import { useLanguage } from '../../../locales/useLanguage';
 import { Button } from '../../../components/ui/button';
 import { UI } from '@/components/layout/layoutStyles';
-import { useAutoDismiss } from '@/lib/useAutoDismiss';
+import { useAutoDismiss } from '@/hooks/useAutoDismiss';
 import type { TranslationKey } from '../../../locales/translations';
 import { validateAvatarFile } from '../utils/validation';
 import defaultAvatar from '../../../assets/default.jpg';
@@ -29,7 +30,7 @@ export function AvatarUpload({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const previewUrlRef = useRef<string | null>(null);
 
-  // Clean up the object URL when the component unmounts or when a new preview is set.
+  // Revoke any active preview object URL on unmount to avoid leaking memory.
   useEffect(() => {
     return () => {
       if (previewUrlRef.current) {
@@ -38,7 +39,6 @@ export function AvatarUpload({
     };
   }, []);
 
-  // Handle file input change event to validate, crop, and upload the avatar.
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -55,7 +55,6 @@ export function AvatarUpload({
     setIsUploading(true);
 
     try {
-      // Crop image to a 1:1 square ratio before uploading.
       const croppedBlob = await cropImageToSquare(file, 400);
 
       if (previewUrlRef.current) {

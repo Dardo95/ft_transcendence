@@ -14,7 +14,7 @@ const harness = vi.hoisted(() => ({
   abandonSpy: vi.fn(),
 }));
 
-vi.mock('@/features/game', () => ({
+vi.mock('@/features/game/components/GameViewport', () => ({
   GameViewport: ({
     onSnapshotUpdate,
     onJoinFailure,
@@ -78,6 +78,7 @@ function makeSnapshot(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
     gameId: 'game-1',
     mode: 'PUBLIC',
     status: 'RUNNING',
+    serverNowMs: 60_000,
     elapsedMs: 30_000,
     board: { width: 13, height: 11, tiles: [] },
     players: [

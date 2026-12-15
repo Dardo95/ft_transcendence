@@ -1,3 +1,4 @@
+/** Client-side validators for auth forms, profile edits, and avatar uploads. */
 import type { TranslationKey } from '@/locales/translations';
 import {
   AVATAR_MAX_BYTES,

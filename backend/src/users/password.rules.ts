@@ -1,3 +1,4 @@
+/** class-validator decorator enforcing the shared password strength rules. */
 import { applyDecorators } from '@nestjs/common';
 import { IsString, Matches } from 'class-validator';
 import {
@@ -6,7 +7,7 @@ import {
   PASSWORD_REGEX,
 } from '@transcendence/shared';
 
-// class-validator decorator for DTO fields that carry a new password.
+/** Validates a new password against the shared password regex. */
 export function IsPassword() {
   return applyDecorators(
     IsString(),

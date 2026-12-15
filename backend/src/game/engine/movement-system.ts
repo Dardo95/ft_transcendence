@@ -1,3 +1,4 @@
+/** Player movement input validation and continuous movement/collision stepping. */
 import {
   movementInputForDirection,
   movePlayerWithCollisions,
@@ -25,10 +26,7 @@ function isActiveGame(session: GameSession): boolean {
   return session.status === 'RUNNING' || session.status === 'OVERTIME';
 }
 
-/**
- * Valida el emisor y guarda las prioridades de movimiento aceptadas.
- * La normalización cardinal es compartida con la demo.
- */
+/** Validates the sender and stores normalized cardinal movement priorities. */
 export function setPlayerMovementInput(
   session: GameSession,
   playerId: string,
@@ -64,9 +62,8 @@ export function setPlayerMovementInput(
 }
 
 /**
- * Avanza el movimiento de los jugadores durante deltaSeconds. La geometría,
- * la colisión, los subpasos y la corrección de esquinas viven en shared; aquí
- * solo se adapta el estado mutable del servidor.
+ * Advances all living players by deltaSeconds using the shared collision solver
+ * and releases bomb pass-through flags once players clear a bomb tile.
  */
 export function updatePlayerMovement(
   session: GameSession,

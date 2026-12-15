@@ -1,3 +1,4 @@
+/** Account registration and Google OAuth form with client-side validation and post-auth redirect. */
 import { useEffect, useRef, useState } from 'react';
 import { MailIcon, UserIcon } from 'lucide-react';
 import { useLanguage } from '../../../locales/useLanguage';
@@ -34,7 +35,6 @@ export function RegisterForm() {
   const register = useAuthStore((state) => state.register);
   const redirectAfterAuth = useAuthRedirect();
 
-  // Handle form submission for user registration: validate inputs, call register, and redirect on success.
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clearError();
@@ -79,38 +79,33 @@ export function RegisterForm() {
     }
   }
 
-  // Clear the error for a specific field.
   function clearFieldError(field: keyof RegisterFormErrors) {
     if (!fieldErrors[field]) return;
 
     setFieldErrors((current) => ({ ...current, [field]: undefined }));
   }
 
-  // Update the state for each input field and clear any existing field error when the user types.
   function updateUsername(value: string) {
     setUsername(value);
     clearFieldError('username');
   }
 
-  // Update the state for each input field and clear any existing field error when the user types.
   function updateEmail(value: string) {
     setEmail(value);
     clearFieldError('email');
   }
 
-  // Update the state for each input field and clear any existing field error when the user types.
   function updatePassword(value: string) {
     setPassword(value);
     clearFieldError('password');
   }
 
-  // Update the state for each input field and clear any existing field error when the user types.
   function updateConfirmPassword(value: string) {
     setConfirmPassword(value);
     clearFieldError('confirmPassword');
   }
 
-  // Focus the error message when an authentication error occurs.
+  // Move focus to the error banner for screen-reader announcement.
   const errorRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (authErrorKey && errorRef.current) {
@@ -120,7 +115,7 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className={UI.form.container}>
-      {/* Header of the Form */}
+      {/* Header & auth error banner */}
       <div className="mb-6">
         <h2 className={UI.text.formTitle}>
           {t('auth.register.heading') || 'Join to enjoy the game!'}{' '}
@@ -142,6 +137,7 @@ export function RegisterForm() {
         </div>
       )}
 
+      {/* Registration fields */}
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="register-username">
@@ -273,7 +269,7 @@ export function RegisterForm() {
         </Field>
       </FieldGroup>
 
-      {/* Separator */}
+      {/* OAuth divider & Google login */}
       <div className={UI.form.divider}>
         <div className={UI.form.dividerLine} />
         <span className={UI.form.dividerLabel}>
@@ -282,7 +278,6 @@ export function RegisterForm() {
         <div className={UI.form.dividerLine} />
       </div>
 
-      {/* Google OAuth */}
       <Button
         type="button"
         variant="outline"

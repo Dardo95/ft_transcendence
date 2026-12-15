@@ -1,3 +1,4 @@
+/** HTTP endpoints for registration, login, session lookup, logout, and Google OAuth. */
 import {
   Body,
   Controller,
@@ -30,6 +31,7 @@ export class AuthController {
     return process.env.PUBLIC_URL || 'https://localhost:8443';
   }
 
+  /** Creates a new account and sets the HTTP-only access token cookie. */
   @Post('register')
   async register(
     @Body() data: RegisterDto,
@@ -44,6 +46,7 @@ export class AuthController {
     };
   }
 
+  /** Authenticates credentials and sets the HTTP-only access token cookie. */
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -59,11 +62,13 @@ export class AuthController {
     };
   }
 
+  /** Returns the currently authenticated user from the access token cookie, or null. */
   @Get('session')
   session(@Req() req: Request) {
     return this.authService.getSession(req.cookies?.access_token);
   }
 
+  /** Clears the access token cookie to end the current session. */
   @Post('logout')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
@@ -75,21 +80,21 @@ export class AuthController {
     };
   }
 
+  /** Sets a CSRF state cookie and redirects the user to Google OAuth consent. */
   @Get('google')
   googleLogin(@Req() req: Request, @Res() res: Response) {
     const frontendUrl = this.getFrontendUrl();
 
-    // Google solo acepta volver a la URL registrada (PUBLIC_URL o localhost).
-    // Si el usuario entró por otro host, primero lo pasamos a esa URL para
-    // que la cookie de state quede ahí.
+    // Google only redirects to the registered URL (PUBLIC_URL or localhost);
+    // redirect other hosts there first so the OAuth state cookie is stored on
+    // the same host as the callback.
     if (req.hostname !== new URL(frontendUrl).hostname) {
       return res.redirect(`${frontendUrl}/api/auth/google`);
     }
 
     const callbackUrl = `${frontendUrl}/api/auth/google/callback`;
 
-    // Valor aleatorio que Google nos devolverá tal cual en el callback.
-    // Si no coincide con la cookie, el login no lo empezó este navegador.
+    // Random CSRF token echoed back by Google; must match the cookie on callback.
     const state = randomBytes(16).toString('hex');
     res.cookie('oauth_state', state, {
       httpOnly: true,
@@ -113,6 +118,7 @@ export class AuthController {
     return res.redirect(googleUrl);
   }
 
+  /** Validates the OAuth state, exchanges the Google code for a session cookie, and redirects. */
   @Get('google/callback')
   async googleCallback(
     @Query('code') code: string | undefined,
@@ -124,11 +130,11 @@ export class AuthController {
     const callbackUrl = `${frontendUrl}/api/auth/google/callback`;
     const loginErrorUrl = `${frontendUrl}/login?error=oauth`;
 
-    // El state solo sirve una vez: lo leemos y borramos la cookie.
+    // Consume the one-time state cookie before validating.
     const expectedState = req.cookies?.oauth_state;
     res.clearCookie('oauth_state', { path: '/api/auth/google' });
 
-    // Sin code (p. ej. el usuario canceló) o con state distinto: rechazamos.
+    // Reject if the user cancelled (no code) or the CSRF state does not match.
     if (!code || !state || !expectedState || state !== expectedState) {
       return res.redirect(loginErrorUrl);
     }

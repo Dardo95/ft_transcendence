@@ -1,6 +1,28 @@
-import type { GamePlayerSnapshot } from '@transcendence/shared';
-import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
+/**
+ * Pixi sprite for a single player with delayed linear snapshot interpolation,
+ * walk/idle animation, floor shadow, focus highlight ring, and detached nameplate.
+ */
 
+import type { GamePlayerSnapshot } from '@transcendence/shared';
+import {
+  Container,
+  Graphics,
+  Sprite,
+  Texture,
+  type DestroyOptions,
+} from 'pixi.js';
+
+import {
+  PLAYER_SHADOW_OFFSET_Y_RATIO,
+  WALK_FRAME_MS,
+  idleShadowAlpha,
+  idleShadowScaleX,
+  itemPhase,
+  walkFrameIndex,
+  walkShadowAlpha,
+  walkShadowScaleX,
+} from '../animation/motion';
+import { createFloorShadow } from '../animation/shadowShape';
 import { TILE_SIZE } from '../map/TileMap';
 import { entityDepth } from '../pixi/depth';
 import {
@@ -16,6 +38,7 @@ import {
   PLAYER_DIRECTIONS,
   type PlayerColor,
   type PlayerDirection,
+  type PlayerFrames,
   type PlayerTextureSet,
 } from './types';
 
@@ -24,44 +47,105 @@ const PLATE_PADDING_X = 6;
 const PLATE_PADDING_Y = 3;
 const PLATE_RADIUS = 4;
 const DEAD_ALPHA = 0.35;
+/** Side views alternate stride frames only (torso stays still). */
+const LEGS_ONLY_DIRECTIONS: readonly PlayerDirection[] = ['LEFT', 'RIGHT'];
+/** Grace period before returning to idle after stopping (prevents flicker). */
+const IDLE_GRACE_MS = 100;
 
+const NAME_TAG_FONT_SIZE = 12;
+const NAME_TAG_SUPERSAMPLE = 2;
+const NAME_TAG_PAD_X = 2;
+const NAME_TAG_PAD_Y = 1;
+
+interface NameTagTexture {
+  texture: Texture;
+  width: number;
+  height: number;
+  /** True if owned by this sprite and must be destroyed on refresh/teardown. */
+  owned: boolean;
+}
+
+/** Renders a player's display name to an offscreen canvas texture. */
+function createNameTagTexture(label: string): NameTagTexture {
+  const fallbackWidth =
+    Math.ceil(label.length * NAME_TAG_FONT_SIZE * 0.6) + NAME_TAG_PAD_X * 2;
+  const fallbackHeight = NAME_TAG_FONT_SIZE + NAME_TAG_PAD_Y * 2;
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+
+  if (!context) {
+    return {
+      texture: Texture.EMPTY,
+      width: fallbackWidth,
+      height: fallbackHeight,
+      owned: false,
+    };
+  }
+
+  const font = `700 ${NAME_TAG_FONT_SIZE}px monospace`;
+
+  context.font = font;
+
+  const metrics = context.measureText(label);
+  const ascent = metrics.actualBoundingBoxAscent || NAME_TAG_FONT_SIZE;
+  const descent = metrics.actualBoundingBoxDescent || 0;
+  const width = Math.ceil(metrics.width) + NAME_TAG_PAD_X * 2;
+  const height = Math.ceil(ascent + descent) + NAME_TAG_PAD_Y * 2;
+
+  canvas.width = Math.ceil(width * NAME_TAG_SUPERSAMPLE);
+  canvas.height = Math.ceil(height * NAME_TAG_SUPERSAMPLE);
+
+  context.setTransform(NAME_TAG_SUPERSAMPLE, 0, 0, NAME_TAG_SUPERSAMPLE, 0, 0);
+  context.font = font;
+  context.fillStyle = '#f8fafc';
+  context.fillText(label, NAME_TAG_PAD_X, NAME_TAG_PAD_Y + ascent);
+
+  const texture = Texture.from(canvas);
+
+  texture.source.scaleMode = 'linear';
+  texture.source.autoGenerateMipmaps = false;
+
+  return { texture, width, height, owned: true };
+}
+
+/** Renderable player entity driven by authoritative server or demo snapshots. */
 export class PlayerSprite extends Container {
   readonly playerId: string;
 
   private readonly body: Sprite;
   private readonly highlightRing = new Graphics();
   /**
-   * Placa de nombre. Vive en la `labelLayer` de la escena (la
-   * monta `PlayerLayer`), no como hijo del sprite, para quedar
-   * por encima de cajas y muros; el sprite sincroniza aquí
-   * posición, alfa y orden en cada actualización.
+   * Detached nameplate container mounted in `labelLayer` by `PlayerLayer` so it
+   * renders above crates and walls; position, alpha, and zIndex are synced here.
    */
   readonly nameGroup = new Container();
   private readonly namePlate = new Graphics();
-  private readonly nameTag: Text;
+  private readonly nameTag: Sprite;
+  private ownedNameTagTexture: Texture | null;
   private readonly textures: PlayerTextureSet;
+  private readonly shadow: Graphics;
+  /** Per-player phase offset so floor shadows do not breathe in lockstep. */
+  private readonly shadowPhase: number;
+  private walkFrame = 0;
+  private walkElapsedMs = 0;
+  private idleElapsedMs = IDLE_GRACE_MS;
 
   private direction: PlayerDirection = DEFAULT_PLAYER_DIRECTION;
 
-  // Par de snapshots en reproducción con retardo: se muestra
-  // `prev*` avanzando linealmente hacia `curr*` desde la
-  // llegada de este último. Anclar a las posiciones del
-  // servidor (y no a donde esté el sprite) mantiene la
-  // velocidad constante en tiempo real y evita el patrón de
-  // frames lentos/rápidos que se veía como tirones.
+  // Delayed snapshot pair: renders `prev*` advancing linearly toward `curr*`
+  // from `curr*`'s arrival. Anchoring to server positions keeps speed constant
+  // and avoids the slow/fast stutter caused by chasing the latest point.
   private prevX = 0;
   private prevY = 0;
   private currX = 0;
   private currY = 0;
-  // Instante de escena en que llegó cada uno del par.
   private prevArrivalMs = 0;
   private currArrivalMs = 0;
   private sceneMs = 0;
   private renderedX = 0;
   private renderedY = 0;
   private hasPosition = false;
-  // Última etiqueta pintada en la placa: si no cambia, no se
-  // redibuja el Graphics (se haría en cada snapshot, 20 Hz).
+  // Cache last rendered label to avoid redrawing Graphics on every 20 Hz snapshot.
   private lastLabel = '';
 
   constructor(
@@ -80,15 +164,14 @@ export class PlayerSprite extends Container {
     this.body.height = TILE_SIZE;
     this.body.roundPixels = true;
 
-    this.nameTag = new Text({
-      text: getPlayerLabel(player),
-      style: {
-        fontFamily: 'monospace',
-        fontSize: 12,
-        fontWeight: 'bold',
-        fill: 0xf8fafc,
-      },
-    });
+    const nameTagTexture = createNameTagTexture(getPlayerLabel(player));
+
+    this.ownedNameTagTexture = nameTagTexture.owned
+      ? nameTagTexture.texture
+      : null;
+    this.nameTag = new Sprite(nameTagTexture.texture);
+    this.nameTag.width = nameTagTexture.width;
+    this.nameTag.height = nameTagTexture.height;
     this.nameTag.anchor.set(0.5, 1);
 
     this.nameGroup.addChild(this.namePlate, this.nameTag);
@@ -100,9 +183,11 @@ export class PlayerSprite extends Container {
       .stroke({ color: PLAYER_COLOR_HEX[color], width: 3, alpha: 0.95 });
     this.highlightRing.visible = false;
 
-    // `nameGroup` no se añade aquí: `PlayerLayer` lo monta en la
-    // capa de placas al crear el sprite.
-    this.addChild(this.highlightRing, this.body);
+    this.shadow = createFloorShadow(PLAYER_SHADOW_OFFSET_Y_RATIO);
+    this.shadowPhase = itemPhase(player.id.charCodeAt(0) || 0);
+
+    // `nameGroup` is mounted separately in `labelLayer` by `PlayerLayer`.
+    this.addChild(this.shadow, this.highlightRing, this.body);
 
     this.layoutNameTag();
     this.setPlayer(player);
@@ -116,7 +201,7 @@ export class PlayerSprite extends Container {
 
     if (label !== this.lastLabel) {
       this.lastLabel = label;
-      this.nameTag.text = label;
+      this.refreshNameTag(label);
       this.layoutNameTag();
     }
 
@@ -144,11 +229,9 @@ export class PlayerSprite extends Container {
       return;
     }
 
-    // El par se desplaza: el snapshot vigente pasa a `prev*`
-    // y el nuevo ocupa `curr*`. La reproducción arranca en la
-    // llegada (edad 0 → posición `prev*`), un snapshot por
-    // detrás, lo que deja el retraso constante y la velocidad
-    // exactamente la del servidor.
+    // Shift the interpolation pair: previous `curr*` becomes `prev*` and the
+    // new snapshot becomes `curr*`, keeping playback one snapshot behind at
+    // constant server speed.
     this.prevX = this.currX;
     this.prevY = this.currY;
     this.prevArrivalMs = this.currArrivalMs;
@@ -175,10 +258,8 @@ export class PlayerSprite extends Container {
 
     this.sceneMs += deltaMs;
 
-    // Edad desde la llegada de `curr*`: alcanza la duración
-    // (intervalo medido) justo cuando debe llegar el siguiente
-    // snapshot; si este tarda, el sprite espera en `curr*`
-    // (`segmentPosition` acota la edad a la duración).
+    // Clamped inside `segmentPosition`: if the next snapshot arrives late, the
+    // sprite waits at `curr*` instead of overshooting.
     const age = this.sceneMs - this.currArrivalMs;
     const duration = segmentDuration(this.currArrivalMs - this.prevArrivalMs);
 
@@ -188,9 +269,12 @@ export class PlayerSprite extends Container {
     this.position.set(Math.round(this.renderedX), Math.round(this.renderedY));
     this.zIndex = entityDepth(this.renderedY);
     this.syncNameGroup();
+
+    this.animateBody(deltaMs);
+    this.animateShadow();
   }
 
-  private currentTexture(): Texture {
+  private currentFrames(): PlayerFrames | undefined {
     const preferred = this.textures[this.direction];
 
     if (preferred) {
@@ -198,18 +282,106 @@ export class PlayerSprite extends Container {
     }
 
     for (const direction of PLAYER_DIRECTIONS) {
-      const texture = this.textures[direction];
+      const frames = this.textures[direction];
 
-      if (texture) {
-        return texture;
+      if (frames) {
+        return frames;
       }
     }
 
-    return Texture.EMPTY;
+    return undefined;
+  }
+
+  private currentTexture(): Texture {
+    const frames = this.currentFrames();
+
+    if (!frames) {
+      return Texture.EMPTY;
+    }
+
+    const walk = frames.walk;
+
+    if (this.isVisuallyMoving() && walk.length > 0) {
+      const cycle = LEGS_ONLY_DIRECTIONS.includes(this.direction)
+        ? 'legs'
+        : 'full';
+
+      return walk[walkFrameIndex(this.walkFrame, walk.length, cycle)];
+    }
+
+    return frames.idle;
   }
 
   private applyTexture(): void {
-    this.body.texture = this.currentTexture();
+    const texture = this.currentTexture();
+
+    // Avoid redundant texture reassignment on every update tick.
+    if (this.body.texture !== texture) {
+      this.body.texture = texture;
+    }
+  }
+
+  private isMoving(): boolean {
+    return this.prevX !== this.currX || this.prevY !== this.currY;
+  }
+
+  private isVisuallyMoving(): boolean {
+    return this.isMoving() || this.idleElapsedMs < IDLE_GRACE_MS;
+  }
+
+  private animateBody(deltaMs: number): void {
+    if (this.isMoving()) {
+      this.idleElapsedMs = 0;
+      this.walkElapsedMs += deltaMs;
+
+      while (this.walkElapsedMs >= WALK_FRAME_MS) {
+        this.walkElapsedMs -= WALK_FRAME_MS;
+        this.walkFrame += 1;
+      }
+    } else if (this.idleElapsedMs < IDLE_GRACE_MS) {
+      this.idleElapsedMs += deltaMs;
+
+      if (this.idleElapsedMs >= IDLE_GRACE_MS) {
+        this.walkElapsedMs = 0;
+        this.walkFrame = 0;
+      }
+    } else {
+      this.walkElapsedMs = 0;
+      this.walkFrame = 0;
+    }
+
+    this.applyTexture();
+  }
+
+  private animateShadow(): void {
+    const elapsedMs = this.sceneMs + this.shadowPhase;
+
+    if (this.isVisuallyMoving()) {
+      this.shadow.scale.x = walkShadowScaleX(elapsedMs);
+      this.shadow.alpha = walkShadowAlpha(elapsedMs);
+    } else {
+      this.shadow.scale.x = idleShadowScaleX(elapsedMs);
+      this.shadow.alpha = idleShadowAlpha(elapsedMs);
+    }
+  }
+
+  private refreshNameTag(label: string): void {
+    const next = createNameTagTexture(label);
+
+    this.nameTag.texture = next.texture;
+    this.nameTag.width = next.width;
+    this.nameTag.height = next.height;
+
+    const owned = this.ownedNameTagTexture;
+
+    this.ownedNameTagTexture = next.owned ? next.texture : null;
+    owned?.destroy(true);
+  }
+
+  override destroy(options?: DestroyOptions): void {
+    this.ownedNameTagTexture?.destroy(true);
+    this.ownedNameTagTexture = null;
+    super.destroy(options);
   }
 
   private layoutNameTag(): void {
@@ -235,8 +407,6 @@ export class PlayerSprite extends Container {
   }
 
   private snapTo(x: number, y: number): void {
-    // Par con origen y destino iguales: posición exacta y
-    // reproducción detenida en el destino.
     this.prevX = x;
     this.prevY = y;
     this.currX = x;
@@ -246,6 +416,9 @@ export class PlayerSprite extends Container {
     this.renderedX = x;
     this.renderedY = y;
     this.hasPosition = true;
+    this.idleElapsedMs = IDLE_GRACE_MS;
+    this.walkElapsedMs = 0;
+    this.walkFrame = 0;
 
     this.position.set(Math.round(x), Math.round(y));
     this.zIndex = entityDepth(this.renderedY);
@@ -254,10 +427,6 @@ export class PlayerSprite extends Container {
     this.applyTexture();
   }
 
-  /**
-   * La placa vive fuera del sprite (`labelLayer`): copiar su
-   * transformación la mantiene pegada al cuerpo, muerta incluida.
-   */
   private syncNameGroup(): void {
     this.nameGroup.position.set(this.x, this.y);
     this.nameGroup.zIndex = this.zIndex;

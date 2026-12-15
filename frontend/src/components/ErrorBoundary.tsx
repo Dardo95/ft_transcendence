@@ -1,14 +1,4 @@
-/**
- * Global render error boundary.
- * Category: Application Component
- *
- * Responsible for:
- * - Catching unexpected React render errors across routes.
- * - Presenting a styled recovery screen with navigation back to a safe route.
- *
- * Does not:
- * - Handle API or WebSocket errors (those are handled per feature).
- */
+/** Global React error boundary with a styled recovery screen and route-based reset. */
 
 import { Component, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';

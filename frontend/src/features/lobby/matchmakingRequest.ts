@@ -1,6 +1,7 @@
+/** Maps local lobby matchmaking payloads to the backend gateway request format. */
 import type { MatchmakingPayload } from './types';
 
-/** Forma de `mode` que espera el gateway (`game:matchmaking`). */
+/** Game mode union expected by the backend `game:matchmaking` gateway event. */
 export type ServerGameMode = 'PUBLIC' | 'PRIVATE' | 'PRACTICE';
 
 export interface ServerMatchmakingRequest {
@@ -15,7 +16,7 @@ const MODE_TO_SERVER: Record<MatchmakingPayload['mode'], ServerGameMode> = {
   public: 'PUBLIC',
 };
 
-/** Traduce el payload local del lobby al protocolo del backend. */
+/** Convert a local lobby matchmaking payload into the backend request shape. */
 export function toServerMatchmakingRequest(
   payload: MatchmakingPayload
 ): ServerMatchmakingRequest {

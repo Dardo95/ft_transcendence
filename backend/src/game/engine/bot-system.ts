@@ -1,3 +1,4 @@
+/** Server-side practice bot AI step using the shared bot decision engine. */
 import {
   BOT_AI_TUNING,
   initialBotBrainState,
@@ -20,10 +21,7 @@ function movementToPriorities(input: MovementInput): MovementPriorityInput {
   return [];
 }
 
-/**
- * Ejecuta el cerebro compartido para los bots vivos cuando la partida
- * de práctica se configuró en modo `active`.
- */
+/** Steps the shared AI brain for all living bots in active-mode practice matches. */
 export function updatePracticeBots(
   session: GameSession,
   nowMs: number,

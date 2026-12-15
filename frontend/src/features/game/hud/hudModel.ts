@@ -1,3 +1,6 @@
+/**
+ * Pure HUD view-model builders, match clock formatting, and alert window helpers.
+ */
 import {
   GAME_DEFAULTS,
   TIMING_DEFAULTS,
@@ -12,19 +15,13 @@ import type { HudStatKey } from './hudGate';
 export const MATCH_DURATION_MS = GAME_DEFAULTS.matchDurationMs;
 
 /**
- * Aviso breve del HUD (se limpia solo tras `TIMING_DEFAULTS.hudFlashMs`):
- * `statUp` al recoger un power-up, con los stats que subieron
- * para resaltar solo esas cajas, y `bombRejected` cuando el
- * servidor rechaza una bomba por capacidad.
+ * Brief HUD flash event cleared after `TIMING_DEFAULTS.hudFlashMs`:
+ * `statUp` highlights upgraded stat boxes; `bombRejected` flashes bomb capacity.
  */
 export type HudFlash =
   { kind: 'statUp'; stats: readonly HudStatKey[] } | { kind: 'bombRejected' };
 
-/**
- * true si la caja `key` debe resaltarse con el aviso activo:
- * el stat que subió con `statUp`, o las bombas cuando el
- * servidor rechaza la colocación.
- */
+/** Returns true if the given stat box should highlight for the active HUD flash. */
 export function isStatHighlighted(
   flash: HudFlash | null,
   key: HudStatKey
@@ -107,10 +104,7 @@ function buildPlayerHud(
   };
 }
 
-/**
- * Estado de la tarjeta del jugador local: bombas disponibles
- * = capacidad menos las que sigue teniendo en el aire.
- */
+/** Builds the local player's HUD state (available bombs = capacity minus active bombs). */
 export function buildLocalHud(
   players: readonly GamePlayerSnapshot[],
   bombs: readonly BombSnapshot[],
@@ -125,7 +119,7 @@ export function buildLocalHud(
   return buildPlayerHud(local, bombs);
 }
 
-/** Rivales (sin el local), tope de 3 como en FRONTEND_STYLE. */
+/** Builds up to 3 rival entries (excluding the local player). */
 export function buildRivalHud(
   players: readonly GamePlayerSnapshot[],
   localPlayerId: string
@@ -148,7 +142,7 @@ export function countAlivePlayers(
   return players.filter((player) => player.alive).length;
 }
 
-/** Cuenta atrás: tiempo restante de la partida, sin bajar de 0. */
+/** Returns remaining match time in milliseconds, clamped to 0. */
 export function remainingMatchMs(
   elapsedMs: number,
   durationMs: number = MATCH_DURATION_MS
@@ -156,11 +150,7 @@ export function remainingMatchMs(
   return Math.max(0, durationMs - elapsedMs);
 }
 
-/**
- * Reloj de la partida para el HUD: "MM:SS" durante el tiempo
- * regular y "+MM:SS" durante la muerte súbita. Lo comparten
- * el topbar y la caja de tiempo del HUD fullscreen.
- */
+/** Formats the match clock as "MM:SS" in regulation and "+MM:SS" in overtime. */
 export function formatMatchClock(
   model: Pick<HudModel, 'clockMs' | 'isOvertime' | 'overtimeElapsedMs'>
 ): string {
@@ -171,11 +161,7 @@ export function formatMatchClock(
   return formatClock(model.clockMs);
 }
 
-/**
- * Aviso de muerte súbita: visible solo los primeros
- * `windowMs` de overtime, justo cuando el reloj regular
- * llega a 0 y empiezan a cerrar los muros.
- */
+/** Returns true during the opening `windowMs` of sudden-death overtime. */
 export function showSuddenDeathAlert(
   model: Pick<HudModel, 'isOvertime' | 'overtimeElapsedMs'>,
   windowMs = TIMING_DEFAULTS.gameWarningWindowMs
@@ -183,12 +169,7 @@ export function showSuddenDeathAlert(
   return model.isOvertime && model.overtimeElapsedMs < windowMs;
 }
 
-/**
- * Cuenta atrás de los últimos veinte segundos del tiempo
- * regular: el aviso aparece al abrirse la ventana de 20 s y
- * solo dura 5 s (se oculta al quedar menos de 15). Solo
- * antes del overtime.
- */
+/** Returns true for the first `windowMs` after entering the final-seconds threshold (pre-overtime). */
 export function showFinalSecondsAlert(
   model: Pick<HudModel, 'isOvertime' | 'clockMs'>,
   thresholdMs = 20_000,
@@ -201,7 +182,7 @@ export function showFinalSecondsAlert(
   );
 }
 
-/** "MM:SS" con redondeo hacia arriba: 165 000 → "02:45". */
+/** Formats milliseconds as "MM:SS" rounded up (e.g. 165000 -> "02:45"). */
 export function formatClock(ms: number): string {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
   const minutes = Math.floor(totalSeconds / 60);
@@ -210,7 +191,7 @@ export function formatClock(ms: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-/** Modelo completo que consume el HUD (topbar + sidebar). */
+/** Builds the complete HUD model consumed by the topbar, sidebar, and fullscreen overlay. */
 export function buildHudModel(
   players: readonly GamePlayerSnapshot[],
   bombs: readonly BombSnapshot[],

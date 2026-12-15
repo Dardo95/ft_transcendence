@@ -1,3 +1,4 @@
+/** Transition status banner displayed while a launched match is opening. */
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '@/locales/useLanguage';

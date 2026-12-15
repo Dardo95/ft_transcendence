@@ -1,3 +1,5 @@
+/** Persisted Zustand store holding the user's selected UI language. */
+
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { SupportedLanguage } from './translations';

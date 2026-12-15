@@ -1,7 +1,10 @@
+/**
+ * Hook resolving and caching player avatar URLs for HUD and sidebar rosters.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 
-import { ApiError, apiFetch } from '@/api/api';
+import { ApiError, apiFetch } from '@/lib/api';
 import type { UserPublic } from '@transcendence/shared';
 
 export interface PlayerAvatarTarget {

@@ -1,3 +1,4 @@
+/** Main lobby page orchestrating match config, matchmaking, active-match recovery, and social panels. */
 import {
   useCallback,
   useEffect,
@@ -16,7 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { FriendList } from '@/features/friends/components/FriendListCard';
 import { GlobalChat } from '@/features/chat/components/GlobalChat';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { gameSocket } from '@/lib/socket';
 import { fetchActiveGameId } from '@/features/lobby/activeMatch';
 import { useLanguage } from '@/locales/useLanguage';
@@ -36,7 +37,6 @@ import { LobbyWorkspace } from '@/features/lobby/components/LobbyWorkspace';
 
 import { getSavedCharacterColor } from '../features/game/hud/rosterColors';
 import {
-  QUICK_GAME_SETTINGS,
   type GameMode,
   type GameSettings,
   type MapId,
@@ -81,10 +81,7 @@ function getGameSocketConnected() {
   return gameSocket.connected;
 }
 
-/**
- * Safety net for the transition state: if navigation never completes after
- * the server accepted the match, the lobby must not stay blocked forever.
- */
+/** Lobby page coordinating socket status, host/guest config sync, and matchmaking. */
 export function LobbyPage() {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -432,7 +429,7 @@ export function LobbyPage() {
     if (isGuest) {
       if (mode === 'practice') {
         if (!guestPracticeMode) {
-          setLocalSettings({ ...QUICK_GAME_SETTINGS });
+          setLocalSettings({ ...DEFAULT_GAME_SETTINGS });
         }
         setGuestPracticeMode(true);
       } else {
@@ -441,14 +438,15 @@ export function LobbyPage() {
       return;
     }
 
-    // Public matches always use the server-fixed values. Switching from public
-    // to practice/private loads the Quick preset while preserving user edits
-    // when toggling between practice and private.
+    // Public matches always use the server-fixed values. Entering a
+    // configurable mode starts with Classic settings; users can choose Quick
+    // explicitly from the settings presets. Preserve edits when switching
+    // between practice and private.
     const nextSettings =
       mode === 'public'
         ? { ...DEFAULT_GAME_SETTINGS }
         : selectedMode === 'public'
-          ? { ...QUICK_GAME_SETTINGS }
+          ? { ...DEFAULT_GAME_SETTINGS }
           : { ...settings };
 
     setLocalMode(mode);
@@ -555,8 +553,10 @@ export function LobbyPage() {
 
   return (
     <div className="text-foreground mx-auto mb-auto w-full max-w-[1440px]">
+      {/* Connection status banner */}
       <LobbyTopBanner isGameConnected={isGameConnected} />
 
+      {/* Main lobby workspace */}
       <LobbyWorkspace
         selectedMode={selectedMode}
         onModeChange={handleModeChange}
@@ -573,6 +573,7 @@ export function LobbyPage() {
         onStart={handleStartMatchmaking}
         onCancelSearch={handleCancelSearch}
       >
+        {/* Matchmaking & lobby notifications */}
         <LobbyNotificationBoard
           error={error}
           gameError={gameError}
@@ -590,6 +591,7 @@ export function LobbyPage() {
           activeGameId={activeGameId}
         />
 
+        {/* Social panels: friends & global chat */}
         <FriendList
           onSpectate={(gameId) => {
             navigate(`/game/${gameId}?mode=spectator`);

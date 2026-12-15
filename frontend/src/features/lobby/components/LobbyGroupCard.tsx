@@ -1,3 +1,4 @@
+/** Lobby party card displaying player slots, character color picker, and quick friend invites. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Send, UserPlus, Users, X } from 'lucide-react';
 import {
@@ -12,7 +13,7 @@ import charBlueUrl from '@/assets/sprites/char_blue_spritesheet.png';
 import charGreenUrl from '@/assets/sprites/char_green_spritesheet.png';
 import charRedUrl from '@/assets/sprites/char_red_spritesheet.png';
 import charYellowUrl from '@/assets/sprites/char_yellow_spritesheet.png';
-import { ApiError, apiFetch } from '@/api/api';
+import { ApiError, apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -23,7 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UI } from '@/components/layout/layoutStyles';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
-import { useLobbyStore } from '@/features/chat/store/useLobbyStore';
+import { useLobbyStore } from '@/features/lobby/store/useLobbyStore';
 import { useFriendsStore } from '@/features/friends/store/useFriendsStore';
 import {
   assignRosterColors,
@@ -166,6 +167,7 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
     <Card className={UI.lobbyStatus.card}>
       {lobby ? (
         <div className={UI.lobbyStatus.stack}>
+          {/* Header & host badge */}
           <div className={UI.lobbyStatus.header}>
             <div className={UI.lobbyStatus.titleGroup}>
               <Users
@@ -185,6 +187,7 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
             )}
           </div>
 
+          {/* Player slots & quick invite */}
           <ul className={UI.lobbyStatus.slotsGrid}>
             {slots.map(({ color, member }, index) => {
               const spriteUrl = CHARACTER_SPRITES[color];
@@ -360,6 +363,7 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
             })}
           </ul>
 
+          {/* Character color picker */}
           <div
             className={`${UI.lobbySettings.colorRow} mt-0 ${
               disabled ? 'opacity-60 select-none' : ''
@@ -417,6 +421,7 @@ export function LobbyGroupCard({ disabled = false }: LobbyGroupCardProps) {
             </div>
           </div>
 
+          {/* Group actions */}
           {lobby.members.length > 1 && (
             <Button type="button" variant="destructive" onClick={leaveLobby}>
               {t('app.lobby.leaveGroup') || 'Leave group'}

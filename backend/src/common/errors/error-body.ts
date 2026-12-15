@@ -1,4 +1,4 @@
-// Error shapes shared by every HTTP endpoint and every WebSocket handler.
+/** Shared HTTP and WebSocket error response shapes and message normalization helper. */
 
 /** Body of every HTTP error response. */
 export interface HttpErrorBody {

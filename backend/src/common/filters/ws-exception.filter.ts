@@ -1,3 +1,4 @@
+/** WebSocket exception filter emitting `{ status: 'error', event, message }` on `exception`. */
 import {
   type ArgumentsHost,
   Catch,

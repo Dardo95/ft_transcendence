@@ -1,3 +1,4 @@
+/** Incoming friend request cards with accept and reject actions. */
 import { useState } from 'react';
 import { toast } from 'sonner';
 

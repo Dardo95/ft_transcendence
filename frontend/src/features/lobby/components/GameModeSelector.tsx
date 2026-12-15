@@ -1,3 +1,4 @@
+/** Collapsible selector card for choosing Practice, Private, or Public game mode. */
 import { useId } from 'react';
 import {
   Bot,
@@ -10,7 +11,7 @@ import {
 } from 'lucide-react';
 
 import { useLanguage } from '@/locales/useLanguage';
-import { useCollapsibleState } from '@/lib/useCollapsibleState';
+import { useCollapsibleState } from '@/hooks/useCollapsibleState';
 
 import { Card } from '@/components/ui/card';
 import { UI } from '@/components/layout/layoutStyles';

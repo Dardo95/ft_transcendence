@@ -1,3 +1,4 @@
+/** Team overview page showcasing the four ft_transcendence developers and links. */
 import { useLanguage } from '../locales/useLanguage';
 import { Icons } from '../components/ui/icons';
 import { Card } from '@/components/ui/card';
@@ -110,7 +111,7 @@ export function AboutUsPage() {
   return (
     <div className={UI.shell.page}>
       <div className={UI.shell.containerTight}>
-        {/* Header Section */}
+        {/* Page header card */}
         <Card className={UI.card.headerCompact}>
           <div className={UI.badge.headerSecondary}>
             <span>{t('app.aboutUs.teamBadge') || '42 Madrid Team'}</span>
@@ -125,16 +126,15 @@ export function AboutUsPage() {
           </p>
         </Card>
 
-        {/* Team Members Grid */}
+        {/* Team member cards grid */}
         <section className={UI.shell.grid2Medium}>
           {TEAM_MEMBERS.map((member) => (
             <Card
               key={member.id}
               className={`${UI.card.sectionCompact} ${UI.row.interactive} flex flex-col justify-between`}
             >
-              {/* Member Top Area: Avatar & Name */}
+              {/* Member avatar & role */}
               <div className="flex items-start gap-3.5">
-                {/* Circular Avatar */}
                 <div
                   className={
                     member.accent === 'secondary'
@@ -165,7 +165,7 @@ export function AboutUsPage() {
                 </div>
               </div>
 
-              {/* Contributions & Assigned Work */}
+              {/* Contributions summary */}
               <div className="my-2 flex-1">
                 <h3 className={`mb-1 ${UI.text.sublabel}`}>
                   {t('app.aboutUs.contributionsLabel') ||
@@ -176,7 +176,7 @@ export function AboutUsPage() {
                 </p>
               </div>
 
-              {/* Social Links (GitHub, LinkedIn, School42, Bomberman Account) */}
+              {/* Social & profile links */}
               <div className={UI.list.socialGrid}>
                 <a
                   href={member.githubUrl}

@@ -1,3 +1,4 @@
+/** Per-namespace active Socket.IO session registry enforcing one browser session per user. */
 import { Injectable, Logger } from '@nestjs/common';
 import type { Socket } from 'socket.io';
 import type { WsUser } from '../auth/ws-jwt-auth.service.js';
@@ -16,7 +17,7 @@ interface UserSession {
 export class SocketRegistryService {
   private readonly logger = new Logger(SocketRegistryService.name);
 
-  // namespace -> (userId -> sesión activa)
+  // namespace -> (userId -> active session)
   private readonly sessions = new Map<string, Map<number, UserSession>>();
 
   register(namespace: string, userId: number, socket: Socket): void {
@@ -39,8 +40,8 @@ export class SocketRegistryService {
       this.logger.debug(
         `Replacing session for user ${userId} (${namespace}): ${current.sockets.size} socket(s) out`
       );
-      // Se registra la nueva sesión antes de expulsar la anterior, para que
-      // sus desconexiones no se tomen como la salida del usuario.
+      // Register the new session before disconnecting the previous one so its
+      // disconnect events are not treated as the user going offline.
       byUser.set(userId, {
         sessionId,
         sockets: new Map([[socket.id, socket]]),
@@ -90,9 +91,8 @@ export class SocketRegistryService {
   }
 
   /**
-   * Presencia autoritativa mientras el proceso está vivo. A diferencia de
-   * `User.isOnline`, no se queda obsoleta tras un reinicio del backend: si
-   * no hay socket registrado, el usuario está offline.
+   * Authoritative in-memory presence. Unlike `User.isOnline`, this cannot go
+   * stale across backend restarts: no registered socket means offline.
    */
   isOnline(namespace: string, userId: number): boolean {
     return this.sessions.get(namespace)?.has(userId) ?? false;
@@ -116,7 +116,7 @@ export class SocketRegistryService {
 
   private sessionIdOf(socket: Socket): string {
     const user = socket.data.user as WsUser | undefined;
-    // Sin sesión conocida, cada socket es su propia sesión.
+    // Without a known session ID, each socket acts as its own session.
     return user?.sessionId ?? socket.id;
   }
 }

@@ -1,3 +1,4 @@
+/** User lookup, search, profile/email/password updates, and avatar file management. */
 import {
   BadRequestException,
   ForbiddenException,
@@ -61,6 +62,7 @@ export class UsersService {
     private readonly registry: SocketRegistryService
   ) {}
 
+  /** Fetches the private profile for a user ID or throws NotFoundException. */
   async findPrivateById(id: number): Promise<UserPrivate> {
     const user = await this.prisma.user.findUnique({
       where: { id },
@@ -72,6 +74,7 @@ export class UsersService {
     return toUserPrivate(user);
   }
 
+  /** Fetches a user's public profile with live online status or throws NotFoundException. */
   async findByUsername(username: string): Promise<UserPublic> {
     const user = await this.prisma.user.findUnique({
       where: { username },
@@ -83,6 +86,7 @@ export class UsersService {
     return toUserPublic(user, this.registry.isOnline('chat', user.id));
   }
 
+  /** Searches users case-insensitively by username and returns a paginated list with online status. */
   async search(dto: SearchUsersDto) {
     const page = dto.page ?? 1;
     const limit = dto.limit ?? 20;
@@ -109,6 +113,7 @@ export class UsersService {
     };
   }
 
+  /** Validates and updates a user's username or email, returning a structured outcome. */
   async updatePrivate(
     id: number,
     input: UpdateProfileInput
@@ -204,6 +209,7 @@ export class UsersService {
     }
   }
 
+  /** Verifies the current password and stores a new argon2 password hash for local accounts. */
   async changePassword(
     id: number,
     dto: ChangePasswordDto
@@ -245,6 +251,7 @@ export class UsersService {
     return { message: 'Password updated' };
   }
 
+  /** Writes a new avatar file to disk, updates the user's avatar URL, and cleans up the previous upload. */
   async updateAvatar(
     userId: number,
     file: { buffer: Buffer; mimetype: string }

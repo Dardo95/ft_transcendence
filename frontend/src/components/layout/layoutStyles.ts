@@ -1,12 +1,6 @@
 /**
- * Theme-bound UI design tokens wired to the rgba() CSS variables in src/index.css.
- * Plain Tailwind strings only: no wrapper components, no stylesheets.
- * Every visual surface resolves through the semantic tokens mapped in @theme inline
- * so pages, primitives, and the in-match HUD share one source of truth.
- *
- * Only genuinely reused base primitives live as top-level `const`s;
- * single-use tokens are written directly inside `UI`.
- * Category: UI Design Tokens
+ * Theme-bound Tailwind UI design tokens wired to the CSS variables in src/index.css.
+ * Reused base primitives live at top level; single-use tokens live directly inside `UI`.
  */
 
 /* Shared base primitives (reused across multiple tokens) */
@@ -143,7 +137,7 @@ export const UI = {
     headerLogoButton:
       'inline-flex max-w-full cursor-pointer items-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:pointer-events-auto',
     headerLogoLine:
-      'block h-auto max-h-6 w-auto max-w-full object-contain sm:h-[28.8px] sm:max-h-none md:h-[33.6px]',
+      'block h-6 w-auto max-w-full object-contain sm:h-[28.8px] md:h-[33.6px]',
     drawerHeader:
       'border-border flex items-center justify-center border-b pt-5 pb-4',
     drawerCloseBtn: `absolute top-3 right-3 ${NAV_ICON_BTN}`,

@@ -1,5 +1,7 @@
+/** Queries and aggregates per-user statistics, paginated match history, and global leaderboards. */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { GameMode } from '@prisma/client';
+import { STATS_LIMITS } from '@transcendence/shared';
 import { PrismaService } from '../database/prisma.service.js';
 import { MatchHistoryQueryDto } from './dto/match-history-query.dto.js';
 
@@ -83,6 +85,7 @@ function resolvePlayerResult(player: PlayerResultSource): MatchPlayerResult {
 export class StatsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Fetches a user by ID and computes their aggregated match statistics. */
   async getByUserId(userId: number): Promise<UserStats> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -96,6 +99,7 @@ export class StatsService {
     return this.buildStats(user);
   }
 
+  /** Fetches a user by username and computes their aggregated match statistics. */
   async getByUsername(username: string): Promise<UserStats> {
     const user = await this.prisma.user.findUnique({
       where: { username },
@@ -109,12 +113,13 @@ export class StatsService {
     return this.buildStats(user);
   }
 
+  /** Returns a paginated list of completed matches involving the given user. */
   async getMatches(
     userId: number,
     query: MatchHistoryQueryDto
   ): Promise<MatchHistoryPage> {
     const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
+    const limit = query.limit ?? STATS_LIMITS.matchHistoryPageSize;
 
     const where = { players: { some: { userId } } };
 
@@ -207,7 +212,10 @@ export class StatsService {
     };
   }
 
-  async getGlobalStats(limit = 10): Promise<GlobalStats> {
+  /** Aggregates platform-wide player, match, kill, and map totals alongside the ranked leaderboard. */
+  async getGlobalStats(
+    limit = STATS_LIMITS.leaderboardLimit
+  ): Promise<GlobalStats> {
     const [users, matches, matchPlayers] = await Promise.all([
       this.prisma.user.findMany({
         select: { id: true, username: true, avatarUrl: true, xp: true },

@@ -1,3 +1,4 @@
+/** Match outcome evaluation, elimination timestamping, and draw/winner resolution. */
 import type { GameSession } from './game-state.js';
 
 export interface GameOutcomeUpdate {
@@ -15,12 +16,7 @@ function getAlivePlayerIds(session: GameSession): string[] {
     .sort();
 }
 
-/**
- * Comprueba si la partida ha terminado y actualiza
- * su estado cuando existe un ganador o un empate.
- *
- * nowMs debe proceder del reloj del servidor.
- */
+/** Checks whether the match has ended and updates session status for a winner or draw. */
 export function checkGameOutcome(
   session: GameSession,
   nowMs: number
@@ -31,7 +27,7 @@ export function checkGameOutcome(
 
   const alivePlayerIds = getAlivePlayerIds(session);
 
-  // Una partida finalizada nunca se modifica de nuevo.
+  // A finished session is immutable.
   if (session.status === 'FINISHED') {
     return {
       finished: true,
@@ -42,15 +38,14 @@ export function checkGameOutcome(
     };
   }
 
-  // Apunta cuándo cae cada jugador, sea cual sea la causa (explosión,
-  // muerte súbita o desconexión). Sirve para el empate y las posiciones.
+  // Record when each player died regardless of cause (bomb, overtime, or disconnect) for tiebreakers and rankings.
   for (const player of session.players.values()) {
     if (!player.alive && player.eliminatedAtMs === undefined) {
       player.eliminatedAtMs = nowMs;
     }
   }
 
-  // No se puede ganar o empatar durante la cuenta atrás.
+  // A match cannot end during countdown.
   if (session.status !== 'RUNNING' && session.status !== 'OVERTIME') {
     return {
       finished: false,
@@ -61,7 +56,6 @@ export function checkGameOutcome(
     };
   }
 
-  // La partida continúa mientras haya más de un superviviente.
   if (alivePlayerIds.length > 1) {
     return {
       finished: false,

@@ -1,3 +1,7 @@
+/**
+ * PixiJS floor shadow graphic factory matching the lobby radial-gradient shadow.
+ */
+
 import { Graphics } from 'pixi.js';
 
 import { TILE_SIZE } from '../map/TileMap';
@@ -11,13 +15,14 @@ import {
 } from './motion';
 
 /**
- * Elipse de suelo estilo lobby: su radial-gradient aproximado con
- * anillos concéntricos. Se dibuja una vez; por frame solo cambian
- * `scale.x` y `alpha` desde `motion.ts`.
+ * Draws a concentric-ring floor shadow once; only `scale.x` and `alpha` animate per frame.
+ * Power-ups use `SHADOW_OFFSET_Y_RATIO` (hopping above); players pass `PLAYER_SHADOW_OFFSET_Y_RATIO`.
  */
-export function createFloorShadow(): Graphics {
+export function createFloorShadow(
+  offsetYRatio = SHADOW_OFFSET_Y_RATIO
+): Graphics {
   const shadow = new Graphics();
-  const offsetY = TILE_SIZE * SHADOW_OFFSET_Y_RATIO;
+  const offsetY = TILE_SIZE * offsetYRatio;
   const radiusX = TILE_SIZE * SHADOW_RX_RATIO;
   const radiusY = TILE_SIZE * SHADOW_RY_RATIO;
 

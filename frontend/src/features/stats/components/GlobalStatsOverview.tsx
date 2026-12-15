@@ -1,3 +1,4 @@
+/** Summary grid displaying platform-wide player, match, kill, and map totals. */
 import { useLanguage } from '@/locales/useLanguage';
 import { UI } from '@/components/layout/layoutStyles';
 import { MAP_NAMES } from '@/features/game/map/mapNames';

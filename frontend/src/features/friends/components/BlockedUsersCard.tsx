@@ -1,3 +1,4 @@
+/** Profile card listing blocked users with per-user unblock and retry actions. */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Ban, Unlock } from 'lucide-react';
@@ -10,11 +11,6 @@ import defaultAvatar from '@/assets/default.jpg';
 
 import { useFriendsStore } from '../store/useFriendsStore';
 
-/**
- * Blocked users management card.
- * Lists every user blocked by the authenticated account and allows
- * unblocking them one by one.
- */
 export function BlockedUsersCard() {
   const { t } = useLanguage();
   const blockedUsers = useFriendsStore((state) => state.blockedUsers);

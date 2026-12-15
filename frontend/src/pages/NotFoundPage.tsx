@@ -1,3 +1,4 @@
+/** 404 fallback page showing the requested path and quick navigation links. */
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../locales/useLanguage';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
@@ -47,7 +48,7 @@ export function NotFoundPage() {
   return (
     <div className={UI.shell.page}>
       <div className={UI.shell.container}>
-        {/* Header Section */}
+        {/* 404 error card */}
         <Card className={UI.card.header}>
           <div className={UI.badge.header}>
             <FileQuestion className={UI.icon.xs} aria-hidden="true" />
@@ -62,7 +63,6 @@ export function NotFoundPage() {
               'The page you are looking for does not exist, has been moved, or the URL is incorrect.'}
           </p>
 
-          {/* Requested path */}
           <div className={UI.badge.metaRow}>
             <span className={UI.text.small}>
               {t('app.notFound.requestedPath') || 'Requested path'}
@@ -70,7 +70,6 @@ export function NotFoundPage() {
             <span className={UI.badge.metaPillMono}>{location.pathname}</span>
           </div>
 
-          {/* Primary & secondary navigation actions */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg">
               <Link to={homePath}>
@@ -85,7 +84,7 @@ export function NotFoundPage() {
           </div>
         </Card>
 
-        {/* Quick links to open informational pages */}
+        {/* Quick navigation shortcuts */}
         <Card className={UI.card.section}>
           <h2 className={UI.text.sectionTitle}>
             {t('app.notFound.quickLinks') || 'Quick Navigation'}

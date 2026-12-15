@@ -1,9 +1,14 @@
+/**
+ * PixiJS container layer managing active `ExplosionView` instances and expiring finished ones.
+ */
+
 import type { ExplosionSnapshot } from '@transcendence/shared';
 import { Container } from 'pixi.js';
 
 import { ExplosionView } from './ExplosionView';
 import type { FxTextureMap } from './textures';
 
+/** Renders and updates active explosions by diffing snapshots by explosion ID. */
 export class ExplosionLayer extends Container {
   private readonly views = new Map<string, ExplosionView>();
 
@@ -13,6 +18,7 @@ export class ExplosionLayer extends Container {
     this.textures = textures;
   }
 
+  /** Diffs incoming explosion snapshots, creating, updating, or removing views as needed. */
   setExplosions(explosions: readonly ExplosionSnapshot[]): void {
     const currentIds = new Set(explosions.map((explosion) => explosion.id));
 
@@ -40,6 +46,7 @@ export class ExplosionLayer extends Container {
     }
   }
 
+  /** Advances explosion animations and tears down expired views. */
   update(nowMs: number): void {
     for (const [id, view] of this.views) {
       view.update(nowMs);

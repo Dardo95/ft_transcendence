@@ -1,3 +1,5 @@
+/** Dropdown control for switching the active UI language. */
+
 import { Globe } from 'lucide-react';
 import { useLanguage } from '../../locales/useLanguage';
 import type { SupportedLanguage } from '../../locales/translations';

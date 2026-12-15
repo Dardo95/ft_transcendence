@@ -1,3 +1,4 @@
+/** Application entrypoint configuring HTTP middleware, validation, static uploads, and exception handling. */
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';

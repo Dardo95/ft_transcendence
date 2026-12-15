@@ -1,3 +1,4 @@
+/** Privacy policy page configured with GDPR highlights and legal sections. */
 import { Cookie, EyeOff, Lock, Scale, ShieldCheck } from 'lucide-react';
 import { LegalPageLayout } from '@/features/legal/components/LegalPageLayout';
 import type { LegalPageContent } from '@/features/legal/types';

@@ -1,3 +1,4 @@
+/** 404 fallback view rendered when a requested player profile does not exist. */
 import { useLanguage } from '../../../locales/useLanguage';
 import { Link } from 'react-router-dom';
 
@@ -26,7 +27,6 @@ export function ProfilePageUnknown() {
               'The profile you are looking for could not be found. Check the URL or return to the lobby.'}
           </p>
 
-          {/* Requested path */}
           <div className={UI.badge.metaRow}>
             <span className={UI.text.small}>
               {t('app.notFound.requestedPath') || 'Requested path'}

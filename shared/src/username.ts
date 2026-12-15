@@ -1,14 +1,17 @@
-// Username rules shared by the frontend and the backend.
+/**
+ * Shared username length and format validation rules.
+ * Used by: backend auth/user services and frontend registration/profile forms.
+ */
 
-// Keep these values as the single source of truth for username length limits.
+/** Minimum allowed username length (characters). */
 export const USERNAME_MIN_LENGTH = 3;
+/** Maximum allowed username length (characters). */
 export const USERNAME_MAX_LENGTH = 20;
 
-// 3-20 characters, no whitespace.
+/** Matches 3-20 non-whitespace characters. */
 export const USERNAME_REGEX = new RegExp(`^\\S{${USERNAME_MIN_LENGTH},${USERNAME_MAX_LENGTH}}$`);
 
-// Pure format check: callers are responsible for trimming and for mapping
-// failures to user-facing (localized) messages.
+/** Returns true if `value` satisfies the shared username format rule. */
 export function isValidUsernameFormat(value: string): boolean {
   return USERNAME_REGEX.test(value);
 }

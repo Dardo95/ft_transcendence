@@ -1,3 +1,5 @@
+/** Route guard that redirects authenticated users away from public-only pages. */
+
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuthStore } from '../../../features/auth/store/useAuthStore';
 import { useAuthRedirectTarget } from '../../../features/auth/hooks/useAuthRedirect';

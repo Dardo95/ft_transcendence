@@ -1,3 +1,4 @@
+/** Fetches and renders summary stats for a public player profile. */
 import { useEffect, useState } from 'react';
 import { fetchUserStats, type UserStats } from '../service/statsService';
 import { StatsSummary } from './StatsSummary';

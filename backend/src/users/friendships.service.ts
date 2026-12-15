@@ -1,3 +1,4 @@
+/** Friend requests, accepted friendships, user blocking, and live friend presence queries. */
 import {
   ConflictException,
   ForbiddenException,
@@ -43,6 +44,7 @@ export class FriendshipsService {
     });
   }
 
+  /** Creates a pending friend request or auto-accepts an inverse one inside a serializable transaction. */
   async request(meId: number, username: string) {
     const other = await this.prisma.user.findUnique({
       where: { username },
@@ -107,6 +109,7 @@ export class FriendshipsService {
     return { outcome: 'created' as const, ...friendship };
   }
 
+  /** Marks a pending incoming friend request as accepted. */
   async accept(meId: number, id: number) {
     const fr = await this.prisma.friendship.findUnique({ where: { id } });
     if (!fr || fr.addresseeId !== meId || fr.status !== 'PENDING')
@@ -117,6 +120,7 @@ export class FriendshipsService {
     });
   }
 
+  /** Deletes a pending incoming friend request. */
   async reject(meId: number, id: number) {
     const fr = await this.prisma.friendship.findUnique({ where: { id } });
     if (!fr || fr.addresseeId !== meId || fr.status !== 'PENDING')
@@ -129,6 +133,7 @@ export class FriendshipsService {
     };
   }
 
+  /** Deletes an accepted friendship between the caller and the target username. */
   async remove(meId: number, username: string) {
     const other = await this.getUserOrThrow(username);
     const fr = await this.findBetween(meId, other.id);
@@ -142,6 +147,7 @@ export class FriendshipsService {
     };
   }
 
+  /** Creates or converts a relationship row into a block initiated by the caller. */
   async block(meId: number, username: string) {
     const other = await this.getUserOrThrow(username);
     if (other.id === meId) throw new ConflictException('Cannot block yourself');
@@ -167,6 +173,7 @@ export class FriendshipsService {
     });
   }
 
+  /** Deletes a block record initiated by the caller against the target username. */
   async unblock(meId: number, username: string) {
     const other = await this.getUserOrThrow(username);
     const fr = await this.findBetween(meId, other.id);
@@ -176,6 +183,7 @@ export class FriendshipsService {
     return { message: 'User unblocked' };
   }
 
+  /** Lists pending incoming friend requests with requester profiles and online status. */
   async listIncoming(
     meId: number
   ): Promise<Array<{ id: number; createdAt: Date; from: UserPublic }>> {
@@ -195,6 +203,7 @@ export class FriendshipsService {
     }));
   }
 
+  /** Lists pending outgoing friend requests with addressee profiles and online status. */
   async listOutgoing(
     meId: number
   ): Promise<Array<{ id: number; createdAt: Date; to: UserPublic }>> {
@@ -214,6 +223,7 @@ export class FriendshipsService {
     }));
   }
 
+  /** Lists users blocked by the caller with their public profiles and online status. */
   async listBlocked(meId: number): Promise<BlockedUser[]> {
     // Only blocks created by me: users who blocked me must stay hidden.
     const rows = await this.prisma.friendship.findMany({
@@ -232,6 +242,7 @@ export class FriendshipsService {
     }));
   }
 
+  /** Lists accepted friends enriched with live online and active game status. */
   async listFriends(meId: number): Promise<
     Array<
       UserPublic & {

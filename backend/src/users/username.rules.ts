@@ -1,3 +1,4 @@
+/** Username validation decorator and OAuth username normalization/suffix helpers. */
 import { applyDecorators } from '@nestjs/common';
 import { IsString, Matches } from 'class-validator';
 import {

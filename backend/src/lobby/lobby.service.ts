@@ -1,3 +1,4 @@
+/** In-memory lobby state, invitations, character colors, and game configuration management. */
 import { Injectable, Logger } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 import { randomUUID } from 'node:crypto';
@@ -8,6 +9,7 @@ import {
   MAP_IDS,
   PLAYER_COLORS,
   PLAYER_LIMITS,
+  TIMING_DEFAULTS,
   type GameMode,
   type LobbyConfig,
   type MapId,
@@ -90,6 +92,7 @@ export class LobbyService {
   private readonly membershipChangedListeners =
     new Set<LobbyMembershipChangedListener>();
 
+  /** Subscribes to lobby membership change events and returns an unsubscribe callback. */
   subscribeToMembershipChanges(
     listener: LobbyMembershipChangedListener
   ): () => void {
@@ -100,6 +103,7 @@ export class LobbyService {
     };
   }
 
+  /** Creates a new lobby hosted by the user with default settings and notifies membership listeners. */
   createLobby(user: WsUser): LobbySnapshot {
     if (this.lobbyIdByUserId.has(user.id)) {
       throw new WsException('You are already in a lobby');
@@ -136,6 +140,7 @@ export class LobbyService {
     return this.toSnapshot(lobby);
   }
 
+  /** Returns the user's current lobby snapshot or creates a new solo lobby if none exists. */
   getOrCreateLobby(user: WsUser): LobbySnapshot {
     const existingLobby = this.getLobbyForUser(user.id);
 
@@ -146,6 +151,7 @@ export class LobbyService {
     return this.createLobby(user);
   }
 
+  /** Returns the user's current lobby snapshot, clearing any stale membership index entry. */
   getLobbyForUser(userId: number): LobbySnapshot | null {
     const lobbyId = this.lobbyIdByUserId.get(userId);
 
@@ -169,6 +175,7 @@ export class LobbyService {
     return lobby ? this.toSnapshot(lobby) : null;
   }
 
+  /** Updates a member's displayed username in their current lobby and returns the updated snapshot. */
   renameMember(userId: number, username: string): LobbySnapshot | null {
     const lobbyId = this.lobbyIdByUserId.get(userId);
     const lobby = lobbyId ? this.lobbies.get(lobbyId) : undefined;
@@ -182,6 +189,7 @@ export class LobbyService {
     return this.toSnapshot(lobby);
   }
 
+  /** Validates and assigns an unused character color to a lobby member. */
   setMemberColor(userId: number, color: unknown): LobbySnapshot {
     if (
       typeof color !== 'string' ||
@@ -208,6 +216,7 @@ export class LobbyService {
     return this.toSnapshot(lobby);
   }
 
+  /** Validates and updates the lobby's mode, map, and game settings (host only). */
   setConfig(userId: number, payload: unknown): LobbySnapshot {
     const lobbyId = this.lobbyIdByUserId.get(userId);
     const lobby = lobbyId ? this.lobbies.get(lobbyId) : undefined;
@@ -268,6 +277,7 @@ export class LobbyService {
     return this.toSnapshot(lobby);
   }
 
+  /** Removes a user from their lobby, transferring host or deleting the lobby if empty. */
   leaveLobby(userId: number): LeaveLobbyResult | null {
     const lobbyId = this.lobbyIdByUserId.get(userId);
 
@@ -325,6 +335,7 @@ export class LobbyService {
     };
   }
 
+  /** Creates a time-limited lobby invitation from the host to an eligible target user. */
   createInvitation(
     inviter: WsUser,
     target: { id: number; username: string }
@@ -373,7 +384,7 @@ export class LobbyService {
       inviterUsername: inviter.username,
       targetUserId: target.id,
       createdAt: new Date(now).toISOString(),
-      expiresAt: new Date(now + 5 * 60 * 1000).toISOString(),
+      expiresAt: new Date(now + TIMING_DEFAULTS.lobbyInviteTtlMs).toISOString(),
     };
 
     this.invitations.set(invitation.id, invitation);
@@ -381,6 +392,7 @@ export class LobbyService {
     return this.toInvitationView(invitation);
   }
 
+  /** Purges expired invitations and returns all active pending invitations for the user. */
   getPendingInvitations(userId: number): LobbyInvitationView[] {
     this.cleanupExpiredInvitations();
 
@@ -389,6 +401,7 @@ export class LobbyService {
       .map((invitation) => this.toInvitationView(invitation));
   }
 
+  /** Accepts a lobby invitation, auto-leaving any solo lobby and clearing the user's pending invites. */
   acceptInvitation(invitationId: string, user: WsUser): LobbySnapshot {
     this.cleanupExpiredInvitations();
 
@@ -404,14 +417,13 @@ export class LobbyService {
       throw new WsException('Lobby no longer exists');
     }
 
-    // Si el usuario ya pertenece al lobby de destino,
-    // hacemos la operación idempotente.
+    // Idempotent if the user is already in the target lobby.
     if (lobby.members.has(user.id)) {
       this.invitations.delete(invitationId);
       return this.toSnapshot(lobby);
     }
 
-    // Comprobamos el límite ANTES de abandonar su lobby actual.
+    // Check capacity before leaving the user's current lobby.
     if (lobby.members.size >= PLAYER_LIMITS.maxPlayersPerMatch) {
       throw new WsException('Lobby is full');
     }
@@ -421,7 +433,7 @@ export class LobbyService {
     if (currentLobbyId && currentLobbyId !== lobby.id) {
       const currentLobby = this.lobbies.get(currentLobbyId);
 
-      // Solo permitimos abandonar automáticamente un lobby individual.
+      // Only solo lobbies are left automatically; multi-member lobbies require leaving first.
       if (currentLobby && currentLobby.members.size > 1) {
         throw new WsException(
           'Leave your current lobby before accepting this invitation'
@@ -441,7 +453,6 @@ export class LobbyService {
       this.lobbyIdByUserId.delete(user.id);
     }
 
-    // Añadimos al usuario al lobby de destino.
     const member: LobbyMemberRecord = {
       userId: user.id,
       username: user.username,
@@ -453,7 +464,7 @@ export class LobbyService {
     this.lobbyIdByUserId.set(user.id, lobby.id);
     this.notifyMembershipChanged(lobby);
 
-    // Eliminamos la invitación aceptada y las demás dirigidas al usuario.
+    // Clear the accepted invitation and any other pending ones for this user.
     this.invitations.delete(invitationId);
 
     for (const [id, pending] of this.invitations) {
@@ -465,6 +476,7 @@ export class LobbyService {
     return this.toSnapshot(lobby);
   }
 
+  /** Declines and deletes a pending lobby invitation addressed to the user. */
   rejectInvitation(invitationId: string, userId: number): void {
     this.cleanupExpiredInvitations();
 

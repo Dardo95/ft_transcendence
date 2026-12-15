@@ -22,7 +22,7 @@
 /* Map CSS variables to Tailwind design tokens */
 @theme inline {
   --font-heading: 'Gabarito', sans-serif;
-  --font-sans: 'Lekton', monospace;
+  --font-sans: 'Chivo Mono', monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -111,8 +111,8 @@
   --primary-foreground: rgba(255, 255, 255, 1);
   --primary-keycap-edge: rgba(194, 65, 12, 1); /* Orange 700 */
 
-  /* Secondary action: Electric Cyan (Sky 400) for Social, Community & Telemetry */
-  --secondary: rgba(56, 189, 248, 1);
+  /* Secondary action: Azure blue (complement of Orange 500, #169AF9) for Social, Community & Telemetry */
+  --secondary: rgba(22, 154, 249, 1);
   --secondary-foreground: rgba(9, 9, 11, 1); /* Crisp dark text on cyan */
 
   /* Tertiary surfaces & neutral controls: Tempered steel (Zinc 800) */
@@ -156,7 +156,7 @@
 
   /* Lobby hero banner gradients, art glow, and shadows */
   --banner-glow-orange: rgba(249, 115, 22, 0.24);
-  --banner-glow-cyan: rgba(56, 189, 248, 0.24);
+  --banner-glow-cyan: rgba(22, 154, 249, 0.24);
   --banner-sheen-start: rgba(40, 43, 46, 0.96);
   --banner-sheen-end: rgba(19, 22, 26, 0.96);
   --banner-bg: linear-gradient(
@@ -226,7 +226,7 @@
     105deg,
     rgba(249, 115, 22, 0.44) 0%,
     rgba(255, 247, 237, 0.22) 50%,
-    rgba(56, 189, 248, 0.42) 100%
+    rgba(22, 154, 249, 0.42) 100%
   );
   --banner-art-shadow: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
   --lobby-char-shadow: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.85));
@@ -260,7 +260,7 @@
     0 0 28px rgba(249, 115, 22, 0.14);
   --game-viewport-spectator-shadow:
     0 0 0 4px rgba(9, 9, 11, 0.85), 0 20px 50px rgba(0, 0, 0, 0.65),
-    0 0 28px rgba(56, 189, 248, 0.16);
+    0 0 28px rgba(22, 154, 249, 0.16);
 
   /* Sidebar navigation drawer */
   --sidebar: rgba(9, 9, 11, 1);
@@ -334,19 +334,18 @@
   }
 }
 
-/* Darkened repeating tile_floor.png backdrop for application frames */
+/* Darkened repeating tile_floor_dirty.png backdrop for application frames */
 @utility bg-app-tiles {
   background-color: var(--background);
   background-image:
     linear-gradient(var(--app-tile-overlay), var(--app-tile-overlay)),
-    url('./assets/sprites/tile_floor.png');
+    url('./assets/sprites/tile_floor_dirty.png');
   background-repeat: repeat;
   background-size: var(--app-tile-size);
 }
 
-/* Los criterios de estos keyframes viven también en
-   frontend/src/features/game/animation/motion.ts; motion.spec.ts
-   falla si las dos versiones se divergen. */
+/* These keyframe timings are mirrored in frontend/src/features/game/animation/motion.ts;
+   motion.spec.ts fails if the two definitions diverge. */
 @keyframes lobby-char-hop {
   0%,
   28%,

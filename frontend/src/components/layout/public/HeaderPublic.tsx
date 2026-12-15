@@ -1,3 +1,5 @@
+/** Public header displaying the brand logo (outside /login) and language switcher. */
+
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import logoUrl from '@/assets/ui_logo_line.svg';
 import { useLocation, useNavigate } from 'react-router-dom';

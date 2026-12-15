@@ -1,12 +1,4 @@
-/**
- * Localization hook.
- * Category: Hook
- *
- * Responsible for:
- * - Providing components with access to the current language.
- * - Providing translation utilities.
- * - Providing language switching functionality.
- */
+/** Localization hook exposing the active language, switcher, and translation helpers. */
 
 import { useCallback } from 'react';
 import {

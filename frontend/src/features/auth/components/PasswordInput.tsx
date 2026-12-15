@@ -1,3 +1,4 @@
+/** Password input with a leading lock icon and a non-submitting visibility toggle. */
 import { useState } from 'react';
 import { EyeIcon, EyeOffIcon, LockIcon } from 'lucide-react';
 
@@ -6,8 +7,6 @@ import { Input } from '@/components/ui/input';
 import { UI } from '@/components/layout/layoutStyles';
 import { useLanguage } from '../../../locales/useLanguage';
 
-// Password input component with a lock icon on the left and a show/hide toggle button (eye icon) on the right.
-// The toggle button is of type "button" to prevent form submission when clicked.
 interface PasswordInputProps {
   id: string;
   value: string;
@@ -20,11 +19,6 @@ interface PasswordInputProps {
   secondary?: boolean;
 }
 
-/**
- * Input de contraseña con candado a la izquierda y botón de
- * mostrar/ocultar (ojo) a la derecha. El toggle es un botón
- * `type="button"` para que no envíe el formulario.
- */
 export function PasswordInput({
   id,
   value,

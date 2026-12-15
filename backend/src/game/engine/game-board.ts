@@ -1,15 +1,10 @@
+/** Mutable game board creation and tile terrain query/mutation helpers. */
 import type { Position, TerrainType } from '@transcendence/shared';
 
 import type { LoadedMap } from '../maps/map-loader.js';
 import type { GameBoard } from './game-state.js';
 
-/**
- * Crea el tablero mutable de una partida a partir
- * de la definición cargada del mapa.
- *
- * Copia las filas y las posiciones iniciales para
- * que las partidas no compartan estado mutable.
- */
+/** Deep-copies a loaded map's tiles and spawn points so sessions never share mutable board state. */
 export function createGameBoard(map: LoadedMap): GameBoard {
   const spawnPoints: Record<number, Position> = {};
 
@@ -26,10 +21,7 @@ export function createGameBoard(map: LoadedMap): GameBoard {
   };
 }
 
-/**
- * Comprueba si las coordenadas corresponden
- * a una casilla existente del tablero.
- */
+/** Returns true if integer coordinates (x, y) fall within board bounds. */
 export function isInsideBoard(board: GameBoard, x: number, y: number): boolean {
   return (
     Number.isInteger(x) &&
@@ -41,10 +33,7 @@ export function isInsideBoard(board: GameBoard, x: number, y: number): boolean {
   );
 }
 
-/**
- * Devuelve el terreno de una casilla.
- * null representa una coordenada fuera del tablero.
- */
+/** Returns the terrain type at (x, y), or null when out of bounds. */
 export function getTerrainAt(
   board: GameBoard,
   x: number,
@@ -57,11 +46,7 @@ export function getTerrainAt(
   return board.tiles[y][x];
 }
 
-/**
- * Una casilla solo es transitable por terreno
- * si contiene suelo. Las bombas se comprobarán
- * en un sistema de colisiones separado.
- */
+/** Returns true if the tile is floor terrain; bomb collisions are checked separately. */
 export function isWalkableTile(
   board: GameBoard,
   x: number,
@@ -70,10 +55,7 @@ export function isWalkableTile(
   return getTerrainAt(board, x, y) === 'FLOOR';
 }
 
-/**
- * Destruye un muro destructible.
- * Devuelve true si se ha destruido.
- */
+/** Replaces a destructible wall at (x, y) with floor and returns true if destroyed. */
 export function destroyDestructibleWallAt(
   board: GameBoard,
   x: number,

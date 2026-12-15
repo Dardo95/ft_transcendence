@@ -1,3 +1,4 @@
+/** Query DTO for paginated username search (`q`, `page`, `limit`). */
 import { Type } from 'class-transformer';
 import {
   IsInt,
