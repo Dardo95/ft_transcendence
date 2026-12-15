@@ -137,7 +137,7 @@ export const legalEs = {
       retention: {
         title: '6. Conservación de los Datos',
         content:
-          'Los datos de la cuenta se conservan mientras la cuenta exista y durante el ciclo de desarrollo y evaluación académica. Los mensajes de chat y el historial de partidas se mantienen mientras la cuenta esté activa. Los logs técnicos se guardan un periodo breve por motivos de seguridad y después se descartan. Al finalizar la evaluación, la base de datos podrá purgarse y los datos personales se eliminarán o anonimizarán.',
+          'Los datos de la cuenta se conservan mientras la cuenta exista y durante el ciclo de desarrollo y evaluación académica. Los logs técnicos se guardan un periodo breve por motivos de seguridad y después se descartan. Al finalizar la evaluación, la base de datos podrá purgarse y los datos personales se eliminarán o anonimizarán.',
       },
       sharing: {
         title: '7. Cesión de Datos y Terceros',

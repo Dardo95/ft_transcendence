@@ -137,7 +137,7 @@ export const legalEn = {
       retention: {
         title: '6. Data Retention',
         content:
-          'Account data is kept while your account exists and for the duration of the academic development and peer-evaluation cycle. Chat messages and match history are retained while the account is active. Technical logs are kept for a short period for security purposes and then discarded. Once the evaluation ends, the database may be purged and personal data will be deleted or anonymised.',
+          'Account data is kept while your account exists and for the duration of the academic development and peer-evaluation cycle. Technical logs are kept for a short period for security purposes and then discarded. Once the evaluation ends, the database may be purged and personal data will be deleted or anonymised.',
       },
       sharing: {
         title: '7. Data Sharing and Third Parties',

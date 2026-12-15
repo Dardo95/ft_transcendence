@@ -137,7 +137,7 @@ export const legalIt = {
       retention: {
         title: '6. Conservazione dei Dati',
         content:
-          'I dati dell’account sono conservati finché l’account esiste e per la durata del ciclo di sviluppo e valutazione accademica. I messaggi di chat e la cronologia delle partite sono mantenuti finché l’account è attivo. I log tecnici sono conservati per un breve periodo per motivi di sicurezza e poi eliminati. Al termine della valutazione il database potrà essere cancellato e i dati personali saranno eliminati o anonimizzati.',
+          'I dati dell’account sono conservati finché l’account esiste e per la durata del ciclo di sviluppo e valutazione accademica. I log tecnici sono conservati per un breve periodo per motivi di sicurezza e poi eliminati. Al termine della valutazione il database potrà essere cancellato e i dati personali saranno eliminati o anonimizzati.',
       },
       sharing: {
         title: '7. Condivisione dei Dati e Terze Parti',
