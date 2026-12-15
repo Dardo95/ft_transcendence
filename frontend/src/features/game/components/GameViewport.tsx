@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { useLanguage } from '../../../locales/useLanguage';
 import { useEndScreenState } from '../hooks/useEndScreenState';
-import { useFullscreen } from '../hooks/useFullscreen';
+import { runAfterFullscreenExit, useFullscreen } from '../hooks/useFullscreen';
 import { useGameEngine } from '../hooks/useGameEngine';
 import { useGameParams } from '../hooks/useGameParams';
 import { useHudFlash } from '../hooks/useHudFlash';
@@ -41,7 +41,10 @@ interface GameViewportProps {
   spectator?: boolean;
   /** Latest server snapshot for external HUDs (spectator). */
   onSnapshotUpdate?: (snapshot: GameSnapshot) => void;
-  /** The join failed; the outer view decides how to recover. */
+  /**
+   * The join failed; the outer view decides how to recover and renders its
+   * own UI, so the internal join-failure overlay is skipped.
+   */
   onJoinFailure?: (reason: GameJoinFailure) => void;
   /** Spectator: player followed by the camera (`null` = zoomed out to whole map). */
   focusedPlayerId?: string | null;
@@ -154,8 +157,10 @@ export function GameViewport({
     restart();
   };
 
+  // Browsers log an error when the fullscreen element leaves the document, so
+  // the viewport must exit fullscreen before the route unmounts it.
   const goToLobby = (): void => {
-    navigate('/lobby');
+    runAfterFullscreenExit(() => navigate('/lobby'));
   };
 
   const renderRendererErrorOverlay = () => (
@@ -214,7 +219,10 @@ export function GameViewport({
           <LoadingOverlay />
         )}
         {rendererError && renderRendererErrorOverlay()}
-        {joinFailure && !rendererError && renderJoinFailureOverlay(false)}
+        {joinFailure &&
+          !rendererError &&
+          !onJoinFailure &&
+          renderJoinFailureOverlay(false)}
         {debugEnabled && debugFps !== null && (
           <div className={UI.game.debugBadge}>FPS {debugFps}</div>
         )}
@@ -269,9 +277,7 @@ export function GameViewport({
                 : () => {
                     requestGuard({
                       abandon: () => engineRef.current?.abandon(),
-                      proceed: () => {
-                        navigate('/lobby');
-                      },
+                      proceed: goToLobby,
                     });
                   }
             }
@@ -302,7 +308,7 @@ export function GameViewport({
             <EndScreenOverlay
               state={endScreen.state}
               winnerName={endScreen.winnerName}
-              onReturnToLobby={() => navigate('/lobby')}
+              onReturnToLobby={goToLobby}
               onKeepWatching={endScreen.dismiss}
               onRestart={demo ? restartDemo : undefined}
             />

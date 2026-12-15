@@ -11,6 +11,7 @@ import {
   GameViewport,
   buildHudModel,
   deriveEndScreen,
+  runAfterFullscreenExit,
   useFullscreen,
   type GameJoinFailure,
 } from '@/features/game';
@@ -44,12 +45,19 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
   const [retryKey, setRetryKey] = useState(0);
   const [focusedPlayerId, setFocusedPlayerId] = useState<string | null>(null);
 
-  const goToLobby = () => navigate('/lobby');
-  const retry = () => {
-    setJoinFailure(null);
-    setSnapshot(null);
-    setFocusedPlayerId(null);
-    setRetryKey((current) => current + 1);
+  // Browsers log an error when the fullscreen element leaves the document, so
+  // the viewport must exit fullscreen before the route unmounts it.
+  const goToLobby = (): void => {
+    runAfterFullscreenExit(() => navigate('/lobby'));
+  };
+  const retry = (): void => {
+    // Retrying remounts the viewport (new `key`), which also detaches it.
+    runAfterFullscreenExit(() => {
+      setJoinFailure(null);
+      setSnapshot(null);
+      setFocusedPlayerId(null);
+      setRetryKey((current) => current + 1);
+    });
   };
 
   const players: GamePlayerSnapshot[] = snapshot?.players ?? [];
@@ -96,31 +104,34 @@ export function SpectatorPage({ gameId }: SpectatorPageProps) {
             />
           )}
 
-          {joinFailure ? (
-            <SpectatorErrorCard
-              reason={joinFailure}
-              onBack={goToLobby}
-              onRetry={retry}
-            />
-          ) : (
-            <GameViewport
-              key={retryKey}
-              spectator
-              viewportRef={viewportRef}
-              onSnapshotUpdate={setSnapshot}
-              onJoinFailure={setJoinFailure}
-              focusedPlayerId={focusedPlayerId}
-            >
-              {endScreen && endScreen.state !== 'playing' && (
-                <EndScreenOverlay
-                  state={endScreen.state}
-                  winnerName={endScreen.winnerName}
-                  subtitle={t('app.spectator.resultTitle') || 'Match result'}
-                  onReturnToLobby={goToLobby}
+          {/* The viewport stays mounted on join failures so the fullscreen
+              element survives; the recovery card is rendered inside it. */}
+          <GameViewport
+            key={retryKey}
+            spectator
+            viewportRef={viewportRef}
+            onSnapshotUpdate={setSnapshot}
+            onJoinFailure={setJoinFailure}
+            focusedPlayerId={focusedPlayerId}
+          >
+            {joinFailure && (
+              <div className={UI.game.overlayBackdrop}>
+                <SpectatorErrorCard
+                  reason={joinFailure}
+                  onBack={goToLobby}
+                  onRetry={retry}
                 />
-              )}
-            </GameViewport>
-          )}
+              </div>
+            )}
+            {!joinFailure && endScreen && endScreen.state !== 'playing' && (
+              <EndScreenOverlay
+                state={endScreen.state}
+                winnerName={endScreen.winnerName}
+                subtitle={t('app.spectator.resultTitle') || 'Match result'}
+                onReturnToLobby={goToLobby}
+              />
+            )}
+          </GameViewport>
         </div>
 
         {/* Spectator scoreboard */}
