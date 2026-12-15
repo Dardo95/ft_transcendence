@@ -37,8 +37,8 @@ services:
       test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 3
-      start_period: 15s
+      retries: 5
+      start_period: 60s
     environment:
       - NODE_ENV=production
       - FRONTEND_URL=${FRONTEND_URL:-https://localhost:8443} # Exported from Makefile
