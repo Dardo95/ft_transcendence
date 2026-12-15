@@ -10,7 +10,7 @@ Players move around a 2D grid, place bombs, break crates and collect power-ups. 
 
 The project brings the game together with accounts, friends, chat, matchmaking, private lobbies and match history in one web application.
 
-## Key Features
+### Key Features
 
 - Play real-time matches with 2–4 human players; the server controls game rules and match state.
 - Join public matchmaking or create a private lobby, invite friends, and choose bomb, speed, fuse and map settings.
@@ -249,24 +249,31 @@ The list below describes user-facing functionality and the main implementation a
 1. **Use a framework for both the frontend and backend** — Web · Major (2 pts)
    - Use a framework for the client and another for the server; a full-stack framework counts for both only when both sides are used.
    - **Project implementation/rationale:** React/Vite provides the SPA frontend and NestJS the modular backend; each side uses a dedicated framework.
+   - **Contributors:** `brivera`, `ozamora-`, `raperez-`, `enogueir` — frontend framework and UI architecture; backend framework, services and infrastructure.
 2. **Implement real-time features using WebSockets or similar technology** — Web · Major (2 pts)
    - Provide live updates between clients, handle connections and disconnections gracefully, and broadcast messages efficiently.
    - **Project implementation/rationale:** Socket.IO namespaces/rooms carry chat, lobby and game events; the server sends full snapshots at 20 Hz and clients interpolate them (no delta updates).
+   - **Contributors:** `raperez-`, `enogueir`, `ozamora-`, `brivera` — game/lobby/chat gateways, socket presence, real-time UI and client-side game rendering.
 3. **Allow users to interact with other users** — Web · Major (2 pts)
    - Include chat, user profiles and a friends system.
    - **Project implementation/rationale:** Global chat, public profiles, friend requests/blocking and online presence let users interact in and outside matches.
+   - **Contributors:** `raperez-`, `ozamora-`, `enogueir` — chat and real-time events, social frontend, and profile/friend/block backend functionality.
 4. **Standard user management and authentication** — User Management · Major (2 pts)
    - Let users update profiles, upload avatars with a default option, see friends' online status and access a profile page.
    - **Project implementation/rationale:** Email/password and Google sign-in, editable profiles/avatars, Argon2id password hashes and an HTTP-only SameSite JWT cookie support account management.
+   - **Contributors:** `brivera`, `ozamora-`, `raperez-`, `enogueir` — account screens, profile experience, authentication/OAuth, session security and user/avatar APIs.
 5. **Implement a complete web-based game where users can play against each other** — Gaming and user experience · Major (2 pts)
    - Support live matches, clear rules and outcomes, in either 2D or 3D.
    - **Project implementation/rationale:** The server controls Bomberman movement, bombs, power-ups and sudden death; the game has win/draw outcomes and a playable Rules-page demo.
+   - **Contributors:** `raperez-`, `brivera`, `ozamora-`, `enogueir` — authoritative game engine, PixiJS rendering and demo, lobby/game settings, and match-data integration.
 6. **Remote players — Enable two players on separate computers to play the same game in real-time** — Gaming and user experience · Major (2 pts)
    - Account for network delay and disconnections, keep play responsive, and support reconnecting.
    - **Project implementation/rationale:** Clients receive authoritative snapshots, interpolate locally, and may reconnect within the 30-second grace period.
+   - **Contributors:** `raperez-`, `brivera`, `ozamora-`, `enogueir` — disconnect/reconnect handling, snapshot rendering/interpolation, session recovery UI and socket presence/infrastructure.
 7. **Multiplayer game (more than two players)** — Gaming and user experience · Major (2 pts)
    - Support at least three simultaneous players with fair rules and synchronized clients.
    - **Project implementation/rationale:** Public/private matches support 2–4 human players under the same server rules; practice bots do not fill human lobbies.
+   - **Contributors:** `raperez-`, `brivera`, `ozamora-`, `enogueir` — matchmaking and authoritative sessions, multiplayer rendering, lobby/invitation UI and backend integration.
 
 ### Bonus Modules (Max 5 pts)
 
@@ -275,18 +282,23 @@ The list below describes user-facing functionality and the main implementation a
 1. **Support for multiple languages (at least 3 languages)** — Accessibility and Internationalization · Minor (1 pt)
    - Provide an internationalization system, at least three complete translations, a language switcher and translatable user-facing text.
    - **Project implementation/rationale:** EN/ES/IT translation resources and a language switcher whose selection persists in localStorage.
+   - **Contributors:** `ozamora-`, `brivera` — translation resources, language selection and localized interface text.
 2. **Game customization options** — Gaming and user experience · Minor (1 pt)
    - Offer options such as power-ups, maps/themes or game settings, with defaults available.
    - **Project implementation/rationale:** Lobby settings, three selectable maps and in-game power-ups provide match variation while retaining defaults.
+   - **Contributors:** `ozamora-`, `brivera`, `raperez-` — lobby configuration and map selection, map previews/visual assets, and server-side game-rule handling for match settings.
 3. **Implement spectator mode for games** — Gaming and user experience · Minor (1 pt)
    - Let users watch ongoing matches with live updates; spectator chat is optional.
    - **Project implementation/rationale:** A read-only socket role receives a full snapshot on joining and live state updates; spectator input is rejected.
+   - **Contributors:** `ozamora-`, `raperez-`, `brivera` — spectator interface, read-only server role and event handling, and live game rendering.
 4. **Use an ORM for the database** — Web · Minor (1 pt)
    - Use an object-relational mapper to work with the database.
    - **Project implementation/rationale:** Prisma's schema and generated typed client connect the relational models to PostgreSQL 16.
+   - **Contributors:** `enogueir` — Prisma/PostgreSQL schema, data relations, seeding and persistence integration.
 5. **Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.)** — User Management · Minor (1 pt)
    - Authenticate users through an OAuth 2.0 provider.
    - **Project implementation/rationale:** Google OAuth checks `state`, verifies the email and issues the normal session; the local callback is limited to `localhost`.
+   - **Contributors:** `raperez-`, `enogueir`, `ozamora-` — OAuth flow and callback, user/session integration, and frontend sign-in experience.
 
 ### Project implementation notes
 
@@ -327,7 +339,7 @@ Built Docker Compose orchestration, Makefile automation and Nginx security harde
 - [Google OAuth 2.0 for web server applications](https://developers.google.com/identity/protocols/oauth2/web-server).
 - [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 
-## Use of AI
+### Use of AI
 
 AI assistants were used as a support tool, not as a replacement for the team's work:
 
